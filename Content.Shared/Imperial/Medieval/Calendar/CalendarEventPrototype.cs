@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using Robust.Shared.Audio;
+using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Calendar;
@@ -18,33 +21,31 @@ public sealed partial class CalendarEventPrototype : IPrototype
     [DataField("text")]
     public string Text { get; set; } = string.Empty;
 
+    [DataField("predictionText")]
+    public LocId? PredictionText { get; private set; }
+
+    /// <summary>
+    /// Component names (e.g. "Lycantropy", "Werewolf"). Empty means visible to everyone.
+    /// Note: client-side filtering requires listed components to be networked.
+    /// </summary>
+    [DataField("predictionViewerComponents")]
+    public List<string> PredictionViewerComponents { get; private set; } = new();
+
     [DataField("sound")]
     public SoundSpecifier? Sound { get; set; }
 
-    /// <summary>
-    /// Цвет фона карточки события на календарной доске.
-    /// </summary>
     [DataField("backgroundColor")]
     public Color? BackgroundColor { get; private set; }
 
     [DataField("tags")]
     public HashSet<string> Tags { get; private set; } = new();
 
-    /// <summary>
-    /// Теги режимов, при активности которых данное событие исключается из пула.
-    /// </summary>
     [DataField("excludedTags")]
     public HashSet<string> ExcludedTags { get; private set; } = new();
 
-    /// <summary>
-    /// Вес. Чем выше - тем больше шанс появления этого дня.
-    /// </summary>
     [DataField("weight")]
     public float Weight { get; private set; } = 1.0f;
 
-    /// <summary>
-    /// Кривая веса. Вычисляет вес для промежуточных дней пропорционально расстоянию между точками. Если не задано, то никак не влияет. Если запрашивается день больше существующих точек, то алгоритм вернет значение последней доступной точки
-    /// </summary>
     [DataField("weightCurve")]
     public CalendarWeightCurve? WeightCurve { get; private set; }
 
@@ -53,44 +54,20 @@ public sealed partial class CalendarEventPrototype : IPrototype
         return WeightCurve != null ? WeightCurve.Evaluate(day) : Weight;
     }
 
-    /// <summary>
-    /// Максимальное количество таких дней в раунде
-    /// </summary>
     [DataField("maxOccurrences")]
     public int MaxOccurrences { get; private set; } = 1;
 
-    /// <summary>
-    /// Не раньше какого дня может выпасть этот день
-    /// </summary>
     [DataField("minDay")]
     public int MinDay { get; private set; } = 1;
 
-    /// <summary>
-    /// Минимальное количество дней до повторного выпадения ивента.
-    /// 1 = может выпасть на следующий день.
-    /// 2 = перерыв минимум 1 день.
-    /// 3 = перерыв минимум 2 дня и т.д.
-    /// </summary>
     [DataField("minOffset")]
     public int MinOffset { get; private set; } = 1;
 
     [DataField("minPlayers")]
-
-    /// <summary>
-    /// Минимальное количество игроков необходимое для включения этого события в календарь
-    /// </summary>
     public int MinPlayers { get; private set; } = 0;
 
-
-    /// <summary>
-    /// Максимальное количество игроков необходимое для включения этого события в календарь. Если больше, то день не будет включен в календарь
-    /// </summary>
     [DataField("maxPlayers")]
     public int MaxPlayers { get; private set; } = int.MaxValue;
-
-    /// <summary>
-    /// Спавн прототипов по айди маркера CalendarSpawnMarkerComponent
-    /// </summary>
 
     [DataField("spawns")]
     public Dictionary<EntProtoId, List<CalendarSpawnEntry>>? Spawns { get; private set; }
@@ -103,6 +80,24 @@ public sealed partial class CalendarEventPrototype : IPrototype
 
         [DataField("amount")]
         public int Amount { get; init; } = 1;
+
+        /// <summary>
+        /// 0 or less: spawn at all matching markers. Greater than 0: pick up to N random markers.
+        /// </summary>
+        [DataField("maxMarkers")]
+        public int MaxMarkers { get; init; } = 0;
+
+        /// <summary>
+        /// Entries sharing the same group key in one event try to pick markers from different sectors.
+        /// </summary>
+        [DataField("uniqueSectorGroup")]
+        public string? UniqueSectorGroup { get; init; }
+
+        /// <summary>
+        /// Key used in predictionText localization: {$key}, {$keySector}, {$keyDesc}.
+        /// </summary>
+        [DataField("predictionKey")]
+        public string? PredictionKey { get; init; }
     }
 }
 

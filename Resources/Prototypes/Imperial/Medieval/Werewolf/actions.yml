@@ -238,3 +238,48 @@
       state: termalon
   - type: InstantAction
     event: !type:WerewolfBloodFeelActionEvent
+
+- type: entity
+  id: ProgenitorVoluntaryRoarAction
+  name: action-progenitor-voluntary-roar-name
+  description: action-progenitor-voluntary-roar-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: howl
+    useDelay: 60
+  - type: InstantAction
+    event: !type:ProgenitorVoluntaryRoarActionEvent
+
+- type: entity
+  id: LycantropyWolfMorphAction
+  name: action-lycantropy-wolf-morph-name
+  description: action-lycantropy-wolf-morph-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: turn
+    useDelay: 120
+  - type: InstantAction
+    event: !type:LycantropyWolfMorphActionEvent
+      blockedByCurse: true
+
+- type: entity
+  id: LycantropyWolfRevertAction
+  name: action-lycantropy-wolf-revert-name
+  description: action-lycantropy-wolf-revert-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: turn
+  - type: InstantAction
+    event: !type:LycantropyWolfRevertActionEvent

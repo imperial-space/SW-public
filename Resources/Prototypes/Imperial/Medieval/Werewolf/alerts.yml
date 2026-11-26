@@ -50,3 +50,19 @@
       state: moon # Заменить на что-то подходящее
   name: alerts-medieval-lycantropy-reveal-sight-name
   description: alerts-medieval-lycantropy-reveal-sight-name
+
+- type: alert
+  id: MedievalLycantropyRoarSpeed
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: hotblood
+  name: alerts-medieval-lycantropy-roar-speed-name
+  description: alerts-medieval-lycantropy-roar-speed-desc
+
+- type: alert
+  id: MedievalLycantropyRoarRegen
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: heal
+  name: alerts-medieval-lycantropy-roar-regen-name
+  description: alerts-medieval-lycantropy-roar-regen-desc

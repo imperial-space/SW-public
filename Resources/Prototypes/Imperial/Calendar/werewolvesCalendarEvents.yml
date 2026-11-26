@@ -43,3 +43,35 @@
   tags:
     - Night
     - werewolves
+
+# Прародитель
+- type: calendarEvent
+  id: CalendarEventLycantropyProgenitor
+  texture: "/Textures/Imperial/Medieval/Calendar/indicators/moon.png"
+  name: calendar-event-lycantropy-progenitor-name
+  text: calendar-event-lycantropy-progenitor-desc
+  predictionText: calendar-event-lycantropy-progenitor-prediction
+  predictionViewerComponents: []
+  backgroundColor: "#542a32"
+  sound:
+    path: "/Audio/Imperial/Medieval/Werewolf/howl-far.ogg"
+  weight: 20.0
+  minDay: 2
+  maxOccurrences: 2
+  minOffset: 3
+  spawns:
+    MedievalLycantropyProgenitorGhostRoleSpawner:
+      - marker: LycantropyProgenitorPort
+        amount: 1
+        maxMarkers: 1
+        uniqueSectorGroup: progenitor_route
+        predictionKey: port
+    MedievalLycantropyProgenitorLair:
+      - marker: LycantropyProgenitorLair
+        amount: 1
+        maxMarkers: 1
+        uniqueSectorGroup: progenitor_route
+        predictionKey: lair
+  tags:
+    - Night
+    - werewolves

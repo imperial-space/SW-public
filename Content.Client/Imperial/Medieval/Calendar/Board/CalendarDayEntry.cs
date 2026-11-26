@@ -11,7 +11,12 @@ namespace Content.Client.Imperial.Medieval.Calendar.Board.Elements;
 
 public sealed class CalendarDayEntry : PanelContainer
 {
-    public CalendarDayEntry(int dayNumber, string eventId, bool isCurrentDay, string locKey = "calendar-board-day")
+    public CalendarDayEntry(
+        int dayNumber,
+        string eventId,
+        bool isCurrentDay,
+        string locKey = "calendar-board-day",
+        string? predictionText = null)
     {
         var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
 
@@ -59,7 +64,12 @@ public sealed class CalendarDayEntry : PanelContainer
                 HorizontalExpand = true
             };
 
-            textLabel.SetMessage(Loc.GetString(proto.Text));
+            var baseText = Loc.GetString(proto.Text);
+            var fullText = string.IsNullOrWhiteSpace(predictionText)
+                ? baseText
+                : $"{baseText}\n\n{predictionText}";
+
+            textLabel.SetMessage(fullText);
 
             scrollContainer.AddChild(textLabel);
             vBox.AddChild(scrollContainer);

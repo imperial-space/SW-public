@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Imperial.DayTime;
 using Content.Server.Imperial.Medieval.Lycantropy;
 using Content.Server.Polymorph.Systems;
+using Content.Server.Popups;
 using Content.Shared.Alert;
 using Content.Shared.DayTime;
 using Content.Shared.GameTicking;
@@ -16,10 +18,11 @@ using Content.Shared.Imperial.Medieval.CCVar;
 using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Configuration;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server.Imperial.Medieval.GameTicking.Rules;
@@ -34,7 +37,9 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly LycantropyCrimsonTreeSystem _crimsonTree = default!;
-
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly LycantropyProgenitorSystem _progenitor = default!;
 
     private static readonly ProtoId<AlertPrototype> AlertMoon = "MedievalWerewolfTransformation";
 
@@ -73,6 +78,140 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
         SubscribeLocalEvent<WerewolfComponent, ComponentStartup>(OnWolfStartup);
         SubscribeLocalEvent<WerewolfComponent, ComponentShutdown>(OnWolfShutdown);
         SubscribeLocalEvent<WerewolfComponent, WerewolfTransformAlertEvent>(OnWolfAlertClicked);
+
+        SubscribeLocalEvent<LycantropyInfectionProgressEvent>(OnInfectionProgress);
+    }
+
+    public bool IsCurseBlockedForNormalTransforms()
+    {
+        if (IsBloodMoon)
+            return false;
+
+        var query = EntityQueryEnumerator<MedievalLycantropyRuleComponent, GameRuleComponent>();
+        while (query.MoveNext(out var uid, out var rule, out var gameRule))
+        {
+            if (!GameTicker.IsGameRuleActive(uid, gameRule))
+                continue;
+
+            if (rule.RemainingBlockedNights > 0 || rule.BlockNightStartsThisCycle)
+                return true;
+        }
+
+        return false;
+    }
+
+    public bool CanHumanTransformNormally(EntityUid uid)
+    {
+        if (!_mobState.IsAlive(uid))
+            return false;
+
+        var inTreeAura = HasComp<LycantropyCrimsonTreeAuraComponent>(uid);
+        if (inTreeAura)
+            return true;
+
+        if (IsCurseBlockedForNormalTransforms())
+            return false;
+
+        return IsNight;
+    }
+
+    public void ApplyProgenitorDeathCursePenalty(int? nightsOverride = null)
+    {
+        var query = EntityQueryEnumerator<MedievalLycantropyRuleComponent, GameRuleComponent>();
+        while (query.MoveNext(out var uid, out var rule, out var gameRule))
+        {
+            if (!GameTicker.IsGameRuleActive(uid, gameRule))
+                continue;
+
+            if (IsBloodMoon)
+                return;
+
+            var nights = Math.Max(0, nightsOverride ?? rule.CurseBlockedNightsDefault);
+            if (nights <= 0)
+                continue;
+
+            rule.RemainingBlockedNights = Math.Max(rule.RemainingBlockedNights, nights);
+
+            if (IsNight)
+                rule.BlockNightStartsThisCycle = true;
+
+            _popup.PopupEntity(
+                Loc.GetString("popup-lycantropy-curse-weakened", ("nights", rule.RemainingBlockedNights)),
+                uid,
+                uid);
+        }
+
+        UpdateAllAlerts();
+    }
+
+    public void TriggerBloodMoon(float? durationMinutes = null, bool? endRoundAfter = null)
+    {
+        if (IsBloodMoon)
+            return;
+
+        var minutes = durationMinutes ?? 10f;
+        var shouldEndRound = endRoundAfter ?? true;
+
+        var query = EntityQueryEnumerator<MedievalLycantropyRuleComponent, GameRuleComponent>();
+        while (query.MoveNext(out var uid, out var rule, out var gameRule))
+        {
+            if (!GameTicker.IsGameRuleActive(uid, gameRule))
+                continue;
+
+            if (!durationMinutes.HasValue)
+                minutes = rule.BloodMoonDurationMinutes;
+            if (!endRoundAfter.HasValue)
+                shouldEndRound = rule.EndRoundAfterBloodMoon;
+        }
+
+        SetDayTimePreset(DefaultDayTimeGroup, BloodMoonPresetId);
+
+        var duration = TimeSpan.FromMinutes(Math.Max(0.1f, minutes));
+        _phaseStartTime = _timing.CurTime;
+        _endTime = shouldEndRound ? _phaseStartTime + duration : null;
+        _phaseEndTime = _phaseStartTime + duration;
+
+        IsBloodMoon = true;
+        _lycantropy.OnNightStarted();
+        UpdateAllAlerts();
+    }
+
+    private void OnInfectionProgress(ref LycantropyInfectionProgressEvent ev)
+    {
+        var query = EntityQueryEnumerator<MedievalLycantropyRuleComponent, GameRuleComponent>();
+        while (query.MoveNext(out var uid, out var rule, out var gameRule))
+        {
+            if (!GameTicker.IsGameRuleActive(uid, gameRule))
+                continue;
+
+            if (!rule.BloodMoonTriggeredByInfection && ev.InfectedRatio >= rule.BloodMoonInfectionThreshold)
+            {
+                rule.BloodMoonTriggeredByInfection = true;
+                if (!IsBloodMoon)
+                {
+                    TriggerBloodMoon(rule.BloodMoonDurationMinutes, rule.EndRoundAfterBloodMoon);
+                }
+            }
+
+            if (!rule.BarrierBreachAnnounced && ev.InfectedRatio >= rule.BarrierBreachInfectionThreshold)
+            {
+                rule.BarrierBreachAnnounced = true;
+                if (!IsBloodMoon)
+                {
+                    TriggerBloodMoon(rule.BloodMoonDurationMinutes, rule.EndRoundAfterBloodMoon);
+                }
+
+                var percent = (int) Math.Round(ev.InfectedRatio * 100f);
+                _chat.DispatchGlobalAnnouncement(
+                    Loc.GetString("medieval-magic-barrier-lycantropy-breach",
+                        ("percent", percent),
+                        ("infected", ev.InfectedCount),
+                        ("total", ev.TotalRolePlayers)),
+                    playSound: true,
+                    colorOverride: Color.FromHex("#C83E4D"),
+                    sender: Loc.GetString("medieval-magic-barrier-sender"));
+            }
+        }
     }
 
     private void OnRoundStart(RoundStartedEvent args)
@@ -82,6 +221,16 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
         _endTime = null;
         _phaseStartTime = TimeSpan.Zero;
         _phaseEndTime = TimeSpan.Zero;
+        IsBloodMoon = false;
+
+        var ruleQuery = EntityQueryEnumerator<MedievalLycantropyRuleComponent>();
+        while (ruleQuery.MoveNext(out _, out var rule))
+        {
+            rule.RemainingBlockedNights = 0;
+            rule.BlockNightStartsThisCycle = false;
+            rule.BloodMoonTriggeredByInfection = false;
+            rule.BarrierBreachAnnounced = false;
+        }
 
         SyncInternalTimer(isStageChangeEvent: false);
     }
@@ -99,11 +248,13 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     {
         RemComp<LycantropyRevealSightComponent>(uid);
         _crimsonTree.SyncEntityAura(uid);
+        _progenitor.SyncHumanRewards(uid);
 
         if (_phaseEndTime <= _timing.CurTime)
             SyncInternalTimer(isStageChangeEvent: false);
 
         UpdateHumanAlert(uid);
+        _lycantropy.RaiseInfectionProgressEvent(uid);
     }
 
     private void OnHumanShutdown(EntityUid uid, LycantropyComponent component, ComponentShutdown args)
@@ -113,8 +264,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
 
     private void OnHumanAlertClicked(EntityUid uid, LycantropyComponent component, WerewolfTransformAlertEvent args)
     {
-        var inTreeAura = HasComp<LycantropyCrimsonTreeAuraComponent>(uid);
-        if (args.Handled || (!IsNight && !inTreeAura) || !_mobState.IsAlive(uid))
+        if (args.Handled || !CanHumanTransformNormally(uid))
             return;
 
         args.Handled = true;
@@ -129,6 +279,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     {
         RemComp<LycantropyRevealSightComponent>(uid);
         _crimsonTree.SyncEntityAura(uid);
+        _progenitor.SyncWolfRewards(uid);
 
         if (_phaseEndTime <= _timing.CurTime)
             SyncInternalTimer(isStageChangeEvent: false);
@@ -159,6 +310,22 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     {
         _curCycle++;
 
+        var ruleQuery = EntityQueryEnumerator<MedievalLycantropyRuleComponent, GameRuleComponent>();
+        while (ruleQuery.MoveNext(out var uid, out var rule, out var gameRule))
+        {
+            if (!GameTicker.IsGameRuleActive(uid, gameRule))
+                continue;
+
+            if (rule.BlockNightStartsThisCycle)
+            {
+                rule.BlockNightStartsThisCycle = false;
+            }
+            else if (rule.RemainingBlockedNights > 0)
+            {
+                rule.RemainingBlockedNights = Math.Max(0, rule.RemainingBlockedNights - 1);
+            }
+        }
+
         var livingWerewolves = 0;
         var query = EntityQueryEnumerator<LycantropyComponent>();
         while (query.MoveNext(out var uid, out _))
@@ -168,19 +335,17 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
         }
 
         if (livingWerewolves < _config.GetCVar(MedievalCCVars.BloodMoonWerewolves))
+        {
+            UpdateAllAlerts();
             return;
+        }
 
         if (_curCycle >= _config.GetCVar(MedievalCCVars.BloodMoonPeriod))
         {
-            SetDayTimePreset(DefaultDayTimeGroup, BloodMoonPresetId);
-
-            var duration = TimeSpan.FromMinutes(10);
-            _phaseStartTime = _timing.CurTime;
-            _endTime = _phaseStartTime + duration;
-            _phaseEndTime = _endTime.Value;
-
-            IsBloodMoon = true;
-            _lycantropy.OnNightStarted();
+            TriggerBloodMoon(durationMinutes: 10f, endRoundAfter: true);
+        }
+        else
+        {
             UpdateAllAlerts();
         }
     }
@@ -223,7 +388,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
                 dayTime.StageColorTimeData.Add((Color.FromHex(proto.ColorStages[i]), TimeSpan.FromSeconds(proto.TimeStages[i])));
             }
 
-            dayTime.TotalLocalTime = dayTime.StageColorTimeData.Sum(x => (float)x.time.TotalSeconds);
+            dayTime.TotalLocalTime = dayTime.StageColorTimeData.Sum(x => (float) x.time.TotalSeconds);
             dayTime.CurrentStage = 0;
             dayTime.StageUpdateTime = _timing.CurTime + dayTime.StageColorTimeData[0].time;
             dayTime.ColorTo = dayTime.StageColorTimeData[0].color;
@@ -294,6 +459,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
             {
                 list.Add(item.time);
             }
+
             return list;
         }
 
@@ -346,7 +512,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
 
     private void UpdateHumanAlert(EntityUid uid)
     {
-        var canTransform = IsNight || HasComp<LycantropyCrimsonTreeAuraComponent>(uid);
+        var canTransform = CanHumanTransformNormally(uid);
         var severity = canTransform ? AlertSeverityNight : AlertSeverityDay;
 
         if (canTransform)

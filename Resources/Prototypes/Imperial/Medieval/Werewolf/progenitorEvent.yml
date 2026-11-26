@@ -1,0 +1,272 @@
+- type: ghostRoleRaffleSettings
+  id: MedievalLycantropyProgenitorRaffle
+  settings:
+    initialDuration: 30
+    joinExtendsDurationBy: 0
+    maxDuration: 30
+
+- type: entity
+  parent: MarkerBase
+  id: MedievalLycantropyProgenitorGhostRoleSpawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: LycantropyProgenitorSpawner
+  - type: GhostRole
+    name: ghost-role-information-lycantropy-progenitor-name
+    description: ghost-role-information-lycantropy-progenitor-description
+    rules: ghost-role-information-lycantropy-progenitor-rules
+    mindRoles:
+    - MindRoleWerewolf
+    raffle:
+      settings: MedievalLycantropyProgenitorRaffle
+  - type: GhostRoleMobSpawner
+    prototype: MedievalMobLycantropyProgenitor
+  - type: Sprite
+    sprite: Imperial/Other/ErtCall/imperial_jobs.rsi
+    layers:
+    - state: green
+    - state: cburn
+
+- type: entity
+  parent: MedievalMobWerwolfBlack
+  id: MedievalMobLycantropyProgenitor
+  name: ent-MedievalMobLycantropyProgenitor
+  description: ent-MedievalMobLycantropyProgenitor.desc
+  components:
+  - type: LycantropyProgenitor
+    autoRoarInterval: 60
+    roarTrackDuration: 12
+    lairTrackDuration: 15
+    arrivalTimeLimit: 600
+    overdueDamageInterval: 5
+    overdueBaseDamage: 5
+    overdueDamageStep: 2
+    brokenLairHealthMultiplier: 0.65
+    brokenLairDamageMultiplier: 0.70
+    lairChannelDuration: 15
+    baseRewardPoints: 15
+    deathCurseBlockedNights: 2
+    voluntaryRoarBuffRadius: 25
+    voluntaryRoarSpeedMultiplier: 1.2
+    voluntaryRoarSpeedDuration: 10
+    voluntaryRoarHealPerSecond: 25
+    voluntaryRoarRegenDuration: 10
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.8
+    baseSprintSpeed: 3.4
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      700: Critical
+      1200: Dead
+  - type: ComplexInteraction
+  - type: LanguageSpeaker
+    languages:
+      Common: Speak
+      Ancient: Speak
+      Growling: Speak
+  - type: DoAfter
+  - type: Butcherable
+    spawned:
+    - id: MedievalLycantropyProgenitorHead
+      amount: 1
+    - id: FoodMeat
+      amount: 5
+    - id: FoodMeat
+      amount: 1
+      prob: 0.5
+    - id: FoodMeat
+      amount: 1
+      prob: 0.5
+
+- type: entity
+  parent: BaseItem
+  id: MedievalLycantropyProgenitorHead
+  name: ent-MedievalLycantropyProgenitorHead
+  description: ent-MedievalLycantropyProgenitorHead.desc
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: angleregg
+  - type: Currency
+    price:
+      Revent: 500
+  - type: MedievalCurrency
+    price:
+      Revent: 500
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - MonsterLoot
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalLycantropyProgenitorLair
+  name: ent-MedievalLycantropyProgenitorLair
+  description: ent-MedievalLycantropyProgenitorLair.desc
+  components:
+  - type: Sprite
+    sprite: Imperial/Other/HallowenContentTrees/HalloweenTreesLarge.rsi
+    state: HorrorTreeLarge
+    drawdepth: Mobs
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 1000
+        layer:
+        - WallLayer
+  - type: LycantropyProgenitorLair
+    brokenPrototype: MedievalLycantropyProgenitorLairBroken
+    breakDamageThreshold: 1500
+    isBroken: false
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalLycantropyProgenitorLairBroken
+  name: ent-MedievalLycantropyProgenitorLairBroken
+  description: ent-MedievalLycantropyProgenitorLairBroken.desc
+  components:
+  - type: Sprite
+    sprite: Imperial/Other/HallowenContentTrees/HalloweenTreesLarge.rsi
+    state: HorrorTreeLarge
+    color: "#6b5b5b"
+    drawdepth: FloorObjects
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        hard: false
+  - type: LycantropyProgenitorLair
+    brokenPrototype: null
+    breakDamageThreshold: 100000
+    isBroken: true
+
+- type: entity
+  parent: SimpleMarker
+  id: LycantropyProgenitorPortMarker
+  name: ent-LycantropyProgenitorPortMarker
+  components:
+  - type: CalendarSpawnMarker
+    markerId: LycantropyProgenitorPort
+
+- type: entity
+  parent: SimpleMarker
+  id: LycantropyProgenitorLairMarker
+  name: ent-LycantropyProgenitorLairMarker
+  components:
+  - type: CalendarSpawnMarker
+    markerId: LycantropyProgenitorLair
+
+- type: entity
+  parent: SimpleMobBaseNoFood
+  id: MedievalMobLycantropyProgenitorWolf
+  name: ent-MedievalMobLycantropyProgenitorWolf
+  description: ent-MedievalMobLycantropyProgenitorWolf.desc
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/wolf.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: wolf
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: wolf
+      Dead:
+        Base: wolf_dead
+  - type: Bloodstream
+    bloodMaxVolume: 100
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 8
+      types:
+        ParryAble: 1
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      150: Critical
+      220: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.6
+    baseSprintSpeed: 4.5
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 95
+    damage:
+      groups:
+        Brute: -0.8
+        Burn: -0.5
+        Airloss: -0.5
+        Toxin: -0.5
+      types:
+        Bloodloss: -0.5
+        Cellular: -0.5
+  - type: LycantropyProgenitorWolf
+    speedMultiplier: 1.0
+    revertAction: LycantropyWolfRevertAction
+  - type: MedievalDash
+    force: 750
+  - type: InputMover
+  - type: MobMover
+  - type: Vocal
+    sounds:
+      Unsexed: MedievalWolf
+  - type: LanguageSpeaker
+    languages:
+      Common: Understand
+      Growling: Speak
+  - type: Speech
+  - type: TypingIndicator
+    proto: wolf
+
+- type: medievalTelepathyChannel
+  id: LycantropyTelepathy
+  prefixes:
+    - ":л"
+    - ":l"
+  channelName: medieval-telepathy-lycantropy-channel-name
+  chatColor: "#C83E4D"
+  anonymous: true

@@ -1,16 +1,18 @@
+using System;
+using System.Collections.Generic;
 using Content.Server.Administration;
 using Content.Server.GameTicking;
 using Content.Server.Imperial.DayTime;
+using Content.Server.Imperial.Medieval.Sectors;
 using Content.Shared.Administration;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Robust.Shared.Console;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using System;
-using System.Collections.Generic;
 
 namespace Content.Shared.Imperial.Medieval.Calendar;
 
@@ -20,6 +22,7 @@ public sealed class CalendarSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly ISharedPlayerManager _playerManager = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly MedievalSectorSystem _sectors = default!;
 
     public const int DayStageNumber = 1;
     public const int NightStageNumber = 6;
@@ -35,20 +38,40 @@ public sealed class CalendarSystem : EntitySystem
     private readonly List<ProtoId<CalendarEventPrototype>> _dayDeck = new();
     private readonly List<ProtoId<CalendarEventPrototype>> _nightDeck = new();
 
-    /// <summary>
-    /// Все теги, зарегистрированные в правилах игры (отделяет теги режимов от общих тегов вроде TradeEvent).
-    /// </summary>
-    private readonly HashSet<string> _knownModeTags = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<int, PlannedCalendarSlot> _dayPlans = new();
+    private readonly Dictionary<int, PlannedCalendarSlot> _nightPlans = new();
 
-    /// <summary>
-    /// Теги игровых режимов, активные в текущем раунде.
-    /// </summary>
+    private readonly HashSet<string> _knownModeTags = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _activeModeTags = new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<ProtoId<CalendarEventPrototype>> DayDeck => _dayDeck;
     public IReadOnlyList<ProtoId<CalendarEventPrototype>> NightDeck => _nightDeck;
     public IReadOnlySet<string> ActiveModeTags => _activeModeTags;
     public int CurrentCycle => _curCycle;
+
+    private sealed class PlannedCalendarSlot
+    {
+        public ProtoId<CalendarEventPrototype> EventId;
+        public List<PlannedSpawnGroup> Groups = new();
+    }
+
+    private sealed class PlannedSpawnGroup
+    {
+        public EntProtoId Prototype;
+        public string MarkerId = string.Empty;
+        public int Amount;
+        public bool IsGlobal;
+        public string? PredictionKey;
+        public List<PlannedMarkerPoint> Points = new();
+    }
+
+    private readonly record struct PlannedMarkerPoint(
+        EntityUid MarkerUid,
+        EntityCoordinates FallbackCoordinates,
+        int? SectorId,
+        string DisplayName,
+        string SectorName,
+        string Description);
 
     public override void Initialize()
     {
@@ -60,7 +83,6 @@ public sealed class CalendarSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<DayCycleStageChangedEvent>(OnDayCycleChanged);
         SubscribeLocalEvent<RoundStartedEvent>(OnRoundStart);
-        SubscribeLocalEvent<CalendarEventStartedEvent>(OnCalendarEventStarted);
         SubscribeLocalEvent<DayCycleFinishedEvent>(OnNewDayCycle);
         SubscribeLocalEvent<CalendarRuleTagsComponent, GameRuleStartedEvent>(OnCalendarRuleStarted);
     }
@@ -94,6 +116,8 @@ public sealed class CalendarSystem : EntitySystem
         _activeModeTags.Clear();
         _dayDeck.Clear();
         _nightDeck.Clear();
+        _dayPlans.Clear();
+        _nightPlans.Clear();
     }
 
     private void OnCalendarRuleStarted(EntityUid uid, CalendarRuleTagsComponent comp, ref GameRuleStartedEvent args)
@@ -131,65 +155,13 @@ public sealed class CalendarSystem : EntitySystem
             RegenerateRemainingDecks();
     }
 
-    private void OnCalendarEventStarted(CalendarEventStartedEvent args)
-    {
-        if (args.Prototype.Spawns == null || args.Prototype.Spawns.Count == 0)
-            return;
-
-        var markerToSpawns = new Dictionary<string, List<(EntProtoId Proto, int Amount)>>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var (entProto, entries) in args.Prototype.Spawns)
-        {
-            foreach (var entry in entries)
-            {
-                if (entry.Amount <= 0)
-                    continue;
-
-                if (string.IsNullOrWhiteSpace(entry.Marker) || entry.Marker.Equals("Global", StringComparison.OrdinalIgnoreCase))
-                {
-                    for (var i = 0; i < entry.Amount; i++)
-                    {
-                        Spawn(entProto, MapCoordinates.Nullspace);
-                    }
-                    continue;
-                }
-
-                if (!markerToSpawns.TryGetValue(entry.Marker, out var list))
-                {
-                    list = new List<(EntProtoId, int)>();
-                    markerToSpawns[entry.Marker] = list;
-                }
-
-                list.Add((entProto, entry.Amount));
-            }
-        }
-
-        if (markerToSpawns.Count == 0)
-            return;
-
-        var query = EntityQueryEnumerator<CalendarSpawnMarkerComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var marker, out var xform))
-        {
-            if (!markerToSpawns.TryGetValue(marker.MarkerId, out var spawns))
-                continue;
-
-            foreach (var (proto, amount) in spawns)
-            {
-                for (var i = 0; i < amount; i++)
-                {
-                    Spawn(proto, xform.Coordinates);
-                }
-            }
-        }
-    }
-
     private void OnRoundStart(RoundStartedEvent args)
     {
         _curCycle = 0;
         InitializeCalendarDecks();
 
         if (_dayDeck.Count > 0)
-            TriggerDayStageNotification(_dayDeck[0]);
+            TriggerDayStageNotification(_dayDeck[0], isNight: false, slotIndex: 0);
         else
             TriggerDayStageNotification("DefaultCalendarEvent");
     }
@@ -226,31 +198,44 @@ public sealed class CalendarSystem : EntitySystem
 
         GenerateDeck(_dayDeck, 0, DayTag, "DefaultCalendarEvent");
         GenerateDeck(_nightDeck, 0, NightTag, "DefaultCalendarNightEvent");
+        RebuildPredictionsFrom(_dayDeck, _dayPlans, 0);
+        RebuildPredictionsFrom(_nightDeck, _nightPlans, 0);
         _decksInitialized = true;
 
-        // Модифицировать колоду календаря можно после этого ивента
         RaiseLocalEvent(new CalendarDecksGeneratedEvent());
     }
 
     private void RegenerateRemainingDecks()
     {
-        // Текущий день уже объявлен при старте цикла, поэтому перегенерируем со следующего дня,
-        // а ночи — начиная с текущего цикла (если ночь ещё не наступила) или следующего.
         var dayStartIndex = Math.Clamp(_curCycle + 1, 0, TargetDaysCount);
         var nightStartIndex = Math.Clamp(_curCycle, 0, TargetDaysCount);
 
         GenerateDeck(_dayDeck, dayStartIndex, DayTag, "DefaultCalendarEvent");
         GenerateDeck(_nightDeck, nightStartIndex, NightTag, "DefaultCalendarNightEvent");
+        RebuildPredictionsFrom(_dayDeck, _dayPlans, dayStartIndex);
+        RebuildPredictionsFrom(_nightDeck, _nightPlans, nightStartIndex);
 
         RaiseLocalEvent(new CalendarDecksGeneratedEvent());
     }
 
-    /// <summary>
-    /// Позволяет внешним системам (например, игровым режимам) перезаписать конкретный день в колоде.
-    /// </summary>
-    /// <param name="dayNumber">Номер дня (начиная с 1)</param>
-    /// <param name="eventId">ID прототипа события</param>
-    /// <param name="isNight">Заменить событие в колоде ночей (true) или дней (false)</param>
+    public void RebuildDecksAndPredictions(bool remainingOnly = false)
+    {
+        CollectActiveModeTags();
+
+        var dayStartIndex = remainingOnly ? Math.Clamp(_curCycle + 1, 0, TargetDaysCount) : 0;
+        var nightStartIndex = remainingOnly ? Math.Clamp(_curCycle, 0, TargetDaysCount) : 0;
+
+        GenerateDeck(_dayDeck, dayStartIndex, DayTag, "DefaultCalendarEvent");
+        GenerateDeck(_nightDeck, nightStartIndex, NightTag, "DefaultCalendarNightEvent");
+
+        RebuildPredictionsFrom(_dayDeck, _dayPlans, dayStartIndex);
+        RebuildPredictionsFrom(_nightDeck, _nightPlans, nightStartIndex);
+
+        _decksInitialized = true;
+
+        RaiseLocalEvent(new CalendarDecksGeneratedEvent());
+    }
+
     public void SetOverrideEvent(int dayNumber, ProtoId<CalendarEventPrototype> eventId, bool isNight = false)
     {
         var index = dayNumber - 1;
@@ -258,13 +243,313 @@ public sealed class CalendarSystem : EntitySystem
         if (isNight)
         {
             if (index >= 0 && index < _nightDeck.Count)
+            {
                 _nightDeck[index] = eventId;
+                RebuildSingleSlotPrediction(_nightPlans, index, eventId);
+            }
         }
         else
         {
             if (index >= 0 && index < _dayDeck.Count)
+            {
                 _dayDeck[index] = eventId;
+                RebuildSingleSlotPrediction(_dayPlans, index, eventId);
+            }
         }
+    }
+
+    public Dictionary<int, CalendarSlotPredictionData> BuildDeckPredictions(bool isNight)
+    {
+        var result = new Dictionary<int, CalendarSlotPredictionData>();
+        var plans = isNight ? _nightPlans : _dayPlans;
+
+        foreach (var (index, plan) in plans)
+        {
+            if (!_prototype.TryIndex(plan.EventId, out var proto) ||
+                string.IsNullOrWhiteSpace(proto.PredictionText))
+            {
+                continue;
+            }
+
+            var text = FormatPredictionText(proto, plan);
+            if (string.IsNullOrWhiteSpace(text))
+                continue;
+
+            var viewers = proto.PredictionViewerComponents.Count > 0
+                ? new List<string>(proto.PredictionViewerComponents)
+                : new List<string>();
+
+            result[index] = new CalendarSlotPredictionData(text, viewers);
+        }
+
+        return result;
+    }
+
+    private void RebuildPredictionsFrom(
+        List<ProtoId<CalendarEventPrototype>> deck,
+        Dictionary<int, PlannedCalendarSlot> plans,
+        int startIndex)
+    {
+        for (var i = startIndex; i < TargetDaysCount + 16; i++)
+        {
+            plans.Remove(i);
+        }
+
+        for (var i = startIndex; i < deck.Count; i++)
+        {
+            RebuildSingleSlotPrediction(plans, i, deck[i]);
+        }
+    }
+
+    private void RebuildSingleSlotPrediction(
+        Dictionary<int, PlannedCalendarSlot> plans,
+        int index,
+        ProtoId<CalendarEventPrototype> eventId)
+    {
+        plans.Remove(index);
+
+        if (!_prototype.TryIndex(eventId, out var proto) || proto.Spawns == null || proto.Spawns.Count == 0)
+            return;
+
+        plans[index] = BuildPlanForPrototype(proto);
+    }
+
+    private PlannedCalendarSlot BuildPlanForPrototype(CalendarEventPrototype proto)
+    {
+        var plan = new PlannedCalendarSlot { EventId = proto.ID };
+        if (proto.Spawns == null || proto.Spawns.Count == 0)
+            return plan;
+
+        var markersById = CollectMarkersById();
+        var usedSectorsByGroup = new Dictionary<string, HashSet<int>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (entProto, entries) in proto.Spawns)
+        {
+            foreach (var entry in entries)
+            {
+                if (entry.Amount <= 0)
+                    continue;
+
+                if (string.IsNullOrWhiteSpace(entry.Marker) ||
+                    entry.Marker.Equals("Global", StringComparison.OrdinalIgnoreCase))
+                {
+                    plan.Groups.Add(new PlannedSpawnGroup
+                    {
+                        Prototype = entProto,
+                        MarkerId = entry.Marker,
+                        Amount = entry.Amount,
+                        IsGlobal = true,
+                        PredictionKey = entry.PredictionKey
+                    });
+                    continue;
+                }
+
+                var group = new PlannedSpawnGroup
+                {
+                    Prototype = entProto,
+                    MarkerId = entry.Marker,
+                    Amount = entry.Amount,
+                    IsGlobal = false,
+                    PredictionKey = entry.PredictionKey
+                };
+
+                if (markersById.TryGetValue(entry.Marker, out var allCandidates) && allCandidates.Count > 0)
+                {
+                    HashSet<int>? usedSectors = null;
+                    if (!string.IsNullOrWhiteSpace(entry.UniqueSectorGroup) &&
+                        !usedSectorsByGroup.TryGetValue(entry.UniqueSectorGroup, out usedSectors))
+                    {
+                        usedSectors = new HashSet<int>();
+                        usedSectorsByGroup[entry.UniqueSectorGroup] = usedSectors;
+                    }
+
+                    var filtered = new List<PlannedMarkerPoint>(allCandidates.Count);
+                    foreach (var candidate in allCandidates)
+                    {
+                        if (usedSectors != null && candidate.SectorId.HasValue && usedSectors.Contains(candidate.SectorId.Value))
+                            continue;
+
+                        filtered.Add(candidate);
+                    }
+
+                    var sourcePool = filtered.Count > 0 ? filtered : allCandidates;
+
+                    if (entry.MaxMarkers > 0 && sourcePool.Count > entry.MaxMarkers)
+                    {
+                        var shuffled = new List<PlannedMarkerPoint>(sourcePool);
+                        _random.Shuffle(shuffled);
+
+                        for (var i = 0; i < entry.MaxMarkers; i++)
+                        {
+                            var picked = shuffled[i];
+                            group.Points.Add(picked);
+                            if (usedSectors != null && picked.SectorId.HasValue)
+                                usedSectors.Add(picked.SectorId.Value);
+                        }
+                    }
+                    else
+                    {
+                        foreach (var picked in sourcePool)
+                        {
+                            group.Points.Add(picked);
+                            if (usedSectors != null && picked.SectorId.HasValue)
+                                usedSectors.Add(picked.SectorId.Value);
+                        }
+                    }
+                }
+
+                plan.Groups.Add(group);
+            }
+        }
+
+        return plan;
+    }
+
+    private Dictionary<string, List<PlannedMarkerPoint>> CollectMarkersById()
+    {
+        var result = new Dictionary<string, List<PlannedMarkerPoint>>(StringComparer.OrdinalIgnoreCase);
+
+        var query = EntityQueryEnumerator<CalendarSpawnMarkerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var marker, out var xform))
+        {
+            if (TerminatingOrDeleted(uid) || string.IsNullOrWhiteSpace(marker.MarkerId))
+                continue;
+
+            int? sectorId = null;
+            var sectorName = Loc.GetString("medieval-sector-unknown");
+            if (_sectors.TryGetEntitySector(uid, out var foundSectorId, out var foundSectorLoc))
+            {
+                sectorId = foundSectorId;
+                if (!string.IsNullOrEmpty(foundSectorLoc))
+                    sectorName = Loc.GetString(foundSectorLoc);
+            }
+
+            var displayName = !string.IsNullOrWhiteSpace(marker.DisplayName)
+                ? Loc.GetString(marker.DisplayName)
+                : sectorName;
+
+            var description = !string.IsNullOrWhiteSpace(marker.Description)
+                ? Loc.GetString(marker.Description)
+                : string.Empty;
+
+            if (!result.TryGetValue(marker.MarkerId, out var list))
+            {
+                list = new List<PlannedMarkerPoint>();
+                result[marker.MarkerId] = list;
+            }
+
+            list.Add(new PlannedMarkerPoint(uid, xform.Coordinates, sectorId, displayName, sectorName, description));
+        }
+
+        return result;
+    }
+
+    private string FormatPredictionText(CalendarEventPrototype proto, PlannedCalendarSlot plan)
+    {
+        if (string.IsNullOrWhiteSpace(proto.PredictionText))
+            return string.Empty;
+
+        var unknown = Loc.GetString("medieval-sector-unknown");
+        var locationsByKey = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var namesByKey = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var sectorsByKey = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var descsByKey = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var group in plan.Groups)
+        {
+            if (string.IsNullOrWhiteSpace(group.PredictionKey))
+                continue;
+
+            var key = group.PredictionKey;
+            if (!locationsByKey.TryGetValue(key, out var locations))
+            {
+                locations = new List<string>();
+                locationsByKey[key] = locations;
+                namesByKey[key] = new List<string>();
+                sectorsByKey[key] = new List<string>();
+                descsByKey[key] = new List<string>();
+            }
+
+            foreach (var point in group.Points)
+            {
+                var location = point.SectorId.HasValue &&
+                               !string.Equals(point.DisplayName, point.SectorName, StringComparison.OrdinalIgnoreCase)
+                    ? $"{point.DisplayName} ({point.SectorName})"
+                    : point.DisplayName;
+
+                locations.Add(location);
+                namesByKey[key].Add(point.DisplayName);
+                sectorsByKey[key].Add(point.SectorName);
+                if (!string.IsNullOrWhiteSpace(point.Description))
+                    descsByKey[key].Add(point.Description);
+            }
+        }
+
+        var args = new List<(string, object)>(locationsByKey.Count * 4);
+        foreach (var (key, locations) in locationsByKey)
+        {
+            var joinedLocations = locations.Count > 0 ? string.Join(", ", locations) : unknown;
+            var names = namesByKey[key];
+            var joinedNames = names.Count > 0 ? string.Join(", ", names) : unknown;
+            var sectors = sectorsByKey[key];
+            var joinedSectors = sectors.Count > 0 ? string.Join(", ", sectors) : unknown;
+            var descs = descsByKey[key];
+            var joinedDescs = descs.Count > 0 ? string.Join("; ", descs) : string.Empty;
+
+            args.Add((key, joinedLocations));
+            args.Add(($"{key}Name", joinedNames));
+            args.Add(($"{key}Sector", joinedSectors));
+            args.Add(($"{key}Desc", joinedDescs));
+        }
+
+        return Loc.GetString(proto.PredictionText, args.ToArray());
+    }
+
+    private List<CalendarSpawnedEntityInfo> SpawnFromPlan(CalendarEventPrototype proto, PlannedCalendarSlot? plan)
+    {
+        var spawned = new List<CalendarSpawnedEntityInfo>();
+        if (proto.Spawns == null || proto.Spawns.Count == 0)
+            return spawned;
+
+        plan ??= BuildPlanForPrototype(proto);
+
+        foreach (var group in plan.Groups)
+        {
+            if (group.Amount <= 0)
+                continue;
+
+            if (group.IsGlobal)
+            {
+                for (var i = 0; i < group.Amount; i++)
+                {
+                    var ent = Spawn(group.Prototype, MapCoordinates.Nullspace);
+                    spawned.Add(new CalendarSpawnedEntityInfo(ent, group.Prototype, group.MarkerId, group.PredictionKey, null, null));
+                }
+
+                continue;
+            }
+
+            foreach (var point in group.Points)
+            {
+                var coords = !TerminatingOrDeleted(point.MarkerUid)
+                    ? Transform(point.MarkerUid).Coordinates
+                    : point.FallbackCoordinates;
+
+                for (var i = 0; i < group.Amount; i++)
+                {
+                    var ent = Spawn(group.Prototype, coords);
+                    spawned.Add(new CalendarSpawnedEntityInfo(
+                        ent,
+                        group.Prototype,
+                        group.MarkerId,
+                        group.PredictionKey,
+                        point.SectorId,
+                        point.DisplayName));
+                }
+            }
+        }
+
+        return spawned;
     }
 
     private bool IsEventAllowedForCurrentModes(CalendarEventPrototype proto)
@@ -288,7 +573,6 @@ public sealed class CalendarSystem : EntitySystem
             }
         }
 
-        // Общие события (без тегов режимов) доступны всегда; события с тегом режима — только при его активности.
         return !hasModeTag || matchesActiveMode;
     }
 
@@ -325,13 +609,13 @@ public sealed class CalendarSystem : EntitySystem
             {
                 deck.Add(fallbackEventId);
             }
+
             return;
         }
 
         var counts = new Dictionary<string, int>(pool.Count);
         var lastOccurrence = new Dictionary<string, int>(pool.Count);
 
-        // Учитываем уже зафиксированные дни (если идёт перегенерация середины колоды)
         for (var i = 0; i < deck.Count; i++)
         {
             var existingId = deck[i].Id;
@@ -410,7 +694,7 @@ public sealed class CalendarSystem : EntitySystem
                     }
 
                     var index = _curCycle % _dayDeck.Count;
-                    TriggerDayStageNotification(_dayDeck[index]);
+                    TriggerDayStageNotification(_dayDeck[index], isNight: false, slotIndex: index);
                     break;
                 }
 
@@ -423,21 +707,34 @@ public sealed class CalendarSystem : EntitySystem
                     }
 
                     var index = _curCycle % _nightDeck.Count;
-                    TriggerDayStageNotification(_nightDeck[index]);
+                    TriggerDayStageNotification(_nightDeck[index], isNight: true, slotIndex: index);
                     break;
                 }
         }
     }
 
-    public void TriggerDayStageNotification(ProtoId<CalendarEventPrototype>? protoId = null)
+    public void TriggerDayStageNotification(
+        ProtoId<CalendarEventPrototype>? protoId = null,
+        bool? isNight = null,
+        int? slotIndex = null)
     {
         var id = protoId ?? "DefaultCalendarEvent";
 
         if (!_prototype.TryIndex(id, out var proto))
             return;
 
+        PlannedCalendarSlot? plan = null;
+        if (isNight.HasValue && slotIndex.HasValue)
+        {
+            var plans = isNight.Value ? _nightPlans : _dayPlans;
+            if (plans.TryGetValue(slotIndex.Value, out var planned) && planned.EventId == id)
+                plan = planned;
+        }
+
+        var spawned = SpawnFromPlan(proto, plan);
+
         RaiseNetworkEvent(new CalendarBroadcastNotificationEvent(id), Filter.Broadcast());
-        RaiseLocalEvent(new CalendarEventStartedEvent(_curCycle, id, proto));
+        RaiseLocalEvent(new CalendarEventStartedEvent(_curCycle, id, proto, spawned));
     }
 }
 
@@ -468,5 +765,37 @@ public sealed class TriggerNextDayCycleCommand : IConsoleCommand
 
         daySystem.TriggerNextDayStageNotification(dayCount);
         shell.WriteLine(Loc.GetString("cmd-trigger-next-day-cycle-success", ("days", dayCount)));
+    }
+}
+
+[AdminCommand(AdminFlags.VarEdit)]
+public sealed class RebuildCalendarDeckCommand : IConsoleCommand
+{
+    public string Command => "rebuildcalendardeck";
+    public string Description => Loc.GetString("cmd-rebuild-calendar-deck-desc");
+    public string Help => Loc.GetString("cmd-rebuild-calendar-deck-help", ("command", Command));
+
+    public void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        var remainingOnly = false;
+
+        if (args.Length > 1)
+        {
+            shell.WriteError(Loc.GetString("shell-need-between-arguments", ("lower", 0), ("upper", 1)));
+            shell.WriteLine(Help);
+            return;
+        }
+
+        if (args.Length == 1 && !bool.TryParse(args[0], out remainingOnly))
+        {
+            shell.WriteError(Loc.GetString("shell-argument-must-be-bool"));
+            return;
+        }
+
+        var entSys = IoCManager.Resolve<IEntitySystemManager>();
+        var calendarSystem = entSys.GetEntitySystem<CalendarSystem>();
+
+        calendarSystem.RebuildDecksAndPredictions(remainingOnly);
+        shell.WriteLine(Loc.GetString("cmd-rebuild-calendar-deck-success", ("remainingOnly", remainingOnly)));
     }
 }
