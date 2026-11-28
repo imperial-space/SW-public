@@ -41,6 +41,8 @@ public sealed class CalendarSystem : EntitySystem
 
     public const int TargetDaysCount = 12;
 
+    private const int MandatoryPlacementAttempts = 16;
+
     private int _curCycle;
     private bool _decksInitialized;
 
@@ -597,6 +599,10 @@ public sealed class CalendarSystem : EntitySystem
             deck.RemoveRange(startIndex, deck.Count - startIndex);
         }
 
+        startIndex = Math.Min(startIndex, deck.Count);
+        if (startIndex >= TargetDaysCount)
+            return;
+
         var pool = new List<CalendarEventPrototype>();
         var playerCount = _playerManager.PlayerCount;
 
@@ -622,62 +628,213 @@ public sealed class CalendarSystem : EntitySystem
             return;
         }
 
+        var planned = new ProtoId<CalendarEventPrototype>?[TargetDaysCount];
         var counts = new Dictionary<string, int>(pool.Count);
-        var lastOccurrence = new Dictionary<string, int>(pool.Count);
 
-        for (var i = 0; i < deck.Count; i++)
+        for (var i = 0; i < startIndex; i++)
         {
+            planned[i] = deck[i];
             var existingId = deck[i].Id;
             counts[existingId] = counts.GetValueOrDefault(existingId) + 1;
-            lastOccurrence[existingId] = i + 1;
         }
+
+        PlaceMandatoryEvents(planned, counts, pool, startIndex);
 
         for (var day = startIndex + 1; day <= TargetDaysCount; day++)
         {
+            if (planned[day - 1] != null)
+                continue;
+
             var candidates = pool.FindAll(p =>
                 p.MinDay <= day &&
+                p.GetWeight(day) > 0f &&
                 counts.GetValueOrDefault(p.ID) < p.MaxOccurrences &&
-                (day - lastOccurrence.GetValueOrDefault(p.ID, -999)) >= p.MinOffset
-            );
+                CanPlaceAtDay(planned, p.ID, day, p.MinOffset));
 
             if (candidates.Count == 0)
             {
                 candidates = pool.FindAll(p =>
                     p.MaxOccurrences >= TargetDaysCount &&
-                    (day - lastOccurrence.GetValueOrDefault(p.ID, -999)) >= p.MinOffset
-                );
+                    p.GetWeight(day) > 0f &&
+                    CanPlaceAtDay(planned, p.ID, day, p.MinOffset));
             }
 
             if (candidates.Count == 0)
             {
-                deck.Add(fallbackEventId);
+                planned[day - 1] = fallbackEventId;
                 continue;
             }
 
-            var totalWeight = 0f;
-            for (var i = 0; i < candidates.Count; i++)
-            {
-                totalWeight += candidates[i].GetWeight(day);
-            }
-
-            var roll = _random.NextFloat() * totalWeight;
-            var acc = 0f;
-            var selected = candidates[0];
-
-            for (var i = 0; i < candidates.Count; i++)
-            {
-                acc += candidates[i].GetWeight(day);
-                if (roll <= acc)
-                {
-                    selected = candidates[i];
-                    break;
-                }
-            }
-
-            deck.Add(selected.ID);
+            var selected = PickWeightedEvent(candidates, day);
+            planned[day - 1] = selected.ID;
             counts[selected.ID] = counts.GetValueOrDefault(selected.ID) + 1;
-            lastOccurrence[selected.ID] = day;
         }
+
+        for (var i = startIndex; i < TargetDaysCount; i++)
+        {
+            deck.Add(planned[i] ?? fallbackEventId);
+        }
+    }
+
+    private void PlaceMandatoryEvents(
+        ProtoId<CalendarEventPrototype>?[] planned,
+        Dictionary<string, int> counts,
+        List<CalendarEventPrototype> pool,
+        int startIndex)
+    {
+        var mandatory = new List<(CalendarEventPrototype Proto, int Needed)>();
+
+        foreach (var proto in pool)
+        {
+            if (proto.MinOccurrences <= 0)
+                continue;
+
+            var targetCount = Math.Min(proto.MinOccurrences, proto.MaxOccurrences);
+            var needed = targetCount - counts.GetValueOrDefault(proto.ID);
+            if (needed > 0)
+                mandatory.Add((proto, needed));
+        }
+
+        if (mandatory.Count == 0)
+            return;
+
+        _random.Shuffle(mandatory);
+        mandatory.Sort((a, b) =>
+        {
+            var minDayCmp = b.Proto.MinDay.CompareTo(a.Proto.MinDay);
+            if (minDayCmp != 0)
+                return minDayCmp;
+
+            var offsetCmp = b.Proto.MinOffset.CompareTo(a.Proto.MinOffset);
+            if (offsetCmp != 0)
+                return offsetCmp;
+
+            return b.Needed.CompareTo(a.Needed);
+        });
+
+        var validDays = new List<int>(TargetDaysCount);
+        var bestPlacement = new List<int>(TargetDaysCount);
+        var currentPlacement = new List<int>(TargetDaysCount);
+
+        foreach (var (proto, needed) in mandatory)
+        {
+            bestPlacement.Clear();
+            var attempts = needed > 1 ? MandatoryPlacementAttempts : 1;
+
+            for (var attempt = 0; attempt < attempts; attempt++)
+            {
+                currentPlacement.Clear();
+
+                for (var n = 0; n < needed; n++)
+                {
+                    validDays.Clear();
+                    var totalWeight = 0f;
+
+                    for (var day = startIndex + 1; day <= TargetDaysCount; day++)
+                    {
+                        if (day < proto.MinDay || planned[day - 1] != null)
+                            continue;
+
+                        var weight = proto.GetWeight(day);
+                        if (weight <= 0f)
+                            continue;
+
+                        if (!CanPlaceAtDay(planned, proto.ID, day, proto.MinOffset))
+                            continue;
+
+                        validDays.Add(day);
+                        totalWeight += weight;
+                    }
+
+                    if (validDays.Count == 0 || totalWeight <= 0f)
+                        break;
+
+                    var chosenDay = PickWeightedDay(proto, validDays, totalWeight);
+                    planned[chosenDay - 1] = proto.ID;
+                    currentPlacement.Add(chosenDay);
+                }
+
+                if (currentPlacement.Count > bestPlacement.Count)
+                {
+                    bestPlacement.Clear();
+                    bestPlacement.AddRange(currentPlacement);
+                }
+
+                foreach (var day in currentPlacement)
+                {
+                    planned[day - 1] = null;
+                }
+
+                if (bestPlacement.Count == needed)
+                    break;
+            }
+
+            foreach (var day in bestPlacement)
+            {
+                planned[day - 1] = proto.ID;
+            }
+
+            if (bestPlacement.Count > 0)
+                counts[proto.ID] = counts.GetValueOrDefault(proto.ID) + bestPlacement.Count;
+        }
+    }
+
+    private static bool CanPlaceAtDay(
+        ProtoId<CalendarEventPrototype>?[] planned,
+        string eventId,
+        int day,
+        int minOffset)
+    {
+        if (minOffset <= 1)
+            return true;
+
+        for (var i = 0; i < planned.Length; i++)
+        {
+            if (planned[i] is not { } existing || existing.Id != eventId)
+                continue;
+
+            var existingDay = i + 1;
+            if (Math.Abs(day - existingDay) < minOffset)
+                return false;
+        }
+
+        return true;
+    }
+
+    private int PickWeightedDay(CalendarEventPrototype proto, List<int> days, float totalWeight)
+    {
+        var roll = _random.NextFloat() * totalWeight;
+        var acc = 0f;
+
+        for (var i = 0; i < days.Count; i++)
+        {
+            acc += proto.GetWeight(days[i]);
+            if (roll <= acc)
+                return days[i];
+        }
+
+        return days[^1];
+    }
+
+    private CalendarEventPrototype PickWeightedEvent(List<CalendarEventPrototype> candidates, int day)
+    {
+        var totalWeight = 0f;
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            totalWeight += candidates[i].GetWeight(day);
+        }
+
+        var roll = _random.NextFloat() * totalWeight;
+        var acc = 0f;
+
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            acc += candidates[i].GetWeight(day);
+            if (roll <= acc)
+                return candidates[i];
+        }
+
+        return candidates[^1];
     }
 
     private void OnDayCycleChanged(ref DayCycleStageChangedEvent args)

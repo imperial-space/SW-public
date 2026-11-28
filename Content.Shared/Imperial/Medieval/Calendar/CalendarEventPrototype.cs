@@ -57,6 +57,9 @@ public sealed partial class CalendarEventPrototype : IPrototype
     [DataField("maxOccurrences")]
     public int MaxOccurrences { get; private set; } = 1;
 
+    [DataField]
+    public int MinOccurrences = 0;
+
     [DataField("minDay")]
     public int MinDay { get; private set; } = 1;
 

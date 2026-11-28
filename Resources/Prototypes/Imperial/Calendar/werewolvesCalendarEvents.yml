@@ -10,6 +10,7 @@
     path: "/Audio/Effects/day.ogg"
   weight: 25.0
   maxOccurrences: 6
+  mixOccurrences: 3
   spawns:
     MedievalLycantropyBloomFlower:
       - marker: LycantropyBloomFlower
@@ -29,6 +30,7 @@
   weight: 15.0
   minDay: 2
   maxOccurrences: 4
+  mixOccurrences: 2
   minOffset: 3
   spawns:
     MedievalLycantropyCrimsonTree:
