@@ -521,10 +521,9 @@
       - state: jug-gold-inhand-right
 
 - type: entity
+  abstract: true
   parent: BaseItem
-  id: MedievalBreadTin
-  name: bread tin
-  description: A tin for baking square loaves of bread.
+  id: MedievalBreadTinBase
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Food/Dishes/bread_tin.rsi
@@ -534,3 +533,128 @@
     shape:
     - 0,0,1,0
     storedOffset: 0,-3
+
+- type: entity
+  parent: MedievalBreadTinBase
+  id: MedievalBreadTin
+  name: bread tin
+  description: A tin for baking square loaves of bread.
+  components:
+  - type: Construction
+    graph: MedievalBreadTin
+    node: start
+
+- type: entity
+  parent: MedievalBreadTinBase
+  id: MedievalBreadTinDough
+  name: bread tin with dough
+  description: Dough in a tin, ready for the oven.
+  components:
+  - type: Sprite
+    state: bread-tin-dough
+  - type: Construction
+    graph: MedievalBreadTin
+    node: dough
+
+- type: entity
+  parent: MedievalBreadTinBase
+  id: MedievalBreadTinBerryDough
+  name: bread tin with berry dough
+  description: Dough with berries in a tin, ready for the oven.
+  components:
+  - type: Sprite
+    state: bread-tin-berry
+  - type: Construction
+    graph: MedievalBreadTin
+    node: berry
+
+- type: entity
+  abstract: true
+  parent: MedievalBreadTinBase
+  id: MedievalBreadTinBakedBase
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: MedievalBreadTin
+    - id: MedievalFoodBreadTinLoaf
+
+- type: entity
+  parent: MedievalBreadTinBakedBase
+  id: MedievalBreadTinBread
+  name: bread tin with bread
+  description: Freshly baked bread. Shake it out of the tin.
+  components:
+  - type: Sprite
+    state: bread-tin-bread
+
+- type: entity
+  parent: MedievalBreadTinBakedBase
+  id: MedievalBreadTinBerryBread
+  name: bread tin with berry bread
+  description: Freshly baked berry bread. Shake it out of the tin.
+  components:
+  - type: Sprite
+    state: bread-tin-berry-bread
+  - type: SpawnItemsOnUse
+    items:
+    - id: MedievalBreadTin
+    - id: MedievalFoodBreadBerry
+
+- type: entity
+  parent: MedievalBreadTinBakedBase
+  id: MedievalBreadTinBurnt
+  name: bread tin with burnt bread
+  description: The bread is burnt to coal. Shake it out of the tin.
+  components:
+  - type: Sprite
+    state: bread-tin-burnt
+  - type: SpawnItemsOnUse
+    items:
+    - id: MedievalBreadTin
+    - id: MedievalFoodBreadTinLoafBurnt
+
+- type: constructionGraph
+  id: MedievalBreadTin
+  start: start
+  graph:
+  - node: start
+    entity: MedievalBreadTin
+    edges:
+    - to: dough
+      steps:
+      - tag: MedievalDough
+        name: construction-insert-info-examine-name-medieval-dough
+        icon:
+          sprite: Objects/Consumable/Food/ingredients.rsi
+          state: dough
+        doAfter: 1
+    - to: berry
+      steps:
+      - tag: MedievalBerryDough
+        name: construction-insert-info-examine-name-medieval-berry-dough
+        icon:
+          sprite: Imperial/Medieval/Food/bread.rsi
+          state: berry-dough
+        doAfter: 1
+  - node: dough
+    entity: MedievalBreadTinDough
+    edges:
+    - to: berry
+      steps:
+      - tag: MedievalBerry
+        name: construction-insert-info-examine-name-medieval-berry
+        icon:
+          sprite: Objects/Specific/Hydroponics/berries.rsi
+          state: produce
+      - tag: MedievalBerry
+        name: construction-insert-info-examine-name-medieval-berry
+        icon:
+          sprite: Objects/Specific/Hydroponics/berries.rsi
+          state: produce
+      - tag: MedievalBerry
+        name: construction-insert-info-examine-name-medieval-berry
+        icon:
+          sprite: Objects/Specific/Hydroponics/berries.rsi
+          state: produce
+  - node: berry
+    entity: MedievalBreadTinBerryDough
