@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
@@ -11,6 +12,11 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Imperial.Medieval.Lycantropy;
+
+[RegisterComponent]
+public sealed partial class LycantropyBriefingRoleComponent : Component
+{
+}
 
 [RegisterComponent]
 public sealed partial class LycantropyProgenitorComponent : Component
@@ -67,6 +73,9 @@ public sealed partial class LycantropyProgenitorComponent : Component
     public int DeathCurseBlockedNights = 2;
 
     [DataField]
+    public float PointsAuraMultiplier = 2f;
+
+    [DataField]
     public float VoluntaryRoarBuffRadius = 25f;
 
     [DataField]
@@ -82,7 +91,18 @@ public sealed partial class LycantropyProgenitorComponent : Component
     public TimeSpan VoluntaryRoarRegenDuration = TimeSpan.FromSeconds(10);
 
     [DataField]
+    public List<EntProtoId> StartingActions = new()
+    {
+        "WerewolfBloodFeelAction",
+        "WerewolfTearingAction",
+        "ProgenitorBloodFeastAction"
+    };
+
+    [DataField]
     public EntProtoId VoluntaryRoarAction = "ProgenitorVoluntaryRoarAction";
+
+    [DataField]
+    public EntProtoId StunRoarAction = "ProgenitorStunRoarAction";
 
     [DataField]
     public EntProtoId LycanRewardWolfAction = "LycantropyWolfMorphAction";
@@ -91,6 +111,7 @@ public sealed partial class LycantropyProgenitorComponent : Component
     public ProtoId<MedievalTelepathyChannelPrototype> RewardTelepathyChannel = "LycantropyTelepathy";
 
     public EntityUid? TargetLair;
+    public EntityUid? TearingAction;
     public TimeSpan ArrivalDeadline;
     public TimeSpan NextAutoRoar;
     public TimeSpan NextOverdueTick;
@@ -102,6 +123,23 @@ public sealed partial class LycantropyProgenitorComponent : Component
     public DoAfterId? ActiveLairDoAfter;
     public bool OverdueWarningSent;
     public bool OverdueDamageStartedNotified;
+
+    public DoAfterId? ActiveBloodFeastDoAfter;
+    public EntityUid? BloodFeastTarget;
+    public TimeSpan NextBloodFeastTick;
+    public TimeSpan BloodFeastTickInterval = TimeSpan.FromSeconds(0.5);
+    public float BloodFeastDrainFractionPerTick = 0.2f;
+    public float BloodFeastFullSlashDamage = 175f;
+    public float BloodFeastFullBluntDamage = 100f;
+    public float BloodFeastHealPerUnit = 0.5f;
+    public float BloodFeastHumanoidHealMultiplier = 2f;
+    public FixedPoint2 BloodFeastTotalHealed = FixedPoint2.Zero;
+    public SoundSpecifier? BloodFeastTickSound;
+}
+
+[RegisterComponent]
+public sealed partial class LycantropyProgenitorAuraComponent : Component
+{
 }
 
 [RegisterComponent]
@@ -114,10 +152,21 @@ public sealed partial class LycantropyProgenitorLairComponent : Component
     public FixedPoint2 BreakDamageThreshold = FixedPoint2.New(1500);
 
     [DataField]
+    public TimeSpan AttackNotifyCooldown = TimeSpan.FromSeconds(30);
+
+    [DataField]
     public bool IsBroken;
 
     public EntityUid? LinkedProgenitor;
     public bool Completed;
+    public TimeSpan NextAttackNotifyTime;
+}
+
+[RegisterComponent]
+public sealed partial class LycantropyProgenitorLairAnchorComponent : Component
+{
+    [DataField]
+    public EntProtoId LairPrototype = "MedievalLycantropyProgenitorLair";
 }
 
 [RegisterComponent]
@@ -130,15 +179,14 @@ public sealed partial class ProgenitorLairDoAfterEvent : SimpleDoAfterEvent
 {
 }
 
+[Serializable, NetSerializable]
+public sealed partial class ProgenitorBloodFeastDoAfterEvent : SimpleDoAfterEvent
+{
+}
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent]
 public sealed partial class LycantropyProgenitorWolfComponent : Component
 {
-    [DataField, AutoNetworkedField]
-    public float SpeedMultiplier = 1.2f;
-
-    [DataField]
-    public EntProtoId RevertAction = "LycantropyWolfRevertAction";
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -175,12 +223,50 @@ public sealed partial class LycantropyWolfMorphActionEvent : InstantActionEvent
     public SoundSpecifier? Sound = new SoundCollectionSpecifier("WerewolfTransform");
 }
 
-public sealed partial class LycantropyWolfRevertActionEvent : InstantActionEvent
+public sealed partial class ProgenitorVoluntaryRoarActionEvent : InstantActionEvent
 {
 }
 
-public sealed partial class ProgenitorVoluntaryRoarActionEvent : InstantActionEvent
+public sealed partial class ProgenitorStunRoarActionEvent : InstantActionEvent
 {
+    [DataField]
+    public float Radius = 7f;
+
+    [DataField]
+    public TimeSpan StunDuration = TimeSpan.FromSeconds(1);
+
+    [DataField]
+    public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Imperial/Medieval/Werewolf/howl-far.ogg");
+}
+
+public sealed partial class ProgenitorBloodFeastActionEvent : EntityTargetActionEvent
+{
+    [DataField]
+    public float MinBloodFraction = 0.1f;
+
+    [DataField]
+    public float DrainFractionPerTick = 0.2f;
+
+    [DataField]
+    public TimeSpan TickInterval = TimeSpan.FromSeconds(0.5);
+
+    [DataField]
+    public float FullSlashDamage = 175f;
+
+    [DataField]
+    public float FullBluntDamage = 100f;
+
+    [DataField]
+    public float RottenBluntDamage = 1000f;
+
+    [DataField]
+    public float HealPerBloodUnit = 0.5f;
+
+    [DataField]
+    public float HumanoidHealMultiplier = 2f;
+
+    [DataField]
+    public SoundSpecifier? TickSound = new SoundCollectionSpecifier("AlienClaw");
 }
 
 [ByRefEvent]

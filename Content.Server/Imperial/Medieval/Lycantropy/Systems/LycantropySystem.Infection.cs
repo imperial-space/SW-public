@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Server.Polymorph.Components;
 using Content.Shared.Humanoid;
@@ -58,12 +59,7 @@ public sealed partial class LycantropySystem
             return;
 
         comp.Critted.Add(args.Target, _timing.CurTime + TimeSpan.FromSeconds(60));
-        if (TryComp<PolymorphedEntityComponent>(uid, out var polymorphed) &&
-            TryComp<LycantropyComponent>(polymorphed.Parent, out var lycantropy))
-        {
-            lycantropy.Points += PointsPerCrit;
-            Dirty(polymorphed.Parent.Value, lycantropy);
-        }
+        AddPoints(uid, PointsPerCrit);
     }
 
     private void OnInfectedMobStateChanged(EntityUid uid, LycantropyInfectedComponent comp, MobStateChangedEvent args)
@@ -72,23 +68,29 @@ public sealed partial class LycantropySystem
         {
             var xform = Transform(uid);
             var nearbyEntities = _lookup.GetEntitiesInRange(xform.Coordinates, PointsRewardRadius);
+            var rewarded = new HashSet<EntityUid>();
 
             foreach (var entity in nearbyEntities)
             {
-                if (TryComp<LycantropyComponent>(entity, out var lycantropy) && uid != entity)
-                {
-                    lycantropy.Points += PointsPerInfect;
-                    Dirty(entity, lycantropy);
+                if (entity == uid)
                     continue;
+
+                EntityUid? parentKey = null;
+                if (HasComp<LycantropyComponent>(entity))
+                {
+                    parentKey = entity;
+                }
+                else if (TryComp<PolymorphedEntityComponent>(entity, out var polymorphed) &&
+                         polymorphed.Parent is { } parent &&
+                         HasComp<LycantropyComponent>(parent))
+                {
+                    parentKey = parent;
                 }
 
-                if (TryComp<PolymorphedEntityComponent>(entity, out var polymorphed) &&
-                    polymorphed.Parent != null &&
-                    TryComp<LycantropyComponent>(polymorphed.Parent.Value, out var parentLycantropy))
-                {
-                    parentLycantropy.Points += PointsPerInfect;
-                    Dirty(polymorphed.Parent.Value, parentLycantropy);
-                }
+                if (parentKey == null || parentKey == uid || !rewarded.Add(parentKey.Value))
+                    continue;
+
+                AddPoints(entity, PointsPerInfect);
             }
 
             if (_mind.TryGetMind(uid, out var mindId, out _))

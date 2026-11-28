@@ -66,3 +66,11 @@
       state: heal
   name: alerts-medieval-lycantropy-roar-regen-name
   description: alerts-medieval-lycantropy-roar-regen-desc
+
+- type: alert
+  id: MedievalLycantropyProgenitorAura
+  icons:
+  - sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: howl
+  name: alerts-lycantropy-progenitor-aura-name
+  description: alerts-lycantropy-progenitor-aura-desc

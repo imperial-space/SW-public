@@ -28,7 +28,7 @@
     - state: cburn
 
 - type: entity
-  parent: MedievalMobWerwolfBlack
+  parent: SimpleMobBaseNoFood
   id: MedievalMobLycantropyProgenitor
   name: ent-MedievalMobLycantropyProgenitor
   description: ent-MedievalMobLycantropyProgenitor.desc
@@ -46,26 +46,165 @@
     lairChannelDuration: 15
     baseRewardPoints: 15
     deathCurseBlockedNights: 2
+    pointsAuraMultiplier: 2
     voluntaryRoarBuffRadius: 25
     voluntaryRoarSpeedMultiplier: 1.2
     voluntaryRoarSpeedDuration: 10
     voluntaryRoarHealPerSecond: 25
     voluntaryRoarRegenDuration: 10
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 2.8
-    baseSprintSpeed: 3.4
+    startingActions:
+    - WerewolfBloodFeelAction
+    - WerewolfTearingAction
+    - ProgenitorBloodFeastAction
+  - type: PointLight
+    netsync: false
+    enabled: false
+  - type: LocalLight
+    energy: 0.25
+    radius: 6
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/werwolf.rsi
+    scale: 1.25, 1.25
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: grey
+    - map: ["red-eyes"]
+      state: red_eyes
+      shader: unshaded
+      visible: false
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.55
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 750
+    bloodRefreshAmount: 3
+  - type: MeleeWeapon
+    altDisarm: false
+    hidden: true
+    angle: 0
+    animation: WeaponArcPunch
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    soundSwing:
+      path: /Audio/Imperial/Medieval/Werewolf/miss.ogg
+    damage:
+      groups:
+        Brute: 80
+        Airloss: 10
+      types:
+        Structural: 600
+        ParryAble: 0.25
+        Bloodloss: 10
+    range: 2.5
+    attackRate: 0.5
+  - type: APDamageOnHit
+    damage:
+      types:
+        Slash: 2
+  - type: StaminaDamageOnHit
+    damage: 20
+  - type: Puller
+  - type: ComplexInteraction
+  - type: DoAfter
+  - type: NoSlip
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Witchers/FootstepWitchersVendigo.ogg
+      params:
+        volume: -4
   - type: MobThresholds
     thresholds:
       0: Alive
-      700: Critical
-      1200: Dead
-  - type: ComplexInteraction
+      1250: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5.2
+    baseSprintSpeed: 2.6
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      200: 0.95
+      700: 0.90
+      1000: 0.85
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: InputMover
+  - type: ForcedSleepImmune
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Vocal
+    sounds:
+      Unsexed: Werewolf
   - type: LanguageSpeaker
     languages:
       Common: Speak
       Ancient: Speak
       Growling: Speak
-  - type: DoAfter
+  - type: Speech
+    speechVerb: LargeMob
+    allowedEmotes:
+    - Howl
+  - type: TypingIndicator
+    proto: wolf1
+  - type: ContainerContainer
+    containers:
+      tearing_weapon: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      tearing_weapon:
+        locked: true
+        disableEject: true
+        insertOnInteract: true
+        startingItem: MedievalProgenitorTearingWeapon
+  - type: InnerWeapon
+  - type: StatusEffects
+    allowed:
+    - IllitidFlashed
+    - Stun
+    - KnockedDown
+    - SlowedDown
+    - Stutter
+    - Electrocution
+    - ForcedSleep
+    - TemporaryBlindness
+    - Pacified
+    - StaminaModifier
+    - Flashed
+    - RadiationProtection
+    - Drowsiness
+    - Adrenaline
+    - Jitter
+    - MedievalWerewolfRegen
+    - MedievalWerewolfHotBlood
+    - MedievalWerewolfHunt
+    - MedievalWerewolfMoonRage
+  - type: GenericVisualizer
+    visuals:
+      enum.WerewolfBloodFeelVisuals.Active:
+        red-eyes:
+          True: { visible: true }
+          False: { visible: false }
+  - type: MedievalUnthrowable
+  - type: MedievalSpecialDamageReceiver
+    targetType: Werewolf
   - type: Butcherable
     spawned:
     - id: MedievalLycantropyProgenitorHead
@@ -180,87 +319,15 @@
     markerId: LycantropyProgenitorLair
 
 - type: entity
-  parent: SimpleMobBaseNoFood
+  parent: MedievalMobWolf
   id: MedievalMobLycantropyProgenitorWolf
-  name: ent-MedievalMobLycantropyProgenitorWolf
-  description: ent-MedievalMobLycantropyProgenitorWolf.desc
   components:
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: Imperial/Medieval/Mobs/wolf.rsi
-    layers:
-    - map: [ "enum.DamageStateVisualLayers.Base" ]
-      state: wolf
-  - type: Physics
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape: !type:PhysShapeCircle
-          radius: 0.35
-        density: 50
-        mask:
-        - MobMask
-        layer:
-        - MobLayer
-  - type: Appearance
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: wolf
-      Dead:
-        Base: wolf_dead
-  - type: Bloodstream
-    bloodMaxVolume: 100
-  - type: MeleeWeapon
-    hidden: true
-    angle: 0
-    soundHit:
-      collection: AlienClaw
-    animation: WeaponArcBite
-    damage:
-      groups:
-        Brute: 8
-      types:
-        ParryAble: 1
-  - type: Puller
   - type: MobThresholds
     thresholds:
       0: Alive
       150: Critical
       220: Dead
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 3.6
-    baseSprintSpeed: 4.5
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    damageCap: 95
-    damage:
-      groups:
-        Brute: -0.8
-        Burn: -0.5
-        Airloss: -0.5
-        Toxin: -0.5
-      types:
-        Bloodloss: -0.5
-        Cellular: -0.5
   - type: LycantropyProgenitorWolf
-    speedMultiplier: 1.0
-    revertAction: LycantropyWolfRevertAction
-  - type: MedievalDash
-    force: 750
-  - type: InputMover
-  - type: MobMover
-  - type: Vocal
-    sounds:
-      Unsexed: MedievalWolf
-  - type: LanguageSpeaker
-    languages:
-      Common: Understand
-      Growling: Speak
-  - type: Speech
-  - type: TypingIndicator
-    proto: wolf
 
 - type: medievalTelepathyChannel
   id: LycantropyTelepathy
@@ -270,3 +337,43 @@
   channelName: medieval-telepathy-lycantropy-channel-name
   chatColor: "#C83E4D"
   anonymous: true
+
+- type: entity
+  id: MedievalLycantropyProgenitorLairAnchor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: LycantropyProgenitorLairAnchor
+    lairPrototype: MedievalLycantropyProgenitorLair
+
+- type: entity
+  name: ent-MedievalProgenitorTearingWeapon
+  description: ent-MedievalProgenitorTearingWeapon.desc
+  parent: BaseItem
+  id: MedievalProgenitorTearingWeapon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Werewolf/black.rsi
+    state: icon
+  - type: MeleeWeapon
+    range: 2.5
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 120
+        Airloss: 10
+      types:
+        Structural: 600
+        Bloodloss: 15
+  - type: StaminaDamageOnHit
+    damage: 300
+  - type: MeleeThrowOnHit
+    distance: 4
+  - type: MedievalMeleeResource
+    resourceWaste: 0

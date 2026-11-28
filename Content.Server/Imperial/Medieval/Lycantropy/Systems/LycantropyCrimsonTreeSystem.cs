@@ -29,6 +29,7 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MedievalLycantropyRuleSystem _lycantropyRule = default!;
+    [Dependency] private readonly LycantropySystem _lycantropy = default!;
 
     private TimeSpan _nextPointsTick = TimeSpan.Zero;
     private readonly List<(EntityUid Uid, MapId MapId, Vector2 Pos)> _lycanCache = new();
@@ -140,7 +141,10 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
         RemComp<LycantropyCrimsonTreeAuraComponent>(target);
         _popup.PopupEntity(Loc.GetString("popup-lycantropy-crimson-tree-aura-leave"), target, target);
 
-        if (HasComp<WerewolfComponent>(target) && !_lycantropyRule.IsNight && !_mobState.IsDead(target))
+        if (HasComp<WerewolfComponent>(target) &&
+            !_lycantropyRule.IsNight &&
+            !_mobState.IsDead(target) &&
+            !HasComp<LycantropyProgenitorAuraComponent>(target))
         {
             _polymorph.Revert(target);
         }
@@ -211,7 +215,7 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
             if (rate <= 0f)
                 continue;
 
-            aura.AccumulatedPoints += rate;
+            aura.AccumulatedPoints += rate * _lycantropy.GetPointsMultiplier(uid);
             var wholePoints = (int) aura.AccumulatedPoints;
             if (wholePoints <= 0)
                 continue;

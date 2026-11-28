@@ -79,7 +79,8 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
 
         var hasPotionSight = HasComp<LycantropyRevealSightComponent>(viewer)
                              && !HasComp<LycantropyComponent>(viewer)
-                             && !HasComp<WerewolfComponent>(viewer);
+                             && !HasComp<WerewolfComponent>(viewer)
+                             && !HasComp<LycantropyProgenitorComponent>(viewer);
 
         if (!comp.ShareLycanIcon && !HasComp<WerewolfComponent>(viewer) && !hasPotionSight)
             return;

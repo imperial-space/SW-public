@@ -8,6 +8,7 @@
     - Werewolf
     - ShowAntagIcons
     - LycantropyRevealSight
+    - LycantropyProgenitor
   icon:
     sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_icon.rsi
     state: werewolf

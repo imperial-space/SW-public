@@ -8,14 +8,13 @@
   minOffset: 2
   sound:
     path: "/Audio/Effects/day.ogg"
-  weight: 10.0
-  minDay: 2
-  maxOccurrences: 4
+  weight: 25.0
+  maxOccurrences: 6
   spawns:
     MedievalLycantropyBloomFlower:
       - marker: LycantropyBloomFlower
   tags:
-    - Day
+    - Night
     - werewolves
 
 # Кровоточащее дерево
@@ -24,19 +23,13 @@
   texture: "/Textures/Imperial/Medieval/Calendar/indicators/moon.png"
   name: calendar-event-lycantropy-crimson-tree-name
   text: calendar-event-lycantropy-crimson-tree-desc
-  backgroundColor: "#4a4550"
+  backgroundColor: "#2b1616"
   sound:
     path: "/Audio/Imperial/Medieval/Werewolf/howl-far.ogg"
-  weight: 5.0
-  weightCurve:
-    points:
-      - 2, 5.0
-      - 3, 25.0
-      - 5, 25.0
-      - 6, 5.0
+  weight: 15.0
   minDay: 2
   maxOccurrences: 4
-  minOffset: 2
+  minOffset: 3
   spawns:
     MedievalLycantropyCrimsonTree:
       - marker: LycantropyCrimsonTree
@@ -55,10 +48,10 @@
   backgroundColor: "#542a32"
   sound:
     path: "/Audio/Imperial/Medieval/Werewolf/howl-far.ogg"
-  weight: 20.0
-  minDay: 2
+  weight: 50.0
+  minDay: 4
   maxOccurrences: 2
-  minOffset: 3
+  minOffset: 4
   spawns:
     MedievalLycantropyProgenitorGhostRoleSpawner:
       - marker: LycantropyProgenitorPort
@@ -66,7 +59,7 @@
         maxMarkers: 1
         uniqueSectorGroup: progenitor_route
         predictionKey: port
-    MedievalLycantropyProgenitorLair:
+    MedievalLycantropyProgenitorLairAnchor:
       - marker: LycantropyProgenitorLair
         amount: 1
         maxMarkers: 1

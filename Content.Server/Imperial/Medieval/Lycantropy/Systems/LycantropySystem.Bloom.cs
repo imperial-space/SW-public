@@ -84,7 +84,8 @@ public sealed partial class LycantropySystem
 
     private void AddFlowerPoints(EntityUid popupTarget, EntityUid lycanUid, LycantropyComponent lycanComp, FixedPoint2 amount)
     {
-        lycanComp.PartialPoints += amount;
+        var mult = FixedPoint2.New(GetPointsMultiplier(popupTarget));
+        lycanComp.PartialPoints += amount * mult;
         var gainedPoints = lycanComp.PartialPoints.Int();
 
         if (gainedPoints <= 0)

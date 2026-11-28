@@ -26,6 +26,9 @@ public sealed partial class LycantropySystem
         SubscribeLocalEvent<WerewolfComponent, WerewolfShadowDashActionEvent>(OnShadowDash);
         SubscribeLocalEvent<WerewolfComponent, WerewolfBloodFeelActionEvent>(OnBloodFeel);
 
+        SubscribeLocalEvent<LycantropyProgenitorComponent, WerewolfTearingActionEvent>(OnProgenitorTearing);
+        SubscribeLocalEvent<LycantropyProgenitorComponent, WerewolfBloodFeelActionEvent>(OnProgenitorBloodFeel);
+
         SubscribeLocalEvent<WerewolfComponent, SetWerewolfDamageEvent>(OnSetDamage);
         SubscribeLocalEvent<WerewolfComponent, SetWerewolfDashStrengthEvent>(OnSetDashStrength);
         SubscribeLocalEvent<WerewolfComponent, SetWerewolfMobThresholdsEvent>(OnSetThresholds);
@@ -83,10 +86,17 @@ public sealed partial class LycantropySystem
 
     private void OnWerewolfAttack(EntityUid uid, WerewolfComponent comp, MeleeAttackEvent args)
     {
+        comp.Actions.TryGetValue("WerewolfTearingAction", out var tearingAction);
+        ClearTearingWeapon(uid, tearingAction);
+    }
+
+    public void ClearTearingWeapon(EntityUid uid, EntityUid? actionUid)
+    {
         if (_inner.TryGetInnerWeapon(uid, out _, out var id) && id == "tearing_weapon")
         {
             _inner.SetWeapon(uid, "");
-            _actions.SetToggled(comp.Actions["WerewolfTearingAction"], false);
+            if (actionUid is { } act && !TerminatingOrDeleted(act))
+                _actions.SetToggled(act, false);
         }
     }
 
@@ -134,6 +144,17 @@ public sealed partial class LycantropySystem
 
     private void OnTearing(EntityUid uid, WerewolfComponent comp, WerewolfTearingActionEvent args)
     {
+        ToggleTearing(uid, args);
+    }
+
+    private void OnProgenitorTearing(EntityUid uid, LycantropyProgenitorComponent comp, WerewolfTearingActionEvent args)
+    {
+        comp.TearingAction = args.Action.Owner;
+        ToggleTearing(uid, args);
+    }
+
+    private void ToggleTearing(EntityUid uid, WerewolfTearingActionEvent args)
+    {
         if (args.Handled)
             return;
 
@@ -166,6 +187,16 @@ public sealed partial class LycantropySystem
     }
 
     private void OnBloodFeel(EntityUid uid, WerewolfComponent comp, WerewolfBloodFeelActionEvent args)
+    {
+        ToggleBloodFeel(uid, args);
+    }
+
+    private void OnProgenitorBloodFeel(EntityUid uid, LycantropyProgenitorComponent comp, WerewolfBloodFeelActionEvent args)
+    {
+        ToggleBloodFeel(uid, args);
+    }
+
+    private void ToggleBloodFeel(EntityUid uid, WerewolfBloodFeelActionEvent args)
     {
         if (args.Handled)
             return;

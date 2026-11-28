@@ -8,6 +8,7 @@ using Content.Shared.Administration;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Robust.Shared.Console;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -15,6 +16,14 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Shared.Imperial.Medieval.Calendar;
+
+[ByRefEvent]
+public record struct CalendarEventAttemptEvent(
+    int Cycle,
+    ProtoId<CalendarEventPrototype> EventId,
+    CalendarEventPrototype Prototype,
+    bool? IsNight,
+    bool Cancelled = false);
 
 public sealed class CalendarSystem : EntitySystem
 {
@@ -721,6 +730,11 @@ public sealed class CalendarSystem : EntitySystem
         var id = protoId ?? "DefaultCalendarEvent";
 
         if (!_prototype.TryIndex(id, out var proto))
+            return;
+
+        var attemptEv = new CalendarEventAttemptEvent(_curCycle, id, proto, isNight);
+        RaiseLocalEvent(ref attemptEv);
+        if (attemptEv.Cancelled)
             return;
 
         PlannedCalendarSlot? plan = null;

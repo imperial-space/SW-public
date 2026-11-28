@@ -2,28 +2,38 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Server.Actions;
+using Content.Server.Atmos.Rotting;
+using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
+using Content.Server.Fluids.EntitySystems;
+using Content.Server.GameTicking;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Server.Imperial.Medieval.Telepathy;
 using Content.Server.Imperial.Medieval.Tracker;
 using Content.Server.Polymorph.Components;
 using Content.Server.Popups;
+using Content.Server.Stunnable;
+using Content.Shared.Body.Components;
 using Content.Shared.Chat;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.Components;
+using Content.Shared.Humanoid;
 using Content.Shared.Imperial.Medieval.Calendar;
 using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Imperial.Medieval.Telepathy;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Server.Audio;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -31,9 +41,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Content.Server.Chat.Managers;
 using Robust.Shared.Utility;
-using Content.Server.GameTicking;
 
 namespace Content.Server.Imperial.Medieval.Lycantropy;
 
@@ -41,26 +49,35 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 {
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly LycantropySystem _lycantropy = default!;
+    [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private readonly MedievalLycantropyRuleSystem _rule = default!;
     [Dependency] private readonly MedievalTelepathySystem _telepathy = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly PuddleSystem _puddle = default!;
+    [Dependency] private readonly RottingSystem _rotting = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private readonly StunSystem _stun = default!;
     [Dependency] private readonly TargetTrackerSystem _targetTracker = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
+
+    private const string BloodSolutionName = "bloodstream";
 
     private sealed class PendingProgenitorSpawn
     {
         public MapId MapId;
         public Vector2 WorldPos;
-        public EntityUid LairUid;
+        public EntityUid? LairAnchorUid;
+        public EntityUid? ExistingLairUid;
     }
 
     private readonly List<PendingProgenitorSpawn> _pendingSpawns = new();
@@ -84,13 +101,18 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         SubscribeLocalEvent<LycantropyProgenitorComponent, DamageChangedEvent>(OnProgenitorDamageChanged);
         SubscribeLocalEvent<LycantropyProgenitorComponent, MeleeAttackEvent>(OnProgenitorMeleeAttack);
         SubscribeLocalEvent<LycantropyProgenitorComponent, ProgenitorLairDoAfterEvent>(OnLairDoAfter);
+        SubscribeLocalEvent<LycantropyProgenitorComponent, ProgenitorBloodFeastActionEvent>(OnBloodFeastAction);
+        SubscribeLocalEvent<LycantropyProgenitorComponent, ProgenitorBloodFeastDoAfterEvent>(OnBloodFeastDoAfter);
         SubscribeLocalEvent<LycantropyProgenitorComponent, ProgenitorVoluntaryRoarActionEvent>(OnVoluntaryRoar);
+        SubscribeLocalEvent<LycantropyProgenitorComponent, ProgenitorStunRoarActionEvent>(OnStunRoar);
         SubscribeLocalEvent<LycantropyProgenitorComponent, ComponentShutdown>(OnProgenitorShutdown);
 
         SubscribeLocalEvent<LycantropyProgenitorLairComponent, DamageChangedEvent>(OnLairDamageChanged);
         SubscribeLocalEvent<LycantropyProgenitorLairComponent, InteractHandEvent>(OnLairInteractHand);
         SubscribeLocalEvent<LycantropyProgenitorLairComponent, ActivateInWorldEvent>(OnLairActivateInWorld);
         SubscribeLocalEvent<LycantropyProgenitorLairComponent, GetVerbsEvent<ActivationVerb>>(OnLairGetVerbs);
+
+        SubscribeLocalEvent<LycantropyProgenitorWolfComponent, ComponentStartup>(OnProgenitorWolfStartup);
     }
 
     private void OnRoundCleanup(RoundRestartCleanupEvent args)
@@ -102,13 +124,22 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         _telepathyActive = false;
     }
 
+    private void OnProgenitorWolfStartup(EntityUid uid, LycantropyProgenitorWolfComponent comp, ComponentStartup args)
+    {
+        _lycantropy.SyncProgenitorAura(uid);
+
+        if (_telepathyActive)
+            _telepathy.AddChannel(uid, _unlockedTelepathyChannel);
+    }
+
     private void OnCalendarEventStarted(CalendarEventStartedEvent args)
     {
         if (args.SpawnedEntities.Count == 0)
             return;
 
         var spawners = new List<EntityUid>();
-        var lairs = new List<EntityUid>();
+        var lairAnchors = new List<EntityUid>();
+        var directLairs = new List<EntityUid>();
 
         foreach (var info in args.SpawnedEntities)
         {
@@ -117,22 +148,41 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 
             if (HasComp<LycantropyProgenitorSpawnerComponent>(info.Entity))
                 spawners.Add(info.Entity);
+            else if (HasComp<LycantropyProgenitorLairAnchorComponent>(info.Entity))
+                lairAnchors.Add(info.Entity);
             else if (HasComp<LycantropyProgenitorLairComponent>(info.Entity))
-                lairs.Add(info.Entity);
+                directLairs.Add(info.Entity);
         }
 
-        if (spawners.Count == 0 || lairs.Count == 0)
+        if (spawners.Count == 0 || (lairAnchors.Count == 0 && directLairs.Count == 0))
             return;
 
-        var pairsCount = Math.Min(spawners.Count, lairs.Count);
-        for (var i = 0; i < pairsCount; i++)
+        if (lairAnchors.Count > 0)
+        {
+            var pairsCount = Math.Min(spawners.Count, lairAnchors.Count);
+            for (var i = 0; i < pairsCount; i++)
+            {
+                var spawnerXform = Transform(spawners[i]);
+                _pendingSpawns.Add(new PendingProgenitorSpawn
+                {
+                    MapId = spawnerXform.MapID,
+                    WorldPos = _transform.GetWorldPosition(spawnerXform),
+                    LairAnchorUid = lairAnchors[i]
+                });
+            }
+
+            return;
+        }
+
+        var directPairsCount = Math.Min(spawners.Count, directLairs.Count);
+        for (var i = 0; i < directPairsCount; i++)
         {
             var spawnerXform = Transform(spawners[i]);
             _pendingSpawns.Add(new PendingProgenitorSpawn
             {
                 MapId = spawnerXform.MapID,
                 WorldPos = _transform.GetWorldPosition(spawnerXform),
-                LairUid = lairs[i]
+                ExistingLairUid = directLairs[i]
             });
         }
     }
@@ -147,7 +197,7 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         comp.NextAutoRoar = now + TimeSpan.FromSeconds(5);
         comp.NextOverdueTick = comp.ArrivalDeadline;
 
-        var lair = ClaimLairForProgenitor(uid);
+        var lair = ClaimOrSpawnLairForProgenitor(uid);
         if (lair != null)
         {
             comp.TargetLair = lair;
@@ -162,16 +212,23 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
             }
         }
 
+        foreach (var actionId in comp.StartingActions)
+        {
+            _actions.AddAction(uid, actionId);
+        }
+
         _unlockedTelepathyChannel = comp.RewardTelepathyChannel;
         EnableTelepathyForAll();
     }
 
-    private EntityUid? ClaimLairForProgenitor(EntityUid progenitorUid)
+    private EntityUid? ClaimOrSpawnLairForProgenitor(EntityUid progenitorUid)
     {
         var xform = Transform(progenitorUid);
         var pos = _transform.GetWorldPosition(xform);
 
-        _pendingSpawns.RemoveAll(p => TerminatingOrDeleted(p.LairUid));
+        _pendingSpawns.RemoveAll(p =>
+            (p.LairAnchorUid == null || TerminatingOrDeleted(p.LairAnchorUid.Value)) &&
+            (p.ExistingLairUid == null || TerminatingOrDeleted(p.ExistingLairUid.Value)));
 
         PendingProgenitorSpawn? best = null;
         var bestDistSq = float.MaxValue;
@@ -195,11 +252,27 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         if (best != null)
         {
             _pendingSpawns.Remove(best);
-            return best.LairUid;
+
+            if (best.LairAnchorUid is { } anchorUid &&
+                !TerminatingOrDeleted(anchorUid) &&
+                TryComp<LycantropyProgenitorLairAnchorComponent>(anchorUid, out var anchorComp))
+            {
+                return SpawnLairAtAnchor(anchorUid, anchorComp);
+            }
+
+            if (best.ExistingLairUid is { } existingUid && !TerminatingOrDeleted(existingUid))
+                return existingUid;
         }
 
-        var query = EntityQueryEnumerator<LycantropyProgenitorLairComponent>();
-        while (query.MoveNext(out var lairUid, out var lairComp))
+        var anchorQuery = EntityQueryEnumerator<LycantropyProgenitorLairAnchorComponent>();
+        while (anchorQuery.MoveNext(out var anchorUid, out var anchorComp))
+        {
+            if (!TerminatingOrDeleted(anchorUid))
+                return SpawnLairAtAnchor(anchorUid, anchorComp);
+        }
+
+        var lairQuery = EntityQueryEnumerator<LycantropyProgenitorLairComponent>();
+        while (lairQuery.MoveNext(out var lairUid, out var lairComp))
         {
             if (!TerminatingOrDeleted(lairUid) && lairComp.LinkedProgenitor == null && !lairComp.Completed)
                 return lairUid;
@@ -208,45 +281,67 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         return null;
     }
 
+    private EntityUid SpawnLairAtAnchor(EntityUid anchorUid, LycantropyProgenitorLairAnchorComponent anchorComp)
+    {
+        var coords = Transform(anchorUid).Coordinates;
+        var lairUid = Spawn(anchorComp.LairPrototype, coords);
+        QueueDel(anchorUid);
+        return lairUid;
+    }
+
     private void OnLairDamageChanged(EntityUid uid, LycantropyProgenitorLairComponent comp, DamageChangedEvent args)
     {
-        if (comp.IsBroken || comp.Completed || !args.DamageIncreased || comp.BrokenPrototype == null)
+        if (comp.IsBroken || comp.Completed || !args.DamageIncreased)
             return;
 
-        if (args.Damageable.TotalDamage < comp.BreakDamageThreshold)
+        if (comp.BrokenPrototype != null && args.Damageable.TotalDamage >= comp.BreakDamageThreshold)
+        {
+            var coords = Transform(uid).Coordinates;
+            var linkedProgenitor = comp.LinkedProgenitor;
+
+            var brokenUid = Spawn(comp.BrokenPrototype.Value, coords);
+            if (TryComp<LycantropyProgenitorLairComponent>(brokenUid, out var brokenComp))
+            {
+                brokenComp.IsBroken = true;
+                brokenComp.LinkedProgenitor = linkedProgenitor;
+            }
+
+            foreach (var pending in _pendingSpawns)
+            {
+                if (pending.ExistingLairUid == uid)
+                    pending.ExistingLairUid = brokenUid;
+            }
+
+            if (linkedProgenitor is { } progenitorUid &&
+                TryComp<LycantropyProgenitorComponent>(progenitorUid, out var progenitorComp))
+            {
+                progenitorComp.TargetLair = brokenUid;
+                ApplyBrokenLairWeakening(progenitorUid, progenitorComp);
+                _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-lair-broken"), progenitorUid, progenitorUid);
+            }
+
+            _chat.DispatchGlobalAnnouncement(
+                Loc.GetString("announcement-lycantropy-progenitor-lair-broken"),
+                playSound: true,
+                colorOverride: Color.FromHex("#C83E4D"),
+                sender: Loc.GetString("announcement-lycantropy-sender"));
+
+            QueueDel(uid);
             return;
-
-        var coords = Transform(uid).Coordinates;
-        var linkedProgenitor = comp.LinkedProgenitor;
-
-        var brokenUid = Spawn(comp.BrokenPrototype.Value, coords);
-        if (TryComp<LycantropyProgenitorLairComponent>(brokenUid, out var brokenComp))
-        {
-            brokenComp.IsBroken = true;
-            brokenComp.LinkedProgenitor = linkedProgenitor;
         }
 
-        foreach (var pending in _pendingSpawns)
+        var curTime = _timing.CurTime;
+        if (curTime >= comp.NextAttackNotifyTime &&
+            comp.LinkedProgenitor is { } ownerProgenitor &&
+            !TerminatingOrDeleted(ownerProgenitor) &&
+            _mobState.IsAlive(ownerProgenitor))
         {
-            if (pending.LairUid == uid)
-                pending.LairUid = brokenUid;
+            comp.NextAttackNotifyTime = curTime + comp.AttackNotifyCooldown;
+            SendProgenitorChatNotification(
+                ownerProgenitor,
+                Loc.GetString("chat-lycantropy-progenitor-lair-under-attack"),
+                Color.OrangeRed);
         }
-
-        if (linkedProgenitor is { } progenitorUid &&
-            TryComp<LycantropyProgenitorComponent>(progenitorUid, out var progenitorComp))
-        {
-            progenitorComp.TargetLair = brokenUid;
-            ApplyBrokenLairWeakening(progenitorUid, progenitorComp);
-            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-lair-broken"), progenitorUid, progenitorUid);
-        }
-
-        _chat.DispatchGlobalAnnouncement(
-            Loc.GetString("announcement-lycantropy-progenitor-lair-broken"),
-            playSound: true,
-            colorOverride: Color.FromHex("#C83E4D"),
-            sender: Loc.GetString("announcement-lycantropy-sender"));
-
-        QueueDel(uid);
     }
 
     private void ApplyBrokenLairWeakening(EntityUid uid, LycantropyProgenitorComponent comp)
@@ -276,6 +371,18 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         {
             melee.Damage *= dmgMult;
             Dirty(uid, melee);
+        }
+
+        if (_container.TryGetContainer(uid, "tearing_weapon", out var tearingContainer))
+        {
+            foreach (var item in tearingContainer.ContainedEntities)
+            {
+                if (TryComp<MeleeWeaponComponent>(item, out var innerMelee))
+                {
+                    innerMelee.Damage *= dmgMult;
+                    Dirty(item, innerMelee);
+                }
+            }
         }
     }
 
@@ -375,11 +482,18 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 
     private void OnProgenitorMeleeAttack(EntityUid uid, LycantropyProgenitorComponent comp, MeleeAttackEvent args)
     {
-        if (comp.ActiveLairDoAfter == null)
-            return;
+        _lycantropy.ClearTearingWeapon(uid, comp.TearingAction);
 
-        _doAfter.Cancel(comp.ActiveLairDoAfter);
-        comp.ActiveLairDoAfter = null;
+        if (comp.ActiveLairDoAfter != null)
+        {
+            _doAfter.Cancel(comp.ActiveLairDoAfter);
+            comp.ActiveLairDoAfter = null;
+        }
+
+        if (comp.ActiveBloodFeastDoAfter != null)
+        {
+            _doAfter.Cancel(comp.ActiveBloodFeastDoAfter);
+        }
     }
 
     private void OnLairDoAfter(EntityUid uid, LycantropyProgenitorComponent comp, ProgenitorLairDoAfterEvent args)
@@ -391,6 +505,230 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 
         args.Handled = true;
         CompleteProgenitorJourney(uid, comp);
+    }
+
+    private void OnBloodFeastAction(EntityUid uid, LycantropyProgenitorComponent comp, ProgenitorBloodFeastActionEvent args)
+    {
+        if (args.Handled || !_mobState.IsAlive(uid) || comp.ActiveBloodFeastDoAfter != null)
+            return;
+
+        var target = args.Target;
+        if (target == uid || TerminatingOrDeleted(target))
+            return;
+
+        if (!_mobState.IsDead(target))
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-blood-feast-not-dead"), uid, uid);
+            return;
+        }
+
+        if (!HasComp<BloodstreamComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-blood-feast-no-blood"), uid, uid);
+            return;
+        }
+
+        if (_rotting.IsRotten(target))
+        {
+            args.Handled = true;
+            DoBloodFeastLunge(uid, target);
+
+            if (args.TickSound != null)
+                _audio.PlayPvs(args.TickSound, target);
+
+            var rotDamage = new DamageSpecifier();
+            rotDamage.DamageDict["Blunt"] = FixedPoint2.New(args.RottenBluntDamage);
+            _damage.TryChangeDamage(target, rotDamage, ignoreResistances: true, origin: uid);
+
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-blood-feast-rotten"), uid, uid);
+            return;
+        }
+
+        if (!_solutionContainer.TryGetSolution(target, BloodSolutionName, out _, out var bloodSolution) ||
+            bloodSolution.MaxVolume <= FixedPoint2.Zero)
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-blood-feast-no-blood"), uid, uid);
+            return;
+        }
+
+        var bloodFraction = bloodSolution.FillFraction;
+        if (bloodFraction < args.MinBloodFraction)
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-blood-feast-too-little-blood"), uid, uid);
+            return;
+        }
+
+        var drainPerTick = Math.Max(0.01f, args.DrainFractionPerTick);
+        var tickInterval = args.TickInterval > TimeSpan.Zero ? args.TickInterval : TimeSpan.FromSeconds(0.5);
+        var fullDurationSeconds = (1f / drainPerTick) * tickInterval.TotalSeconds;
+        var duration = TimeSpan.FromSeconds(Math.Max(0.1, fullDurationSeconds * bloodFraction));
+
+        var doAfterArgs = new DoAfterArgs(EntityManager, uid, duration, new ProgenitorBloodFeastDoAfterEvent(), uid, target: target)
+        {
+            BreakOnMove = true,
+            BreakOnHandChange = false,
+            BreakOnWeightlessMove = true,
+            BreakOnDamage = false,
+            NeedHand = false,
+            MovementThreshold = 0.3f
+        };
+
+        if (!_doAfter.TryStartDoAfter(doAfterArgs, out var doAfterId))
+            return;
+
+        args.Handled = true;
+        comp.ActiveBloodFeastDoAfter = doAfterId;
+        comp.BloodFeastTarget = target;
+        comp.BloodFeastTickInterval = tickInterval;
+        comp.BloodFeastDrainFractionPerTick = drainPerTick;
+        comp.BloodFeastFullSlashDamage = args.FullSlashDamage;
+        comp.BloodFeastFullBluntDamage = args.FullBluntDamage;
+        comp.BloodFeastHealPerUnit = args.HealPerBloodUnit;
+        comp.BloodFeastHumanoidHealMultiplier = args.HumanoidHealMultiplier;
+        comp.BloodFeastTotalHealed = FixedPoint2.Zero;
+        comp.BloodFeastTickSound = args.TickSound;
+        comp.NextBloodFeastTick = _timing.CurTime + tickInterval;
+    }
+
+    private void OnBloodFeastDoAfter(EntityUid uid, LycantropyProgenitorComponent comp, ProgenitorBloodFeastDoAfterEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        var target = comp.BloodFeastTarget;
+        if (!args.Cancelled && _mobState.IsAlive(uid) && target is { } targetUid)
+        {
+            ExecuteBloodFeastTick(uid, comp, targetUid, drainAllRemaining: true);
+        }
+
+        if (comp.BloodFeastTotalHealed > FixedPoint2.Zero && !TerminatingOrDeleted(uid))
+        {
+            var healedDisplay = (int) Math.Round(comp.BloodFeastTotalHealed.Float());
+            _popup.PopupEntity(
+                Loc.GetString("popup-lycantropy-progenitor-blood-feast-healed", ("amount", healedDisplay)),
+                uid,
+                uid);
+        }
+
+        ClearBloodFeastState(comp);
+    }
+
+    private void UpdateBloodFeast(EntityUid uid, LycantropyProgenitorComponent comp, TimeSpan curTime)
+    {
+        if (comp.ActiveBloodFeastDoAfter == null)
+            return;
+
+        if (comp.BloodFeastTarget is not { } target ||
+            TerminatingOrDeleted(target) ||
+            !_mobState.IsDead(target))
+        {
+            _doAfter.Cancel(comp.ActiveBloodFeastDoAfter);
+            return;
+        }
+
+        if (curTime < comp.NextBloodFeastTick)
+            return;
+
+        comp.NextBloodFeastTick = curTime + comp.BloodFeastTickInterval;
+        var hasBloodLeft = ExecuteBloodFeastTick(uid, comp, target, drainAllRemaining: false);
+        if (!hasBloodLeft && comp.ActiveBloodFeastDoAfter != null)
+            _doAfter.Cancel(comp.ActiveBloodFeastDoAfter);
+    }
+
+    private bool ExecuteBloodFeastTick(EntityUid uid, LycantropyProgenitorComponent comp, EntityUid target, bool drainAllRemaining)
+    {
+        if (TerminatingOrDeleted(target) || !_mobState.IsDead(target))
+            return false;
+
+        if (!_solutionContainer.TryGetSolution(target, BloodSolutionName, out var bloodSolEnt, out var bloodSolution) ||
+            bloodSolution.Volume <= FixedPoint2.Zero ||
+            bloodSolution.MaxVolume <= FixedPoint2.Zero)
+        {
+            return false;
+        }
+
+        var maxVolume = bloodSolution.MaxVolume;
+        var desiredDrain = drainAllRemaining
+            ? bloodSolution.Volume
+            : FixedPoint2.Min(bloodSolution.Volume, maxVolume * comp.BloodFeastDrainFractionPerTick);
+
+        if (desiredDrain <= FixedPoint2.Zero)
+            return false;
+
+        var split = _solutionContainer.SplitSolution(bloodSolEnt.Value, desiredDrain);
+        var actualDrained = split.Volume;
+        if (actualDrained <= FixedPoint2.Zero)
+            return false;
+
+        _puddle.TrySpillAt(target, split, out _, sound: false);
+        DoBloodFeastLunge(uid, target);
+
+        if (comp.BloodFeastTickSound != null)
+            _audio.PlayPvs(comp.BloodFeastTickSound, target);
+
+        var portion = actualDrained.Float() / maxVolume.Float();
+        var damageSpec = new DamageSpecifier();
+        if (comp.BloodFeastFullSlashDamage > 0f)
+            damageSpec.DamageDict["Slash"] = FixedPoint2.New(comp.BloodFeastFullSlashDamage * portion);
+
+        if (comp.BloodFeastFullBluntDamage > 0f)
+            damageSpec.DamageDict["Blunt"] = FixedPoint2.New(comp.BloodFeastFullBluntDamage * portion);
+
+        if (damageSpec.DamageDict.Count > 0)
+            _damage.TryChangeDamage(target, damageSpec, ignoreResistances: true, origin: uid);
+
+        var healMult = HasComp<HumanoidAppearanceComponent>(target) ? comp.BloodFeastHumanoidHealMultiplier : 1f;
+        var healAmount = FixedPoint2.New(actualDrained.Float() * comp.BloodFeastHealPerUnit * healMult);
+
+        if (healAmount > FixedPoint2.Zero && TryComp<DamageableComponent>(uid, out var damageable))
+        {
+            var before = damageable.TotalDamage;
+            _lycantropy.HealTotalDamage(uid, healAmount, damageable);
+            var healed = FixedPoint2.Max(FixedPoint2.Zero, before - damageable.TotalDamage);
+            comp.BloodFeastTotalHealed += healed;
+        }
+
+        return !TerminatingOrDeleted(target) && bloodSolution.Volume > FixedPoint2.Zero;
+    }
+
+    private void DoBloodFeastLunge(EntityUid user, EntityUid target)
+    {
+        if (!TryComp<TransformComponent>(user, out var userXform) ||
+            !TryComp<TransformComponent>(target, out var targetXform))
+        {
+            return;
+        }
+
+        if (userXform.MapID != targetXform.MapID)
+            return;
+
+        var targetPos = _transform.GetWorldPosition(targetXform);
+        var invMatrix = _transform.GetInvWorldMatrix(userXform);
+        var localPos = Vector2.Transform(targetPos, invMatrix);
+
+        if (localPos.LengthSquared() <= 0.0001f)
+        {
+            localPos = new Vector2(0f, -0.5f);
+        }
+        else
+        {
+            localPos = userXform.LocalRotation.RotateVec(localPos);
+            const float maxVisualLength = 1.5f;
+            if (localPos.Length() > maxVisualLength)
+                localPos = localPos.Normalized() * maxVisualLength;
+        }
+
+        _melee.DoLunge(user, user, Angle.Zero, localPos, "WeaponArcBite", predicted: false);
+    }
+
+    private void ClearBloodFeastState(LycantropyProgenitorComponent comp)
+    {
+        comp.ActiveBloodFeastDoAfter = null;
+        comp.BloodFeastTarget = null;
+        comp.BloodFeastTotalHealed = FixedPoint2.Zero;
+        comp.BloodFeastTickSound = null;
     }
 
     private void CompleteProgenitorJourney(EntityUid uid, LycantropyProgenitorComponent comp)
@@ -405,7 +743,6 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         var rewardPoints = comp.BaseRewardPoints * _completedProgenitorsCount;
 
         _rewardsUnlocked = true;
-        _telepathyActive = true;
         _unlockedWolfAction = comp.LycanRewardWolfAction;
         _unlockedTelepathyChannel = comp.RewardTelepathyChannel;
 
@@ -413,6 +750,7 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         GrantUnlockedRewardsToExisting();
 
         _actions.AddAction(uid, comp.VoluntaryRoarAction);
+        _actions.AddAction(uid, comp.StunRoarAction);
 
         _chat.DispatchGlobalAnnouncement(
             Loc.GetString("announcement-lycantropy-progenitor-reached-lair"),
@@ -428,17 +766,6 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 
         var rewardedParents = new HashSet<EntityUid>();
 
-        var humanQuery = EntityQueryEnumerator<LycantropyComponent>();
-        while (humanQuery.MoveNext(out var uid, out var lycan))
-        {
-            if (!rewardedParents.Add(uid))
-                continue;
-
-            lycan.Points += points;
-            Dirty(uid, lycan);
-            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-points", ("points", points)), uid, uid);
-        }
-
         var wolfQuery = EntityQueryEnumerator<WerewolfComponent, PolymorphedEntityComponent>();
         while (wolfQuery.MoveNext(out var wolfUid, out _, out var polymorphed))
         {
@@ -449,33 +776,51 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
                 continue;
             }
 
-            parentLycan.Points += points;
+            var scaledPoints = Math.Max(1, (int) Math.Round(points * _lycantropy.GetPointsMultiplier(wolfUid)));
+            parentLycan.Points += scaledPoints;
             Dirty(parent, parentLycan);
-            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-points", ("points", points)), wolfUid, wolfUid);
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-points", ("points", scaledPoints)), wolfUid, wolfUid);
+        }
+
+        var giftWolfQuery = EntityQueryEnumerator<LycantropyProgenitorWolfComponent, PolymorphedEntityComponent>();
+        while (giftWolfQuery.MoveNext(out var wolfUid, out _, out var polymorphed))
+        {
+            if (polymorphed.Parent is not { } parent ||
+                !rewardedParents.Add(parent) ||
+                !TryComp<LycantropyComponent>(parent, out var parentLycan))
+            {
+                continue;
+            }
+
+            var scaledPoints = Math.Max(1, (int) Math.Round(points * _lycantropy.GetPointsMultiplier(wolfUid)));
+            parentLycan.Points += scaledPoints;
+            Dirty(parent, parentLycan);
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-points", ("points", scaledPoints)), wolfUid, wolfUid);
+        }
+
+        var humanQuery = EntityQueryEnumerator<LycantropyComponent>();
+        while (humanQuery.MoveNext(out var uid, out var lycan))
+        {
+            if (!rewardedParents.Add(uid))
+                continue;
+
+            var scaledPoints = Math.Max(1, (int) Math.Round(points * _lycantropy.GetPointsMultiplier(uid)));
+            lycan.Points += scaledPoints;
+            Dirty(uid, lycan);
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-progenitor-points", ("points", scaledPoints)), uid, uid);
         }
     }
 
     private void GrantUnlockedRewardsToExisting()
     {
-        var progenitorQuery = EntityQueryEnumerator<LycantropyProgenitorComponent>();
-        while (progenitorQuery.MoveNext(out var uid, out _))
-        {
-            if (_telepathyActive && _mobState.IsAlive(uid))
-                _telepathy.AddChannel(uid, _unlockedTelepathyChannel);
-        }
-
         var humanQuery = EntityQueryEnumerator<LycantropyComponent>();
         while (humanQuery.MoveNext(out var uid, out _))
         {
             GrantHumanRewards(uid);
         }
 
-        var wolfQuery = EntityQueryEnumerator<WerewolfComponent>();
-        while (wolfQuery.MoveNext(out var uid, out _))
-        {
-            if (_telepathyActive)
-                _telepathy.AddChannel(uid, _unlockedTelepathyChannel);
-        }
+        if (_telepathyActive)
+            EnableTelepathyForAll();
     }
 
     private void GrantHumanRewards(EntityUid uid)
@@ -502,9 +847,9 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
     private bool HasOtherLivingProgenitor(EntityUid excludingUid)
     {
         var query = EntityQueryEnumerator<LycantropyProgenitorComponent>();
-        while (query.MoveNext(out var uid, out _))
+        while (query.MoveNext(out var uid, out var comp))
         {
-            if (uid == excludingUid || TerminatingOrDeleted(uid))
+            if (uid == excludingUid || TerminatingOrDeleted(uid) || comp.DeathHandled)
                 continue;
 
             if (_mobState.IsAlive(uid))
@@ -585,12 +930,61 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
             comp.VoluntaryRoarRegenDuration);
     }
 
+    private void OnStunRoar(EntityUid uid, LycantropyProgenitorComponent comp, ProgenitorStunRoarActionEvent args)
+    {
+        if (args.Handled || !_mobState.IsAlive(uid))
+            return;
+
+        args.Handled = true;
+
+        _chat.TryEmoteWithChat(uid, "Howl", ChatTransmitRange.Normal, true);
+        _audio.PlayPvs(args.Sound ?? comp.RoarSound, uid);
+
+        if (args.Radius <= 0f || args.StunDuration <= TimeSpan.Zero)
+            return;
+
+        var casterXform = Transform(uid);
+        var casterPos = _transform.GetWorldPosition(casterXform);
+        var radiusSq = args.Radius * args.Radius;
+
+        var query = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
+        while (query.MoveNext(out var targetUid, out _, out var targetXform))
+        {
+            if (targetUid == uid ||
+                TerminatingOrDeleted(targetUid) ||
+                MetaData(targetUid).EntityPaused ||
+                _mobState.IsDead(targetUid))
+            {
+                continue;
+            }
+
+            if (HasComp<WerewolfComponent>(targetUid) || HasComp<LycantropyProgenitorComponent>(targetUid))
+                continue;
+
+            if (targetXform.MapID != casterXform.MapID)
+                continue;
+
+            if (Vector2.DistanceSquared(casterPos, _transform.GetWorldPosition(targetXform)) > radiusSq)
+                continue;
+
+            _stun.TryAddParalyzeDuration(targetUid, args.StunDuration);
+        }
+    }
+
     private void OnProgenitorMobStateChanged(EntityUid uid, LycantropyProgenitorComponent comp, MobStateChangedEvent args)
     {
-        if (args.NewMobState != MobState.Alive && comp.ActiveLairDoAfter != null)
+        if (args.NewMobState != MobState.Alive)
         {
-            _doAfter.Cancel(comp.ActiveLairDoAfter);
-            comp.ActiveLairDoAfter = null;
+            if (comp.ActiveLairDoAfter != null)
+            {
+                _doAfter.Cancel(comp.ActiveLairDoAfter);
+                comp.ActiveLairDoAfter = null;
+            }
+
+            if (comp.ActiveBloodFeastDoAfter != null)
+            {
+                _doAfter.Cancel(comp.ActiveBloodFeastDoAfter);
+            }
         }
 
         if (args.NewMobState == MobState.Dead)
@@ -600,6 +994,10 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
     private void OnProgenitorShutdown(EntityUid uid, LycantropyProgenitorComponent comp, ComponentShutdown args)
     {
         _targetTracker.StopTracking(uid, $"progenitor-lair-{uid}");
+
+        if (comp.ActiveBloodFeastDoAfter != null)
+            _doAfter.Cancel(comp.ActiveBloodFeastDoAfter);
+        ClearBloodFeastState(comp);
 
         if (_gameTicker.RunLevel == GameRunLevel.InRound && !comp.DeathHandled)
         {
@@ -622,8 +1020,9 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         if (comp.TargetLair is { } lairUid && !TerminatingOrDeleted(lairUid))
             QueueDel(lairUid);
 
+        var hasOtherLiving = HasOtherLivingProgenitor(uid);
         var telepathyLost = false;
-        if (_telepathyActive && !HasOtherLivingProgenitor(uid))
+        if (_telepathyActive && !hasOtherLiving)
         {
             DisableTelepathyForAll();
             telepathyLost = true;
@@ -649,6 +1048,16 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         {
             _chat.DispatchGlobalAnnouncement(
                 Loc.GetString("announcement-lycantropy-progenitor-died-bloodmoon"),
+                playSound: false,
+                colorOverride: Color.FromHex("#C83E4D"),
+                sender: Loc.GetString("announcement-lycantropy-sender"));
+            return;
+        }
+
+        if (hasOtherLiving)
+        {
+            _chat.DispatchGlobalAnnouncement(
+                Loc.GetString("announcement-lycantropy-progenitor-died-another-alive"),
                 playSound: false,
                 colorOverride: Color.FromHex("#C83E4D"),
                 sender: Loc.GetString("announcement-lycantropy-sender"));
@@ -689,6 +1098,7 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
                 crossSector: true);
         }
     }
+
     private void SendProgenitorChatNotification(EntityUid uid, string message, Color color)
     {
         if (!TryComp<ActorComponent>(uid, out var actor))
@@ -714,7 +1124,12 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.ReachedLair || comp.DeathHandled || !_mobState.IsAlive(uid))
+            if (comp.DeathHandled || !_mobState.IsAlive(uid))
+                continue;
+
+            UpdateBloodFeast(uid, comp, curTime);
+
+            if (comp.ReachedLair)
                 continue;
 
             if (curTime >= comp.NextAutoRoar)
