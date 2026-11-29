@@ -164,6 +164,9 @@
     tags:
     - Ingredient
     - MedievalBerryDough
+  - type: Construction
+    graph: Pizza
+    node: berryDough
 
 - type: entity
   parent: FoodBreadBase
