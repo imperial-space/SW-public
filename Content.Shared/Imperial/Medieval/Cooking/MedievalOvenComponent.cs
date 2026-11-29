@@ -73,7 +73,8 @@ public enum MedievalOvenVisuals : byte
 {
     Door,
     Fire,
-    Item
+    Item,
+    Ready
 }
 
 [Serializable, NetSerializable]
@@ -83,4 +84,12 @@ public enum MedievalOvenFire : byte
     Open,
     OpenLow,
     Seam
+}
+
+[Serializable, NetSerializable]
+public enum MedievalOvenReady : byte
+{
+    None,
+    Ready,
+    Burnt
 }

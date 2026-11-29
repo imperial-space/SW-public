@@ -209,6 +209,24 @@ public sealed class MedievalOvenSystem : EntitySystem
         return null;
     }
 
+    private MedievalOvenReady GetReady(MedievalOvenComponent oven)
+    {
+        if (oven.Slot.ContainedEntity is not { } item)
+            return MedievalOvenReady.None;
+
+        if (FindByResult(oven, item) != null)
+            return MedievalOvenReady.Ready;
+
+        var id = MetaData(item).EntityPrototype?.ID;
+        foreach (var recipe in oven.Recipes)
+        {
+            if (recipe.Burnt.Id == id)
+                return MedievalOvenReady.Burnt;
+        }
+
+        return MedievalOvenReady.None;
+    }
+
     private void SetDoor(EntityUid uid, MedievalOvenComponent oven, bool open)
     {
         if (oven.DoorOpen == open)
@@ -306,6 +324,7 @@ public sealed class MedievalOvenSystem : EntitySystem
 
         _appearance.SetData(uid, MedievalOvenVisuals.Door, oven.DoorOpen);
         _appearance.SetData(uid, MedievalOvenVisuals.Item, state);
+        _appearance.SetData(uid, MedievalOvenVisuals.Ready, GetReady(oven));
 
         if (TryComp<MedievalHearthComponent>(uid, out var hearth))
             UpdateFire(uid, oven, hearth);

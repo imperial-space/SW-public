@@ -814,6 +814,11 @@
       offset: 0.21875, 0.1875
       visible: false
       map: [ "pot" ]
+    - sprite: Imperial/Medieval/Lathe/campfire.rsi
+      state: pot-ready
+      offset: 0, -0.25
+      visible: false
+      map: [ "ovenReady" ]
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -845,6 +850,11 @@
           oven-tin-bread: { visible: true, state: oven-tin-bread }
           oven-tin-burnt: { visible: true, state: oven-tin-burnt }
           oven-tin-dough: { visible: true, state: oven-tin-dough }
+      enum.MedievalOvenVisuals.Ready:
+        ovenReady:
+          None: { visible: false }
+          Ready: { visible: true, state: pot-ready }
+          Burnt: { visible: true, state: pot-burnt }
       enum.MedievalPotVisuals.Water:
         potWater:
           0: { visible: false }
