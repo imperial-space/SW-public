@@ -98,6 +98,15 @@
     },
     {
       "name": "oven-loaf-burnt"
+    },
+    {
+      "name": "oven-chicken"
+    },
+    {
+      "name": "oven-chicken-fried"
+    },
+    {
+      "name": "oven-chicken-burnt"
     }
   ]
 }

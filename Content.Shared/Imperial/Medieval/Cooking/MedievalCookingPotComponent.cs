@@ -36,6 +36,9 @@ public sealed partial class MedievalCookingPotComponent : Component
     [DataField]
     public ProtoId<ReagentPrototype> WaterReagent = "Water";
 
+    [DataField]
+    public float CookSpeed = 1f;
+
     // all times are in seconds
     [DataField]
     public float ReadyWindow = 90f;

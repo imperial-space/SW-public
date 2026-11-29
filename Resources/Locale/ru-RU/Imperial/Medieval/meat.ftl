@@ -14,3 +14,5 @@ ent-MedievalFoodChickenWing = сырое куриное крыло
     .desc = Сырое куриное крыло. Перед едой лучше приготовить.
 ent-MedievalFoodChickenWholeFried = жареная тушка курицы
     .desc = Целая курица, зажаренная до золотистой корочки.
+ent-MedievalFoodChickenWholeBurnt = горелая курица
+    .desc = Курица, сгоревшая в уголь. Лучше не есть.

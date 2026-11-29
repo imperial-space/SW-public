@@ -223,6 +223,8 @@
   - type: Tag
     tags:
     - Trash
+  - type: StaticPrice
+    price: 1
   - type: SolutionContainerManager
     solutions:
       food:

@@ -768,6 +768,210 @@
         acts: [ "Destruction" ]
 
 - type: entity
+  parent: BaseStructure
+  id: MedievalStove
+  name: stove
+  description: An iron stove with a pan, a pot and a firebox for baking. Feed it wood.
+  components:
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/stove.rsi
+    drawdepth: SmallObjects
+    snapCardinals: true
+    layers:
+    - state: base
+    - state: pan
+    - state: pot
+    - state: pot-cooking
+      visible: false
+      map: [ "potCooking" ]
+    - state: door-open
+      visible: false
+      map: [ "door" ]
+    - state: fire
+      shader: unshaded
+      visible: false
+      map: [ "fire" ]
+    - state: oven-loaf-dough
+      visible: false
+      map: [ "item" ]
+    - state: door-seam
+      shader: unshaded
+      visible: false
+      map: [ "seam" ]
+    - sprite: Imperial/Medieval/Lathe/campfire.rsi
+      state: pot-steam
+      offset: 0.21875, 0.1875
+      visible: false
+      map: [ "pot" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalOvenVisuals.Door:
+        door:
+          True: { visible: true }
+          False: { visible: false }
+      enum.MedievalOvenVisuals.Fire:
+        fire:
+          None: { visible: false }
+          Open: { visible: true, state: fire }
+          OpenLow: { visible: true, state: fire-low }
+          Seam: { visible: false }
+        seam:
+          None: { visible: false }
+          Open: { visible: false }
+          OpenLow: { visible: false }
+          Seam: { visible: true }
+      enum.MedievalOvenVisuals.Item:
+        item:
+          none: { visible: false }
+          oven-chicken: { visible: true, state: oven-chicken }
+          oven-chicken-burnt: { visible: true, state: oven-chicken-burnt }
+          oven-chicken-fried: { visible: true, state: oven-chicken-fried }
+          oven-loaf-bread: { visible: true, state: oven-loaf-bread }
+          oven-loaf-burnt: { visible: true, state: oven-loaf-burnt }
+          oven-loaf-dough: { visible: true, state: oven-loaf-dough }
+          oven-tin-berry: { visible: true, state: oven-tin-berry }
+          oven-tin-bread: { visible: true, state: oven-tin-bread }
+          oven-tin-burnt: { visible: true, state: oven-tin-burnt }
+          oven-tin-dough: { visible: true, state: oven-tin-dough }
+      enum.MedievalPotVisuals.State:
+        potCooking:
+          Empty: { visible: false }
+          Idle: { visible: false }
+          Cooking: { visible: true }
+          Ready: { visible: true }
+          Burnt: { visible: false }
+        pot:
+          Empty: { visible: false }
+          Idle: { visible: false }
+          Cooking: { visible: true, state: pot-steam }
+          Ready: { visible: true, state: pot-ready }
+          Burnt: { visible: true, state: pot-burnt }
+  - type: PointLight
+    enabled: false
+    radius: 3
+    energy: 1.5
+    color: "#FFC90C"
+  - type: AmbientSound
+    enabled: false
+    volume: -7
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: MedievalHearth
+    logSlots: 6
+    fuelSound:
+      path: /Audio/Effects/fire.ogg
+    fuels:
+      Log: 360
+    stackFuels:
+      WoodPlank: 180
+  - type: MedievalCookingPot
+    cookSpeed: 1.5
+    ingredientWhitelist:
+      components:
+      - Edible
+      - Produce
+    ingredientBlacklist:
+      components:
+      - SolutionTransfer
+      - Log
+      tags:
+      - Soup
+    bowlWhitelist:
+      tags:
+      - MedievalBowl
+    readySound:
+      path: /Audio/Effects/Chemistry/bubbles.ogg
+    warnSound:
+      path: /Audio/Effects/sizzle.ogg
+    serveSound:
+      collection: MedievalLadlePour
+    addSound:
+      path: /Audio/Effects/Fluids/splash.ogg
+      params:
+        volume: -12
+    simmerSound:
+      path: /Audio/Imperial/Medieval/Cooking/pot_brewing.ogg
+      params:
+        volume: -4
+  - type: MedievalOven
+    burnAfter: 40
+    doorSound:
+      path: /Audio/Effects/metal_thud1.ogg
+      params:
+        volume: -6
+    readySound:
+      path: /Audio/Effects/sizzle.ogg
+      params:
+        volume: -4
+    recipes:
+    - input: FoodDough
+      result: FoodBreadPlain
+      burnt: MedievalFoodBreadBurnt
+      time: 70
+    - input: MedievalBreadTinDough
+      result: MedievalBreadTinBread
+      burnt: MedievalBreadTinBurnt
+      time: 100
+    - input: MedievalBreadTinBerryDough
+      result: MedievalBreadTinBerryBread
+      burnt: MedievalBreadTinBurnt
+      time: 100
+    - input: MedievalFoodChickenWhole
+      result: MedievalFoodChickenWholeFried
+      burnt: MedievalFoodChickenWholeBurnt
+      time: 140
+    itemStates:
+      FoodDough: oven-loaf-dough
+      FoodBreadPlain: oven-loaf-bread
+      MedievalFoodBreadBurnt: oven-loaf-burnt
+      MedievalBreadTinDough: oven-tin-dough
+      MedievalBreadTinBerryDough: oven-tin-berry
+      MedievalBreadTinBread: oven-tin-bread
+      MedievalBreadTinBerryBread: oven-tin-bread
+      MedievalBreadTinBurnt: oven-tin-burnt
+      MedievalFoodChickenWhole: oven-chicken
+      MedievalFoodChickenWholeFried: oven-chicken-fried
+      MedievalFoodChickenWholeBurnt: oven-chicken-burnt
+  - type: ContainerContainer
+    containers:
+      pot_ingredients: !type:Container
+      oven_slot: !type:ContainerSlot
+  - type: SolutionContainerManager
+    solutions:
+      pot:
+        maxVol: 120
+  - type: RefillableSolution
+    solution: pot
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalAlcPlace
   noSpawn: true

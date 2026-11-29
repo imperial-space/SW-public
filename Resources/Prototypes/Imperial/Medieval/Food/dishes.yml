@@ -573,6 +573,13 @@
   parent: MedievalBreadTinBase
   id: MedievalBreadTinBakedBase
   components:
+  - type: DamageOnInteract
+    isDamageActive: false
+    damage:
+      types:
+        Heat: 5
+    popupText: medieval-oven-hot
+  - type: MedievalCooling
   - type: SpawnItemsOnUse
     items:
     - id: MedievalBreadTin

@@ -29,3 +29,15 @@ ent-MedievalFoodBurntMess = горелое месиво
     .desc = Чёрное и слипшееся. Есть это не стоит.
 medieval-pot-bowl-full = В миске уже что-то есть. Нужна пустая миска.
 medieval-pot-examine-water = Воды: { $count } из { $max }.
+
+ent-MedievalStove = плита
+    .desc = Железная плита со сковородой, кастрюлей и топкой для выпечки. Топится дровами.
+medieval-oven-closed = Сначала откройте топку.
+medieval-oven-full = В топке уже что-то есть.
+medieval-oven-put = Вы ставите { $item } в топку.
+medieval-oven-verb-open = Открыть топку
+medieval-oven-verb-close = Закрыть топку
+medieval-oven-examine-open = Топка открыта.
+medieval-oven-examine-closed = Топка закрыта.
+medieval-oven-examine-item = В топке: { $item }.
+medieval-oven-hot = Горячо! Без перчаток не взять.

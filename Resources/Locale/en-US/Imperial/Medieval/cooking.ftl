@@ -29,3 +29,15 @@ ent-MedievalFoodBurntMess = burnt mess
     .desc = Burnt black and stuck together. Eating this is a bad idea.
 medieval-pot-bowl-full = The bowl is not empty. Use an empty bowl.
 medieval-pot-examine-water = Water: { $count } of { $max }.
+
+ent-MedievalStove = stove
+    .desc = An iron stove with a pan, a pot and a firebox for baking. Feed it wood.
+medieval-oven-closed = Open the firebox first.
+medieval-oven-full = Something is already in the firebox.
+medieval-oven-put = You put { $item } into the firebox.
+medieval-oven-verb-open = Open firebox
+medieval-oven-verb-close = Close firebox
+medieval-oven-examine-open = The firebox is open.
+medieval-oven-examine-closed = The firebox is closed.
+medieval-oven-examine-item = In the firebox: { $item }.
+medieval-oven-hot = Hot! You need gloves.

@@ -14,3 +14,5 @@ ent-MedievalFoodChickenWing = raw chicken wing
     .desc = A raw chicken wing. Better cooked before eating.
 ent-MedievalFoodChickenWholeFried = fried whole chicken
     .desc = A whole chicken fried to a golden crust.
+ent-MedievalFoodChickenWholeBurnt = burnt whole chicken
+    .desc = A whole chicken burnt to coal. Better not eat it.

@@ -396,7 +396,7 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         }
 
         SetState(uid, pot, MedievalPotState.Cooking);
-        pot.Progress += elapsed;
+        pot.Progress += elapsed * pot.CookSpeed;
 
         _prototypes.TryIndex<MedievalCookRecipePrototype>(pot.Recipe, out var recipe);
         if (pot.Progress >= (recipe?.CookTime ?? pot.MessCookTime))

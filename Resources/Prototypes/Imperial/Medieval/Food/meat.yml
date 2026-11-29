@@ -232,3 +232,35 @@
           Quantity: 10
         - ReagentId: Protein
           Quantity: 10
+
+- type: entity
+  parent: MedievalFoodChickenWholeFried
+  id: MedievalFoodChickenWholeBurnt
+  name: burnt whole chicken
+  description: A whole chicken burnt to coal. Better not eat it.
+  components:
+  - type: Tag
+    tags:
+    - Trash
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken3-burnt-inhand-left
+      right:
+      - state: chicken3-burnt-inhand-right
+  - type: FlavorProfile
+    flavors:
+    - terrible
+  - type: Sprite
+    state: chicken3-burnt
+  - type: StaticPrice
+    price: 1
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: GastroToxin
+          Quantity: 6
