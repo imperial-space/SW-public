@@ -789,6 +789,9 @@
     - state: base
     - state: pan
     - state: pot
+    - state: pot-water
+      visible: false
+      map: [ "potWater" ]
     - state: pot-cooking
       visible: false
       map: [ "potCooking" ]
@@ -842,6 +845,15 @@
           oven-tin-bread: { visible: true, state: oven-tin-bread }
           oven-tin-burnt: { visible: true, state: oven-tin-burnt }
           oven-tin-dough: { visible: true, state: oven-tin-dough }
+      enum.MedievalPotVisuals.Water:
+        potWater:
+          0: { visible: false }
+          1: { visible: true }
+          2: { visible: true }
+          3: { visible: true }
+          4: { visible: true }
+          5: { visible: true }
+          6: { visible: true }
       enum.MedievalPotVisuals.State:
         potCooking:
           Empty: { visible: false }
@@ -876,6 +888,7 @@
       WoodPlank: 180
   - type: MedievalCookingPot
     cookSpeed: 1.5
+    iconsOffset: 0.19, 0.2
     ingredientWhitelist:
       components:
       - Edible

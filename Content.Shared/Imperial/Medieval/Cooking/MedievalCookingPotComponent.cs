@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
@@ -38,6 +39,10 @@ public sealed partial class MedievalCookingPotComponent : Component
 
     [DataField]
     public float CookSpeed = 1f;
+
+    // where the icons hang, from the entity centre in tiles
+    [DataField]
+    public Vector2 IconsOffset;
 
     // all times are in seconds
     [DataField]

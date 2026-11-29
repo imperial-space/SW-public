@@ -121,7 +121,7 @@ public sealed class MedievalPotIconsSystem : EntitySystem
             if (xform.MapID != map)
                 continue;
 
-            var worldPos = _transform.GetWorldPosition(xform);
+            var worldPos = _transform.GetWorldPosition(xform) + pot.IconsOffset;
             var distance = (worldPos - playerPos).LengthSquared();
             var shown = _shown.TryGetValue(uid, out var icons);
             if (distance > (shown ? HideRange * HideRange : ShowRange * ShowRange))
