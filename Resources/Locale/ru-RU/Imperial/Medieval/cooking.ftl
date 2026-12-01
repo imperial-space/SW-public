@@ -41,3 +41,6 @@ medieval-oven-examine-open = Топка открыта.
 medieval-oven-examine-closed = Топка закрыта.
 medieval-oven-examine-item = В топке: { $item }.
 medieval-oven-hot = Горячо! Без перчаток не взять.
+medieval-pan-put = Вы кладёте { $item } на сковороду.
+medieval-pan-verb-take = Снять со сковороды
+medieval-pan-examine-item = На сковороде: { $item }.

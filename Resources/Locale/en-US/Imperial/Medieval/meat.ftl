@@ -16,3 +16,7 @@ ent-MedievalFoodChickenWholeFried = fried whole chicken
     .desc = A whole chicken fried to a golden crust.
 ent-MedievalFoodChickenWholeBurnt = burnt whole chicken
     .desc = A whole chicken burnt to coal. Better not eat it.
+ent-MedievalFoodChickenLegFried = fried chicken leg
+    .desc = A chicken leg fried until golden.
+ent-MedievalFoodChickenWingFried = fried chicken wing
+    .desc = A chicken wing fried until golden.

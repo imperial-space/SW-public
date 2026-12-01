@@ -41,3 +41,6 @@ medieval-oven-examine-open = The firebox is open.
 medieval-oven-examine-closed = The firebox is closed.
 medieval-oven-examine-item = In the firebox: { $item }.
 medieval-oven-hot = Hot! You need gloves.
+medieval-pan-put = You put { $item } on the pan.
+medieval-pan-verb-take = Take off the pan
+medieval-pan-examine-item = On the pan: { $item }.

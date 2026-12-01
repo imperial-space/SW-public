@@ -35,6 +35,10 @@ public sealed partial class MedievalCookRecipePrototype : IPrototype
     [DataField(required: true)]
     public EntProtoId Result;
 
+    // colour of the finished dish in a pot
+    [DataField]
+    public Color? Color;
+
     [DataField]
     public SoundSpecifier? ServeSound;
 

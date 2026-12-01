@@ -8,8 +8,39 @@ namespace Content.Shared.Imperial.Medieval.Cooking;
 [RegisterComponent]
 public sealed partial class MedievalOvenComponent : Component
 {
+    [DataField(required: true)]
+    public MedievalCookChamber Chamber = new();
+
     [DataField]
-    public string ContainerId = "oven_slot";
+    public SoundSpecifier? DoorSound;
+
+    [DataField]
+    public float DoorCooldown = 1.5f;
+
+    // a closed iron stove glows much less
+    [DataField]
+    public float OpenLightEnergy = 1.5f;
+
+    [DataField]
+    public float ClosedLightEnergy = 0.5f;
+
+    [ViewVariables]
+    public bool DoorOpen;
+
+    public TimeSpan NextDoorToggle;
+
+    [ViewVariables]
+    public MedievalOvenFire VisualFire;
+
+    public float TickTimer;
+}
+
+// one place that cooks a single item by time: the firebox or the pan
+[DataDefinition]
+public sealed partial class MedievalCookChamber
+{
+    [DataField(required: true)]
+    public string ContainerId = string.Empty;
 
     [DataField]
     public List<MedievalOvenRecipe> Recipes = new();
@@ -18,11 +49,10 @@ public sealed partial class MedievalOvenComponent : Component
     [DataField]
     public float BurnAfter = 40f;
 
-    // clicks below this local y go to the firebox
     [DataField]
-    public float ZoneTop;
+    public Box2? Zone;
 
-    // sprite state of the item lying in the firebox
+    // sprite state of the item lying inside
     [DataField]
     public Dictionary<EntProtoId, string> ItemStates = new();
 
@@ -30,24 +60,13 @@ public sealed partial class MedievalOvenComponent : Component
     public string NoItemState = "none";
 
     [DataField]
-    public SoundSpecifier? DoorSound;
-
-    [DataField]
     public SoundSpecifier? ReadySound;
-
-    [ViewVariables]
-    public bool DoorOpen;
 
     [ViewVariables]
     public float Progress;
 
     [ViewVariables]
     public float ReadyTimer;
-
-    [ViewVariables]
-    public MedievalOvenFire VisualFire;
-
-    public float TickTimer;
 
     public ContainerSlot Slot = default!;
 }

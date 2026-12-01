@@ -84,6 +84,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookBorsch
+  color: "#69000d"
   ingredients:
   - id: MedievalFoodBeet
     count: 2
@@ -103,6 +104,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookMeatStew
+  color: "#ffaa31"
   ingredients:
   - ids: [ FoodMeatCutlet, FoodMeatChicken, MedievalFoodChickenLeg, MedievalFoodChickenWing ]
     count: 3
@@ -123,6 +125,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookVegetableStew
+  color: "#ff2e16"
   ingredients:
   - id: FoodCarrot
     count: 2
@@ -142,6 +145,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookMushroomSoup
+  color: "#fadd97"
   ingredients:
   - id: FoodMushroom
     count: 3
@@ -156,6 +160,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookPurpleMushroomSoup
+  color: "#ffffe3"
   ingredients:
   - id: MedievalMushroom1
     count: 3
@@ -169,6 +174,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookMashedPotato
+  color: "#fffdc3"
   ingredients:
   - id: FoodPotato
     count: 3
@@ -184,6 +190,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookPorridge
+  color: "#ffffff"
   ingredients:
   - id: WheatBushel
     count: 2
@@ -198,6 +205,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookWormSoup
+  color: "#ddc5a2"
   ingredients:
   - id: Worm
     count: 3
@@ -207,6 +215,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookRottenSoup
+  color: "#848448"
   ingredients:
   - id: FoodMeatRotten
   extras:
@@ -219,6 +228,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookCrabSoup
+  color: "#ff7f49"
   ingredients:
   - id: FoodMeatCrab
     count: 3
@@ -233,6 +243,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookFishSoup
+  color: "#ffcd51"
   ingredients:
   - ids: [ FishPlotva, FishLin, FishSterlyad, FishOkun, FishZherekh, FishSom, FishKefal, FishKambalaTurbo, FishGoldSpar, FishStavrida, FishZubatka, FishTuna ]
   - id: FoodPotato
@@ -260,6 +271,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookGarlicSoup
+  color: "#ffffd2"
   ingredients:
   - id: FoodGarlic
   - id: FoodPotato
@@ -274,6 +286,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookCheeseSoup
+  color: "#ffd34b"
   ingredients:
   - ids: [ FoodCheeseSlice, MedievalFoodCheesePiece, MedievalFoodCheeseGoatSlice, MedievalFoodCheeseGoatPiece ]
     count: 2
@@ -292,6 +305,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookTomatoSoup
+  color: "#fa5639"
   ingredients:
   - id: FoodTomato
     count: 3
@@ -306,6 +320,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookCucumberSoup
+  color: "#e3ffaa"
   ingredients:
   - id: MedievalFoodCucumber
     count: 3
@@ -320,6 +335,7 @@
 
 - type: medievalCookRecipe
   id: MedievalCookAppleChickenSoup
+  color: "#ffe670"
   ingredients:
   - id: FoodApple
   - ids: [ MedievalFoodChickenWhole, FoodMeatChicken, MedievalFoodChickenLeg, MedievalFoodChickenWing ]

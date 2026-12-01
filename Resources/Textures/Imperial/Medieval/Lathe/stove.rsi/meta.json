@@ -17,10 +17,10 @@
       "name": "pot"
     },
     {
-      "name": "pot-water"
+      "name": "pot-water-1"
     },
     {
-      "name": "pan-cooking",
+      "name": "pot-cooking-1",
       "delays": [
         [
           0.1,
@@ -35,7 +35,43 @@
       ]
     },
     {
-      "name": "pot-cooking",
+      "name": "pot-water-2"
+    },
+    {
+      "name": "pot-cooking-2",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "pot-water-3"
+    },
+    {
+      "name": "pot-cooking-3",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "pan-cooking",
       "delays": [
         [
           0.1,

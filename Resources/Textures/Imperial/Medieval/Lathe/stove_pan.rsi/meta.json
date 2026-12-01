@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
+  "copyright": "food sprites of Space Station 14, Prazat and Spellward fishing, shrunk into the pan by Ipno",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "pan-steak-raw"
+    },
+    {
+      "name": "pan-steak"
+    },
+    {
+      "name": "pan-steak-burnt"
+    },
+    {
+      "name": "pan-cutlet-raw"
+    },
+    {
+      "name": "pan-cutlet"
+    },
+    {
+      "name": "pan-cutlet-burnt"
+    },
+    {
+      "name": "pan-spidercutlet-raw"
+    },
+    {
+      "name": "pan-spidercutlet"
+    },
+    {
+      "name": "pan-spidercutlet-burnt"
+    },
+    {
+      "name": "pan-sausage-raw"
+    },
+    {
+      "name": "pan-sausage"
+    },
+    {
+      "name": "pan-sausage-burnt"
+    },
+    {
+      "name": "pan-mollusk-raw"
+    },
+    {
+      "name": "pan-mollusk"
+    },
+    {
+      "name": "pan-mollusk-burnt"
+    },
+    {
+      "name": "pan-chicken-leg-raw"
+    },
+    {
+      "name": "pan-chicken-leg"
+    },
+    {
+      "name": "pan-chicken-leg-burnt"
+    },
+    {
+      "name": "pan-chicken-wing-raw"
+    },
+    {
+      "name": "pan-chicken-wing"
+    },
+    {
+      "name": "pan-chicken-wing-burnt"
+    },
+    {
+      "name": "pan-fish-plotva-raw"
+    },
+    {
+      "name": "pan-fish-plotva"
+    },
+    {
+      "name": "pan-fish-plotva-burnt"
+    },
+    {
+      "name": "pan-fish-lin-raw"
+    },
+    {
+      "name": "pan-fish-lin"
+    },
+    {
+      "name": "pan-fish-lin-burnt"
+    },
+    {
+      "name": "pan-fish-sterlyad-raw"
+    },
+    {
+      "name": "pan-fish-sterlyad"
+    },
+    {
+      "name": "pan-fish-sterlyad-burnt"
+    },
+    {
+      "name": "pan-fish-okun-raw"
+    },
+    {
+      "name": "pan-fish-okun"
+    },
+    {
+      "name": "pan-fish-okun-burnt"
+    },
+    {
+      "name": "pan-fish-zherekh-raw"
+    },
+    {
+      "name": "pan-fish-zherekh"
+    },
+    {
+      "name": "pan-fish-zherekh-burnt"
+    },
+    {
+      "name": "pan-fish-som-raw"
+    },
+    {
+      "name": "pan-fish-som"
+    },
+    {
+      "name": "pan-fish-som-burnt"
+    },
+    {
+      "name": "pan-fish-kefal-raw"
+    },
+    {
+      "name": "pan-fish-kefal"
+    },
+    {
+      "name": "pan-fish-kefal-burnt"
+    },
+    {
+      "name": "pan-fish-kambala-turbo-raw"
+    },
+    {
+      "name": "pan-fish-kambala-turbo"
+    },
+    {
+      "name": "pan-fish-kambala-turbo-burnt"
+    },
+    {
+      "name": "pan-fish-gold-spar-raw"
+    },
+    {
+      "name": "pan-fish-gold-spar"
+    },
+    {
+      "name": "pan-fish-gold-spar-burnt"
+    },
+    {
+      "name": "pan-fish-stavrida-raw"
+    },
+    {
+      "name": "pan-fish-stavrida"
+    },
+    {
+      "name": "pan-fish-stavrida-burnt"
+    },
+    {
+      "name": "pan-fish-zubatka-raw"
+    },
+    {
+      "name": "pan-fish-zubatka"
+    },
+    {
+      "name": "pan-fish-zubatka-burnt"
+    },
+    {
+      "name": "pan-fish-tuna-raw"
+    },
+    {
+      "name": "pan-fish-tuna"
+    },
+    {
+      "name": "pan-fish-tuna-burnt"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+- type: entity
+  abstract: true
+  parent: FoodMeatBase
+  id: MedievalFoodBurntBase
+  description: Burnt to coal on the pan. Better not eat it.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/burnt.rsi
+  - type: Tag
+    tags:
+    - Trash
+  - type: FlavorProfile
+    flavors:
+    - terrible
+  - type: StaticPrice
+    price: 1
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: GastroToxin
+          Quantity: 5
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntSteak
+  name: burnt steak
+  components:
+  - type: Sprite
+    state: burnt-steak
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-steak-inhand-left
+      right:
+      - state: burnt-steak-inhand-right
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntCutlet
+  name: burnt cutlet
+  components:
+  - type: Sprite
+    state: burnt-cutlet
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-cutlet-inhand-left
+      right:
+      - state: burnt-cutlet-inhand-right
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntSpidercutlet
+  name: burnt spider cutlet
+  components:
+  - type: Sprite
+    state: burnt-spidercutlet
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-spidercutlet-inhand-left
+      right:
+      - state: burnt-spidercutlet-inhand-right
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntSausage
+  name: burnt sausage
+  components:
+  - type: Sprite
+    state: burnt-sausage
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-sausage-inhand-left
+      right:
+      - state: burnt-sausage-inhand-right
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntMollusk
+  name: burnt mollusk
+  components:
+  - type: Sprite
+    state: burnt-mollusk
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-mollusk-inhand-left
+      right:
+      - state: burnt-mollusk-inhand-right
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntChickenLeg
+  name: burnt chicken leg
+  components:
+  - type: Sprite
+    state: burnt-chicken-leg
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntChickenWing
+  name: burnt chicken wing
+  components:
+  - type: Sprite
+    state: burnt-chicken-wing
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishPlotva
+  name: burnt roach
+  components:
+  - type: Sprite
+    state: burnt-fish-plotva
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishLin
+  name: burnt tench
+  components:
+  - type: Sprite
+    state: burnt-fish-lin
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishSterlyad
+  name: burnt sterlet
+  components:
+  - type: Sprite
+    state: burnt-fish-sterlyad
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishOkun
+  name: burnt perch
+  components:
+  - type: Sprite
+    state: burnt-fish-okun
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishZherekh
+  name: burnt asp
+  components:
+  - type: Sprite
+    state: burnt-fish-zherekh
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishSom
+  name: burnt catfish
+  components:
+  - type: Sprite
+    state: burnt-fish-som
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishKefal
+  name: burnt mullet
+  components:
+  - type: Sprite
+    state: burnt-fish-kefal
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishKambalaTurbo
+  name: burnt flounder
+  components:
+  - type: Sprite
+    state: burnt-fish-kambala-turbo
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishGoldSpar
+  name: burnt golden spar
+  components:
+  - type: Sprite
+    state: burnt-fish-gold-spar
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishStavrida
+  name: burnt horse mackerel
+  components:
+  - type: Sprite
+    state: burnt-fish-stavrida
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishZubatka
+  name: burnt wolffish
+  components:
+  - type: Sprite
+    state: burnt-fish-zubatka
+
+- type: entity
+  parent: MedievalFoodBurntBase
+  id: MedievalFoodBurntFishTuna
+  name: burnt tuna
+  components:
+  - type: Sprite
+    state: burnt-fish-tuna

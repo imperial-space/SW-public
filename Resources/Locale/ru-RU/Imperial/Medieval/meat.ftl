@@ -16,3 +16,7 @@ ent-MedievalFoodChickenWholeFried = жареная тушка курицы
     .desc = Целая курица, зажаренная до золотистой корочки.
 ent-MedievalFoodChickenWholeBurnt = горелая курица
     .desc = Курица, сгоревшая в уголь. Лучше не есть.
+ent-MedievalFoodChickenLegFried = жареная куриная ножка
+    .desc = Куриная ножка, зажаренная до золотой корочки.
+ent-MedievalFoodChickenWingFried = жареное куриное крыло
+    .desc = Куриное крыло, зажаренное до золотой корочки.
