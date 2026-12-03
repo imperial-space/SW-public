@@ -75,7 +75,7 @@ public sealed class MedievalOvenSystem : EntitySystem
         }
 
         if (_chamber.TryInsert(uid, oven.Chamber, args.User, args.Used, "medieval-oven-put"))
-            SetDoor(uid, oven, false);
+            UpdateVisuals(uid, oven);
     }
 
     private void OnInteractHand(EntityUid uid, MedievalOvenComponent oven, InteractHandEvent args)
@@ -84,13 +84,6 @@ public sealed class MedievalOvenSystem : EntitySystem
             return;
 
         args.Handled = true;
-
-        if (oven.DoorOpen && oven.Chamber.Slot.ContainedEntity is { } item)
-        {
-            _chamber.TryTake(oven.Chamber, args.User, item);
-            return;
-        }
-
         ToggleDoor(uid, oven);
     }
 
@@ -104,6 +97,18 @@ public sealed class MedievalOvenSystem : EntitySystem
             Text = Loc.GetString(oven.DoorOpen ? "medieval-oven-verb-close" : "medieval-oven-verb-open"),
             Priority = 1,
             Act = () => ToggleDoor(uid, oven)
+        });
+
+        // alt click takes the food out, a plain click works the door
+        if (!oven.DoorOpen || !args.CanComplexInteract || oven.Chamber.Slot.ContainedEntity is not { } item)
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("medieval-oven-verb-take"),
+            Priority = 2,
+            Act = () => _chamber.TryTake(oven.Chamber, user, item)
         });
     }
 

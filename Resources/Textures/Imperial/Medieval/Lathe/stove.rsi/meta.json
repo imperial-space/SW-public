@@ -146,6 +146,15 @@
     },
     {
       "name": "oven-chicken-burnt"
+    },
+    {
+      "name": "highlight-pan"
+    },
+    {
+      "name": "highlight-pot"
+    },
+    {
+      "name": "highlight-oven"
     }
   ]
 }

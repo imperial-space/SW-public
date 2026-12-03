@@ -3,6 +3,7 @@ using Content.Shared.Examine;
 using Content.Shared.Imperial.Medieval.Cooking;
 using Content.Shared.Interaction;
 using Content.Shared.Verbs;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 
 namespace Content.Server.Imperial.Medieval.Cooking;
@@ -14,6 +15,7 @@ public sealed class MedievalPanSystem : EntitySystem
     [Dependency] private readonly MedievalCookChamberSystem _chamber = default!;
     [Dependency] private readonly MedievalHearthSystem _hearth = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -92,6 +94,7 @@ public sealed class MedievalPanSystem : EntitySystem
         if (args.Container.ID != ent.Comp.Chamber.ContainerId || TerminatingOrDeleted(ent))
             return;
 
+        SetFrying(ent, ent.Comp, false);
         UpdateVisuals(ent, ent.Comp);
     }
 
@@ -110,8 +113,9 @@ public sealed class MedievalPanSystem : EntitySystem
             pan.TickTimer = 0f;
 
             var lit = _hearth.IsLit(hearth);
-            SetCooking(uid, pan, lit && pan.Chamber.Slot.ContainedEntity is { } item
-                && _chamber.FindByInput(pan.Chamber, item) != null);
+            var item = pan.Chamber.Slot.ContainedEntity;
+            SetCooking(uid, pan, lit && item != null && _chamber.FindByInput(pan.Chamber, item.Value) != null);
+            SetFrying(uid, pan, lit && item != null && _chamber.GetReady(pan.Chamber) != MedievalOvenReady.Burnt);
 
             if (lit && _chamber.Tick(uid, pan.Chamber, elapsed))
                 UpdateVisuals(uid, pan);
@@ -125,6 +129,19 @@ public sealed class MedievalPanSystem : EntitySystem
 
         pan.Cooking = cooking;
         _appearance.SetData(uid, MedievalPanVisuals.Cooking, cooking);
+    }
+
+    // burnt food stops sizzling
+    private void SetFrying(EntityUid uid, MedievalPanComponent pan, bool frying)
+    {
+        if (!frying)
+        {
+            pan.FryStream = _audio.Stop(pan.FryStream);
+            return;
+        }
+
+        if (pan.FryStream == null && pan.FrySound != null)
+            pan.FryStream = _audio.PlayPvs(pan.FrySound, uid, pan.FrySound.Params.WithLoop(true))?.Entity;
     }
 
     private void UpdateVisuals(EntityUid uid, MedievalPanComponent pan)

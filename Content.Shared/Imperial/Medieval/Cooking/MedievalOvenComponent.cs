@@ -62,6 +62,9 @@ public sealed partial class MedievalCookChamber
     [DataField]
     public SoundSpecifier? ReadySound;
 
+    [DataField]
+    public LocId FullMessage = "medieval-oven-full";
+
     [ViewVariables]
     public float Progress;
 
@@ -69,6 +72,17 @@ public sealed partial class MedievalCookChamber
     public float ReadyTimer;
 
     public ContainerSlot Slot = default!;
+
+    public MedievalOvenRecipe? FindInput(string? id)
+    {
+        foreach (var recipe in Recipes)
+        {
+            if (recipe.Input.Id == id)
+                return recipe;
+        }
+
+        return null;
+    }
 }
 
 [DataDefinition]

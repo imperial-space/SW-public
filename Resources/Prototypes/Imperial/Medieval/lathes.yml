@@ -776,6 +776,7 @@
   - type: Anchorable
     delay: 2
   - type: InteractionOutline
+  - type: MedievalCookHighlight
   - type: Transform
     noRot: true
   - type: Damageable
@@ -813,6 +814,18 @@
       shader: unshaded
       visible: false
       map: [ "seam" ]
+    - state: highlight-pan
+      shader: unshaded
+      visible: false
+      map: [ "highlightPan" ]
+    - state: highlight-pot
+      shader: unshaded
+      visible: false
+      map: [ "highlightPot" ]
+    - state: highlight-oven
+      shader: unshaded
+      visible: false
+      map: [ "highlightOven" ]
     - sprite: Imperial/Medieval/Lathe/campfire.rsi
       state: pot-steam
       offset: 0.21875, 0.1875
@@ -989,7 +1002,7 @@
       WoodPlank: 180
   - type: MedievalCookingPot
     cookSpeed: 1.5
-    iconsOffset: 0, 0.0625
+    iconsOffset: 0, 0.1875
     waterColor: "#78a9e6"
     burntColor: "#62533f"
     tintLayers:
@@ -1069,8 +1082,13 @@
         MedievalFoodChickenWholeFried: oven-chicken-fried
         MedievalFoodChickenWholeBurnt: oven-chicken-burnt
   - type: MedievalPan
+    frySound:
+      path: /Audio/Imperial/Medieval/Cooking/pan_frying.ogg
+      params:
+        volume: -6
     chamber:
       containerId: pan_slot
+      fullMessage: medieval-pan-full
       zone: -0.5,0,-0.06,0.5
       burnAfter: 20
       readySound:
@@ -1105,6 +1123,10 @@
       - input: MedievalFoodChickenWing
         result: MedievalFoodChickenWingFried
         burnt: MedievalFoodBurntChickenWing
+        time: 20
+      - input: FoodMeatChicken
+        result: FoodMeatChickenFried
+        burnt: MedievalFoodBurntChickenLeg
         time: 20
       - input: FishPlotva
         result: FishPlotvaCooked
@@ -1176,6 +1198,8 @@
         MedievalFoodChickenWing: pan-chicken-wing-raw
         MedievalFoodChickenWingFried: pan-chicken-wing
         MedievalFoodBurntChickenWing: pan-chicken-wing-burnt
+        FoodMeatChicken: pan-chicken-leg-raw
+        FoodMeatChickenFried: pan-chicken-leg
         FishPlotva: pan-fish-plotva-raw
         FishPlotvaCooked: pan-fish-plotva
         MedievalFoodBurntFishPlotva: pan-fish-plotva-burnt

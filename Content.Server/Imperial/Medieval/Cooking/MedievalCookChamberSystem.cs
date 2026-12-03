@@ -36,14 +36,7 @@ public sealed class MedievalCookChamberSystem : EntitySystem
 
     public MedievalOvenRecipe? FindByInput(MedievalCookChamber chamber, EntityUid item)
     {
-        var id = MetaData(item).EntityPrototype?.ID;
-        foreach (var recipe in chamber.Recipes)
-        {
-            if (recipe.Input.Id == id)
-                return recipe;
-        }
-
-        return null;
+        return chamber.FindInput(MetaData(item).EntityPrototype?.ID);
     }
 
     public MedievalOvenRecipe? FindByResult(MedievalCookChamber chamber, EntityUid item)
@@ -92,7 +85,7 @@ public sealed class MedievalCookChamberSystem : EntitySystem
     {
         if (chamber.Slot.ContainedEntity != null)
         {
-            _popup.PopupEntity(Loc.GetString("medieval-oven-full"), uid, user);
+            _popup.PopupEntity(Loc.GetString(chamber.FullMessage), uid, user);
             return false;
         }
 
@@ -110,7 +103,8 @@ public sealed class MedievalCookChamberSystem : EntitySystem
         if (BurnsHand(user, item) || !_container.Remove(item, chamber.Slot))
             return;
 
-        _hands.PickupOrDrop(user, item);
+        // full hands drop it by the cook, under the stove it would block clicks
+        _hands.PickupOrDrop(user, item, dropNear: true);
     }
 
     public void Empty(EntityUid uid, MedievalCookChamber chamber)
