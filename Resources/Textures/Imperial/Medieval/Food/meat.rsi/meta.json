@@ -95,6 +95,38 @@
     {
       "name": "chicken3-burnt-inhand-right",
       "directions": 4
+    },
+    {
+      "name": "chicken-raw-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "chicken-raw-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "chicken2-raw-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "chicken2-raw-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "chicken-fried-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "chicken-fried-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "chicken2-fried-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "chicken2-fried-inhand-right",
+      "directions": 4
     }
   ]
 }

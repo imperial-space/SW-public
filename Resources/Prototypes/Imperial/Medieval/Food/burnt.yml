@@ -101,6 +101,12 @@
   components:
   - type: Sprite
     state: burnt-chicken-leg
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-chicken-leg-inhand-left
+      right:
+      - state: burnt-chicken-leg-inhand-right
 
 - type: entity
   parent: MedievalFoodBurntBase
@@ -109,6 +115,12 @@
   components:
   - type: Sprite
     state: burnt-chicken-wing
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: burnt-chicken-wing-inhand-left
+      right:
+      - state: burnt-chicken-wing-inhand-right
 
 - type: entity
   parent: MedievalFoodBurntBase

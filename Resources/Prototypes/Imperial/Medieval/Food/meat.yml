@@ -171,6 +171,12 @@
   name: raw chicken leg
   description: A raw chicken leg. Better cooked before eating.
   components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken-raw-inhand-left
+      right:
+      - state: chicken-raw-inhand-right
   - type: Construction
     graph: MedievalChickenLeg
     node: start
@@ -198,6 +204,12 @@
   name: raw chicken wing
   description: A raw chicken wing. Better cooked before eating.
   components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken2-raw-inhand-left
+      right:
+      - state: chicken2-raw-inhand-right
   - type: Construction
     graph: MedievalChickenWing
     node: start
@@ -289,6 +301,12 @@
   name: fried chicken leg
   description: A chicken leg fried until golden.
   components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken-fried-inhand-left
+      right:
+      - state: chicken-fried-inhand-right
   - type: Construction
     graph: MedievalChickenLeg
     node: cooked
@@ -307,6 +325,12 @@
   name: fried chicken wing
   description: A chicken wing fried until golden.
   components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken2-fried-inhand-left
+      right:
+      - state: chicken2-fried-inhand-right
   - type: Construction
     graph: MedievalChickenWing
     node: cooked

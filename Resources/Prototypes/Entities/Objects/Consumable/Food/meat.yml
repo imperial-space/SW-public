@@ -319,14 +319,14 @@
     defaultTarget: cooked chicken
   - type: Item
     # Imperial Medieval Start
-    sprite: Objects/Consumable/Food/meat.rsi
-    # Imperial Medieval End
+    sprite: Imperial/Medieval/Food/meat.rsi
     storedOffset: -1,1
     inhandVisuals:
       left:
-      - state: generic-pink-inhand-left
+      - state: chicken-raw-inhand-left
       right:
-      - state: generic-pink-inhand-right
+      - state: chicken-raw-inhand-right
+    # Imperial Medieval End
 
 - type: entity
   parent: FoodMeatRawBase
@@ -1265,15 +1265,13 @@
       Taco: MeatChicken
   - type: Item
     # Imperial Medieval Start
-    sprite: Objects/Consumable/Food/meat.rsi
-    # Imperial Medieval End
+    sprite: Imperial/Medieval/Food/meat.rsi
     inhandVisuals:
       left:
-      - state: plain-cooked-inhand-left
-        color: "#F7E3A3"
+      - state: chicken-fried-inhand-left
       right:
-      - state: plain-cooked-inhand-right
-        color: "#F7E3A3"
+      - state: chicken-fried-inhand-right
+    # Imperial Medieval End
 
 - type: entity
   parent: FoodMeatBase
