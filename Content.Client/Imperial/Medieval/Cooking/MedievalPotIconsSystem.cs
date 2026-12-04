@@ -9,6 +9,7 @@ using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Timing;
 
 namespace Content.Client.Imperial.Medieval.Cooking;
@@ -138,13 +139,23 @@ public sealed class MedievalPotIconsSystem : EntitySystem
                 icons.Visible = !wallsHide || _examine.InRangeUnOccluded(player, uid, HideRange);
             }
 
-            Place(icons, worldPos);
+            Place(icons, worldPos, pot.IconsOffset);
 
-            var hovered = mouse.MapId == map && (mouse.Position - worldPos).LengthSquared() < HoverRadius * HoverRadius;
+            icons.PotHovered = mouse.MapId == map && IsHovered(pot, xform, worldPos, mouse);
+
             // state first so ingredients sink before they vanish
-            SyncState(uid, icons, hovered);
+            SyncState(uid, icons);
             SyncContents(uid, pot, icons);
         }
+    }
+
+    // a pot on a stove has its own part of the sprite
+    private bool IsHovered(MedievalCookingPotComponent pot, TransformComponent xform, Vector2 worldPos, MapCoordinates mouse)
+    {
+        if (pot.Zone == null)
+            return (mouse.Position - worldPos).LengthSquared() < HoverRadius * HoverRadius;
+
+        return MedievalStoveZones.Contains(_transform, xform.Coordinates, pot.Zone, _transform.ToCoordinates(mouse));
     }
 
     private MedievalPotIcons AddIcons(EntityUid pot)
@@ -156,12 +167,13 @@ public sealed class MedievalPotIconsSystem : EntitySystem
         return icons;
     }
 
-    private void Place(MedievalPotIcons icons, Vector2 worldPos)
+    // the offset is on screen, a rotated grid must not turn it
+    private void Place(MedievalPotIcons icons, Vector2 worldPos, Vector2 offset)
     {
         var scale = _root.UIScale;
         var onScreen = _eye.WorldToScreen(worldPos) / scale;
         var tile = (_eye.WorldToScreen(worldPos + Vector2.UnitX) / scale - onScreen).Length();
-        icons.Place(onScreen, tile);
+        icons.Place(onScreen + new Vector2(offset.X, -offset.Y) * tile, tile);
     }
 
     private void SyncContents(EntityUid uid, MedievalCookingPotComponent pot, MedievalPotIcons icons)
@@ -214,7 +226,7 @@ public sealed class MedievalPotIconsSystem : EntitySystem
         _entries.Add(new MedievalPotIcons.Entry { Prototype = prototype, Name = name, Item = item, Count = 1 });
     }
 
-    private void SyncState(EntityUid uid, MedievalPotIcons icons, bool hovered)
+    private void SyncState(EntityUid uid, MedievalPotIcons icons)
     {
         if (!TryComp(uid, out AppearanceComponent? appearance))
             return;
@@ -227,7 +239,7 @@ public sealed class MedievalPotIconsSystem : EntitySystem
 
         var done = state is MedievalPotState.Ready or MedievalPotState.Burnt && !string.IsNullOrEmpty(result);
         icons.SetDish(done ? result : null, portions);
-        icons.SetWater(water, maxWater, hovered);
+        icons.SetWater(water, maxWater);
     }
 
     private void RemoveFarPots()

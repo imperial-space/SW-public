@@ -98,6 +98,11 @@ public sealed class MedievalHearthSystem : EntitySystem
         return Color.InterpolateBetween(hearth.WarmColor, hearth.HotColor, Math.Clamp(heat, 0f, 1f));
     }
 
+    public bool IsFuel(MedievalHearthComponent hearth, EntityUid used)
+    {
+        return TryGetFuel(hearth, used, out _);
+    }
+
     private bool TryGetFuel(MedievalHearthComponent hearth, EntityUid used, out float seconds)
     {
         seconds = 0f;

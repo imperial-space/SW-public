@@ -301,6 +301,12 @@
   - type: Construction
     graph: Pizza
     node: start
+  # Imperial Medieval Start
+  - type: Tag
+    tags:
+    - Ingredient
+    - MedievalDough
+  # Imperial Medieval End
 
 - type: entity
   parent: FoodBakingBase
