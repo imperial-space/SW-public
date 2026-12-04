@@ -71,9 +71,9 @@ public sealed partial class MedievalMagicSystem
             };
 
             RaiseLocalEvent(action, ref evBefore);
-            if (evBefore.Cancelled) continue;
+            if (evBefore.Cancelled || !CanSpawnArenaSpell(projectilePrototype, spawnCoords, performer, action)) continue;
 
-            var ent = Spawn(projectilePrototype, spawnCoords);
+            var ent = SpawnArenaSpell(projectilePrototype, spawnCoords, performer);
 
             if (TryComp<MedievalDetonateAtTargetComponent>(ent, out var detonate))
                 detonate.Target = targetMapCoords;
@@ -151,9 +151,9 @@ public sealed partial class MedievalMagicSystem
         };
 
         RaiseLocalEvent(action, ref evBefore);
-        if (evBefore.Cancelled) return;
+        if (evBefore.Cancelled || !CanSpawnArenaSpell(evBefore.SpawnedEntityPrototype, relativeCoords, performer, action)) return;
 
-        var ent = Spawn(evBefore.SpawnedEntityPrototype, relativeCoords);
+        var ent = SpawnArenaSpell(evBefore.SpawnedEntityPrototype, relativeCoords, performer);
         var rotation = Angle.FromDegrees(0);
 
         if (TryComp<ShowSpawnedEntityComponent>(action, out var showSpawnedEntityComponent))
