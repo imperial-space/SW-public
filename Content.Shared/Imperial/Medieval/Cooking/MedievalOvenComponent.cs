@@ -35,7 +35,6 @@ public sealed partial class MedievalOvenComponent : Component
     public float TickTimer;
 }
 
-// one place that cooks a single item by time: the firebox or the pan
 [DataDefinition]
 public sealed partial class MedievalCookChamber
 {
@@ -52,7 +51,6 @@ public sealed partial class MedievalCookChamber
     [DataField]
     public Box2? Zone;
 
-    // sprite state of the item lying inside
     [DataField]
     public Dictionary<EntProtoId, string> ItemStates = new();
 
@@ -61,6 +59,9 @@ public sealed partial class MedievalCookChamber
 
     [DataField]
     public SoundSpecifier? ReadySound;
+
+    [DataField]
+    public LocId PutMessage = "medieval-oven-put";
 
     [DataField]
     public LocId FullMessage = "medieval-oven-full";

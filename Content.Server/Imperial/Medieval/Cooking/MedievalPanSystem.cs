@@ -14,6 +14,7 @@ public sealed class MedievalPanSystem : EntitySystem
 
     [Dependency] private readonly MedievalCookChamberSystem _chamber = default!;
     [Dependency] private readonly MedievalHearthSystem _hearth = default!;
+    [Dependency] private readonly MedievalStoveAimSystem _aim = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
 
@@ -49,15 +50,18 @@ public sealed class MedievalPanSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (_chamber.TryInsert(uid, pan.Chamber, args.User, args.Used, "medieval-pan-put"))
+        if (_chamber.TryInsert(uid, pan.Chamber, args.User, args.Used))
             UpdateVisuals(uid, pan);
     }
 
-    // an empty hand takes finished food off the pan, otherwise the click goes to the firebox
+    // an empty hand aimed at the pan takes finished food
     private void OnInteractHand(EntityUid uid, MedievalPanComponent pan, InteractHandEvent args)
     {
         if (args.Handled || pan.Chamber.Slot.ContainedEntity is not { } item
             || _chamber.GetReady(pan.Chamber) == MedievalOvenReady.None)
+            return;
+
+        if (_aim.TryGetAim(args.User, uid, out var aim) && !_chamber.InZone(uid, pan.Chamber, aim))
             return;
 
         args.Handled = true;
@@ -94,7 +98,12 @@ public sealed class MedievalPanSystem : EntitySystem
         if (args.Container.ID != ent.Comp.Chamber.ContainerId || TerminatingOrDeleted(ent))
             return;
 
-        SetFrying(ent, ent.Comp, false);
+        _chamber.StartCooling(args.Entity);
+
+        // raw turning into cooked keeps sizzling
+        if (!TerminatingOrDeleted(args.Entity))
+            SetFrying(ent, ent.Comp, false);
+
         UpdateVisuals(ent, ent.Comp);
     }
 
@@ -131,7 +140,7 @@ public sealed class MedievalPanSystem : EntitySystem
         _appearance.SetData(uid, MedievalPanVisuals.Cooking, cooking);
     }
 
-    // burnt food stops sizzling
+    // sizzles while lit and the food is not burnt
     private void SetFrying(EntityUid uid, MedievalPanComponent pan, bool frying)
     {
         if (!frying)

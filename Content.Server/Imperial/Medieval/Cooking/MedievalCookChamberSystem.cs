@@ -9,12 +9,14 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server.Imperial.Medieval.Cooking;
 
 // shared logic of the firebox and the pan, each cooks one item by time
 public sealed class MedievalCookChamberSystem : EntitySystem
 {
+    [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly DamageOnInteractSystem _damageOnInteract = default!;
@@ -81,7 +83,7 @@ public sealed class MedievalCookChamberSystem : EntitySystem
         return chamber.NoItemState;
     }
 
-    public bool TryInsert(EntityUid uid, MedievalCookChamber chamber, EntityUid user, EntityUid used, string putMessage)
+    public bool TryInsert(EntityUid uid, MedievalCookChamber chamber, EntityUid user, EntityUid used)
     {
         if (chamber.Slot.ContainedEntity != null)
         {
@@ -94,7 +96,7 @@ public sealed class MedievalCookChamberSystem : EntitySystem
 
         chamber.Progress = 0f;
         chamber.ReadyTimer = 0f;
-        _popup.PopupEntity(Loc.GetString(putMessage, ("item", MetaData(used).EntityName)), uid, user);
+        _popup.PopupEntity(Loc.GetString(chamber.PutMessage, ("item", MetaData(used).EntityName)), uid, user);
         return true;
     }
 
@@ -146,9 +148,15 @@ public sealed class MedievalCookChamberSystem : EntitySystem
         Del(item);
         var cooked = SpawnInContainerOrDrop(result, uid, chamber.ContainerId);
 
-        // hot until it leaves the oven and cools down
+        // hot until it leaves the chamber and cools down
         if (TryComp<DamageOnInteractComponent>(cooked, out var hot) && HasComp<MedievalCoolingComponent>(cooked))
             _damageOnInteract.SetIsDamageActiveTo((cooked, hot), true);
+    }
+
+    public void StartCooling(EntityUid item)
+    {
+        if (TryComp<MedievalCoolingComponent>(item, out var cooling))
+            cooling.CoolAt = _timing.CurTime + TimeSpan.FromSeconds(cooling.CoolTime);
     }
 
     // same rules as DamageOnInteract, gloves protect

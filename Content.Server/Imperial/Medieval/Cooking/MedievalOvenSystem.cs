@@ -17,6 +17,7 @@ public sealed class MedievalOvenSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly MedievalCookChamberSystem _chamber = default!;
     [Dependency] private readonly MedievalHearthSystem _hearth = default!;
+    [Dependency] private readonly MedievalStoveAimSystem _aim = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
@@ -74,13 +75,16 @@ public sealed class MedievalOvenSystem : EntitySystem
             return;
         }
 
-        if (_chamber.TryInsert(uid, oven.Chamber, args.User, args.Used, "medieval-oven-put"))
+        if (_chamber.TryInsert(uid, oven.Chamber, args.User, args.Used))
             UpdateVisuals(uid, oven);
     }
 
     private void OnInteractHand(EntityUid uid, MedievalOvenComponent oven, InteractHandEvent args)
     {
         if (args.Handled)
+            return;
+
+        if (_aim.TryGetAim(args.User, uid, out var aim) && !_chamber.InZone(uid, oven.Chamber, aim))
             return;
 
         args.Handled = true;
@@ -133,9 +137,7 @@ public sealed class MedievalOvenSystem : EntitySystem
         if (args.Container.ID != ent.Comp.Chamber.ContainerId || TerminatingOrDeleted(ent))
             return;
 
-        if (TryComp<MedievalCoolingComponent>(args.Entity, out var cooling))
-            cooling.CoolAt = _timing.CurTime + TimeSpan.FromSeconds(cooling.CoolTime);
-
+        _chamber.StartCooling(args.Entity);
         UpdateVisuals(ent, ent.Comp);
     }
 

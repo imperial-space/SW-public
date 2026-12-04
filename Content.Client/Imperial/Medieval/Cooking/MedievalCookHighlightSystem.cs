@@ -1,5 +1,6 @@
 using Content.Client.Gameplay;
 using Content.Client.Viewport;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Imperial.Medieval.Cooking;
@@ -31,6 +32,7 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IStateManager _state = default!;
     [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
@@ -41,6 +43,9 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
 
     private EntityUid? _litEntity;
     private string? _litLayer;
+
+    private EntityUid? _aimStove;
+    private AimPart _aimPart;
 
     public override void Shutdown()
     {
@@ -58,6 +63,37 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
             layer = PickLayer(uid, highlight, player, mouse);
 
         SetLit(layer == null ? null : stove, layer);
+        SendAim(stove, mouse);
+    }
+
+    // the server needs it for empty hand clicks, sent only when the part changes
+    private void SendAim(EntityUid? stove, MapCoordinates mouse)
+    {
+        if (stove is not { } uid || !TryComp(uid, out MedievalOvenComponent? oven))
+        {
+            _aimStove = null;
+            return;
+        }
+
+        var click = _transform.ToCoordinates(mouse);
+        var part = GetPart(uid, oven, Transform(uid).Coordinates, click);
+        if (uid == _aimStove && part == _aimPart)
+            return;
+
+        _aimStove = uid;
+        _aimPart = part;
+        RaiseNetworkEvent(new MedievalStoveAimEvent(GetNetEntity(uid), GetNetCoordinates(click)));
+    }
+
+    private AimPart GetPart(EntityUid uid, MedievalOvenComponent oven, EntityCoordinates own, EntityCoordinates click)
+    {
+        if (MedievalStoveZones.Contains(_transform, own, oven.Chamber.Zone, click))
+            return AimPart.Oven;
+
+        if (TryComp<MedievalPanComponent>(uid, out var pan) && MedievalStoveZones.Contains(_transform, own, pan.Chamber.Zone, click))
+            return AimPart.Pan;
+
+        return AimPart.Other;
     }
 
     private EntityUid? FindHovered(out EntityUid player, out MapCoordinates mouse)
@@ -72,6 +108,9 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
             return null;
 
         player = local;
+        if (!_actionBlocker.CanComplexInteract(player))
+            return null;
+
         mouse = viewport.PixelToMap(_input.MouseScreenPosition.Position);
         if (!AnyStoveNear(mouse))
             return null;
@@ -109,17 +148,18 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
         TryComp<MedievalPanComponent>(uid, out var pan);
         TryComp<MedievalCookingPotComponent>(uid, out var pot);
 
-        // an empty hand click has no position, the pan goes first
-        if (_hands.GetActiveItem(player) is not { } held)
-        {
-            if (pan != null && PanReady(uid))
-                return highlight.PanLayer;
-
-            return oven != null ? highlight.OvenLayer : null;
-        }
-
         var own = Transform(uid).Coordinates;
         var click = _transform.ToCoordinates(mouse);
+
+        if (_hands.GetActiveItem(player) is not { } held)
+        {
+            if (pan != null && PanReady(uid) && MedievalStoveZones.Contains(_transform, own, pan.Chamber.Zone, click))
+                return highlight.PanLayer;
+
+            return oven != null && MedievalStoveZones.Contains(_transform, own, oven.Chamber.Zone, click)
+                ? highlight.OvenLayer
+                : null;
+        }
 
         if (oven != null)
         {
@@ -152,18 +192,19 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
     private bool PotTakes(EntityUid uid, MedievalCookingPotComponent pot, EntityUid held, EntityCoordinates own, EntityCoordinates click)
     {
         var isBowl = _whitelist.IsWhitelistPass(pot.BowlWhitelist, held);
-
-        // pouring is not zoned, any click on the stove pours into the pot
-        if (!isBowl && HasComp<SolutionTransferComponent>(held))
-            return true;
-
-        if (!MedievalStoveZones.Contains(_transform, own, pot.Zone, click))
-            return false;
-
+        var inZone = MedievalStoveZones.Contains(_transform, own, pot.Zone, click);
         _appearance.TryGetData<MedievalPotState>(uid, PotStateKey, out var state);
         var done = state is MedievalPotState.Ready or MedievalPotState.Burnt;
-        if (isBowl)
-            return done;
+
+        if (isBowl && inZone && done)
+            return true;
+
+        // anything else that pours goes into the pot from any spot
+        if (HasComp<SolutionTransferComponent>(held))
+            return true;
+
+        if (!inZone || isBowl)
+            return false;
 
         return !done && _whitelist.IsWhitelistPass(pot.IngredientWhitelist, held)
             && !_whitelist.IsBlacklistPass(pot.IngredientBlacklist, held);
@@ -197,5 +238,12 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
 
         if (uid is { } lit && layer != null)
             _sprite.LayerSetVisible(lit, layer, true);
+    }
+
+    private enum AimPart : byte
+    {
+        Other,
+        Oven,
+        Pan
     }
 }
