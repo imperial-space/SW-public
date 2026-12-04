@@ -40,7 +40,7 @@ public sealed partial class MedievalCookingPotComponent : Component
     [DataField]
     public float CookSpeed = 1f;
 
-    // where the icons hang, from the entity centre in tiles
+    // where the icons hang, in screen tiles from the centre, y is up
     [DataField]
     public Vector2 IconsOffset;
 

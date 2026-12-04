@@ -1002,7 +1002,7 @@
       WoodPlank: 180
   - type: MedievalCookingPot
     cookSpeed: 1.5
-    iconsOffset: 0, 0.1875
+    iconsOffset: 0, 0.125
     waterColor: "#78a9e6"
     burntColor: "#62533f"
     tintLayers:
