@@ -1000,6 +1000,9 @@
   - productEntity: MedievalhydroponicsSoilCraft
     cost: 15
     reputationForBuying: 0.5
+  - productEntity: MedievalStoveCraft
+    cost: 50
+    reputationForBuying: 1.7
   - productEntity: ChemistryBottleRobustHarvest
     cost: 15
     reputationForBuying: 0.5

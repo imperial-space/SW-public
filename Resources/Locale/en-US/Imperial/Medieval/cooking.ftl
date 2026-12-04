@@ -32,6 +32,8 @@ medieval-pot-examine-water = Water: { $count } of { $max }.
 
 ent-MedievalStove = stove
     .desc = An iron stove with a pan, a pot and a firebox for baking. Feed it wood.
+ent-MedievalStoveCraft = stove kit
+    .desc = Click the spot where the stove should stand with the kit in your active hand.
 medieval-oven-closed = Open the firebox first.
 medieval-oven-full = Something is already in the firebox.
 medieval-oven-put = You put { $item } into the firebox.

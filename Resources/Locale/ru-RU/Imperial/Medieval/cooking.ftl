@@ -32,6 +32,8 @@ medieval-pot-examine-water = Воды: { $count } из { $max }.
 
 ent-MedievalStove = плита
     .desc = Железная плита со сковородой, кастрюлей и топкой для выпечки. Топится дровами.
+ent-MedievalStoveCraft = заготовка плиты
+    .desc = Кликните с заготовкой в активной руке по месту, куда вы хотите поставить плиту.
 medieval-oven-closed = Сначала откройте топку.
 medieval-oven-full = В топке уже что-то есть.
 medieval-oven-put = Вы ставите { $item } в топку.
