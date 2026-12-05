@@ -76,8 +76,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 8.5
-        Heat: 8.5
+        Slash: 6.5
+        Heat: 6.5
   - type: APDamageOnHit
     damage:
       types:

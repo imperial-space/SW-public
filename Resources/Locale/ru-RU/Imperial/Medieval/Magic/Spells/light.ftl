@@ -115,4 +115,4 @@ medieval-store-spells-light-radiant-phalanx-middle-name = Фаланга сия�
 medieval-store-spells-light-radiant-phalanx-middle-desc = Призывает три сияющих клинка, которые парят за спиной. После выбора целей клинки по очереди устремляются к ним. Стоимость 40 маны.
 
 medieval-store-spells-light-radiant-phalanx-senior-name = Великая фаланга клинков
-medieval-store-spells-light-radiant-phalanx-senior-desc = Призывает пять сияющих клинков, которые парят за спиной. После выбора целей клинки по очереди устремляются к ним. Стоимость 55 маны.
+medieval-store-spells-light-radiant-phalanx-senior-desc = Призывает пять сияющих клинков, которые парят за спиной. После выбора целей клинки по очереди устремляются к ним. Стоимость 60 маны.
