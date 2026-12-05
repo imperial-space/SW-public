@@ -152,6 +152,69 @@
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn4
 
+- type: marking
+  id: TiflingHorns5
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn5
+
+- type: marking
+  id: TiflingHorns6
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn6
+
+- type: marking
+  id: TiflingHorns7
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn7
+
+- type: marking
+  id: TiflingHorns8
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn8
+
+- type: marking
+  id: TiflingHorns9
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn9
+
+- type: marking
+  id: TiflingHorns10
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn10
+
+- type: marking
+  id: TiflingHorns11
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Tifling]
+  sprites:
+  - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
+    state: horn11
+
 - type: damageModifierSet
   id: Tifling
   coefficients:
