@@ -156,10 +156,10 @@ medieval-spell-speach-fire-fists = I̩̾͞G͈͌͠Ǹ͓͜I̝̿S̬̃͜ P̲̌U̦̽G
 medieval-spell-fire-fists-need-two-hands = This spell needs both hands free.
 
 medieval-store-spells-fire-fists-beginner-name = Fists of anger
-medieval-store-spells-fire-fists-beginner-desc = Sets both fists ablaze for 25 seconds (both hands must be free): hits deal extra fire damage and the hands switch on their own with every swing. Hold the mouse button to keep striking. Costs 40 mana.
+medieval-store-spells-fire-fists-beginner-desc = Sets both fists ablaze for 25 seconds (both hands must be free): hits deal extra fire damage and the hands switch on their own with every swing. Hold the mouse button to keep striking. Press Z to put the fists out early. Costs 40 mana.
 
 medieval-store-spells-fire-fists-middle-name = Fists of hellfire
-medieval-store-spells-fire-fists-middle-desc = The fire burns stronger and lasts 30 seconds: the fists strike faster and harder. Costs 60 mana.
+medieval-store-spells-fire-fists-middle-desc = The fire burns stronger and lasts 30 seconds: the fists strike faster and harder. Press Z to put them out early. Costs 60 mana.
 
 ent-FireFistsBeginner = fist of anger
     .desc = A mage's blazing fist. Every hit deals fire damage.

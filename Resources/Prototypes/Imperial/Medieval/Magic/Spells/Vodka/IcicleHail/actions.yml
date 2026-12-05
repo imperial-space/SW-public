@@ -73,7 +73,7 @@
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 25
+    useDelay: 35
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/icewall_cast.ogg
@@ -117,7 +117,7 @@
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 30
+    useDelay: 45
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/icewall_cast.ogg

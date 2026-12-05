@@ -28,7 +28,7 @@
       params:
         volume: -6
   - type: Action
-    useDelay: 7
+    useDelay: 9
     itemIconStyle: BigAction
     icon:
       sprite: Imperial/Medieval/Magic/Light/RadiantPhalanx/icons.rsi
@@ -82,7 +82,7 @@
       params:
         volume: -6
   - type: Action
-    useDelay: 9
+    useDelay: 12
     itemIconStyle: BigAction
     icon:
       sprite: Imperial/Medieval/Magic/Light/RadiantPhalanx/icons.rsi
@@ -112,7 +112,7 @@
   description: medieval-store-spells-light-radiant-phalanx-senior-desc
   components:
   - type: ManaDrainSpell
-    manaDrain: 55
+    manaDrain: 60
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
@@ -132,7 +132,7 @@
       params:
         volume: -6
   - type: Action
-    useDelay: 12
+    useDelay: 16
     itemIconStyle: BigAction
     icon:
       sprite: Imperial/Medieval/Magic/Light/RadiantPhalanx/icons.rsi

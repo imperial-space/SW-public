@@ -18,6 +18,7 @@
   - type: MedievalActionCooldownOnDespawn
     cooldown: 45
   - type: MedievalAlternateHandOnAttack
+  - type: MedievalDismissOnUse
   - type: APDamageOnHit
     damage:
       types:
@@ -32,7 +33,7 @@
     damage:
       types:
         Blunt: 4
-        Heat: 8.5
+        Heat: 7
 
 - type: entity
   id: FireFistsMiddle
@@ -54,6 +55,7 @@
   - type: MedievalActionCooldownOnDespawn
     cooldown: 45
   - type: MedievalAlternateHandOnAttack
+  - type: MedievalDismissOnUse
   - type: APDamageOnHit
     damage:
       types:
@@ -67,8 +69,8 @@
     attackRate: 0.9
     damage:
       types:
-        Blunt: 5.5
-        Heat: 9.5
+        Blunt: 5
+        Heat: 8
 
 - type: entity
   id: FireFistsArc
