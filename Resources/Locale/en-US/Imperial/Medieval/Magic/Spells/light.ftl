@@ -138,4 +138,4 @@ medieval-store-spells-light-radiant-phalanx-middle-name = Radiant blade phalanx
 medieval-store-spells-light-radiant-phalanx-middle-desc = Summons three radiant blades that hover behind you. Once the targets are chosen the blades rush at them one after another. Costs 40 mana.
 
 medieval-store-spells-light-radiant-phalanx-senior-name = Grand blade phalanx
-medieval-store-spells-light-radiant-phalanx-senior-desc = Summons five radiant blades that hover behind you. Once the targets are chosen the blades rush at them one after another. Costs 55 mana.
+medieval-store-spells-light-radiant-phalanx-senior-desc = Summons five radiant blades that hover behind you. Once the targets are chosen the blades rush at them one after another. Costs 60 mana.

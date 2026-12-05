@@ -55,8 +55,7 @@
     sprite: Imperial/Medieval/Magic/Vodka/IcicleHail/icons.rsi
     state: senior
   cost:
-    MagicMedievalVodka: 75
-    ArchmagePoints: 1
+    MagicMedievalVodka: 70
   categories:
   - MedievalVodkaSpells
   conditions:
