@@ -41,7 +41,7 @@ public sealed partial class MedievalArmorIntegritySystem
         if (intelligence <= 8)
             return;
 
-        var equippedArmor = GetEquippedArmor(ent.Comp, includeBroken: true);
+        var equippedArmor = GetEquippedArmor(ent.Comp);
         if (equippedArmor.Count == 0)
             return;
 

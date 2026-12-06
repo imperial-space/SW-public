@@ -5,6 +5,8 @@ namespace Content.Shared.Imperial.Medieval.ArmorIntegrity;
 
 public sealed partial class MedievalArmorIntegritySystem
 {
+    private readonly List<Entity<MedievalArmorIntegrityComponent>> _focusArmor = new();
+
     private static float GetArmorDamage(float damage)
     {
         foreach (var (threshold, armorDamage) in MedievalArmorIntegrityComponent.DamageCurve)
@@ -21,7 +23,8 @@ public sealed partial class MedievalArmorIntegritySystem
         var totalDamage = 0f;
         foreach (var (damageType, amount) in damage.DamageDict)
         {
-            if (amount <= 0f || damageType == "Structural" || damageType == "Bloodloss" || damageType == "Asphyxiation" || !damageable.Damage.DamageDict.ContainsKey(damageType))
+            if (amount <= 0f || damageType is "Structural" or "Bloodloss" or "Asphyxiation" ||
+                !damageable.Damage.DamageDict.ContainsKey(damageType))
             {
                 continue;
             }
@@ -69,14 +72,10 @@ public sealed partial class MedievalArmorIntegritySystem
         if (armorDamage <= 0f)
             return;
 
-        var equippedArmor = GetEquippedArmor(inventory, includeBroken: false);
-        if (equippedArmor.Count == 0)
-            return;
-
         if (armorDamage <= MedievalArmorIntegrityComponent.FocusDamageThreshold)
         {
-            var weakestArmor = GetWeakestArmor(equippedArmor);
-            DamageArmor(weakestArmor, armorDamage, wearer);
+            if (GetWeakestArmor(inventory) is { } weakestArmor)
+                DamageArmor(weakestArmor, armorDamage, wearer);
             return;
         }
 
@@ -135,59 +134,53 @@ public sealed partial class MedievalArmorIntegritySystem
         return false;
     }
 
-    private List<Entity<MedievalArmorIntegrityComponent>> GetEquippedArmor(
-        InventoryComponent inventory,
-        bool includeBroken)
+    private List<Entity<MedievalArmorIntegrityComponent>> GetEquippedArmor(InventoryComponent inventory)
     {
         var equippedArmor = new List<Entity<MedievalArmorIntegrityComponent>>();
         var enumerator = new InventorySystem.InventorySlotEnumerator(inventory, SlotFlags.WITHOUT_POCKET);
 
         while (enumerator.NextItem(out var item))
         {
-            if (!TryComp<MedievalArmorIntegrityComponent>(item, out var armorIntegrity) ||
-                !includeBroken && armorIntegrity.IsBroken)
-            {
-                continue;
-            }
-
-            equippedArmor.Add((item, armorIntegrity));
+            if (TryComp<MedievalArmorIntegrityComponent>(item, out var armorIntegrity))
+                equippedArmor.Add((item, armorIntegrity));
         }
 
         return equippedArmor;
     }
 
-    private static Entity<MedievalArmorIntegrityComponent> GetWeakestArmor(List<Entity<MedievalArmorIntegrityComponent>> equippedArmor)
+    private Entity<MedievalArmorIntegrityComponent>? GetWeakestArmor(InventoryComponent inventory)
     {
-        var lowestHpArmor = equippedArmor[0];
+        Entity<MedievalArmorIntegrityComponent>? lowestHp = null;
+        var enumerator = new InventorySystem.InventorySlotEnumerator(inventory, SlotFlags.WITHOUT_POCKET);
 
-        foreach (var armor in equippedArmor)
+        while (enumerator.NextItem(out var item))
         {
-            if (armor.Comp.CurrentArmorHP < lowestHpArmor.Comp.CurrentArmorHP)
-                lowestHpArmor = armor;
+            if (!TryComp<MedievalArmorIntegrityComponent>(item, out var armor) || armor.IsBroken)
+                continue;
+
+            Entity<MedievalArmorIntegrityComponent> candidate = (item, armor);
+            _focusArmor.Add(candidate);
+            if (lowestHp is not { } lowest || armor.CurrentArmorHP < lowest.Comp.CurrentArmorHP)
+                lowestHp = candidate;
         }
 
+        if (lowestHp is not { } lowestHpArmor)
+            return null;
+
         var weakestArmor = lowestHpArmor;
-        var lowestHpPercent = GetArmorDurabilityPercent(lowestHpArmor.Comp);
-
-        foreach (var armor in equippedArmor)
+        var percentLimit = GetArmorDurabilityPercent(lowestHpArmor.Comp) - MedievalArmorIntegrityComponent.WeakPercentMargin;
+        var hpLimit = lowestHpArmor.Comp.CurrentArmorHP * MedievalArmorIntegrityComponent.WeakHpMultiplier;
+        foreach (var armor in _focusArmor)
         {
-            if (armor.Owner == lowestHpArmor.Owner)
-                continue;
-
-            var armorPercent = GetArmorDurabilityPercent(armor.Comp);
-
-            if (armorPercent > lowestHpPercent - MedievalArmorIntegrityComponent.WeakPercentMargin)
-                continue;
-
-            if (armor.Comp.CurrentArmorHP > lowestHpArmor.Comp.CurrentArmorHP * MedievalArmorIntegrityComponent.WeakHpMultiplier)
+            if (armor.Owner == lowestHpArmor.Owner || GetArmorDurabilityPercent(armor.Comp) > percentLimit ||
+                armor.Comp.CurrentArmorHP > hpLimit)
                 continue;
 
             if (weakestArmor.Owner == lowestHpArmor.Owner || armor.Comp.CurrentArmorHP < weakestArmor.Comp.CurrentArmorHP)
-            {
                 weakestArmor = armor;
-            }
         }
 
+        _focusArmor.Clear();
         return weakestArmor;
     }
 
