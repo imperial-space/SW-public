@@ -3,7 +3,6 @@ using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Shared.Imperial.ICCVar;
 using Content.Shared.Interaction;
-using Content.Shared.Damage;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -167,13 +166,13 @@ public sealed partial class TargetOverlay : Overlay
 
     #region Helpers
 
-    private EntityUid? GetFirstIntersectsTarget(MapId mapId, Box2Rotated bounds, bool damageableOnly = false)
+    private EntityUid? GetFirstIntersectsTarget(MapId mapId, Box2Rotated bounds, Predicate<EntityUid>? targetFilter = null)
     {
         foreach (var ent in _lookupSystem.GetEntitiesIntersecting(mapId, bounds, LookupFlags.All))
         {
-            if (damageableOnly)
+            if (targetFilter != null)
             {
-                if (!_entityManager.HasComponent<DamageableComponent>(ent)) continue;
+                if (!targetFilter(ent)) continue;
             }
             else if (!CheckWhiteList(ent) || !CheckBlackList(ent)) continue;
 
@@ -184,14 +183,14 @@ public sealed partial class TargetOverlay : Overlay
     }
 
     private EntityUid? GetClickedEntity(GameplayStateBase screen, MapCoordinates mousePosition,
-        IEye? eye, bool damageableOnly = false)
+        IEye? eye, Predicate<EntityUid>? targetFilter = null)
     {
         var ent = eye == null ? screen.GetClickedEntity(mousePosition) : screen.GetClickedEntity(mousePosition, eye);
 
         if (ent == null) return null;
-        if (damageableOnly)
+        if (targetFilter != null)
         {
-            if (!_entityManager.HasComponent<DamageableComponent>(ent.Value)) return null;
+            if (!targetFilter(ent.Value)) return null;
         }
         else if (!CheckWhiteList(ent.Value) || !CheckBlackList(ent.Value)) return null;
 
@@ -265,7 +264,7 @@ public sealed partial class TargetOverlay : Overlay
     /// Melee calls the existing clicked-entity/physics fallback and LOS checks.
     /// Magic's original selection path and target list are not modified.
     /// </summary>
-    public EntityUid? TryPickAtCursor(bool requireDamageable = false)
+    public EntityUid? TryPickAtCursor(Predicate<EntityUid> targetFilter)
     {
         if (_stateManager.CurrentState is not GameplayStateBase screen ||
             _playerManager.LocalEntity is not { } user)
@@ -278,8 +277,8 @@ public sealed partial class TargetOverlay : Overlay
         var local = Vector2.Transform(cursor.Position, _transformSystem.GetInvWorldMatrix(mapUid.Value));
         var rotation = -Angle.FromDegrees(_timing.CurTime.TotalMilliseconds / 20);
         var bounds = new Box2Rotated(Box2.UnitCentered.Translated(local), rotation, local);
-        var target = GetClickedEntity(screen, cursor, null, requireDamageable) ??
-                     GetFirstIntersectsTarget(cursor.MapId, bounds, requireDamageable);
+        var target = GetClickedEntity(screen, cursor, null, targetFilter) ??
+                     GetFirstIntersectsTarget(cursor.MapId, bounds, targetFilter);
         if (target is not { } entity || entity == user)
             return null;
 

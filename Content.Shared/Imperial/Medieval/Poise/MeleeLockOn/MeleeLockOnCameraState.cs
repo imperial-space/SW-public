@@ -8,24 +8,70 @@ namespace Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 /// </summary>
 public sealed class MeleeLockOnCameraState
 {
+    private const float PanTolerance = 0.23f;
+    private const float Response = 11f;
+    private const float RestThresholdSquared = 0.000001f;
+
+    private Vector2 _goal;
+    private Vector2 _velocity;
+
     public Vector2 Offset { get; private set; }
+    public bool IsAtRest => Offset == Vector2.Zero && _velocity == Vector2.Zero;
 
     public void Update(Vector2 desiredOffset, Vector2 viewHalfExtents, float playerEdgeLimit,
-        bool followingAllowed, bool cameraEnabled, float frameTime)
+        bool followingAllowed, bool cameraEnabled, float frameTime, bool holdOffset = false)
     {
-        if (!cameraEnabled || !float.IsFinite(viewHalfExtents.X) || !float.IsFinite(viewHalfExtents.Y) ||
-            viewHalfExtents.X <= 0 || viewHalfExtents.Y <= 0)
+        if (!cameraEnabled || viewHalfExtents is not
+            {
+                X: > 0f and <= float.MaxValue,
+                Y: > 0f and <= float.MaxValue,
+            })
         {
             Reset();
             return;
         }
 
         var limit = Math.Clamp(playerEdgeLimit, 0f, 0.999f);
+        if (followingAllowed && holdOffset)
+        {
+            Offset = LimitOffset(Offset, viewHalfExtents, limit);
+            _goal = Offset;
+            _velocity = Vector2.Zero;
+            return;
+        }
+
         var desired = followingAllowed ? LimitOffset(desiredOffset, viewHalfExtents, limit) : Vector2.Zero;
-        var blend = 1f - MathF.Exp(-8f * frameTime);
-        // Clamp after smoothing too, so resizing or zooming cannot strand the Player
-        // outside a smaller viewport while an old offset slowly catches up.
-        Offset = LimitOffset(Vector2.Lerp(Offset, desired, blend), viewHalfExtents, limit);
+        if (desired == Vector2.Zero)
+        {
+            _goal = Vector2.Zero;
+        }
+        else
+        {
+            // Small back-and-forth changes in framing should leave the pan goal alone.
+            var change = desired - _goal;
+            var distance = change.Length();
+            if (distance > PanTolerance)
+                _goal = desired - change * (PanTolerance / distance);
+        }
+
+        _goal = LimitOffset(_goal, viewHalfExtents, limit);
+
+        // Integrate a critically damped spring over the full frame. Its velocity
+        // carries through a change of goal, keeping reversals and recentering smooth.
+        var displacement = Offset - _goal;
+        var rate = _velocity + Response * displacement;
+        var decay = MathF.Exp(-Response * frameTime);
+        var next = _goal + (displacement + rate * frameTime) * decay;
+        _velocity = (_velocity - Response * rate * frameTime) * decay;
+
+        // Zooming in must keep the player inside the smaller viewport immediately.
+        Offset = LimitOffset(next, viewHalfExtents, limit);
+        if (Offset != next)
+            _velocity = Vector2.Zero;
+
+        if (_goal == Vector2.Zero && Offset.LengthSquared() <= RestThresholdSquared &&
+            _velocity.LengthSquared() <= RestThresholdSquared)
+            Reset();
     }
 
     private static Vector2 LimitOffset(Vector2 offset, Vector2 halfExtents, float limit)
@@ -40,5 +86,7 @@ public sealed class MeleeLockOnCameraState
     public void Reset()
     {
         Offset = Vector2.Zero;
+        _goal = Vector2.Zero;
+        _velocity = Vector2.Zero;
     }
 }

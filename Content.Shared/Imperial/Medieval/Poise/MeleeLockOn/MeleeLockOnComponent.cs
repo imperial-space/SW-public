@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared.Actions;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
@@ -22,15 +21,16 @@ public sealed partial class MeleeLockOnComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? Target;
 
-    /// <summary>
-    /// Normal range as a fraction of the Player-centered viewport. Race mob
-    /// prototypes can override it. A visible Target within this range restores time.
-    /// </summary>
+    /// <summary>Maximum world-space distance in tiles for retaining a lock with clear line of sight.</summary>
+    [DataField]
+    public float LockOnRange = 10f;
+
+    /// <summary>Base camera-follow range as a fraction of the player-centered viewport.</summary>
     [DataField, AutoNetworkedField]
     public float FirstDistanceThreshold = 1f;
 
     [DataField, AutoNetworkedField]
-    public float CameraPanStartThreshold = 0.5f;
+    public float CameraPanStartThreshold = 0.3f;
 
     /// <summary>Extra range for Player-relative camera follow during the lock timeout.</summary>
     [DataField, AutoNetworkedField]
@@ -51,7 +51,7 @@ public sealed partial class MeleeLockOnComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan LockOnRecoveryDelay = TimeSpan.FromSeconds(1);
 
-    /// <summary>Lock-on seconds restored per second of a sustained visible, in-range lock.</summary>
+    /// <summary>Lock-on seconds restored per second of an in-range lock with clear line of sight.</summary>
     [DataField, AutoNetworkedField]
     public float LockOnRecoveryRate = 1f;
 
@@ -95,19 +95,6 @@ public sealed class MeleeLockOnTargetEvent(NetEntity? target, bool exitTargeting
     public readonly bool ExitTargeting = exitTargeting;
 }
 
-/// <summary>
-/// Only the viewport geometry and screen visibility come from the client. The server
-/// bounds the geometry, verifies line of sight, and owns range and expiration.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class MeleeLockOnViewEvent(NetEntity target, uint generation, Vector2 halfExtents, bool visible) : EntityEventArgs
-{
-    public readonly NetEntity Target = target;
-    public readonly uint Generation = generation;
-    public readonly Vector2 HalfExtents = halfExtents;
-    public readonly bool Visible = visible;
-}
-
 [ByRefEvent]
 public readonly record struct MeleeLockOnChangedEvent;
 
@@ -115,11 +102,6 @@ public readonly record struct MeleeLockOnChangedEvent;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class ActiveMeleeLockOnComponent : Component
 {
-    public Vector2 ViewHalfExtents = new(10.5f, 7.5f);
-    [AutoPausedField]
-    public TimeSpan LastReport;
-    public bool ReportedVisible;
-    public bool HasViewReport;
     public bool Unoccluded;
     [AutoPausedField]
     public TimeSpan NextVisibilityCheck;

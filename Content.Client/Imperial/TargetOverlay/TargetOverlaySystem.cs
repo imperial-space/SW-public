@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared.Imperial.Medieval.Magic.MedievalTargetOverlayOnAiming;
+using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 using Content.Shared.Imperial.TargetOverlay;
 using Content.Shared.Imperial.TargetOverlay.Events;
 using Content.Shared.Input;
@@ -23,12 +24,18 @@ public sealed partial class TargetOverlaySystem : SharedTargetOverlaySystem
     [Dependency] private readonly IComponentFactory _componentFactory = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
+    [Dependency] private readonly MeleeLockOnSystem _meleeLockOn = default!;
+
     private TargetOverlay _overlay = default!;
     public bool IsRangedTargetingDisplayed { get; private set; }
 
     // Melee reuses the existing projectile overlay's cursor scan without
     // using or changing the spell selection and casting input handlers.
-    public EntityUid? PickDamageableUnderCursor() => _overlay.TryPickAtCursor(requireDamageable: true);
+    // Keep the existing API name for callers; only damageable mobs are eligible.
+    public EntityUid? PickDamageableUnderCursor()
+        => _playerManager.LocalEntity is { } user
+            ? _overlay.TryPickAtCursor(target => _meleeLockOn.IsEligibleTarget(user, target))
+            : null;
 
 
     public override void Initialize()

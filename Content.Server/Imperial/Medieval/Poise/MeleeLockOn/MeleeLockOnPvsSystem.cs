@@ -43,14 +43,21 @@ public sealed class MeleeLockOnPvsSystem : EntitySystem
 
         if (comp.Target is not { } target || TerminatingOrDeleted(target) ||
             !TryComp<MeleeLockOnTrackedTargetComponent>(target, out var tracking) ||
-            !TryComp<ActorComponent>(target, out var actor) || actor.PlayerSession.AttachedEntity != target ||
-            _timing.CurTime < tracking.NextHostileIntentAt)
+            !TryComp<ActorComponent>(target, out var actor))
+            return;
+
+        var session = actor.PlayerSession;
+        if (session.AttachedEntity != target)
+            return;
+
+        var now = _timing.CurTime;
+        if (now < tracking.NextHostileIntentAt)
             return;
 
         // Retain this timestamp on the Target after its last watcher unlocks.
         // A suppressed warning does not extend the cooldown.
-        tracking.NextHostileIntentAt = _timing.CurTime + TimeSpan.FromTicks(Math.Max(0, tracking.HostileIntentCooldown.Ticks));
-        _popup.PopupEntity(Loc.GetString("medieval-melee-lock-on-hostile-intent"), target, actor.PlayerSession, PopupType.MediumCaution);
+        tracking.NextHostileIntentAt = now + TimeSpan.FromTicks(Math.Max(0, tracking.HostileIntentCooldown.Ticks));
+        _popup.PopupEntity(Loc.GetString("medieval-melee-lock-on-hostile-intent"), target, session, PopupType.MediumCaution);
     }
 
     private void OnPvsScale(EntityUid user, MeleeLockOnComponent comp, ref GetEyePvsScaleEvent args)

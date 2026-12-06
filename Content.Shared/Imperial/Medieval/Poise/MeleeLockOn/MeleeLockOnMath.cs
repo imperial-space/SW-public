@@ -34,13 +34,6 @@ public static class MeleeLockOnMath
         return delta * (followDistance / fraction) * gain;
     }
 
-    /// <summary>
-    /// Losing the target or exceeding the player's normal range starts the timeout.
-    /// A target remaining visible in the extra camera-follow range must not reset it.
-    /// </summary>
-    public static bool LockAtRisk(bool targetVisible, float fraction, float maxRange)
-        => !targetVisible || fraction > maxRange;
-
     public static bool Expired(TimeSpan now, TimeSpan? outsideSince, TimeSpan timeout)
         => outsideSince is { } since && now - since >= timeout;
 

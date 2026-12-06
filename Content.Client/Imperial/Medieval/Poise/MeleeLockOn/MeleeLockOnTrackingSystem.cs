@@ -14,7 +14,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Imperial.Medieval.Poise.MeleeLockOn;
 
-/// <summary>Local presentation and bounded viewport reports; never decides damage or authoritative expiry.</summary>
+/// <summary>Local camera follow and lock-on marker presentation.</summary>
 public sealed class MeleeLockOnTrackingSystem : EntitySystem
 {
     [Dependency] private readonly IPlayerManager _players = default!;
@@ -28,18 +28,11 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
 
     private MeleeLockOnMarkerOverlay _markerOverlay = default!;
 
-    private static readonly TimeSpan ReportInterval = TimeSpan.FromSeconds(0.25);
-    private static readonly TimeSpan MinimumReportInterval = TimeSpan.FromSeconds(0.1);
-
     private EntityUid? _user;
     private EntityUid? _target;
     private uint _generation;
     private MapId _mapId = MapId.Nullspace;
     private TimeSpan? _outsideSince;
-    private TimeSpan? _localLockExpiresAt;
-    private TimeSpan _lastReport;
-    private bool? _lastReportedVisible;
-    private Vector2 _lastReportedExtents;
     private readonly MeleeLockOnCameraState _camera = new();
     private MeleeLockOnVisibilityCache _visibility;
     private bool _drawMarker;
@@ -71,14 +64,14 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
     private void OnLockChanged(EntityUid user, MeleeLockOnComponent comp, ref MeleeLockOnChangedEvent args)
     {
         if (user == _user && comp.Target == null)
-            Reset();
+            ClearTarget();
     }
 
     private void OnEyeOffset(EntityUid user, MeleeLockOnComponent comp, ref GetEyeOffsetEvent args)
     {
-        if (user == _players.LocalEntity && user == _user && comp.Target != null &&
+        if (user == _players.LocalEntity && user == _user && _camera.Offset != Vector2.Zero &&
             Transform(user).MapID == _mapId && _lockOn.CanFollowCamera(user) &&
-            TryComp<EyeComponent>(user, out var eye))
+            TryComp<EyeComponent>(user, out var eye) && eye.Eye == _eyes.CurrentEye)
         {
             var eyeRotation = eye.Eye.Rotation;
             var inverseEyeRotation = -eyeRotation;
@@ -96,7 +89,8 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
     {
         base.FrameUpdate(frameTime);
         if (_players.LocalEntity is not { } user ||
-            !TryComp<MeleeLockOnComponent>(user, out var comp) || comp.Target is not { } target ||
+            !TryComp<MeleeLockOnComponent>(user, out var comp) ||
+            (comp.Target == null && _user == null) ||
             !TryComp<EyeComponent>(user, out var eye) || eye.Eye != _eyes.CurrentEye ||
             !TryGetViewport(out var viewport, out var screenBounds, out var halfExtents))
         {
@@ -111,14 +105,27 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
             _user = user;
             _mapId = mapId;
         }
+
+        if (comp.Target is not { } target)
+        {
+            if (_target != null)
+                ClearTarget();
+
+            _camera.Update(Vector2.Zero, halfExtents, comp.MaxCameraPanFraction,
+                false, _lockOn.CanFollowCamera(user), frameTime);
+            if (_camera.IsAtRest)
+                Reset();
+
+            return;
+        }
+
         if (_target != target || _generation != comp.LockGeneration)
         {
             // The Player's lock and pan continue through a direct Target switch.
-            // Only the new Target's visibility/report state needs restarting.
+            // Only the new target's camera visibility state needs restarting.
             _target = target;
             _generation = comp.LockGeneration;
             _outsideSince = null;
-            _lastReportedVisible = null;
             _visibility.Reset();
         }
 
@@ -129,9 +136,9 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
             targetTransform.MapID != mapId)
         {
             _outsideSince ??= now;
-            _camera.Update(_camera.Offset, halfExtents, comp.MaxCameraPanFraction,
+            _camera.Update(Vector2.Zero, halfExtents, comp.MaxCameraPanFraction,
                 !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance),
-                _lockOn.CanFollowCamera(user), frameTime);
+                _lockOn.CanFollowCamera(user), frameTime, holdOffset: true);
             _drawMarker = false;
             _debugLineColor = null;
             return;
@@ -140,29 +147,22 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         var targetPosition = _transforms.GetWorldPosition(target);
         var playerPosition = _transforms.GetWorldPosition(user);
         var delta = targetPosition - playerPosition;
-        var fraction = MeleeLockOnMath.ViewFraction(delta, halfExtents, eye.Eye.Rotation);
         var visible = TargetVisible(user, target, targetTransform, viewport, screenBounds, now);
         _outsideSince = visible ? null : _outsideSince ?? now;
-        var atRisk = MeleeLockOnMath.LockAtRisk(visible, fraction, comp.FirstDistanceThreshold);
-        _localLockExpiresAt = atRisk
-            ? _localLockExpiresAt ?? now + MeleeLockOnMath.ClampLockOnTime(comp.LockOnTimeRemaining, comp.LockOnTimeout)
-            : null;
 
-        // The camera reacts immediately; use the replicated deadline for the lock's
-        // warning once it arrives. A local fallback covers the first round trip.
-        var expiresAt = atRisk ? comp.LockOnExpiresAt ?? _localLockExpiresAt : null;
+        // Viewport visibility controls camera follow. The server supplies the lock deadline.
+        var expiresAt = comp.LockOnExpiresAt;
         var expired = expiresAt is { } deadline && now >= deadline;
-        _drawMarker = !expired &&
-                      (MetaData(target).Flags & MetaDataFlags.Detached) == 0;
+        var canTrackTarget = !expired && (MetaData(target).Flags & MetaDataFlags.Detached) == 0;
+        _drawMarker = canTrackTarget && visible;
+
         _blinkOff = MeleeLockOnMath.Warning(now, expiresAt, comp.LockOnExpiryWarningDuration) &&
                     // Two complete flashes per second, using game time rather than frames.
-                    (int) (now.TotalSeconds * 4) % 2 != 0;
+                    (int)(now.TotalSeconds * 4) % 2 != 0;
 
         var cameraEnabled = _lockOn.CanFollowCamera(user);
-        var followingAllowed = _drawMarker && cameraEnabled &&
-                               !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance);
-        var toleranceRunning = _outsideSince != null &&
-                               !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance);
+        var followingAllowed = canTrackTarget && cameraEnabled && !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance);
+        var toleranceRunning = _outsideSince != null && !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance);
         _debugLineColor = expired ? null : toleranceRunning ? Color.Red :
             expiresAt != null ? Color.Yellow : Color.Green;
         var normalOffset = MeleeLockOnMath.FollowOffset(delta, halfExtents, eye.Eye.Rotation, comp.CameraPanStartThreshold,
@@ -171,17 +171,6 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         var localOffset = eyeRotation.RotateVec(normalOffset);
         _camera.Update(localOffset, halfExtents,
             comp.MaxCameraPanFraction, followingAllowed, cameraEnabled, frameTime);
-
-        var changed = _lastReportedVisible != visible ||
-                      Vector2.DistanceSquared(halfExtents, _lastReportedExtents) > 0.001f;
-        if (_lastReportedVisible == null || now - _lastReport >= (changed ? MinimumReportInterval : ReportInterval))
-        {
-            RaiseNetworkEvent(new MeleeLockOnViewEvent(GetNetEntity(target), comp.LockGeneration, halfExtents,
-                visible));
-            _lastReport = now;
-            _lastReportedVisible = visible;
-            _lastReportedExtents = halfExtents;
-        }
     }
 
     private bool TargetVisible(EntityUid user, EntityUid target, TransformComponent transform,
@@ -228,9 +217,9 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         // content, and accounts for separated chat/HUD layouts and display scaling.
         var matrix = vp.GetLocalToScreenMatrix();
         var renderedMin = Vector2.Transform(Vector2.Zero, matrix);
-        var renderedMax = Vector2.Transform((Vector2) (vp.ViewportSize * vp.CurrentRenderScale), matrix);
+        var renderedMax = Vector2.Transform((Vector2)(vp.ViewportSize * vp.CurrentRenderScale), matrix);
         var minimum = Vector2.Max(renderedMin, vp.GlobalPixelPosition);
-        var maximum = Vector2.Min(renderedMax, vp.GlobalPixelPosition + (Vector2) vp.PixelSize);
+        var maximum = Vector2.Min(renderedMax, vp.GlobalPixelPosition + (Vector2)vp.PixelSize);
         if (maximum.X <= minimum.X || maximum.Y <= minimum.Y)
             return false;
 
@@ -248,13 +237,16 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
     private void Reset()
     {
         _user = null;
-        _target = null;
         _mapId = MapId.Nullspace;
-        _outsideSince = null;
-        _localLockExpiresAt = null;
-        _lastReportedVisible = null;
-        _visibility.Reset();
         _camera.Reset();
+        ClearTarget();
+    }
+
+    private void ClearTarget()
+    {
+        _target = null;
+        _outsideSince = null;
+        _visibility.Reset();
         _drawMarker = false;
         _blinkOff = false;
         _debugLineColor = null;

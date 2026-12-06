@@ -1,17 +1,14 @@
 using System.Numerics;
 using Content.Shared.Actions;
-using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Imperial.TargetOverlay.Events;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Mobs;
-using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Systems;
 using Content.Shared.Traits.Assorted;
-using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -23,7 +20,7 @@ namespace Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 /// Persistent melee lock. All cursor picking is delegated to projectile TargetOverlay;
 /// no secondary target-detection loop. Tracking updates only currently locked users.
 /// </summary>
-public sealed class MeleeLockOnSystem : EntitySystem
+public sealed partial class MeleeLockOnSystem : EntitySystem
 {
     private const string ActionProto = "ActionMeleeLockOnToggle";
 
@@ -40,7 +37,6 @@ public sealed class MeleeLockOnSystem : EntitySystem
         SubscribeAllEvent<MeleeLockOnTargetEvent>(OnTarget);
         SubscribeLocalEvent<MeleeLockOnTrackedTargetComponent, MobStateChangedEvent>(OnTrackedMobStateChanged);
         SubscribeLocalEvent<MeleeLockOnTrackedTargetComponent, ComponentShutdown>(OnTrackedTargetShutdown);
-        SubscribeAllEvent<MeleeLockOnViewEvent>(OnViewReport);
         SubscribeLocalEvent<MeleeLockOnComponent, ComponentShutdown>(OnLockOnShutdown);
         SubscribeLocalEvent<MeleeLockOnComponent, EntityUnpausedEvent>(OnLockOnUnpaused);
     }
@@ -133,6 +129,11 @@ public sealed class MeleeLockOnSystem : EntitySystem
         DirtyField(args.User, comp, nameof(comp.RangedTargetingActive));
     }
 
+    /// <summary>Only damageable mobs other than the user may be melee lock-on targets.</summary>
+    public bool IsEligibleTarget(EntityUid user, EntityUid target)
+        => target != user && Exists(target) && !TerminatingOrDeleted(target) &&
+           HasComp<MobStateComponent>(target) && HasComp<DamageableComponent>(target);
+
     private void OnTarget(MeleeLockOnTargetEvent args, EntitySessionEventArgs session)
     {
         if (session.SenderSession.AttachedEntity is not { } user ||
@@ -148,8 +149,11 @@ public sealed class MeleeLockOnSystem : EntitySystem
         // Also reject a queued melee selection if ranged targeting started first.
         if (comp.RangedTargetingActive)
             return;
-        if (!TryGetEntity(netTarget, out var target) || target is not { } uid ||
-            uid == user || TerminatingOrDeleted(uid) || !HasComp<DamageableComponent>(uid) || Transform(uid).MapID != Transform(user).MapID ||
+        if (!TryGetEntity(netTarget, out var target))
+            return;
+
+        var uid = target.Value;
+        if (!IsEligibleTarget(user, uid) || Transform(uid).MapID != Transform(user).MapID ||
             !_interaction.InRangeUnobstructed(user, uid,
                 SharedInteractionSystem.MaxRaycastRange, overlapCheck: false))
             return;
@@ -174,17 +178,11 @@ public sealed class MeleeLockOnSystem : EntitySystem
             if (_net.IsServer)
             {
                 EnsureComp<MeleeLockOnTrackedTargetComponent>(uid).Watchers.Add(user);
-                var alreadyTracking = HasComp<ActiveMeleeLockOnComponent>(user);
                 var tracking = EnsureComp<ActiveMeleeLockOnComponent>(user);
-                if (!alreadyTracking)
-                    tracking.ViewHalfExtents = MaximumViewHalfExtents(user);
-                tracking.LastReport = _timing.CurTime;
-                tracking.ReportedVisible = false;
-                tracking.HasViewReport = false;
-                tracking.Unoccluded = false;
                 tracking.NextVisibilityCheck = TimeSpan.Zero;
-                comp.LockOnTimerLastUpdated = _timing.CurTime;
-                SetLockOnTimerCondition(user, comp, true, _timing.CurTime);
+                var now = _timing.CurTime;
+                comp.LockOnTimerLastUpdated = now;
+                SetLockOnTimerCondition(user, comp, ShouldDrainLockOnTime(user, uid, comp, tracking, now), now);
                 var changed = new MeleeLockOnChangedEvent();
                 RaiseLocalEvent(user, ref changed);
             }
@@ -216,16 +214,18 @@ public sealed class MeleeLockOnSystem : EntitySystem
         RaiseLocalEvent(user, ref changed);
     }
 
-    public EntityUid? GetTarget(EntityUid user)
+    public EntityUid? GetTarget(EntityUid user, MeleeLockOnComponent? comp = null)
     {
-        if (!TryComp<MeleeLockOnComponent>(user, out var comp))
+        if (!Resolve(user, ref comp, false) || comp.Target is not { } target)
             return null;
-        if (comp.Target is not { } target)
-            return null;
-        if (Exists(target) && !TerminatingOrDeleted(target) && HasComp<DamageableComponent>(target) &&
-            Transform(target).MapID != MapId.Nullspace &&
-            Transform(target).MapID == Transform(user).MapID)
-            return target;
+
+        if (IsEligibleTarget(user, target))
+        {
+            var targetMap = Transform(target).MapID;
+            if (targetMap != MapId.Nullspace && targetMap == Transform(user).MapID)
+                return target;
+        }
+
         if (_net.IsServer)
             Clear(user, comp);
         return null;
@@ -263,13 +263,9 @@ public sealed class MeleeLockOnSystem : EntitySystem
         => TryComp<MeleeLockOnComponent>(user, out var comp) && comp.TargetingMode;
 
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IConfigurationManager _configuration = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly SharedMoverController _mover = default!;
 
-    // A stopped or detached client must not keep a lock alive indefinitely.
-    public static readonly TimeSpan ViewReportLifetime = TimeSpan.FromSeconds(0.75);
     private static readonly TimeSpan VisibilityCheckInterval = TimeSpan.FromSeconds(0.1);
     private static readonly TimeSpan LockOnTimerSyncInterval = TimeSpan.FromSeconds(0.25);
 
@@ -345,48 +341,26 @@ public sealed class MeleeLockOnSystem : EntitySystem
         => !HasComp<PermanentBlindnessComponent>(user) &&
            !(TryComp<BlindableComponent>(user, out var blind) && blind.IsBlind);
 
-    private Vector2 MaximumViewHalfExtents(EntityUid user)
+    private bool ShouldDrainLockOnTime(EntityUid user, EntityUid target, MeleeLockOnComponent comp,
+        ActiveMeleeLockOnComponent tracking, TimeSpan now)
     {
-        var zoom = Vector2.One;
-        if (TryComp<ContentEyeComponent>(user, out var content))
-            zoom = content.TargetZoom;
+        var range = MathF.Max(0f, comp.LockOnRange);
+        var distanceSquared = Vector2.DistanceSquared(_transform.GetWorldPosition(user), _transform.GetWorldPosition(target));
+        if (distanceSquared > range * range)
+            return true;
 
-        // These match the existing viewport limits: configurable width and 15 tiles high.
-        return new Vector2(_configuration.GetCVar(CCVars.ViewportMaximumWidth) / 2f, 7.5f) * zoom;
-    }
+        if (now >= tracking.NextVisibilityCheck)
+        {
+            tracking.NextVisibilityCheck = now + VisibilityCheckInterval;
+            tracking.Unoccluded =
+                !(TryComp<BlindableComponent>(user, out var blind) && blind.IsBlind) &&
+                (MetaData(target).Flags & MetaDataFlags.InContainer) == 0 &&
+                !(TryComp<VisibilityComponent>(target, out var visibility) &&
+                  TryComp<EyeComponent>(user, out var eye) && (visibility.Layer & eye.VisibilityMask) == 0) &&
+                _examine.InRangeUnOccluded(user, target, 0, predicate: entity => entity == user || entity == target);
+        }
 
-    private void OnViewReport(MeleeLockOnViewEvent args, EntitySessionEventArgs session)
-    {
-        if (!_net.IsServer || session.SenderSession.AttachedEntity is not { } user ||
-            !TryComp<MeleeLockOnComponent>(user, out var comp) ||
-            !TryComp<ActiveMeleeLockOnComponent>(user, out var tracking) ||
-            comp.Target is not { } target || comp.LockGeneration != args.Generation ||
-            GetNetEntity(target) != args.Target || !MeleeLockOnMath.ValidHalfExtents(args.HalfExtents))
-            return;
-
-        // Ignore stale reports for old targets/generations, and never let a client enlarge
-        // its range beyond the viewport dimensions and zoom authorized by the server.
-        tracking.ViewHalfExtents = Vector2.Min(args.HalfExtents, MaximumViewHalfExtents(user));
-        tracking.LastReport = _timing.CurTime;
-        tracking.HasViewReport = true;
-        tracking.ReportedVisible = args.Visible;
-    }
-
-    private Angle TrackingRotation(EntityUid user)
-    {
-        if (TryComp<InputMoverComponent>(user, out var mover))
-            return -_mover.GetParentGridAngle(mover);
-
-        var xform = Transform(user);
-        var relative = xform.GridUid ?? xform.MapUid;
-        return relative is { } parent ? -_transform.GetWorldRotation(parent) : Angle.Zero;
-    }
-
-    private float TrackingViewFraction(EntityUid user, EntityUid target, ActiveMeleeLockOnComponent tracking)
-    {
-        var extents = Vector2.Min(tracking.ViewHalfExtents, MaximumViewHalfExtents(user));
-        var delta = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(user);
-        return MeleeLockOnMath.ViewFraction(delta, extents, TrackingRotation(user));
+        return !tracking.Unoccluded;
     }
 
     public override void Update(float frameTime)
@@ -399,29 +373,12 @@ public sealed class MeleeLockOnSystem : EntitySystem
         while (query.MoveNext(out var user, out var comp, out var tracking))
         {
             // Distance never clears a lock immediately. Only invalid entities/maps do.
-            if (GetTarget(user) is not { } target)
+            if (GetTarget(user, comp) is not { } target)
                 continue;
 
             var now = _timing.CurTime;
             AdvanceLockOnTimer(user, comp, now);
-            var visible = tracking.HasViewReport && tracking.ReportedVisible && now - tracking.LastReport <= ViewReportLifetime;
-            if (visible)
-            {
-                if (now >= tracking.NextVisibilityCheck)
-                {
-                    tracking.NextVisibilityCheck = now + VisibilityCheckInterval;
-                    tracking.Unoccluded =
-                        !(TryComp<BlindableComponent>(user, out var blind) && blind.IsBlind) &&
-                        (MetaData(target).Flags & MetaDataFlags.InContainer) == 0 &&
-                        !(TryComp<VisibilityComponent>(target, out var visibility) &&
-                          TryComp<EyeComponent>(user, out var eye) && (visibility.Layer & eye.VisibilityMask) == 0) &&
-                        _examine.InRangeUnOccluded(user, target, 0,
-                            predicate: entity => entity == user || entity == target);
-                }
-                visible = tracking.Unoccluded;
-            }
-
-            var draining = MeleeLockOnMath.LockAtRisk(visible, TrackingViewFraction(user, target, tracking), comp.FirstDistanceThreshold);
+            var draining = ShouldDrainLockOnTime(user, target, comp, tracking, now);
             SetLockOnTimerCondition(user, comp, draining, now);
             if (draining && comp.LockOnTimeRemaining <= TimeSpan.Zero)
                 Clear(user, comp);
