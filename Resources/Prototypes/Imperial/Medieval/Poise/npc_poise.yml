@@ -15,8 +15,8 @@
     poiseBreakDuration: 5
     poiseBreakRecoveryFraction: 1
 
-# Poise stagger blocks movement and attacks without forcing the NPC to fall over.
-# It deliberately does not inherit the ordinary stun's StunImmune blacklist.
+# Poise-break paralysis uses its own stun timer and can affect StunImmune NPCs.
+# The poise system applies the stamina-critical knockdown with this status.
 - type: entity
   parent: MobStatusEffectDebuff
   id: MedievalStatusEffectPoiseStagger

@@ -2,189 +2,6 @@
 #мимик деревянный
 
 - type: entity
-  id: MobMimicChestOpenPlayerAI
-  parent: SimpleMobBaseNoFood
-  name: goliath
-  description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: mimic-moving
-    noMovementLayers:
-      movement:
-        state: goliath
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 3
-    baseSprintSpeed: 3
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 250
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          DraftParticlesMimicClose:
-            min: 1
-            max: 1
-          PresentRandomMimic:
-            min: 1
-            max: 1
-  - type: MeleeWeapon
-    altDisarm: false
-    range: 1.80
-    attackRate: 0.9
-    hidden: true
-    angle: 0
-    soundHit:
-     collection: AlienClaw
-    animation: WeaponArcBite
-    damage:
-      groups:
-        Brute: 9
-      types:
-        Slash: 9
-        Structural: 25
-        ParryAble: 1
-        Caustic: 1
-        Bloodloss: 3
-  - type: StaminaDamageOnHit
-    damage: 12
-  - type: NpcFactionMember
-    factions:
-    - Syndicate
-  - type: Appearance
-  - type: Puller
-  - type: InputMover
-  - type: MobMover
-  - type: HTN
-    rootTask:
-      task: GoliathCompound
-  - type: Tag
-    tags:
-    - CannotSuicide
-    - FootstepSound
-    - DoorBumpOpener
-    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
-    - Goliath
-    - MedievalMob
-  - type: NoSlip
-  - type: Bloodstream
-    bloodMaxVolume: 0
-  - type: Physics
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.8
-        density: 50
-        mask:
-        - Impassable
-        - HighImpassable
-        layer:
-        - MobLayer
-  - type: MedievalUnthrowable
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      250: Dead
-  # - type: DamageStateVisuals
-    # states:
-      # Alive:
-        # Base: goliath
-      # Dead:
-        # Base: dead
-  - type: Reform
-    actionPrototype: DionaReformActionMimicClose
-    reformTime: 5
-    popupText: Вы прячетесь.
-    reformPrototype: MobMimicChestClosePlayer
-  # - type: ReplacementAccent
-    # accent: slimes
-  - type: IgnoreSpiderWeb
-  - type: MedievalTimedDespawn
-    lifetime: 860
-  # - type: DamageOnContact
-    # damage:
-      # types:
-        # Structural: 150
-  - type: Stamina
-    excess: 150
-  - type: MedievalPlagueInfectOnHit
-    active: false
-    id: Animal
-    chance: 0.12
-  - type: FootstepModifier
-    footstepSoundCollection:
-      path: /Audio/Imperial/Medieval/Mimic/step4.ogg
-  - type: ForcedSleepImmune
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    damageCap: 250
-    damage:
-      groups:
-        Brute: -1
-        Burn: -1
-        Airloss: -0.5
-        Toxin: -1
-      types:
-        Bloodloss: -1
-        Cellular: -0.5
-  - type: SpamEmitSound
-    minInterval: 10
-    maxInterval: 30
-    sound:
-      collection: MimicSound
-      # params:
-          # volume: 1
-          # maxDistance: 20
-          # variation: 0.01
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      10: 1
-      50: 0.9
-      100: 0.8
-      150: 0.7
-      200: 0.6
-      240: 0.5
-  - type: LanguageSpeaker
-    languages:
-      Common: BadSpeak
-      Goblin: BadSpeak
-      Ancient: BadSpeak
-      Tribe: BadSpeak
-      Orc: BadSpeak
-      Cursed: BadSpeak
-      Growling: BadSpeak
-      Hissing: BadSpeak
-      Elf: BadSpeak
-  - type: Grammar
-    attributes:
-      proper: true
-  - type: Vocalizer
-    minVocalizeInterval: 5
-    maxVocalizeInterval: 25 # polly is chattier
-  - type: ActiveListener
-  - type: ParrotListener
-  - type: ParrotMemory
-  - type: Speech
-    speechVerb: Slime
-    speechSounds: Slime
-  - type: Vocal
-    sounds:
-      Unsexed: MimicHuman
-
-- type: entity
   id: MobMimicChestClosePlayer
   parent: BaseControllable
   suffix: do not spawn
@@ -372,95 +189,6 @@
 #мимик бронза
 
 - type: entity
-  id: MobMimicChestOpenPlayerAI2
-  parent: MobMimicChestOpenPlayerAI
-  name: goliath2
-  description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic2.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: mimic-moving
-    noMovementLayers:
-      movement:
-        state: goliath
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 350
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          DraftParticlesMimicClose2:
-            min: 1
-            max: 1
-          PresentRandomMimic:
-            min: 1
-            max: 4
-  - type: Reform
-    actionPrototype: DionaReformActionMimicClose2
-    reformTime: 5
-    popupText: Вы прячетесь.
-    reformPrototype: MobMimicChestClosePlayer2
-  - type: NPCUseActionOnTarget
-    actionId: ActionGoliathTentacle
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      350: Dead
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    damageCap: 350
-    damage:
-      groups:
-        Brute: -1
-        Burn: -1
-        Airloss: -0.5
-        Toxin: -1
-      types:
-        Bloodloss: -1
-        Cellular: -0.5
-  - type: StaminaDamageOnHit
-    damage: 15
-  - type: MeleeWeapon
-    altDisarm: false
-    range: 1.80
-    attackRate: 0.9
-    hidden: true
-    angle: 0
-    soundHit:
-     collection: AlienClaw
-    animation: WeaponArcBite
-    damage:
-      groups:
-        Brute: 12
-      types:
-        Slash: 12
-        Structural: 25
-        ParryAble: 0.9
-        Caustic: 1
-        Bloodloss: 3
-  - type: Stamina
-    excess: 250
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      10: 1
-      100: 0.9
-      200: 0.8
-      250: 0.7
-      300: 0.6
-      340: 0.5
-
-- type: entity
   id: MobMimicChestClosePlayer2
   parent: MobMimicChestClosePlayer
   suffix: do not spawn
@@ -608,117 +336,6 @@
 
 ###################################################################
 #мимик железо
-
-- type: entity
-  id: MobMimicChestOpenPlayerAI3
-  parent: MobMimicChestOpenPlayerAI
-  name: goliath3
-  description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic3.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: mimic-moving
-    noMovementLayers:
-      movement:
-        state: goliath
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 700
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          DraftParticlesMimicClose3:
-            min: 1
-            max: 1
-          PresentRandomMimic:
-            min: 2
-            max: 6
-  - type: Reform
-    actionPrototype: DionaReformActionMimicClose3
-    reformTime: 5
-    popupText: Вы прячетесь.
-    reformPrototype: MobMimicChestClosePlayer3
-  - type: FootstepModifier
-    footstepSoundCollection:
-      path: /Audio/Imperial/Medieval/Mimic/step2.ogg
-  - type: Stamina
-    excess: 700
-  - type: HTN
-    rootTask:
-      task: SimpleHostileCompound
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      700: Dead
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    damageCap: 700
-    damage:
-      groups:
-        Brute: -2
-        Burn: -2
-        Airloss: -1
-        Toxin: -3
-      types:
-        Bloodloss: -1
-        Cellular: -1
-  - type: Damageable
-    damageModifierSet: MedievalMobMimicIronResist
-  - type: MeleeWeapon
-    altDisarm: false
-    range: 1.80
-    attackRate: 0.75
-    hidden: true
-    angle: 0
-    soundHit:
-      collection: Punch
-    animation: WeaponArcFist
-    damage:
-      groups:
-        Brute: 45
-      types:
-        Structural: 100
-        ParryAble: 0.6
-        Caustic: 1
-        Bloodloss: 3
-  - type: StaminaDamageOnHit
-    damage: 35
-  - type: MeleeThrowOnHit
-    distance: 5
-    speed: 12
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 2.65
-    baseSprintSpeed: 2.65
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      10: 1
-      250: 0.9
-      400: 0.8
-      500: 0.7
-      600: 0.6
-      680: 0.5
-  - type: LanguageSpeaker
-    languages:
-      Common: Speak
-      Goblin: BadSpeak
-      Ancient: BadSpeak
-      Tribe: BadSpeak
-      Orc: BadSpeak
-      Cursed: Speak
-      Growling: BadSpeak
-      Hissing: BadSpeak
-      Elf: BadSpeak
 
 - type: damageModifierSet
   id: MedievalMobMimicIronResist
@@ -884,120 +501,6 @@
 ###################################################################
 #мимик золото
 
-- type: entity
-  id: MobMimicChestOpenPlayerAI4
-  parent: MobMimicChestOpenPlayerAI
-  name: goliath4
-  description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic4.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: mimic-moving
-    noMovementLayers:
-      movement:
-        state: goliath
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 600
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          DraftParticlesMimicClose4:
-            min: 1
-            max: 1
-          PresentRandomMimic:
-            min: 4
-            max: 8
-  - type: Reform
-    actionPrototype: DionaReformActionMimicClose4
-    reformTime: 5
-    popupText: Вы прячетесь.
-    reformPrototype: MobMimicChestClosePlayer4
-  - type: FootstepModifier
-    footstepSoundCollection:
-      path: /Audio/Imperial/Medieval/Mimic/step3.ogg
-  - type: Damageable
-    damageModifierSet: MedievalMobMimicGoldResist
-  - type: RepeatingTrigger
-    delay: 25
-  - type: SpawnOnTrigger
-    proto: MedievalMobSkeletMaceMimic
-  - type: Stamina
-    excess: 600
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      600: Dead
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    damageCap: 600
-    damage:
-      groups:
-        Brute: -3
-        Burn: -5
-        Airloss: -1.5
-        Toxin: -3
-      types:
-        Bloodloss: -1
-        Cellular: -1
-  - type: Flammable
-    firestackFade: -1
-    canResistFire: true
-  - type: PointLight
-    color: green
-    energy: 2
-    radius: 3
-  - type: StaminaDamageOnHit
-    damage: 25
-  - type: MeleeWeapon
-    altDisarm: false
-    range: 1.80
-    attackRate: 0.8
-    hidden: true
-    angle: 0
-    soundHit:
-     collection: AlienClaw
-    animation: WeaponArcBite
-    damage:
-      groups:
-        Brute: 30
-      types:
-        Heat: 17
-        Structural: 80
-        ParryAble: 0.5
-        Caustic: 2
-        Bloodloss: 3
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      10: 1
-      300: 0.9
-      400: 0.8
-      450: 0.7
-      500: 0.6
-      540: 0.5
-  - type: LanguageSpeaker
-    languages:
-      Common: Speak
-      Goblin: Speak
-      Ancient: Speak
-      Tribe: Speak
-      Orc: Speak
-      Cursed: Speak
-      Growling: Speak
-      Hissing: Speak
-      Elf: Speak
-
 - type: damageModifierSet
   id: MedievalMobMimicGoldResist
   coefficients:
@@ -1158,106 +661,6 @@
   - type: Transform
     noRot: true
 
-###################################################################
-#skeleton
-
-- type: entity
-  name: skeleton with a mace
-  parent: MedievalMobSkeletBase
-  id: MedievalMobSkeletMaceMimic
-  description: This skeleton has a mace and a shield.
-  components:
-  - type: MedievalTimedDespawn
-    lifetime: 60
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: Imperial/Medieval/Mobs/mimic/mimic4skeleton.rsi
-    layers:
-    - map: [ "enum.DamageStateVisualLayers.Base" ]
-      state: base
-  - type: MeleeWeapon
-    damage:
-      types:
-        Blunt: 9
-        Piercing: 6.5
-        ParryAble: 1.5
-        Radiation: 3.5
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      170: Dead
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 3
-    baseSprintSpeed: 3
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      10: 1
-      65: 0.8
-      110: 0.7
-      135: 0.6
-      160: 0.5
-  - type: MedievalUnthrowable
-  - type: Hands
-  - type: ComplexInteraction
-  - type: NpcFactionMember
-    factions:
-    - Syndicate
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 170
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: GlassBreak
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: base
-      Dead:
-        Base: dead
-  - type: Damageable
-    damageModifierSet: MedievalMobMimicGoldSkeletResist
-  - type: MedievalSpecialDamageReceiver
-    targetType: Magic
-  - type: Flammable
-    firestackFade: -1
-    canResistFire: true
-  - type: PointLight
-    color: green
-    energy: 1
-    radius: 2
-  - type: Explosive
-    explosionType: CryoGreen
-    maxIntensity: 0.05
-    intensitySlope: 1
-    totalIntensity: 0.1
-    deleteAfterExplosion: true
-  - type: TriggerOnMobstateChange
-    mobState:
-    - Dead
-  - type: ExplodeOnTrigger
-  # - type: SpawnOnDespawn
-    # prototype: MedievalChestWithLoot2
-
-- type: damageModifierSet
-  id: MedievalMobMimicGoldSkeletResist
-  coefficients:
-    Blunt: 0.3
-    Slash: 0.3
-    Piercing: 0.3
-    Heat: 5.0
-    Shock: 5.0
-    Cold: 5.0
-    Poison: 0.0
-    Radiation: 5.0
-    Asphyxiation: 0.0
-    Bloodloss: 0.0
-    Cellular: 0.0
-
 - type: explosion
   id: CryoGreen
   damagePerIntensity:
@@ -1303,23 +706,23 @@
         orGroup: GiftPool      
       - id: MedievalClothingOuterArmorBrigantin
         orGroup: GiftPool      
-      - id: MedievalFalshionT3Steel
+      - id: MedievalLongswordSteel
         orGroup: GiftPool      
-      - id: MedievalIronClaymoreSteel
+      - id: MedievalClaymoreSteel
         orGroup: GiftPool      
-      - id: MedievalMaceT3SteelHeavy
+      - id: MedievalHeavyMaceSteel
         orGroup: GiftPool      
       - id: MedievalReliefStoneStrong
         orGroup: GiftPool      
       - id: MedievalLootAnglerEgg
         orGroup: GiftPool      
-      - id: MedievalWeaponCrossbow
+      - id: MedievalCrossbow
         orGroup: GiftPool      
       - id: MedievalClothingOuterArmorIronCuirass
         orGroup: GiftPool      
-      - id: MedievalSpearT3Steel
+      - id: MedievalSpearSteel
         orGroup: GiftPool      
-      - id: MedievalIronSekirSteel
+      - id: MedievalGreatAxeSteel
         orGroup: GiftPool      
       - id: MedievalClothingOuterArmorLeatherHeavy
         orGroup: GiftPool      
@@ -1375,7 +778,7 @@
         orGroup: GiftPool
       - id: MedievalClothingHeadHelmetNormandFree
         orGroup: GiftPool
-      - id: MedievalWoodenShieldBuckler
+      - id: MedievalBucklerWooden
         orGroup: GiftPool
       - id: MedievalClothingHeadHelmetShapel
         orGroup: GiftPool
@@ -1405,7 +808,7 @@
         orGroup: GiftPool
       - id: MedievalScrollsHalberd
         orGroup: GiftPool
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         orGroup: GiftPool
       - id: MedievalShieldRepairKit
         orGroup: GiftPool
@@ -1413,7 +816,7 @@
         orGroup: GiftPool
       - id: MedievalScrollsBow
         orGroup: GiftPool
-      - id: MedievalGrenade
+      - id: MedievalGrenadeAlchemyT1
         orGroup: GiftPool
       - id: MedievalHandheldHealthAnalyzer
         orGroup: GiftPool
@@ -1489,7 +892,7 @@
         orGroup: GiftPool
       - id: MedievalLootAnt
         orGroup: GiftPool
-      - id: MedievalManaBurnGrenade
+      - id: MedievalGrenadeManaBurn
         orGroup: GiftPool
       - id: DiceBag
         orGroup: GiftPool
@@ -1507,7 +910,7 @@
         orGroup: GiftPool
       - id: MedievalPen
         orGroup: GiftPool
-      - id: MedievalBanjoInstrument
+      - id: MedievalBanjo
         orGroup: GiftPool
       - id: ClothingOuterArmorBone
         orGroup: GiftPool
@@ -1515,7 +918,7 @@
         orGroup: GiftPool
       - id: MedievalClothingHeadArcherHat
         orGroup: GiftPool
-      - id: MedievalWeaponCrossbowHeavy
+      - id: MedievalHeavyCrossbow
         orGroup: GiftPool
       - id: MedievalClothingBackpackBox
         orGroup: GiftPool
@@ -1523,7 +926,7 @@
         orGroup: GiftPool
       - id: MedievalBeaker
         orGroup: GiftPool
-      - id: MedievalKnut
+      - id: MedievalWhip
         orGroup: GiftPool
       - id: MedievalShoesSpeed
         orGroup: GiftPool
@@ -1547,7 +950,7 @@
         orGroup: GiftPool
       - id: MedievalGag
         orGroup: GiftPool
-      - id: MedievalPickaxe
+      - id: MedievalPickaxeIron
         orGroup: GiftPool
       - id: MedievalClothingBackpackLeather
         orGroup: GiftPool
@@ -1559,15 +962,15 @@
         orGroup: GiftPool
       - id: ClothingHeadHatPumpkin
         orGroup: GiftPool
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         orGroup: GiftPool
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         orGroup: GiftPool
-      - id: MedievalSpearRusty
+      - id: MedievalSpearIronRusty
         orGroup: GiftPool
-      - id: MedievalShortSwordRusty
+      - id: MedievalShortSwordIronRusty
         orGroup: GiftPool
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         orGroup: GiftPool
       - id: MedievalQuiverSteel
         orGroup: GiftPool      
@@ -1601,7 +1004,7 @@
         orGroup: GiftPool 
       - id: MedievalClothingOuterArmorUpIron
         orGroup: GiftPool 
-      - id: MedievalIronShieldBuckler
+      - id: MedievalBucklerIron
         orGroup: GiftPool 
       - id: MedievalClothingHeadCrownKing
         orGroup: GiftPool
@@ -1782,364 +1185,6 @@
   sounds:
     Scream:
       collection: MimicSound
-
-###################################################################
-#pet
-- type: entity
-  name: little mimic
-  parent: SimpleMobBaseNoFood
-  id: MedievalMobPetMimic
-  description: The most unpredictable familiar, owing to the clot of darkness in his heart. He eats absolutely anything, sticks his tentacles where they don't belong, and loves imitating humans.
-  components:
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 4.5
-    baseSprintSpeed: 2.5
-  - type: Sprite
-    drawdepth: SmallMobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: mimike_pet_active
-      sprite: Imperial/Medieval/Mobs/mimic/pet.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: mimike_pet_walk
-    noMovementLayers:
-      movement:
-        state: mimike_pet_active
-  - type: Physics
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape: !type:PhysShapeCircle
-          radius: 0.25
-        density: 100
-        mask:
-        - MobMask
-        layer:
-        - MobLayer
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: mimike_pet_active
-      Dead:
-        Base: mimike_pet_idel
-  - type: InteractionPopup
-    successChance: 0.5
-    interactSuccessString: petting-success-pet-mimic
-    interactFailureString: petting-failure-corrupted-corgi
-    interactSuccessSpawn: EffectHearts
-    interactSuccessSound:
-      path: /Audio/Animals/cat_meow.ogg
-  - type: Bloodstream
-    bloodMaxVolume: 0
-  - type: MeleeWeapon
-    altDisarm: false
-    # range: 1.80
-    hidden: true
-    attackRate: 1
-    angle: 0
-    soundHit:
-     collection: AlienClaw
-    animation: WeaponArcBite
-    damage:
-      groups:
-        Brute: 8
-      types:
-        ParryAble: 1
-        Caustic: 0.5
-        Structural: 10
-        Bloodloss: 1
-  - type: NoSlip
-  - type: Puller
-    needsHands: false
-  - type: Alerts
-  - type: Familiar
-  - type: NpcFactionMember
-    factions:
-    - NanoTrasen
-  - type: InputMover
-  - type: MobMover
-  - type: HTN
-    rootTask:
-      task: SimpleHostileCompound
-  - type: Tag
-    tags:
-    - CannotSuicide
-    - DoorBumpOpener
-    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
-    - Goliath
-    - MedievalMob
-    - FootstepSound
-  - type: GhostTakeoverAvailable
-  - type: GhostRole
-    makeSentient: true
-    name: ghost-role-information-pet-mimic-name
-    description: ghost-role-information-pet-mimic-description
-    rules: ghost-role-information-pet-mimic-rules
-  # - type: Item
-  - type: IgniteOnMeleeHit
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 150
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:SpawnEntitiesBehavior
-        offset: 0.35
-        spawn:
-          Log:
-            min: 1
-            max: 1
-          PresentRandomMimic:
-            min: 1
-            max: 1          
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
-          params:
-            volume: -6
-  - type: LanguageSpeaker
-    languages:
-      Common: BadSpeak
-      # Goblin: BadSpeak
-      # Ancient: BadSpeak
-      # Tribe: BadSpeak
-      # Orc: BadSpeak
-      Cursed: BadSpeak
-      # Growling: BadSpeak
-      # Hissing: BadSpeak
-      # Elf: BadSpeak
-  - type: MedievalDash
-    force: 350
-  - type: IgnoreSpiderWeb
-  - type: MedievalPlagueInfectOnHit
-    active: false
-    id: Animal
-    chance: 0.12
-  - type: NPCUseActionOnTarget
-    actionId: ActionGoliathTentacle
-  - type: Storage
-    grid:
-    - 0,0,7,7
-  - type: ContainerContainer
-    containers:
-      storagebase: !type:Container
-        ents: []
-  - type: UserInterface
-    interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
-  - type: Grammar
-    attributes:
-      proper: true
-  - type: Vocalizer
-    minVocalizeInterval: 30
-    maxVocalizeInterval: 120 # polly is chattier
-  - type: ActiveListener
-  - type: ParrotListener
-  - type: ParrotMemory
-  - type: Speech
-    speechSounds: Cat
-    speechVerb: SmallMob
-    allowedEmotes: ['Scream']
-  # - type: ReplacementAccent
-    # accent: cat
-  - type: Vocal
-    sounds:
-      Unsexed: MimicHuman
-  - type: ForcedSleepImmune
-  - type: FootstepModifier
-    footstepSoundCollection:
-      path: /Audio/Imperial/Medieval/Mimic/step4.ogg
-      params:
-        volume: -10
-  - type: LocalLight
-    energy: 0.2
-    radius: 2.8
-  - type: Emoting
-  - type: ActionGrant
-    actions:
-    - DionaReformActionPetMimicClose
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      150: Dead
-  - type: Dumpable
-  # - type: Reform
-    # actionPrototype: DionaReformActionPetMimicClose
-    # reformTime: 5
-    # popupText: Вы прячетесь.
-    # reformPrototype: MobPetMimicChestClosePlayer
-  # - type: MultiHandedItem
-  # - type: Item
-    # size: Ginormous
-
-- type: entity
-  name: close little mimic
-  parent: SimpleMobBaseNoFood
-  id: MobPetMimicChestClosePlayer
-  description: The most unpredictable familiar, owing to the clot of darkness in his heart. He eats absolutely anything, sticks his tentacles where they don't belong, and loves imitating humans.
-  components:
-  - type: MovementSpeedModifier
-    baseWalkSpeed : 0.1
-    baseSprintSpeed : 0.1
-  - type: Sprite
-    drawdepth: Objects
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: mimike_pet_idel
-      sprite: Imperial/Medieval/Mobs/mimic/pet.rsi
-  - type: Physics
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape: !type:PhysShapeCircle
-          radius: 0.25
-        density: 1000
-        mask:
-        - MobMask
-        layer:
-        - MobLayer
-  - type: InteractionPopup
-    successChance: 1
-    interactSuccessString: petting-success-pet-close-mimic
-    interactFailureString: petting-failure-generic
-  - type: Bloodstream
-    bloodMaxVolume: 0
-  - type: MeleeWeapon
-    altDisarm: false
-    # range: 1.80
-    hidden: true
-    attackRate: 0.1
-    angle: 0
-    soundHit:
-     collection: AlienClaw
-    animation: WeaponArcBite
-    damage:
-      groups:
-        Brute: 1
-  - type: NoSlip
-  - type: Puller
-    needsHands: true
-  - type: Alerts
-  - type: Familiar
-  # - type: NpcFactionMember
-    # factions:
-    # - NanoTrasen
-  - type: InputMover
-  - type: MobMover
-  # - type: HTN
-    # rootTask:
-      # task: GoliathCompound
-  - type: Tag
-    tags:
-    - CannotSuicide
-    - DoorBumpOpener
-    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
-    - Goliath
-    - MedievalMob
-  # - type: GhostTakeoverAvailable
-  # - type: GhostRole
-    # makeSentient: true
-    # name: ghost-role-information-pnya-name
-    # description: ghost-role-information-pnya-description
-    # rules: Вы - фамильяр. Служите тому, кто вас призвал. [color=yellow]Лкм - удар[/color], [color=yellow]пкм - запуск исцеляющего снаряда.[/color]
-  # - type: Item
-  - type: IgniteOnMeleeHit
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 150
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
-          params:
-            volume: -6
-  - type: LanguageSpeaker
-    languages:
-      Common: BadSpeak
-      Goblin: BadSpeak
-      Ancient: BadSpeak
-      Tribe: BadSpeak
-      Orc: BadSpeak
-      Cursed: BadSpeak
-      Growling: BadSpeak
-      Hissing: BadSpeak
-      Elf: BadSpeak
-  - type: MedievalDash
-    force: 5
-  - type: IgnoreSpiderWeb
-  - type: MedievalPlagueInfectOnHit
-    active: false
-    id: Animal
-    chance: 0.12
-  # - type: NPCUseActionOnTarget
-    # actionId: ActionGoliathTentacle
-  # - type: Storage
-    # grid:
-    # - 0,0,7,7
-  # - type: ContainerContainer
-    # containers:
-      # storagebase: !type:Container
-        # ents: []
-  # - type: UserInterface
-    # interfaces:
-      # enum.StorageUiKey.Key:
-        # type: StorageBoundUserInterface
-  - type: Grammar
-    attributes:
-      proper: true
-  - type: Speech
-    speechSounds: Cat
-    speechVerb: SmallMob
-    allowedEmotes: ['Scream', 'Laugh', 'Cough', 'Sigh', 'Warcry', 'PainScream', 'PassiveScream']
-  # - type: ReplacementAccent
-    # accent: cat
-  - type: Vocal
-    sounds:
-      Male: MimicHuman
-      Female: MimicHuman
-      Unsexed: MimicHuman
-  - type: MedievalUnthrowable
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      150: Dead
-  - type: ForcedSleepImmune
-  - type: Emoting
-  - type: MedievalMeleeBadTarget
-    safeToHitGroup: structure
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    damageCap: 150
-    damage:
-      groups:
-        Brute: -5
-        Burn: -5
-        Airloss: -1.5
-        Toxin: -5
-      types:
-        Bloodloss: -2
-        Cellular: -2
-  - type: Flammable
-    firestackFade: -1
-    canResistFire: true
-  - type: StaminaDamageOnHit
-    damage: 15
-  # - type: ActionGrant
-    # actions:
-    # - DionaReformActionPetMimicOpen
-  # - type: Reform
-    # actionPrototype: DionaReformActionPetMimicOpen
-    # reformTime: 1
-    # popupText: Вы раскрываетесь.
-    # reformPrototype: MedievalMobPetMimic
 
 - type: entity
   parent: BaseAction

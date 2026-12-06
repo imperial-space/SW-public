@@ -52,8 +52,7 @@
     damage:
       groups:
         Brute: 15
-      types:
-        ParryAble: 1
+      types: {}
   - type: APDamageOnHit
     damage:
       types:
@@ -105,7 +104,7 @@
         locked: true
         disableEject: true
         insertOnInteract: true
-        startingItem: MedievalWerwolfTearingWeapon
+        startingItem: MedievalWerewolfTearingClaws
   - type: InnerWeapon
   - type: StatusEffects
     allowed:
@@ -237,9 +236,9 @@
       visible: false
 
 - type: entity
-  name: tearing chtuka
+  name: "tearing claws"
   parent: BaseItem
-  id: MedievalWerwolfTearingWeapon
+  id: MedievalWerewolfTearingClaws
   description: s
   categories: [HideSpawnMenu]
   components:
@@ -262,6 +261,6 @@
   - type: StaminaDamageOnHit
     damage: 300
   - type: MeleeThrowOnHit
-    distance: 4
+    distance: 0
   - type: MedievalMeleeResource
     resourceWaste: 0

@@ -1,0 +1,340 @@
+- type: entity
+  name: rabbit1
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobSpider
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/spider.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: midwife
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 1.55
+    attackRate: 1
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 7
+      types:
+        Caustic: 4
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.1
+    baseSprintSpeed: 4.1
+  - type: PointLight
+    color: green
+    energy: 0.06
+    radius: 1.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      70: 0.8
+      120: 0.7
+      140: 0.6
+      175: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: midwife
+      Dead:
+        Base: midwife_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeatXeno
+      amount: 2
+    - id: FoodMeatSpiderLeg
+      amount: 2
+    - id: MedievalSpiderHair
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: IgnoreSpiderWeb
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Spider
+
+- type: entity
+  name: MedievalMobSpiderCave
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobSpiderCave
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 2
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/cave_spider.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 1.55
+    attackRate: 1.6
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 2
+      types:
+        Caustic: 1
+        Bloodloss: 3
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      48: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.8
+    baseSprintSpeed: 3.8
+  - type: PointLight
+    color: green
+    energy: 1.2
+    radius: 1.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      20: 0.8
+      30: 0.7
+      40: 0.6
+      55: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootEgg
+      amount: 1
+    - id: MedievalSpiderHair
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: IgnoreSpiderWeb
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/spider_stepsound.ogg
+      params:
+        variation: 0.125
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Spider
+
+- type: entity
+  name: fox
+  parent: MedievalMobSpiderCave
+  id: MedievalMobSpiderCaveGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-spider-cave-name
+    description: ghost-role-information-spider-cave-description
+    rules: Вы - пещерный паук. Охраняйте пещеру, не покидая ее.
+
+- type: entity
+  name: MedievalMobSpiderStrongCave
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobSpiderStrongCave
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/cave_spider_strong.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 1.75
+    attackRate: 1.7
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 6.8
+      types:
+        Caustic: 1.9
+        Bloodloss: 3
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      78: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 4
+  - type: PointLight
+    color: green
+    energy: 1.3
+    radius: 1.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      20: 1
+      25: 0.8
+      30: 0.7
+      40: 0.6
+      55: 0.5
+      65: 0.2
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootEgg
+      amount: 1
+    - id: MedievalSpiderHair
+      amount: 1
+    - id: MedievalSpiderEye
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: IgnoreSpiderWeb
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/spider_stepsound.ogg
+      params:
+        variation: 0.125
+  - type: LanguageSpeaker
+    languages:
+      Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Spider
+
+- type: entity
+  name: fox
+  parent: MedievalMobSpiderStrongCave
+  id: MedievalMobSpiderStrongCaveGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-spider-strong-cave-name
+    description: ghost-role-information-spider-strong-cave-description
+    rules: Вы - кошмарный пещерный паук. Охраняйте пещеру, не покидая ее.
