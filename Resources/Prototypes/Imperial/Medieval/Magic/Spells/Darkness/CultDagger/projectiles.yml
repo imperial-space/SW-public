@@ -1,7 +1,7 @@
 - type: entity
-  name: dagger
+  name: "magic dagger of the Cult of Truth"
   parent:  MedievalDaggerCult
-  id: MedievalMagicDaggerCult
+  id: MedievalDaggerCultSummoned
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite

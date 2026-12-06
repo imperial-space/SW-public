@@ -25,7 +25,7 @@
       state: beginner
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: IceDaggerBeginner
+      spawnedEntityPrototype: MedievalIceDaggerBeginner
       spellCastDoAfter:
         delay: 0.5
         breakOnDropItem: false
@@ -82,7 +82,7 @@
       state: middle
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: IceDaggerMiddle
+      spawnedEntityPrototype: MedievalIceDaggerMiddle
       spellCastDoAfter:
         delay: 0.5
         breakOnDropItem: false
@@ -133,7 +133,7 @@
       state: senior
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: IceDaggerSenior
+      spawnedEntityPrototype: MedievalIceDaggerSenior
       spellCastDoAfter:
         delay: 0.5
         breakOnDropItem: false

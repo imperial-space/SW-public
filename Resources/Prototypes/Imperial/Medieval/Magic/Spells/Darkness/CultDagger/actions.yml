@@ -23,7 +23,7 @@
       state: beginner
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: MedievalMagicDaggerCult
+      spawnedEntityPrototype: MedievalDaggerCultSummoned
       spellCastDoAfter:
         delay: 0.5
         breakOnDropItem: false

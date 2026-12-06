@@ -1,7 +1,7 @@
 - type: entity
-  id: MedievalCharmerFireball1
+  id: MedievalCharmerFireballT1
   parent: BaseItem
-  name: MedievalCharmerFireball1
+  name: "\"Fireball\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -52,9 +52,9 @@
     fireStacks: 2
 
 - type: entity
-  id: MedievalCharmerFireball2
+  id: MedievalCharmerFireballT2
   parent: BaseItem
-  name: MedievalCharmerFireball2
+  name: "\"Fireball\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -109,9 +109,9 @@
     fireStacks: 3
 
 - type: entity
-  id: MedievalCharmerFireball3
+  id: MedievalCharmerFireballT3
   parent: BaseItem
-  name: MedievalCharmerFireball3
+  name: "\"Fireball\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -166,9 +166,9 @@
     fireStacks: 5
 
 - type: entity
-  id: MedievalCharmerDisabler1
+  id: MedievalCharmerDisablerT1
   parent: BaseItem
-  name: MedievalCharmerDisabler1
+  name: "\"Stunning ray\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -224,9 +224,9 @@
         Caustic: 1
 
 - type: entity
-  id: MedievalCharmerDisabler2
+  id: MedievalCharmerDisablerT2
   parent: BaseItem
-  name: MedievalCharmerDisabler2
+  name: "\"Stunning ray\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -286,9 +286,9 @@
 
 
 - type: entity
-  id: MedievalCharmerDisabler3
+  id: MedievalCharmerDisablerT3
   parent: BaseItem
-  name: MedievalCharmerDisabler3
+  name: "\"Stunning ray\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -389,9 +389,9 @@
 
 
 - type: entity
-  id: MedievalCharmerArrow1
+  id: MedievalCharmerArrowT1
   parent: BaseItem
-  name: MedievalCharmerArrow1
+  name: "\"Magic arrow\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -447,9 +447,9 @@
         Blunt: 15
 
 - type: entity
-  id: MedievalCharmerArrow2
+  id: MedievalCharmerArrowT2
   parent: BaseItem
-  name: MedievalCharmerArrow2
+  name: "\"Magic arrow\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -506,9 +506,9 @@
 
 
 - type: entity
-  id: MedievalCharmerArrow3
+  id: MedievalCharmerArrowT3
   parent: BaseItem
-  name: MedievalCharmerArrow3
+  name: "\"Magic arrow\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -571,9 +571,9 @@
 
 
 - type: entity
-  id: MedievalCharmerBlood1
+  id: MedievalCharmerBloodT1
   parent: BaseItem
-  name: MedievalCharmerBlood1
+  name: "\"Bleeding darkness\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -629,9 +629,9 @@
         Bloodloss: 8
 
 - type: entity
-  id: MedievalCharmerBlood2
+  id: MedievalCharmerBloodT2
   parent: BaseItem
-  name: MedievalCharmerBlood2
+  name: "\"Bleeding darkness\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -687,9 +687,9 @@
         Bloodloss: 13
 
 - type: entity
-  id: MedievalCharmerBlood3
+  id: MedievalCharmerBloodT3
   parent: BaseItem
-  name: MedievalCharmerBlood3
+  name: "\"Bleeding darkness\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -754,9 +754,9 @@
 
 
 - type: entity
-  id: MedievalCharmerFlash1
+  id: MedievalCharmerFlashT1
   parent: BaseItem
-  name: MedievalCharmerFlash1
+  name: "\"Blinding flash\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -815,9 +815,9 @@
     duration: 4.2
 
 - type: entity
-  id: MedievalCharmerFlash2
+  id: MedievalCharmerFlashT2
   parent: BaseItem
-  name: MedievalCharmerFlash2
+  name: "\"Blinding flash\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -881,9 +881,9 @@
 
 
 - type: entity
-  id: MedievalCharmerFlash3
+  id: MedievalCharmerFlashT3
   parent: BaseItem
-  name: MedievalCharmerFlash3
+  name: "\"Blinding flash\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -956,9 +956,9 @@
 
 
 - type: entity
-  id: MedievalCharmerHeal1
+  id: MedievalCharmerHealT1
   parent: BaseItem
-  name: MedievalCharmerHeal1
+  name: "\"Healing\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -1021,9 +1021,9 @@
     ignoreResistances: true
 
 - type: entity
-  id: MedievalCharmerHeal2
+  id: MedievalCharmerHealT2
   parent: BaseItem
-  name: MedievalCharmerHeal2
+  name: "\"Healing\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -1091,9 +1091,9 @@
 
 
 - type: entity
-  id: MedievalCharmerHeal3
+  id: MedievalCharmerHealT3
   parent: BaseItem
-  name: MedievalCharmerHeal3
+  name: "\"Healing\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -1166,9 +1166,9 @@
 
 
 - type: entity
-  id: MedievalCharmerIcePulse1
+  id: MedievalCharmerIcePulseT1
   parent: BaseItem
-  name: MedievalCharmerIcePulse1
+  name: "\"Frost beam\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -1199,9 +1199,9 @@
       - Taser
 
 - type: entity
-  id: MedievalCharmerIcePulse2
+  id: MedievalCharmerIcePulseT2
   parent: BaseItem
-  name: MedievalCharmerIcePulse2
+  name: "\"Frost beam\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -1233,9 +1233,9 @@
       - Taser
 
 - type: entity
-  id: MedievalCharmerIcePulse3
+  id: MedievalCharmerIcePulseT3
   parent: BaseItem
-  name: MedievalCharmerIcePulse3
+  name: "\"Frost beam\" spell - archmage"
   components:
   - type: Item
     size: Ginormous
@@ -1320,9 +1320,9 @@
 
 
 - type: entity
-  id: MedievalCharmerEMP1
+  id: MedievalCharmerEMPT1
   parent: BaseItem
-  name: MedievalCharmerEMP1
+  name: "\"Magical exhaustion\" spell - novice"
   components:
   - type: Item
     size: Ginormous
@@ -1381,9 +1381,9 @@
     energyConsumption: 60
 
 - type: entity
-  id: MedievalCharmerEMP2
+  id: MedievalCharmerEMPT2
   parent: BaseItem
-  name: MedievalCharmerEMP2
+  name: "\"Magical exhaustion\" spell - experienced"
   components:
   - type: Item
     size: Ginormous
@@ -1444,9 +1444,9 @@
 
 
 - type: entity
-  id: MedievalCharmerEMP3
+  id: MedievalCharmerEMPT3
   parent: BaseItem
-  name: MedievalCharmerEMP3
+  name: "\"Magical exhaustion\" spell - archmage"
   components:
   - type: Item
     size: Ginormous

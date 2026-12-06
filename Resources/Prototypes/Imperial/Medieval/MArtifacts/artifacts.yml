@@ -17,10 +17,10 @@
 
 
 - type: entity
-  name: testsword
+  name: "test sword artifact"
   description: test
-  id: TestSwordArtifact
-  parent: [ "BasicArtifact", "MedievalFalshionT3Steel" ]
+  id: MedievalLongswordSteelArtifactTest
+  parent: [ "BasicArtifact", "MedievalLongswordSteel" ]
   components:
     - type: Artifact
       spriteData: artifactSpritesSword
@@ -30,10 +30,10 @@
           Slash: 32
 
 - type: entity
-  name: testswordsuper
+  name: "enhanced test sword artifact"
   description: test
-  id: TestSuperSwordArtifact
-  parent: [ "SuperArtifact", "MedievalFalshionT3Steel" ]
+  id: MedievalLongswordSteelArtifactTestEnhanced
+  parent: [ "SuperArtifact", "MedievalLongswordSteel" ]
   components:
     - type: Artifact
       spriteData: artifactSpritesSword
@@ -43,32 +43,48 @@
           Slash: 32
 
 - type: entity
-  name: testSekir
+  name: "test axe artifact"
   description: test
-  id: TestSekirArtifact
-  parent: [ "BasicArtifact", "MedievalIronSekirSteel" ]
+  id: MedievalGreatAxeSteelArtifactTest
+  parent: [ "BasicArtifact", "MedievalGreatAxeSteel" ]
   components:
+    - type: IncreaseDamageOnWield
+      damage:
+        types:
+          Slash: 0
+          Blunt: 0
     - type: Artifact
       spriteData: artifactSpritesSekira
     - type: MeleeWeapon
+      damage:
+        types:
+          Piercing: 3
       attackRate: 1
 
 - type: entity
-  name: testSekirsuper
+  name: "enhanced test axe artifact"
   description: test
-  id: TestSuperSekirArtifact
-  parent: [ "SuperArtifact", "MedievalIronSekirSteel" ]
+  id: MedievalGreatAxeSteelArtifactTestEnhanced
+  parent: [ "SuperArtifact", "MedievalGreatAxeSteel" ]
   components:
+    - type: IncreaseDamageOnWield
+      damage:
+        types:
+          Slash: 0
+          Blunt: 0
     - type: Artifact
       spriteData: artifactSpritesSekira
     - type: MeleeWeapon
+      damage:
+        types:
+          Piercing: 3
       attackRate: 1
 
 - type: entity
-  name: testSpear
+  name: "test spear artifact"
   description: test
-  id: TestSpearArtifact
-  parent: [ "BasicArtifact", "MedievalSpearT3Steel" ]
+  id: MedievalSpearSteelArtifactTest
+  parent: [ "BasicArtifact", "MedievalSpearSteel" ]
   components:
   - type: Artifact
     spriteData: artifactSpritesSpear
@@ -78,10 +94,10 @@
         Piercing: 23
 
 - type: entity
-  name: testspearsuper
+  name: "enhanced test spear artifact"
   description: test
-  id: TestSuperSpearArtifact
-  parent: [ "SuperArtifact", "MedievalSpearT3Steel" ]
+  id: MedievalSpearSteelArtifactTestEnhanced
+  parent: [ "SuperArtifact", "MedievalSpearSteel" ]
   components:
   - type: Artifact
     spriteData: artifactSpritesSpear
@@ -101,9 +117,9 @@
       - state: red
     - type: RandomSpawner
       prototypes:
-        - TestSwordArtifact
-        - TestSekirArtifact
-        - TestSpearArtifact
+        - MedievalLongswordSteelArtifactTest
+        - MedievalGreatAxeSteelArtifactTest
+        - MedievalSpearSteelArtifactTest
 
 - type: entity
   name: super artifact spawner
@@ -116,6 +132,6 @@
       - state: red
     - type: RandomSpawner
       prototypes:
-        - TestSuperSwordArtifact
-        - TestSuperSekirArtifact
-        - TestSuperSpearArtifact
+        - MedievalLongswordSteelArtifactTestEnhanced
+        - MedievalGreatAxeSteelArtifactTestEnhanced
+        - MedievalSpearSteelArtifactTestEnhanced

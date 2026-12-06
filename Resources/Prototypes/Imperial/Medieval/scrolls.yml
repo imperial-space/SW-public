@@ -9,11 +9,19 @@
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_ischez_3.ogg
 
 - type: entity
-  name: draft halberd
-  parent: MedievalIronHalberdT3Steel
-  id: MedievalDraftIronHalberdT3Steel
+  name: "summoned halberd"
+  parent: MedievalHalberdSteel
+  id: MedievalHalberdSteelDraft
   description: A medieval poleaxe.
   components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Piercing: 8.1
+        Slash: 0
+        Blunt: 4.05
+  - type: PoiseDamage
+    poiseDamage: 18
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/draft_halberd.rsi
@@ -46,9 +54,9 @@
         Heat: 9
 
 - type: entity
-  name: draft sword
-  parent: MedievalFalshionT3Steel
-  id: MedievalDraftFalshionT3Steel
+  name: "summoned longsword"
+  parent: MedievalLongswordSteel
+  id: MedievalLongswordSteelDraft
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -86,9 +94,9 @@
         Heat: 7
 
 - type: entity
-  name: draft dagger
-  parent:  MedievalDaggerT3Steel
-  id: MedievalDraftDaggerT3Steel
+  name: "summoned dagger"
+  parent:  MedievalDaggerSteel
+  id: MedievalDaggerSteelDraft
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -124,12 +132,13 @@
         Heat: 5
 
 - type: entity
-  id: MedievalDraftBowImprovised
-  parent: BaseMedievalBowCharged
-  name: draft improvised shortbow
+  id: MedievalShortbowImprovisedDraft
+  parent: BaseMedievalChargeBow
+  name: "summoned bow"
   description: The original rooty tooty point and shooty.
   components:
   - type: MedievalBowCharge
+    baseBowDamage: 18
     baseBluntImpact: 3
     basePoiseDamage: 16
     minChargeTime: 0.25
@@ -139,7 +148,7 @@
     staminaDrainPerSecond: 6
     staminaDrainInterval: 0.25
     chargingMoveSpeedMultiplier: 0.9
-    meleeKnockback: 2
+    meleeKnockback: 0
     lastLoadedArrow: MedievalDraftArrowSteelPhysics
   - type: Sprite
     sprite: Imperial/Medieval/Gun/draft_bow.rsi
@@ -240,9 +249,9 @@
     color: "#39a1ff"
 
 - type: entity
-  name: draft crossbow
-  parent: MedievalWeaponCrossbow
-  id: MedievalDraftWeaponCrossbow
+  name: "summoned hunting crossbow"
+  parent: MedievalCrossbow
+  id: MedievalCrossbowDraft
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   - type: Sprite
@@ -364,7 +373,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftIronHalberdT3Steel
+    - id: MedievalHalberdSteelDraft
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_2.ogg
   - type: Appearance
@@ -384,7 +393,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftFalshionT3Steel
+    - id: MedievalLongswordSteelDraft
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_2.ogg
   - type: Appearance
@@ -404,8 +413,8 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftDaggerT3Steel
-    - id: MedievalDraftDaggerT3Steel
+    - id: MedievalDaggerSteelDraft
+    - id: MedievalDaggerSteelDraft
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_2.ogg
   - type: Appearance
@@ -425,7 +434,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftBowImprovised
+    - id: MedievalShortbowImprovisedDraft
     - id: MedievalDraftQuiverSteelFullArrow
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_1.ogg
@@ -446,7 +455,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftWeaponCrossbow
+    - id: MedievalCrossbowDraft
     - id: MedievalDraftQuiverSteelFullBolt
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_1.ogg
