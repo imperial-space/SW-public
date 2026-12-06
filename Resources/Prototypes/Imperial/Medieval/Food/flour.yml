@@ -1,0 +1,25 @@
+- type: entity
+  parent: BaseItem
+  id: MedievalFoodFlourPile
+  name: handful of flour
+  description: Freshly ground flour. Pour it into a bowl or a bucket.
+  components:
+  - type: Item
+    size: Small
+    sprite: Imperial/Medieval/Food/flour.rsi
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/flour.rsi
+    state: flour
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Flour
+          Quantity: 30
+  - type: SolutionSpiker
+    sourceSolution: food
+    ignoreEmpty: true
+    popup: medieval-flour-poured
+  - type: Extractable
+    grindableSolutionName: food

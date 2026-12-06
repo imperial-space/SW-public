@@ -1268,6 +1268,73 @@
         acts: [ "Destruction" ]
 
 - type: entity
+  parent: BaseStructure
+  id: MedievalMillstones
+  name: millstones
+  description: Two stone discs that grind grain into flour.
+  components:
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Rock
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/millstones.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: millstones
+      map: [ "stones" ]
+    - state: grain-1
+      visible: false
+      map: [ "grain" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalMillVisuals.Working:
+        stones:
+          True: { state: millstones-work }
+          False: { state: millstones }
+      enum.MedievalMillVisuals.Grain:
+        grain:
+          0: { visible: false }
+          1: { visible: true, state: grain-1 }
+          2: { visible: true, state: grain-2 }
+  - type: MedievalMillstones
+    grindTimes: [ 7, 15 ]
+    grindSound:
+      path: /Audio/Ambience/Objects/crushing.ogg
+      params:
+        volume: -8
+    recipes:
+    - input: WheatBushel
+      result: MedievalFoodFlourPile
+      count: 2
+  - type: ContainerContainer
+    containers:
+      millstones_grain: !type:Container
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.3"
+        density: 300
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalAlcPlace
   noSpawn: true

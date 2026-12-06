@@ -48,3 +48,16 @@ medieval-pan-full = На сковороде уже что-то жарится.
 medieval-pan-put = Вы кладёте { $item } на сковороду.
 medieval-pan-verb-take = Снять со сковороды
 medieval-pan-examine-item = На сковороде: { $item }.
+
+ent-MedievalMillstones = жернова
+    .desc = Два каменных диска для помола зерна в муку.
+ent-MedievalFoodFlourPile = горсть муки
+    .desc = Свежемолотая мука. Высыпьте её в миску или ведро.
+medieval-mill-load = Зерно засыпано ({ $count }/{ $max }).
+medieval-mill-full = В жерновах уже достаточно зерна.
+medieval-mill-other-grain = В жерновах другое зерно.
+medieval-mill-busy = Жернова уже крутятся.
+medieval-mill-empty = В жерновах нет зерна.
+medieval-mill-done = Получилась { $item }.
+medieval-mill-examine = Засыпано зерна: { $count }/{ $max }.
+medieval-flour-poured = Вы высыпаете муку.

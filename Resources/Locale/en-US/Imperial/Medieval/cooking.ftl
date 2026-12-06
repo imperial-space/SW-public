@@ -48,3 +48,16 @@ medieval-pan-full = The pan is already taken.
 medieval-pan-put = You put { $item } on the pan.
 medieval-pan-verb-take = Take off the pan
 medieval-pan-examine-item = On the pan: { $item }.
+
+ent-MedievalMillstones = millstones
+    .desc = Two stone discs that grind grain into flour.
+ent-MedievalFoodFlourPile = handful of flour
+    .desc = Freshly ground flour. Pour it into a bowl or a bucket.
+medieval-mill-load = Grain loaded ({ $count }/{ $max }).
+medieval-mill-full = The millstones hold enough grain already.
+medieval-mill-other-grain = Another grain is already in the millstones.
+medieval-mill-busy = The millstones are already turning.
+medieval-mill-empty = There is no grain in the millstones.
+medieval-mill-done = You get { $item }.
+medieval-mill-examine = Grain loaded: { $count }/{ $max }.
+medieval-flour-poured = You pour the flour into { THE($spiked-entity) }.
