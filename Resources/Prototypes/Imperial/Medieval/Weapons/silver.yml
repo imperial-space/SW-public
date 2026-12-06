@@ -1,7 +1,7 @@
 - type: entity
   name: dagger
-  parent: MedievalDaggerT3
-  id: MedievalDaggerT3Silver
+  parent: MedievalDaggerIron
+  id: MedievalDaggerSilver
   description: A deadly knife intended for melee confrontations.
   components:
   # silver melee stats midway between iron and steel; extra werewolf damage remains separate
@@ -10,7 +10,6 @@
       types:
         Slash: 3.66
         Piercing: 3.66
-        ParryAble: 1
   - type: Sprite
     sprite: Imperial/Medieval/Melee/silver_dagger.rsi
     size: Small
@@ -33,9 +32,9 @@
     resourceName: MedievalIngotSilver
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3Silver
+  name: "silver longsword"
+  parent: MedievalLongswordIron
+  id: MedievalLongswordSilver
   description: An ancient war blade.
   components:
   # silver melee stats midway between iron and steel; extra werewolf damage remains separate
@@ -44,7 +43,6 @@
       types:
         Slash: 13.8
         Piercing: 10.35
-        ParryAble: 1
   - type: Sprite
     sprite: Imperial/Medieval/Melee/silver_sword.rsi
   - type: Clothing
@@ -60,8 +58,8 @@
 
 - type: entity
   name: medieval spear
-  parent: MedievalSpearT3
-  id: MedievalSpearT3Silver
+  parent: MedievalSpearIron
+  id: MedievalTridentSilver
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   # silver melee stats midway between iron and steel; extra werewolf damage remains separate
@@ -69,7 +67,6 @@
     damage:
       types:
         Piercing: 10.88
-        ParryAble: 1
   - type: IncreaseDamageOnWield
     damage:
       types:
@@ -89,7 +86,7 @@
 
 - type: entity
   name: dagger
-  parent: MedievalSaber
+  parent: MedievalSaberIron
   id: MedievalSaberSilver
   description: A deadly knife intended for melee confrontations.
   components:
@@ -98,7 +95,6 @@
     damage:
       types:
         Slash: 10.2
-        ParryAble: 1
   - type: Sprite
     sprite: Imperial/Medieval/Melee/silver_saber.rsi
     size: Small
@@ -124,17 +120,17 @@
 
 - type: entity
   name: iron claymore
-  parent: MedievalIronClaymore
-  id: MedievalIronClaymoreSilver
+  parent: MedievalClaymoreIron
+  id: MedievalClaymoreSilver
   description: A medieval claymore.
   components:
   # silver melee stats midway between iron and steel; extra werewolf damage remains separate
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 30
-        Piercing: 9
-        ParryAble: 1
+        Slash: 24
+        Piercing: 15
+        Structural: 11
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/silver_claymore_inhand.rsi

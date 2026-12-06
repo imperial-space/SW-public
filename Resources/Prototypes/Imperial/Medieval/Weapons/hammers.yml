@@ -1,13 +1,13 @@
 - type: entity
   name: iron hammer
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronHammer
+  id: MedievalWarHammerIron
   description: A medieval hammer.
   components:
   - type: AdvancedLightAttack
     preset: WarHammer
   - type: PoiseDamage
-    poiseDamage: 25
+    poiseDamage: 22
   - type: RDWeight
     value: 11
   - type: QuestItem
@@ -28,7 +28,7 @@
   - type: MeleeWeapon
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.5
+    attackRate: 0.55
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
@@ -39,7 +39,6 @@
       types:
         Blunt: 25.2
         Structural: 30
-        ParryAble: 1
         Slash: 0
         Piercing: 0
         Heat: 0
@@ -77,7 +76,6 @@
     damage:
       types:
         Blunt: 12
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -88,7 +86,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 2.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 18 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -117,13 +115,13 @@
 - type: entity
   name: iron hammer
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronHammerSteel
+  id: MedievalWarHammerSteel
   description: A medieval hammer.
   components:
   - type: AdvancedLightAttack
     preset: WarHammer
   - type: PoiseDamage
-    poiseDamage: 30
+    poiseDamage: 27
   - type: RDWeight
     value: 11
   - type: QuestItem
@@ -149,13 +147,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.55
+    attackRate: 0.6
     range: 1.75
     damage:
       types:
         Blunt: 28.8
         Structural: 40
-        ParryAble: 1
         Slash: 0
         Piercing: 0
         Heat: 0
@@ -193,7 +190,6 @@
     damage:
       types:
         Blunt: 14
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -204,7 +200,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 18 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer

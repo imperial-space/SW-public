@@ -95,8 +95,8 @@
     requiredFactions:
     - Merc
     itemPrototypes:
-    - MedievalIronZweihander
-    - MedievalIronZweihanderSteel
+    - MedievalZweihanderIron
+    - MedievalZweihanderSteel
 
 # За один раунд: выполнить 2 контракта + заработать 300 ревентов
 - type: achievement

@@ -650,7 +650,7 @@
 
 - type: listing
   id: MdvFactionWolfMedievalWeaponCrossbow
-  productEntity: MedievalWeaponCrossbow
+  productEntity: MedievalCrossbow
   cost:
     Revent: 130
   categories:
@@ -754,7 +754,7 @@
 
 - type: listing
   id: MdvFactionWolfMedievalMaceT3Steel
-  productEntity: MedievalMaceT3Steel
+  productEntity: MedievalMaceSteel
   cost:
     Revent: 110
   categories:
@@ -762,7 +762,7 @@
 
 - type: listing
   id: MdvFactionWolfMedievalFalshionT3Steel
-  productEntity: MedievalFalshionT3Steel
+  productEntity: MedievalLongswordSteel
   cost:
     Revent: 95
   categories:
@@ -871,7 +871,7 @@
 
 - type: listing
   id: MdvFactionNecroMedievalIronHalberdNecro
-  productEntity: MedievalIronHalberdNecro
+  productEntity: MedievalHalberdDarkFollower
   cost:
     Revent: 255
   categories:
@@ -967,7 +967,7 @@
 
 - type: listing
   id: MdvFactionNecroMedievalMaceNecro
-  productEntity: MedievalMaceNecro
+  productEntity: MedievalMaceDarkFollower
   cost:
     Revent: 90
   categories:
@@ -975,7 +975,7 @@
 
 - type: listing
   id: MdvFactionNecroMedievalSpearNecro
-  productEntity: MedievalSpearNecro
+  productEntity: MedievalSpearDarkFollower
   cost:
     Revent: 140
   categories:
@@ -983,7 +983,7 @@
 
 - type: listing
   id: MdvFactionNecroMedievalWeaponBowNecro
-  productEntity: MedievalWeaponBowNecro
+  productEntity: MedievalShortbowDarkFollower
   cost:
     Revent: 75
   categories:
@@ -991,7 +991,7 @@
 
 - type: listing
   id: MdvFactionNecroMedievalDaggerNecro
-  productEntity: MedievalDaggerNecro
+  productEntity: MedievalDaggerDarkFollower
   cost:
     Revent: 10
   categories:
@@ -1084,7 +1084,7 @@
 
 - type: listing
   id: MdvFactionFishMedievalIronShield
-  productEntity: MedievalIronShield
+  productEntity: MedievalShieldIron
   cost:
     Revent: 60
   categories:
@@ -1137,7 +1137,7 @@
 
 - type: listing
   id: MdvFactionFlameMedievalIronHammerSteel
-  productEntity: MedievalIronHammerSteel
+  productEntity: MedievalWarHammerSteel
   cost:
     Revent: 190
   categories:
@@ -1145,7 +1145,7 @@
 
 - type: listing
   id: MdvFactionFlameMedievalSpearT3Steel
-  productEntity: MedievalSpearT3Steel
+  productEntity: MedievalSpearSteel
   cost:
     Revent: 150
   categories:
@@ -1286,7 +1286,7 @@
 
 - type: listing
   id: MdvFactionEagleMedievalIronHalberdT3Steel
-  productEntity: MedievalIronHalberdT3Steel
+  productEntity: MedievalHalberdSteel
   cost:
     Revent: 320
   categories:
@@ -1294,7 +1294,7 @@
 
 - type: listing
   id: MdvFactionEagleMedievalFalshionT3Legion
-  productEntity: MedievalFalshionT3Legion
+  productEntity: MedievalFalchionIronLegion
   cost:
     Revent: 80
   categories:
@@ -1302,7 +1302,7 @@
 
 - type: listing
   id: MdvFactionEagleMedievalFalshionT3LegionSteel
-  productEntity: MedievalFalshionT3LegionSteel
+  productEntity: MedievalFalchionSteelLegion
   cost:
     Revent: 170
   categories:
@@ -1310,7 +1310,7 @@
 
 - type: listing
   id: MdvFactionEagleMedievalIronShield
-  productEntity: MedievalIronShield
+  productEntity: MedievalShieldIron
   cost:
     Revent: 60
   categories:

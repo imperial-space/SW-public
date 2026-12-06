@@ -241,7 +241,7 @@
   - productEntity: MedaljonAntiMana
     cost: 300
     reputationForBuying: 10
-  - productEntity: MedievalManaBurnGrenade
+  - productEntity: MedievalGrenadeManaBurn
     cost: 150
     reputationForBuying: 2
   - productEntity: MedievalGlowStone
@@ -427,7 +427,7 @@
   - productEntity: MedievalLockpick
     cost: 16
     reputationForBuying: 0.5
-  - productEntity: MedievalHammerBlacksmith
+  - productEntity: MedievalSmithingHammer
     cost: 20
     reputationForBuying: 0.7
   - productEntity: MedievalBoardingHook
@@ -439,46 +439,46 @@
   - productEntity: MedievalMopItem
     cost: 15
     reputationForBuying: 0.5
-  - productEntity: MedievalDaggerT3
+  - productEntity: MedievalDaggerIron
     cost: 15
     reputationForBuying: 0.5
   - productEntity: MedievalHatchet
     cost: 13
     reputationForBuying: 0.5
-  - productEntity: MedievalWoodenShield
+  - productEntity: MedievalShieldWooden
     cost: 15
     reputationForBuying: 0.5
-  - productEntity: MedievalWoodenShieldKnight
+  - productEntity: MedievalShieldWoodenKnight
     cost: 27
     reputationForBuying: 1
-  - productEntity: MedievalWoodenShieldBuckler
+  - productEntity: MedievalBucklerWooden
     cost: 12
     reputationForBuying: 0.4
-  - productEntity: MedievalMaceT3
+  - productEntity: MedievalMaceIron
     cost: 35
     reputationForBuying: 1.15
-  - productEntity: MedievalPalice
+  - productEntity: MedievalClubIron
     cost: 50
     reputationForBuying: 1.7
-  - productEntity: MedievalMaceT3Heavy
+  - productEntity: MedievalHeavyMaceIron
     cost: 85
     reputationForBuying: 3
-  - productEntity: MedievalFalshionT3
+  - productEntity: MedievalLongswordIron
     cost: 35
     reputationForBuying: 1.15
-  - productEntity: MedievalShortSword
+  - productEntity: MedievalShortSwordIron
     cost: 30
     reputationForBuying: 1
-  - productEntity: MedievalIronClaymore
+  - productEntity: MedievalClaymoreIron
     cost: 155
     reputationForBuying: 7.5
-  - productEntity: MedievalIronZweihander
+  - productEntity: MedievalZweihanderIron
     cost: 155
     reputationForBuying: 7.5
-  - productEntity: MedievalSaber
+  - productEntity: MedievalSaberIron
     cost: 40
     reputationForBuying: 1.3
-  - productEntity: MedievalPickaxe
+  - productEntity: MedievalPickaxeIron
     cost: 40
     reputationForBuying: 1.3
   - productEntity: MedievalPickaxeSteel
@@ -489,19 +489,19 @@
   - productEntity: BowImprovised
     cost: 75
     reputationForBuying: 2.15
-  - productEntity: MedievalSpearT3
+  - productEntity: MedievalSpearIron
     cost: 75
     reputationForBuying: 2.15
-  - productEntity: MedievalIronHammer
+  - productEntity: MedievalWarHammerIron
     cost: 110
     reputationForBuying: 3.7
-  - productEntity: MedievalGrenade
+  - productEntity: MedievalGrenadeAlchemyT1
     cost: 60
     reputationForBuying: 2
-  - productEntity: MedievalIronShieldBuckler
+  - productEntity: MedievalBucklerIron
     cost: 60
     reputationForBuying: 2
-  - productEntity: MedievalWeaponCrossbow
+  - productEntity: MedievalCrossbow
     cost: 160
     reputationForBuying: 5.3
     minReputationPlace: 1
@@ -509,13 +509,13 @@
   - productEntity: MedievalBolt
     cost: 3
     reputationForBuying: 0.1
-  - productEntity: MedievalIronSekir
+  - productEntity: MedievalGreatAxeIron
     cost: 245
     reputationForBuying: 8.15
-  - productEntity: MedievalIronHalberdT3
+  - productEntity: MedievalHalberdIron
     cost: 195
     reputationForBuying: 6.5
-  - productEntity: MedievalCavalerySpearT3
+  - productEntity: MedievalLance
     cost: 220
     reputationForBuying: 7.3
   - productEntity: MedievalCatapultAmmoBarrelStone
@@ -531,22 +531,22 @@
     reputationForBuying: 2.7
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalDaggerT3Silver
+  - productEntity: MedievalDaggerSilver
     cost: 75
     reputationForBuying: 2.5
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalSpearT3Silver
+  - productEntity: MedievalTridentSilver
     cost: 270
     reputationForBuying: 9
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalFalshionT3Silver
+  - productEntity: MedievalLongswordSilver
     cost: 145
     reputationForBuying: 5
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalIronClaymoreSilver
+  - productEntity: MedievalClaymoreSilver
     cost: 330
     reputationForBuying: 5
     minReputationPlace: 1
@@ -556,57 +556,57 @@
     reputationForBuying: 5.3
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalDaggerT3Steel
+  - productEntity: MedievalDaggerSteel
     cost: 75
     reputationForBuying: 2.5
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalMaceT3Steel
+  - productEntity: MedievalMaceSteel
     cost: 140
     reputationForBuying: 4.7
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalPaliceSteel
+  - productEntity: MedievalClubSteel
     cost: 175
     reputationForBuying: 6
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalMaceT3SteelHeavy
+  - productEntity: MedievalHeavyMaceSteel
     cost: 205
     reputationForBuying: 7
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalIronHammerSteel
+  - productEntity: MedievalWarHammerSteel
     cost: 240
     reputationForBuying: 8
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalSpearT3Steel
+  - productEntity: MedievalSpearSteel
     cost: 270
     reputationForBuying: 9
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalIronSekirSteel
+  - productEntity: MedievalGreatAxeSteel
     cost: 415
     reputationForBuying: 14
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalIronHalberdT3Steel
+  - productEntity: MedievalHalberdSteel
     cost: 455
     reputationForBuying: 15.15
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalFalshionT3Steel
+  - productEntity: MedievalLongswordSteel
     cost: 145
     reputationForBuying: 5
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalIronClaymoreSteel
+  - productEntity: MedievalClaymoreSteel
     cost: 330
     reputationForBuying: 5
     minReputationPlace: 1
     minReputation: 10
-  - productEntity: MedievalIronZweihanderSteel
+  - productEntity: MedievalZweihanderSteel
     cost: 330
     reputationForBuying: 5
     minReputationPlace: 1
@@ -1003,7 +1003,7 @@
   - productEntity: ChemistryBottleRobustHarvest
     cost: 15
     reputationForBuying: 0.5
-  - productEntity: MedievalClippers
+  - productEntity: MedievalPlantClippers
     cost: 20
     reputationForBuying: 0.7
   - productEntity: MedievalHoe
@@ -1607,7 +1607,7 @@
   - productEntity: CarcBoxClassic
     cost: 22
     reputationForBuying: 0.7
-  - productEntity: MedievalBanjoInstrument
+  - productEntity: MedievalBanjo
     cost: 20
     reputationForBuying: 0.7
   - productEntity: MusicBoxInstrument

@@ -1066,7 +1066,7 @@
   - type: Item
     size: Normal
   - type: SpawnAfterInteract
-    prototype: MedievalWeaponTurretNanoTrasen
+    prototype: MedievalBallistaTurretNanoTrasen
     doAfter: 15
     deleteOnInteract: true
   - type: Sprite

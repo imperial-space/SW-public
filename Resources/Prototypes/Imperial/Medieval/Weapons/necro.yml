@@ -1,7 +1,7 @@
 - type: entity
-  name: MedievalDaggerNecro
+  name: "dark follower dagger"
   parent: [ BaseKnife, BaseDaggerCharged, BasePoiseSlashSmall ]
-  id: MedievalDaggerNecro
+  id: MedievalDaggerDarkFollower
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -34,7 +34,6 @@
       types:
         Slash: 2.66
         Caustic: 1.33
-        ParryAble: 1
         Blunt: 0
         Piercing: 2.66
         Heat: 0
@@ -64,7 +63,7 @@
     tags:
     - Spear
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -92,7 +91,7 @@
 - type: entity
   name: falshion
   parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
-  id: MedievalFalshionNecro
+  id: MedievalLongswordDarkFollower
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -122,7 +121,6 @@
       types:
         Slash: 9.2
         Radiation: 0
-        ParryAble: 1
         Blunt: 0
         Piercing: 6.9
         Heat: 0
@@ -170,7 +168,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -196,9 +194,9 @@
         Bloodloss: 0
 
 - type: entity
-  name: MedievalMaceNecro
-  parent: MedievalMaceT3
-  id: MedievalMaceNecro
+  name: "dark follower mace"
+  parent: MedievalMaceIron
+  id: MedievalMaceDarkFollower
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -235,7 +233,6 @@
         Blunt: 12.6
         Piercing: 5.04
         Caustic: 1.89
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -264,7 +261,7 @@
     intensity: 1
     slope: 1
   - type: MeleeThrowOnHit
-    distance: 0.4
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1.5 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -290,9 +287,9 @@
         Bloodloss: 0
 
 - type: entity
-  name: MedievalSpearNecro
-  parent: MedievalSpearT3
-  id: MedievalSpearNecro
+  name: "dark follower spear"
+  parent: MedievalSpearIron
+  id: MedievalSpearDarkFollower
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: AdvancedLightAttack
@@ -321,7 +318,6 @@
       types:
         Piercing: 7.68
         Caustic: 1.92
-        ParryAble: 1
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -361,7 +357,7 @@
     tags:
     - Spear
   - type: MeleeThrowOnHit
-    distance: 0.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -400,13 +396,15 @@
         Structural: 0
 
 - type: entity
-  name: MedievalIronHalberdNecro
-  parent: MedievalIronHalberdT3
-  id: MedievalIronHalberdNecro
+  name: "dark follower halberd"
+  parent: MedievalHalberdIron
+  id: MedievalHalberdDarkFollower
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
     preset: Greataxe
+    chargeStaminaCost: 16
+    chargeMoveSpeedMultiplier: 0.4
   - type: PoiseDamage
     poiseDamage: 22
   - type: RDWeight
@@ -443,7 +441,6 @@
         Slash: 16.2
         Structural: 14
         Caustic: 2.7
-        ParryAble: 1
         Blunt: 8.1
         Heat: 0
         Shock: 0
@@ -471,7 +468,7 @@
     intensity: 1
     slope: 1
   - type: MeleeThrowOnHit
-    distance: 1.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 4 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer

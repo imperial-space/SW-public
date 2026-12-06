@@ -386,31 +386,31 @@
   id: MedievalFalshionRusty
   storage:
     back:
-    - MedievalFalshionRusty
+    - MedievalLongswordIronRusty
 
 - type: loadout
   id: MedievalShortSwordRusty
   storage:
     back:
-    - MedievalShortSwordRusty
+    - MedievalShortSwordIronRusty
 
 - type: loadout
   id: MedievalMaceRusty
   storage:
     back:
-    - MedievalMaceRusty
+    - MedievalMaceIronRusty
 
 - type: loadout
   id: MedievalSpearRusty
   storage:
     back:
-    - MedievalSpearRusty
+    - MedievalSpearIronRusty
 
 - type: loadout
   id: MedievalSaberRusty
   storage:
     back:
-    - MedievalSaberRusty
+    - MedievalSaberIronRusty
 
 
 
@@ -439,4 +439,4 @@
     proto: MedievalTimer30hours
   storage:
     back:
-    - MedievalHammerBlacksmith
+    - MedievalSmithingHammer

@@ -1,8 +1,8 @@
-ent-MedievalPistole1 = дуэльный пистолет
+ent-MedievalPistolMallinhenSingleBarrel = dueling pistol
     .desc = Если не считать огнестрельное оружие само по себе редким, то этот вид довольно распространённый и на протяжении нескольких лет служит решением проблем чести, личной жизни или в масштабах целой войны.
     .suffix = { "Средневековье, ивент, Scarlatto" }
 
-ent-MedievalPistole2 = двуствольный пистолет
+ent-MedievalPistolMallinhenDoubleBarrel = double-barreled pistol
     .desc = Крайне редкий экземпляр среди огнестрельного оружия, который с лёгкостью положит конец хоть дюжине неприятелей, стоит только держать дистанцию.
     .suffix = { "Средневековье, ивент, Scarlatto" }
 

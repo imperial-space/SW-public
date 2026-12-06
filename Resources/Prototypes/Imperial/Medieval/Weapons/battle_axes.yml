@@ -33,7 +33,6 @@
     damage:
       types:
         Slash: 18
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     soundSwing:
@@ -59,7 +58,7 @@
       types:
         Slash: 10
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3
@@ -92,7 +91,6 @@
     damage:
       types:
         Slash: 22.5
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     soundSwing:
@@ -118,7 +116,7 @@
       types:
         Slash: 11
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2

@@ -1,13 +1,13 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronHalberdT3
+  id: MedievalHalberdIron
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
     preset: Halberd
   - type: PoiseDamage
-    poiseDamage: 15
+    poiseDamage: 20
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -46,7 +46,6 @@
         Piercing: 10.8
         Slash: 10.8
         Structural: 10
-        ParryAble: 1
         Blunt: 0
         Heat: 0
         Shock: 0
@@ -67,10 +66,10 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 4.05
+        Blunt: 5
         Structural: 0
-        Piercing: 6.75
-        Slash: 0
+        Piercing: 3
+        Slash: 3
         Heat: 0
         Shock: 0
         Cold: 0
@@ -87,7 +86,6 @@
         Slash: 12
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -98,7 +96,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 4 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -127,13 +125,13 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronHalberdT3Steel
+  id: MedievalHalberdSteel
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
     preset: Halberd
   - type: PoiseDamage
-    poiseDamage: 18
+    poiseDamage: 23
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -167,7 +165,6 @@
         Piercing: 13.5
         Slash: 14.85
         Structural: 14
-        ParryAble: 1
         Blunt: 0
         Heat: 0
         Shock: 0
@@ -188,10 +185,10 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 4.05
+        Blunt: 6
         Structural: 0
-        Piercing: 8.1
-        Slash: 0
+        Piercing: 3
+        Slash: 4
         Heat: 0
         Shock: 0
         Cold: 0
@@ -208,7 +205,6 @@
         Slash: 28
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   - type: Clothing
     sprite: Imperial/Medieval/Melee/halberd.rsi
     slots:
@@ -224,7 +220,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 2
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 4 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -253,7 +249,7 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseSekirCharged, BasePoiseTwoHanded ]
-  id: MedievalIronSekir
+  id: MedievalGreatAxeIron
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
@@ -284,15 +280,14 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.6
+    attackRate: 0.55
     range: 1.85
     damage:
       types:
         Blunt: 4.8
         Slash: 6
         Structural: 14
-        ParryAble: 1
-        Piercing: 2.4
+        Piercing: 0
         Heat: 0
         Shock: 0
         Cold: 0
@@ -312,9 +307,9 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 0
+        Blunt: 5.7
         Structural: 0
-        Slash: 0
+        Slash: 18
         Piercing: 0
         Heat: 0
         Shock: 0
@@ -332,7 +327,6 @@
         Slash: 19
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   - type: Clothing
     sprite: Imperial/Medieval/Melee/sekir.rsi
     slots:
@@ -348,7 +342,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -379,7 +373,7 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseSekirCharged, BasePoiseTwoHanded ]
-  id: MedievalIronSekirSteel
+  id: MedievalGreatAxeSteel
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
@@ -419,8 +413,7 @@
         Blunt: 6
         Slash: 7.2
         Structural: 18
-        ParryAble: 1
-        Piercing: 3
+        Piercing: 0
         Heat: 0
         Shock: 0
         Cold: 0
@@ -440,9 +433,9 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 0
+        Blunt: 7.5
         Structural: 0
-        Slash: 0
+        Slash: 22.8
         Piercing: 0
         Heat: 0
         Shock: 0
@@ -460,7 +453,6 @@
         Slash: 19
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   - type: Clothing
     sprite: Imperial/Medieval/Melee/sekir.rsi
     slots:
@@ -476,7 +468,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: Meltable
     resourceCount: 7

@@ -250,7 +250,7 @@
     progressKey: forgedCannon1Progression
     requiredCount: 1
     targetItems:
-    - ForgedArmCannon1
+    - ForgedArmCannonArrow
     - ForgedRHandCannon1
     - ForgedLHandCannon1
 
@@ -272,7 +272,7 @@
     progressKey: forgedCannon2Progression
     requiredCount: 1
     targetItems:
-    - ForgedArmCannon2
+    - ForgedArmCannonTwinArrow
     - ForgedRHandCannon2
     - ForgedLHandCannon2
 
@@ -294,7 +294,7 @@
     progressKey: forgedCannon3Progression
     requiredCount: 1
     targetItems:
-    - ForgedArmCannon3
+    - ForgedArmCannonDarkArrow
     - ForgedRHandCannon3
     - ForgedLHandCannon3
 
@@ -316,7 +316,7 @@
     progressKey: forgedCannon4Progression
     requiredCount: 1
     targetItems:
-    - ForgedArmCannon4
+    - ForgedArmCannonAntimatterArrow
     - ForgedRHandCannon4
     - ForgedLHandCannon4
 
@@ -338,7 +338,7 @@
     progressKey: forgedCannon5Progression
     requiredCount: 1
     targetItems:
-    - ForgedArmCannon5
+    - ForgedArmCannonSiege
     - ForgedRHandCannon5
     - ForgedLHandCannon5
 

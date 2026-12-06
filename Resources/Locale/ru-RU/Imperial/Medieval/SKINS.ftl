@@ -79,10 +79,10 @@ ent-ClothingMedievalHeadHatHoodCloakFitchy = капюшон аристократ
 ent-MedievalSaberFitchy = именная корниловская шашка
     .desc = Выполненная на заказ, украшенная золотом шашка, выданная как награда за хорошую службу.
     .suffix = { "Средневековье, СКИН" }
-ent-MedievalFalshionT3Fitchy = именная корниловская шашка
+ent-MedievalLongswordFitchy = именная корниловская шашка
     .desc = Выполненная на заказ, украшенная золотом шашка, выданная как награда за хорошую службу.
     .suffix = { "Средневековье, СКИН" }
-ent-MedievalFalshionT3LegionChainMaceFitchy = именная корниловская шашка
+ent-MedievalFalchionLegionFitchy = именная корниловская шашка
     .desc = Выполненная на заказ, украшенная золотом шашка, выданная как награда за хорошую службу.
     .suffix = { "Средневековье, СКИН" }
 

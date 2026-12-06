@@ -1030,7 +1030,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalDaggerT3
-  productEntity: MedievalDaggerT3
+  productEntity: MedievalDaggerIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1062,7 +1062,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalWoodenShield
-  productEntity: MedievalWoodenShield
+  productEntity: MedievalShieldWooden
   cost:
     UnknownMedieval: 1
   categories:
@@ -1070,7 +1070,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalWoodenShieldKnight
-  productEntity: MedievalWoodenShieldKnight
+  productEntity: MedievalShieldWoodenKnight
   cost:
     UnknownMedieval: 1
   categories:
@@ -1078,7 +1078,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalWoodenShieldBuckler
-  productEntity: MedievalWoodenShieldBuckler
+  productEntity: MedievalBucklerWooden
   cost:
     UnknownMedieval: 1
   categories:
@@ -1086,7 +1086,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalMaceT3
-  productEntity: MedievalMaceT3
+  productEntity: MedievalMaceIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1094,7 +1094,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalPalice
-  productEntity: MedievalPalice
+  productEntity: MedievalClubIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1102,7 +1102,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalMaceT3Heavy
-  productEntity: MedievalMaceT3Heavy
+  productEntity: MedievalHeavyMaceIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1110,7 +1110,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalFalshionT3
-  productEntity: MedievalFalshionT3
+  productEntity: MedievalLongswordIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1118,7 +1118,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalShortSword
-  productEntity: MedievalShortSword
+  productEntity: MedievalShortSwordIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1126,7 +1126,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalSaber
-  productEntity: MedievalSaber
+  productEntity: MedievalSaberIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1134,7 +1134,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalPickaxe
-  productEntity: MedievalPickaxe
+  productEntity: MedievalPickaxeIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1158,7 +1158,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalSpearT3
-  productEntity: MedievalSpearT3
+  productEntity: MedievalSpearIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1166,7 +1166,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalIronHammer
-  productEntity: MedievalIronHammer
+  productEntity: MedievalWarHammerIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1174,7 +1174,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalGrenade
-  productEntity: MedievalGrenade
+  productEntity: MedievalGrenadeAlchemyT1
   cost:
     UnknownMedieval: 1
   categories:
@@ -1182,7 +1182,7 @@
 
 - type: listing
   id: DemoMdvFactionEagleMedievalIronShieldMainBuckler
-  productEntity: MedievalIronShieldBuckler
+  productEntity: MedievalBucklerIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1190,7 +1190,7 @@
 
 - type: listing
   id: DemoMdvFactionWolfMedievalWeaponCrossbowMain
-  productEntity: MedievalWeaponCrossbow
+  productEntity: MedievalCrossbow
   cost:
     UnknownMedieval: 1
   categories:
@@ -1246,7 +1246,7 @@
 
 - type: listing
   id: DemoMdvFactionEagleMedievalIronSekir
-  productEntity: MedievalIronSekir
+  productEntity: MedievalGreatAxeIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -1294,7 +1294,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalIronHalberdT3
-  productEntity: MedievalIronHalberdT3
+  productEntity: MedievalHalberdIron
   cost:
     UnknownMedieval: 1
   categories:
@@ -2134,7 +2134,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalHammerBlacksmith
-  productEntity: MedievalHammerBlacksmith
+  productEntity: MedievalSmithingHammer
   cost:
     UnknownMedieval: 1
   categories:
@@ -2222,7 +2222,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalBanjoInstrument
-  productEntity: MedievalBanjoInstrument
+  productEntity: MedievalBanjo
   cost:
     UnknownMedieval: 1
   categories:
@@ -2582,7 +2582,7 @@
 
 - type: listing
   id: DemoMdvShopMedievalClippers
-  productEntity: MedievalClippers
+  productEntity: MedievalPlantClippers
   cost:
     UnknownMedieval: 1
   categories:

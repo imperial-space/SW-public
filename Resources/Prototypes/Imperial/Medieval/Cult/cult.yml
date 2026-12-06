@@ -570,7 +570,7 @@
         - state: ai
     - type: RandomSpawner
       prototypes:
-      - MedievalSpearCult
-      - MedievalCultYatagan
-      - MedievalIronSekirCult
+      - MedievalTridentCult
+      - MedievalYataganCult
+      - MedievalChainScytheCult
       chance: 1

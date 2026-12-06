@@ -502,7 +502,7 @@
     soundHit:
       collection: MetalThud
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3
@@ -522,7 +522,13 @@
   name: violin
   description: string instrument
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
+    wieldVerbOnly: true
   - type: Blocking
+    medievalProfile: ShieldBlockMedium
+    stopsMeleeRayWhileHeld: true
+    stopsMeleeRayWhileEquipped: true
     passiveBlockModifier:
       coefficients:
         Blunt: 0.75
@@ -586,7 +592,7 @@
         Blunt: 18
     resetOnHandSelected: false
   - type: MeleeThrowOnHit
-    distance: 0.9
+    distance: 0
     speed: 5
   - type: DamageOtherOnHit
     damage:
@@ -643,7 +649,7 @@
       types:
         Slash: 20
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: UseDelayAroundCursor
   - type: ChargedAttack

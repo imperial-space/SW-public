@@ -1,7 +1,7 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseDaggerCharged, BasePoiseSlashSmall ]
-  id: MedievalDaggerT3
+  id: MedievalDaggerIron
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -32,7 +32,6 @@
     damage:
       types:
         Slash: 3.325
-        ParryAble: 1
         Blunt: 0
         Piercing: 3.325
         Heat: 0
@@ -73,7 +72,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -100,8 +99,8 @@
 
 - type: entity
   name: dagger
-  parent:  MedievalDaggerT3
-  id: MedievalDaggerT3Steel
+  parent:  MedievalDaggerIron
+  id: MedievalDaggerSteel
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -129,7 +128,6 @@
     damage:
       types:
         Slash: 3.99
-        ParryAble: 1
         Blunt: 0
         Piercing: 3.99
         Heat: 0
@@ -166,7 +164,7 @@
     - Spear
     - Knife
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -194,7 +192,7 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseDaggerCharged, BasePoiseSlashSmall ]
-  id: MedievalDaggerT3Bone
+  id: MedievalDaggerBone
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -224,7 +222,6 @@
       types:
         Slash: 3.325
         Poison: 4.5
-        ParryAble: 1
         Blunt: 0
         Piercing: 3.325
         Heat: 0
@@ -268,7 +265,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer

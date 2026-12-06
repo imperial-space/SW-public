@@ -23,7 +23,6 @@
     damage:
       types:
         Slash: 21
-        ParryAble: 1
         Blunt: 0
         Piercing: 0
         Heat: 0

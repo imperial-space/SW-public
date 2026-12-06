@@ -1,7 +1,7 @@
 - type: entity
   name: mace
-  parent: [ BaseItem, BaseCrushingLightCharged, BasePoiseBluntLight ]
-  id: MedievalMaceT3
+  parent: [ BaseItem, BaseCrushingLightCharged ]
+  id: MedievalMaceIron
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -33,7 +33,6 @@
       types:
         Blunt: 13.86
         Piercing: 5.04
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -70,7 +69,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -97,8 +96,8 @@
 
 - type: entity
   name: mace
-  parent: [ BaseItem, BaseCrushingLightCharged, BasePoiseBluntLight ]
-  id: MedievalMaceT3Steel
+  parent: [ BaseItem, BaseCrushingLightCharged ]
+  id: MedievalMaceSteel
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -130,7 +129,6 @@
       types:
         Blunt: 15.12
         Piercing: 11.34
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -167,7 +165,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.4
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -194,8 +192,8 @@
 
 - type: entity
   name: mace
-  parent: [ BaseItem, BaseCrushingLightCharged, BasePoiseBluntLight ]
-  id: MedievalMaceRusty
+  parent: [ BaseItem, BaseCrushingLightCharged ]
+  id: MedievalMaceIronRusty
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -229,7 +227,6 @@
       types:
         Blunt: 8.82
         Piercing: 3.15
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -280,7 +277,7 @@
 - type: entity
   name: mace
   parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
-  id: MedievalMaceT3Heavy
+  id: MedievalHeavyMaceIron
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -314,7 +311,6 @@
       types:
         Blunt: 26.6
         Piercing: 6.65
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -351,7 +347,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.9
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -377,7 +373,7 @@
 - type: entity
   name: mace
   parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
-  id: MedievalMaceT3SteelHeavy
+  id: MedievalHeavyMaceSteel
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -411,7 +407,6 @@
       types:
         Blunt: 15.96
         Piercing: 13.965
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -448,7 +443,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.9
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -474,7 +469,7 @@
 - type: entity
   name: mace
   parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
-  id: MedievalMaceT3HeavyBone
+  id: MedievalHeavyMaceBone
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -499,7 +494,6 @@
       types:
         Blunt: 26.6
         Piercing: 6.65
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -536,7 +530,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 1
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -562,7 +556,7 @@
 - type: entity
   name: dagger
   parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
-  id: MedievalPalice
+  id: MedievalClubIron
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -597,7 +591,6 @@
       types:
         Blunt: 19.5
         Piercing: 0
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -639,7 +632,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.9
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -667,7 +660,7 @@
 - type: entity
   name: dagger
   parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
-  id: MedievalPaliceSteel
+  id: MedievalClubSteel
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -704,7 +697,6 @@
       types:
         Blunt: 23.94
         Piercing: 0
-        ParryAble: 1
         Slash: 0
         Heat: 0
         Shock: 0
@@ -746,7 +738,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.9
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer

@@ -19,7 +19,7 @@
   description: An alchemical charge for a gunpowder bomb.
   components:
   - type: AlchemyExplosiveMixture
-    bombPrototype: MedievalGrenade
+    bombPrototype: MedievalGrenadeAlchemyT1
 
 - type: entity
   parent: BaseMedievalExplosiveMixture
@@ -30,7 +30,7 @@
   - type: Sprite
     sprite: Imperial/Medieval/Misc/Bombs/Freezing_Mix.rsi
   - type: AlchemyExplosiveMixture
-    bombPrototype: MedievalCryoGrenade
+    bombPrototype: MedievalGrenadeCryo
 
 - type: entity
   parent: BaseMedievalExplosiveMixture
@@ -39,7 +39,7 @@
   description: A potent alchemical charge for an explosive bomb.
   components:
   - type: AlchemyExplosiveMixture
-    bombPrototype: MedievalAlchemyGrenadeT2
+    bombPrototype: MedievalGrenadeAlchemyT2
 
 - type: entity
   parent: BaseMedievalExplosiveMixture
@@ -48,11 +48,11 @@
   description: A concentrated alchemical charge for a powerful explosive bomb.
   components:
   - type: AlchemyExplosiveMixture
-    bombPrototype: MedievalAlchemyGrenadeT3
+    bombPrototype: MedievalGrenadeAlchemyT3
 
 - type: entity
-  parent: MedievalGrenade
-  id: MedievalCryoGrenade
+  parent: MedievalGrenadeAlchemyT1
+  id: MedievalGrenadeCryo
   name: frost bomb
   description: A bomb filled with an alchemical frost mixture.
   components:
@@ -67,8 +67,8 @@
     proto: MedievalCryoExplosionEffect
 
 - type: entity
-  parent: MedievalGrenade
-  id: MedievalAlchemyGrenadeT2
+  parent: MedievalGrenadeAlchemyT1
+  id: MedievalGrenadeAlchemyT2
   name: potent explosive bomb
   description: A bomb filled with a potent alchemical mixture.
   components:
@@ -80,8 +80,8 @@
     totalIntensity: 96
 
 - type: entity
-  parent: MedievalGrenade
-  id: MedievalAlchemyGrenadeT3
+  parent: MedievalGrenadeAlchemyT1
+  id: MedievalGrenadeAlchemyT3
   name: powerful explosive bomb
   description: A bomb filled with a concentrated alchemical mixture.
   components:

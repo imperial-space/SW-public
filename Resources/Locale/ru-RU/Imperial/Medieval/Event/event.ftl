@@ -198,39 +198,39 @@ ent-MedievalPowderCartridgePistole = бумажный патрон
     .desc = Круглая свинцовая пуля, завернутая в бумажный цилиндр с порохом. Этот предназначен для пистоля.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalCarabine = карабин Фультье
+ent-MedievalCarbineFultierMallinhen = карабин Фультье
     .desc = Карабин образца 1801 года. Лёгкий и малогабаритный, хоть точность желает лучшего.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalKatriel = мушкет Катриэль
+ent-MedievalMusketKatrielMallinhen = мушкет Катриэль
     .desc = Мушкет образца 1755 года производства завода "Катриэль". Серийный гладкоствольный кремнёвый мушкет армии Великой Империи Териона.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalLangford = мушкет Лэнгфорд
+ent-MedievalMusketLangfordMallinhen = мушкет Лэнгфорд
     .desc = Мушкет образца 1722 года, созданный компанией "Лэнгфорд". Серийный гладкоствольный кремнёвый мушкет армии Королевства Маллинхен.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalStutzen = штуцер Невергреен
+ent-MedievalStutzenNevergreenMallinhen = штуцер Невергреен
     .desc = Дорого украшенный зарубежный кремнёвый штуцер компании "Невергреен".
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalPistole = пистоль Невергреен
+ent-MedievalPistolNevergreenMallinhen = пистоль Невергреен
     .desc = Дорого украшенный зарубежный кремнёвый пистолет компании "Невергреен".
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalSabreCavalry = палаш кавалерийский
+ent-MedievalBroadswordCavalryMallinhen = палаш кавалерийский
     .desc = Массивная прямая сабля для колюще-рубящего удара.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalSabreInfantry = пехотный тесак
+ent-MedievalHangerInfantryMallinhen = пехотный тесак
     .desc = Массивный нож для быта, можно использовать как холодное оружие в крайних мерах.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalSabreOfficer = офицерская сабля
+ent-MedievalSaberOfficerMallinhen = офицерская сабля
     .desc = Уставное холодное оружие для офицерских чинов.
     .suffix = { "Средневековье, ивент" }
 
-ent-MedievalSapperAxe = сапёрный топор
+ent-MedievalSapperAxeMallinhen = сапёрный топор
     .desc = Тяжёлый массивный топор для рубки деревьев и колки дров, а также разрушения вражеских баррикад.
     .suffix = { "Средневековье, ивент" }
 

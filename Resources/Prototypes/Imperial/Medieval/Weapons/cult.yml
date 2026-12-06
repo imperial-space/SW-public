@@ -1,6 +1,6 @@
 - type: entity
   name: dagger
-  parent:  MedievalDaggerT3
+  parent:  MedievalDaggerIron
   id: MedievalDaggerCult
   description: A deadly knife intended for melee confrontations.
   components:
@@ -30,7 +30,6 @@
     damage:
       types:
         Slash: 2.66
-        ParryAble: 1
         Blunt: 0
         Piercing: 2.66
         Heat: 0
@@ -60,7 +59,7 @@
     - Spear
     - Knife
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 6
@@ -102,10 +101,11 @@
 - type: entity
   name: medieval spear
   parent: [ BaseItem, BaseSpearCharged, BasePoiseSpear ]
-  id: MedievalSpearCult
+  id: MedievalTridentCult
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Spear
   - type: PoiseDamage
     poiseDamage: 8
@@ -129,7 +129,6 @@
     damage:
       types:
         Piercing: 7.68
-        ParryAble: 1
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -198,7 +197,7 @@
         restitution: 0.3
         friction: 0.2
   - type: MeleeThrowOnHit
-    distance: 0.6
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 5 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -224,11 +223,13 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseSekirCharged, BasePoiseTwoHanded ]
-  id: MedievalIronSekirCult
+  id: MedievalChainScytheCult
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
     preset: Greataxe
+    requiresTwoHandedGrip: false
+    twoHandedDamagePercent: 30
   - type: QuestItem
     contractName: "любое двуручное оружие"
   - type: EmitSoundOnLand
@@ -259,7 +260,6 @@
         Piercing: 1.8
         Slash: 4.8
         Structural: 14
-        ParryAble: 1
         Blunt: 3.6
         Heat: 0
         Shock: 0
@@ -301,7 +301,7 @@
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
   - type: MeleeThrowOnHit
-    distance: 2.5
+    distance: 0
     speed: 5
   - type: CurseItem
     cult: true
@@ -326,8 +326,8 @@
 
 - type: entity
   name: dagger
-  parent: MedievalSaber
-  id: MedievalCultYatagan
+  parent: MedievalSaberIron
+  id: MedievalYataganCult
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
@@ -353,7 +353,6 @@
     damage:
       types:
         Slash: 7.8
-        ParryAble: 1
         Blunt: 0
         Piercing: 0
         Heat: 0
@@ -387,7 +386,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: CurseItem
     cult: true

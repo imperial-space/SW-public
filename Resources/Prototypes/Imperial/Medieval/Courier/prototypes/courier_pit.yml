@@ -91,7 +91,7 @@
     - id: FoodCheeseSlice
     - id: MedievalDungeonKey
     - id: MedievalClothingHeadHelmetNormandFree
-    - id: MedievalWoodenShieldBuckler
+    - id: MedievalBucklerWooden
     - id: MedievalClothingHeadHelmetShapel
     - id: MedievalIronIngot10
     - id: MedievalIngotGold
@@ -106,11 +106,11 @@
     - id: MedievalScrollBarrier
     - id: MedievalClothingOuterArmorLeatherLight
     - id: MedievalScrollsHalberd
-    - id: MedievalDaggerT3
+    - id: MedievalDaggerIron
     - id: MedievalShieldRepairKit
     - id: MedievalClothingOuterArmorIronCuirassLight
     - id: MedievalScrollsBow
-    - id: MedievalGrenade
+    - id: MedievalGrenadeAlchemyT1
     - id: MedievalHandheldHealthAnalyzer
     - id: MedievalLockpickPack
     - id: MedievalLockpick
@@ -201,15 +201,15 @@
     - id: MedievalSteelIngot30
     - id: MedievalEssence5
     - id: MedievalClothingOuterArmorBrigantin
-    - id: MedievalFalshionT3Steel
-    - id: MedievalIronClaymoreSteel
-    - id: MedievalMaceT3SteelHeavy
+    - id: MedievalLongswordSteel
+    - id: MedievalClaymoreSteel
+    - id: MedievalHeavyMaceSteel
     - id: MedievalReliefStoneStrong
     - id: MedievalLootAnglerEgg
-    - id: MedievalWeaponCrossbow
+    - id: MedievalCrossbow
     - id: MedievalClothingOuterArmorIronCuirass
-    - id: MedievalSpearT3Steel
-    - id: MedievalIronSekirSteel
+    - id: MedievalSpearSteel
+    - id: MedievalGreatAxeSteel
     - id: MedievalClothingOuterArmorLeatherHeavy
     - id: MedievalClothingBackpackSatchelTraveller
     - id: MedievalClothingOuterArmorCharmerWeak

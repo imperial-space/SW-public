@@ -1,7 +1,7 @@
 - type: entity
-  name: falshion
+  name: "iron longsword"
   parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
-  id: MedievalFalshionT3
+  id: MedievalLongswordIron
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -32,7 +32,6 @@
     damage:
       types:
         Slash: 11.5
-        ParryAble: 1
         Blunt: 0
         Piercing: 9.2
         Heat: 0
@@ -82,7 +81,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -108,9 +107,9 @@
         Bloodloss: 0
 
 - type: entity
-  name: falshion
+  name: "steel longsword"
   parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
-  id: MedievalFalshionT3Steel
+  id: MedievalLongswordSteel
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -141,7 +140,6 @@
     damage:
       types:
         Slash: 16.1
-        ParryAble: 1
         Blunt: 0
         Piercing: 11.5
         Heat: 0
@@ -190,7 +188,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -216,9 +214,9 @@
         Bloodloss: 0
 
 - type: entity
-  name: falshion
+  name: "rusted iron longsword"
   parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
-  id: MedievalFalshionRusty
+  id: MedievalLongswordIronRusty
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
@@ -251,7 +249,6 @@
     damage:
       types:
         Slash: 3.45
-        ParryAble: 1
         Blunt: 9.2
         Piercing: 0
         Heat: 0
@@ -312,10 +309,11 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseOneHandedCharged, BasePoiseSlashLarge ]
-  id: MedievalShortSword
+  id: MedievalShortSwordIron
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Sword
   - type: PoiseDamage
     poiseDamage: 5
@@ -348,7 +346,6 @@
     damage:
       types:
         Slash: 7.5
-        ParryAble: 1
         Blunt: 0
         Piercing: 5
         Heat: 0
@@ -398,7 +395,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/sword_eqip.ogg
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -423,7 +420,7 @@
 
 - type: entity
   name: dagger
-  parent: MedievalShortSword
+  parent: MedievalShortSwordIron
   id: MedievalShortSwordSteel
   description: A deadly knife intended for melee confrontations.
   components:
@@ -456,7 +453,6 @@
     damage:
       types:
         Slash: 10.4
-        ParryAble: 1
         Blunt: 0
         Piercing: 5.2
         Heat: 0
@@ -495,7 +491,7 @@
     - Spear
     - Knife
   - type: MeleeThrowOnHit
-    distance: 0.32
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -523,10 +519,11 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseOneHandedCharged, BasePoiseSlashLarge ]
-  id: MedievalShortSwordRusty
+  id: MedievalShortSwordIronRusty
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Sword
   - type: PoiseDamage
     poiseDamage: 4
@@ -559,7 +556,6 @@
     damage:
       types:
         Slash: 3.87
-        ParryAble: 1
         Blunt: 5.16
         Piercing: 0
         Heat: 0
@@ -632,11 +628,13 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseSaberCharged, BasePoiseSlashLarge ]
-  id: MedievalSaber
+  id: MedievalSaberIron
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
     preset: Sword
+    chargeStaminaCost: 3
+    chargeMoveSpeedMultiplier: 1
   - type: PoiseDamage
     poiseDamage: 8
   - type: RDWeight
@@ -669,7 +667,6 @@
     damage:
       types:
         Slash: 9.6
-        ParryAble: 1
         Blunt: 0
         Piercing: 0
         Heat: 0
@@ -718,7 +715,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/sword_eqip.ogg
   - type: MeleeThrowOnHit
-    distance: 0.6
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -743,7 +740,7 @@
 
 - type: entity
   name: dagger
-  parent: MedievalSaber
+  parent: MedievalSaberIron
   id: MedievalSaberSteel
   description: A deadly knife intended for melee confrontations.
   components:
@@ -769,7 +766,6 @@
     damage:
       types:
         Slash: 10.8
-        ParryAble: 1
         Blunt: 0
         Piercing: 0
         Heat: 0
@@ -812,7 +808,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.6
+    distance: 0
     speed: 5
   - type: PoiseDamage
     poiseDamage: 8
@@ -836,11 +832,13 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseSaberCharged, BasePoiseSlashLarge ]
-  id: MedievalSaberRusty
+  id: MedievalSaberIronRusty
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
     preset: Sword
+    chargeStaminaCost: 3
+    chargeMoveSpeedMultiplier: 1
   - type: PoiseDamage
     poiseDamage: 7
   - type: RDWeight
@@ -873,7 +871,6 @@
     damage:
       types:
         Slash: 3.6
-        ParryAble: 1
         Blunt: 3
         Piercing: 0
         Heat: 0
@@ -945,7 +942,7 @@
 - type: entity
   name: iron claymore
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronClaymore
+  id: MedievalClaymoreIron
   description: A medieval claymore.
   components:
   - type: AdvancedLightAttack
@@ -974,10 +971,9 @@
     range: 1.9
     damage:
       types:
-        Piercing: 7.5
-        Slash: 27
+        Piercing: 13.5
+        Slash: 21
         Structural: 10
-        ParryAble: 1
         Blunt: 0
         Heat: 0
         Shock: 0
@@ -1019,7 +1015,6 @@
         Slash: 19
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -1030,7 +1025,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1048,7 +1043,7 @@
     sprite: Imperial/Medieval/Melee/claymore.rsi
     state: icon
   - type: PoiseDamage
-    poiseDamage: 20
+    poiseDamage: 18
   - type: MedievalWeaponSkillCategory
     skill: TwoHanded
   - type: APDamageOnHit
@@ -1069,13 +1064,13 @@
 - type: entity
   name: steel claymore
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronClaymoreSteel
+  id: MedievalClaymoreSteel
   description: A medieval claymore.
   components:
   - type: AdvancedLightAttack
     preset: Claymore
   - type: PoiseDamage
-    poiseDamage: 25
+    poiseDamage: 20
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -1100,10 +1095,9 @@
     range: 2
     damage:
       types:
-        Piercing: 10.5
-        Slash: 33
+        Piercing: 16.5
+        Slash: 27
         Structural: 12
-        ParryAble: 1
         Blunt: 0
         Heat: 0
         Shock: 0
@@ -1145,7 +1139,6 @@
         Slash: 19
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -1156,7 +1149,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: Meltable
     resourceCount: 7
@@ -1191,13 +1184,13 @@
 - type: entity
   name: iron zweihander
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronZweihander
+  id: MedievalZweihanderIron
   description: A medieval zweihander.
   components:
   - type: AdvancedLightAttack
     preset: Claymore
   - type: PoiseDamage
-    poiseDamage: 25
+    poiseDamage: 18
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -1218,14 +1211,13 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.5
+    attackRate: 0.45
     range: 1.85
     damage:
       types:
         Piercing: 7.5
         Slash: 12
         Structural: 15
-        ParryAble: 1
         Blunt: 0
         Heat: 0
         Shock: 0
@@ -1267,7 +1259,6 @@
         Slash: 19
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -1278,7 +1269,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1315,13 +1306,13 @@
 - type: entity
   name: steel zweihander
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalIronZweihanderSteel
+  id: MedievalZweihanderSteel
   description: A medieval zweihander.
   components:
   - type: AdvancedLightAttack
     preset: Claymore
   - type: PoiseDamage
-    poiseDamage: 30
+    poiseDamage: 20
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -1342,14 +1333,13 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.55
+    attackRate: 0.45
     range: 1.85
     damage:
       types:
         Piercing: 9
         Slash: 15
         Structural: 22
-        ParryAble: 1
         Blunt: 0
         Heat: 0
         Shock: 0
@@ -1391,7 +1381,6 @@
         Slash: 19
   #- type: EmbeddableProjectile
     #offset: 0.15,0.15
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -1402,7 +1391,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: Meltable
     resourceCount: 7
@@ -1435,9 +1424,9 @@
         Bloodloss: 0
 
 - type: entity
-  id: MedievalRapier
+  id: MedievalRapierIron
   name: iron rapier
-  parent: [BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge]
+  parent: [BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
   description: A slender iron blade designed for precise thrusting attacks.
   components:
   - type: PoiseDamage
@@ -1488,7 +1477,6 @@
       types:
         Slash: 2.3
         Piercing: 9.2
-        ParryAble: 1
     soundHit:
       path: /Audio/Imperial/Medieval/ES_Knife_Stab_2_-_SFX_Producer.ogg
     soundSwing:

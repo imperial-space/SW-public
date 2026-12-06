@@ -183,7 +183,7 @@
       prob: 0.4
     - id: MedievalNormalArrow
       prob: 0.4
-    - id: MedievalWeaponCrossbow
+    - id: MedievalCrossbow
       prob: 0.35
     - id: MedievalAdam
       prob: 0.3
@@ -211,13 +211,13 @@
       prob: 0.2
     - id: MedievalLootAnt
       prob: 0.2
-    - id: MedievalManaBurnGrenade
+    - id: MedievalGrenadeManaBurn
       prob: 0.2
     - id: DiceBag
       prob: 0.15
     - id: MedievalLockpick
       prob: 0.15
-    - id: MedievalDaggerT3
+    - id: MedievalDaggerIron
       prob: 0.14
     - id: MedievalHandcuffs
       prob: 0.12
@@ -231,11 +231,11 @@
       prob: 0.1
     - id: MedievalScythe
       prob: 0.1
-    - id: MedievalGrenade
+    - id: MedievalGrenadeAlchemyT1
       prob: 0.1
     - id: MedievalPen
       prob: 0.1
-    - id: MedievalBanjoInstrument
+    - id: MedievalBanjo
       prob: 0.1
     - id: ClothingOuterArmorBone
       prob: 0.1
@@ -243,7 +243,7 @@
       prob: 0.1
     - id: MedievalClothingHeadArcherHat
       prob: 0.1
-    - id: MedievalWeaponCrossbowHeavy
+    - id: MedievalHeavyCrossbow
       prob: 0.1
     - id: MedievalClothingBackpackBox
       prob: 0.09
@@ -251,7 +251,7 @@
       prob: 0.09
     - id: MedievalBeaker
       prob: 0.09
-    - id: MedievalKnut
+    - id: MedievalWhip
       prob: 0.09
     - id: MedievalShoesSpeed
       prob: 0.09
@@ -277,7 +277,7 @@
       prob: 0.075
     - id: MedievalGag
       prob: 0.072
-    - id: MedievalPickaxe
+    - id: MedievalPickaxeIron
       prob: 0.072
     - id: MedievalClothingBackpackLeather
       prob: 0.07
@@ -291,15 +291,15 @@
       prob: 0.07
     - id: ClothingHeadHatPumpkin
       prob: 0.07
-    - id: MedievalMaceRusty
+    - id: MedievalMaceIronRusty
       prob: 0.065
-    - id: MedievalFalshionRusty
+    - id: MedievalLongswordIronRusty
       prob: 0.065
-    - id: MedievalSpearRusty
+    - id: MedievalSpearIronRusty
       prob: 0.065
-    - id: MedievalShortSwordRusty
+    - id: MedievalShortSwordIronRusty
       prob: 0.065
-    - id: MedievalSaberRusty
+    - id: MedievalSaberIronRusty
       prob: 0.065
     - id: MedievalClothingBackpackSatchelTraveller
       prob: 0.06
@@ -335,5 +335,5 @@
       - id: MedievalAlchemicBelt
       - id: MedievalClothingOuterArmorIron
       - id: MedievalClothingOuterArmorUpIron
-      - id: MedievalIronShieldBuckler
+      - id: MedievalBucklerIron
       - id: MedievalClothingHeadCrownKing

@@ -1,5 +1,5 @@
 - type: entity
-  name: hatchet
+  name: "iron hatchet"
   parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
   id: MedievalHatchet
   description: A very sharp axe blade upon a short fibremetal handle. It has a long history of chopping things, but now it is used for chopping wood.
@@ -29,7 +29,6 @@
         Slash: 9.76
         Piercing: 0
         Structural: 12
-        ParryAble: 1
         Blunt: 4.88
         Heat: 0
         Shock: 0
@@ -73,7 +72,7 @@
     - belt
     quickEquip: false
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -99,7 +98,7 @@
 - type: entity
   name: falshion
   parent: BaseMedievalBattleAxe
-  id: MedievalFalshionT3Fox
+  id: MedievalBattleAxeIronFox
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack

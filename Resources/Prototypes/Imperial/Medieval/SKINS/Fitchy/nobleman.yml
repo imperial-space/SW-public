@@ -29,8 +29,9 @@
   - type: Insulated
 
 - type: entity
-  parent: MedievalSaber
+  parent: MedievalSaberIron
   id: MedievalSaberFitchy
+  name: "Kornilov presentation shashka"
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Clothing/SKINS/Fitchy/NobleMan/champir.rsi
@@ -48,9 +49,9 @@
     quickEquip: false
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3Fitchy
+  name: "Kornilov presentation shashka"
+  parent: MedievalLongswordIron
+  id: MedievalLongswordFitchy
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -59,9 +60,9 @@
     sprite: Imperial/Medieval/Clothing/SKINS/Fitchy/NobleMan/champir.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Legion
-  id: MedievalFalshionT3LegionChainMaceFitchy
+  name: "Kornilov presentation shashka"
+  parent: MedievalFalchionIronLegion
+  id: MedievalFalchionLegionFitchy
   description: An ancient war blade.
   components:
   - type: Sprite

@@ -28,7 +28,6 @@
       types:
         Slash: 17.5
         Caustic: 0.5
-        ParryAble: 1
     resetOnHandSelected: false
     soundHit:
       path: /Audio/Imperial/Medieval/ES_Knife_Stab_2_-_SFX_Producer.ogg
@@ -46,7 +45,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -56,7 +55,7 @@
 - type: entity
   name: dagger
   parent: [ BaseKnife, BaseDaggerCharged ]
-  id: MedievalDaggerAdmin
+  id: MedievalDaggerIronAdmin
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -73,7 +72,6 @@
     damage:
       types:
         Slash: 27
-        ParryAble: 1
     soundHit:
       path: /Audio/Imperial/Medieval/ES_Knife_Stab_2_-_SFX_Producer.ogg
     animation: CP14WeaponArcThrust
@@ -89,7 +87,7 @@
     - Spear
     - Knife
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -97,7 +95,7 @@
 - type: entity
   name: medieval spear
   parent: [ BaseItem, BaseSpearCharged ]
-  id: MedievalSpearAdmin
+  id: MedievalSpearIronAdmin
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: Spear
@@ -115,7 +113,6 @@
     damage:
       types:
         Piercing: 38
-        ParryAble: 1
     angle: 0
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
@@ -144,17 +141,19 @@
     tags:
     - Spear
   - type: MeleeThrowOnHit
-    distance: 0.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
 
 - type: entity
-  name: MedievalIronHammerNecro
-  parent: MedievalIronHammer
-  id: MedievalIronHammerNecro
+  name: "dark follower hammer"
+  parent: MedievalWarHammerIron
+  id: MedievalWarHammerDarkFollower
   description: A medieval hammer.
   components:
+  - type: PoiseDamage
+    poiseDamage: 25
   - type: Sprite
     sprite: Imperial/Medieval/Melee/necro_hammer.rsi
     state: icon
@@ -162,13 +161,13 @@
     size: Huge
     sprite: Imperial/Medieval/Melee/necro_hammer.rsi
   - type: MeleeWeapon # same as the iron hammer + caustic like the other dark follower weapons (two-handed: 1)
+    attackRate: 0.5
     damage:
       types:
         Blunt: 25.2
         Structural: 56
         Caustic: 1.50
         Cold: 1.50
-        ParryAble: 1
   - type: RadiationSource
     intensity: 1
     slope: 1
@@ -176,7 +175,7 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseTwoHandedCharged ]
-  id: MedievalIronHalberdAdmin
+  id: MedievalHalberdIronAdmin
   description: A medieval poleaxe.
   components:
   - type: RDWeight
@@ -209,7 +208,6 @@
         Piercing: 70
         Slash: 90
         Blunt: 120
-        ParryAble: 1
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: false
@@ -225,7 +223,7 @@
   - type: Item
     size: Huge
   - type: MeleeThrowOnHit
-    distance: 1.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 4 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -233,9 +231,11 @@
 - type: entity
   name: MedievalIngotGold
   parent: [ Gohei, BaseOneHandedCharged ]
-  id: MedievalKnut
+  id: MedievalWhip
   description: MedievalKnut
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: StaminaDamageOnHit
     damage: 6
   - type: MeleeWeapon
@@ -247,7 +247,6 @@
     damage:
       types:
         Blunt: 2.5
-        ParryAble: 1
     soundHit:
       path: /Audio/Imperial/Medieval/korotkiy-chetkiy-zvuk-udara1 (1).ogg
   #- type: QualityOfItem
@@ -260,7 +259,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.15
+    distance: 0
     speed: 5
   - type: Item
     size: Small
@@ -268,7 +267,7 @@
 - type: entity
   name: wooden shield
   parent: BaseShield
-  id: MedievalWoodenShieldKnight
+  id: MedievalShieldWoodenKnight
   description: Wooden shield.
   components:
     - type: RDWeight
@@ -286,6 +285,9 @@
       slots:
       - suitStorage
     - type: Blocking
+      medievalProfile: ShieldBlockHeavy
+      stopsMeleeRayWhileHeld: true
+      stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.77
@@ -318,9 +320,9 @@
       #health: 28
 
 - type: entity
-  name: wooden shield
-  parent: MedievalWoodenShieldKnight
-  id: MedievalRoyalWoodenShieldKnight
+  name: "knight shield with Belosvet heraldry"
+  parent: MedievalShieldWoodenKnight
+  id: MedievalShieldWoodenKnightRoyal
   description: Wooden shield.
   components:
     - type: Sprite
@@ -337,9 +339,9 @@
       - suitStorage
 
 - type: entity
-  name: wooden shield
-  parent: MedievalWoodenShield
-  id: MedievalRoyalWoodenShield
+  name: "kite shield with Belosvet heraldry"
+  parent: MedievalShieldWooden
+  id: MedievalShieldWoodenRoyal
   description: Wooden shield.
   components:
     - type: Sprite
@@ -358,7 +360,7 @@
 - type: entity
   name: wooden shield
   parent: BaseShield
-  id: MedievalWoodenShield
+  id: MedievalShieldWooden
   description: Wooden shield.
   components:
     - type: RDWeight
@@ -376,6 +378,9 @@
       slots:
       - suitStorage
     - type: Blocking
+      medievalProfile: ShieldBlockMedium
+      stopsMeleeRayWhileHeld: true
+      stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.9
@@ -408,9 +413,9 @@
       #health: 15
 
 - type: entity
-  name: wooden shield
+  name: "wooden buckler"
   parent: BaseShield
-  id: MedievalWoodenShieldBuckler
+  id: MedievalBucklerWooden
   description: Wooden shield.
   components:
     - type: RDWeight
@@ -428,6 +433,9 @@
       slots:
       - suitStorage
     - type: Blocking
+      medievalProfile: ShieldBlockLight
+      stopsMeleeRayWhileHeld: true
+      stopsMeleeRayWhileEquipped: false
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.94
@@ -460,9 +468,9 @@
       #health: 11
 
 - type: entity
-  name: wooden shield
-  parent: MedievalWoodenShieldBuckler
-  id: MedievalWoodenShieldBucklerRoyal
+  name: "round shield with Belosvet heraldry"
+  parent: MedievalBucklerWooden
+  id: MedievalBucklerWoodenRoyal
   description: Wooden shield.
   components:
     - type: Sprite
@@ -474,7 +482,7 @@
 - type: entity
   name: iron shield
   parent: BaseShield
-  id: MedievalIronShield
+  id: MedievalShieldIron
   description: Iron shield.
   components:
     - type: RDWeight
@@ -492,6 +500,9 @@
       sprite: Imperial/Medieval/Shields/inf_medieval.rsi
       size: Ginormous
     - type: Blocking
+      medievalProfile: ShieldBlockHeavy
+      stopsMeleeRayWhileHeld: true
+      stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.75
@@ -527,9 +538,9 @@
       resourceCount: 7
 
 - type: entity
-  name: iron shield
+  name: "steel buckler"
   parent: BaseShield
-  id: MedievalIronShieldBuckler
+  id: MedievalBucklerIron
   description: Iron shield.
   components:
     - type: RDWeight
@@ -553,6 +564,9 @@
       slots:
       - suitStorage
     - type: Blocking
+      medievalProfile: ShieldBlockLight
+      stopsMeleeRayWhileHeld: true
+      stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.93
@@ -588,9 +602,9 @@
       resourceCount: 7
 
 - type: entity
-  name: iron shield
-  parent: MedievalIronShieldBuckler
-  id: MedievalIronShieldBucklerGoblinSlayer
+  name: "goblin slayer's buckler"
+  parent: MedievalBucklerIron
+  id: MedievalBucklerIronGoblinSlayer
   description: Iron shield.
   components:
     - type: Sprite
@@ -621,9 +635,9 @@
     Piercing: 5
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3Gold
+  name: "gilded iron longsword"
+  parent: MedievalLongswordIron
+  id: MedievalLongswordIronGilded
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -632,9 +646,9 @@
     sprite: Imperial/Medieval/Melee/iron_sword_gold.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Legion
-  id: MedievalFalshionT3LegionChainMace
+  name: "legionnaire's iron flail"
+  parent: MedievalFalchionIronLegion
+  id: MedievalFlailIronLegion
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -643,9 +657,9 @@
     sprite: Imperial/Medieval/Melee/iron_chainmace.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3Viking
+  name: "Viking iron sword"
+  parent: MedievalLongswordIron
+  id: MedievalSwordIronViking
   description: An ancient war blade.
   components:
   - type: ToggleableLight
@@ -666,9 +680,9 @@
     sprite: Imperial/Medieval/Melee/viking.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Steel
-  id: MedievalFalshionT3SteelGold
+  name: "gilded steel longsword"
+  parent: MedievalLongswordSteel
+  id: MedievalLongswordSteelGilded
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -677,9 +691,9 @@
     sprite: Imperial/Medieval/Melee/iron_sword_gold.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Steel
-  id: MedievalFalshionT3SteelViking
+  name: "enchanted blade"
+  parent: MedievalLongswordSteel
+  id: MedievalSwordSteelViking
   description: An ancient war blade.
   components:
   - type: ToggleableLight
@@ -700,9 +714,9 @@
     sprite: Imperial/Medieval/Melee/viking.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3McDonalds
+  name: "headhunter's axe"
+  parent: MedievalLongswordIron
+  id: MedievalBattleAxeIronMcDonalds
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -711,9 +725,9 @@
     sprite: Imperial/Medieval/Melee/mcdonalds_axe.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Steel
-  id: MedievalFalshionT3SteelMcDonalds
+  name: "headhunter's axe"
+  parent: MedievalLongswordSteel
+  id: MedievalBattleAxeSteelMcDonalds
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -724,19 +738,8 @@
 
 - type: entity
   name: falshion
-  parent: MedievalFalshionT3Steel
-  id: MedievalFalshionT3SteelFoxei
-  description: An ancient war blade.
-  components:
-  - type: Sprite
-    sprite: Imperial/Medieval/Melee/foxei.rsi
-  - type: Clothing
-    sprite: Imperial/Medieval/Melee/foxei.rsi
-
-- type: entity
-  name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3Foxei
+  parent: MedievalLongswordSteel
+  id: MedievalRapierSteelFoxei
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -746,8 +749,19 @@
 
 - type: entity
   name: falshion
-  parent: MedievalFalshionT3LegionSteel
-  id: MedievalFalshionT3LegionSteelChainMace
+  parent: MedievalLongswordIron
+  id: MedievalRapierIronFoxei
+  description: An ancient war blade.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/foxei.rsi
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/foxei.rsi
+
+- type: entity
+  name: "legionnaire's steel flail"
+  parent: MedievalFalchionSteelLegion
+  id: MedievalFlailSteelLegion
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -756,9 +770,9 @@
     sprite: Imperial/Medieval/Melee/iron_chainmace.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Legion
-  id: MedievalFalshionT3LegionGold
+  name: "legionnaire's gilded iron falchion"
+  parent: MedievalFalchionIronLegion
+  id: MedievalFalchionIronLegionGilded
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -767,9 +781,9 @@
     sprite: Imperial/Medieval/Melee/iron_sword_legion_gold.rsi
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3LegionSteel
-  id: MedievalFalshionT3LegionSteelGold
+  name: "legionnaire's gilded steel falchion"
+  parent: MedievalFalchionSteelLegion
+  id: MedievalFalchionSteelLegionGilded
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -778,11 +792,19 @@
     sprite: Imperial/Medieval/Melee/iron_sword_legion_gold.rsi
 
 - type: entity
-  name: iron halberd
-  parent: MedievalIronHalberdT3
-  id: MedievalIronHalberdT3Deimon
+  name: "divine axe Rhitta"
+  parent: MedievalHalberdIron
+  id: MedievalHalberdIronDeimon
   description: A medieval poleaxe.
   components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Piercing: 6.75
+        Slash: 0
+        Blunt: 4.05
+  - type: PoiseDamage
+    poiseDamage: 15
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/deimon_halberd.rsi
@@ -796,11 +818,19 @@
     - suitStorage
 
 - type: entity
-  name: iron halberd
-  parent: MedievalIronHalberdT3Steel
-  id: MedievalIronHalberdT3SteelDeimon
+  name: "divine axe Rhitta"
+  parent: MedievalHalberdSteel
+  id: MedievalHalberdSteelDeimon
   description: A medieval poleaxe.
   components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Piercing: 8.1
+        Slash: 0
+        Blunt: 4.05
+  - type: PoiseDamage
+    poiseDamage: 18
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/deimon_halberd.rsi
@@ -814,11 +844,20 @@
     - suitStorage
 
 - type: entity
-  name: iron halberd
-  parent: MedievalIronSekirSteel
-  id: MedievalIronSekirSteelDeimon
+  name: "divine axe Rhitta"
+  parent: MedievalGreatAxeSteel
+  id: MedievalGreatAxeSteelDeimon
   description: A medieval poleaxe.
   components:
+  - type: MeleeWeapon
+    damage:
+      types:
+        Piercing: 3
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Slash: 0
+        Blunt: 0
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/deimon_halberd.rsi
@@ -832,11 +871,21 @@
     - suitStorage
 
 - type: entity
-  name: iron halberd
-  parent: MedievalIronSekir
-  id: MedievalIronSekirDeimon
+  name: "divine axe Rhitta"
+  parent: MedievalGreatAxeIron
+  id: MedievalGreatAxeIronDeimon
   description: A medieval poleaxe.
   components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Slash: 0
+        Blunt: 0
+  - type: MeleeWeapon
+    damage:
+      types:
+        Piercing: 2.4
+    attackRate: 0.6
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/deimon_halberd.rsi
@@ -850,11 +899,18 @@
     - suitStorage
 
 - type: entity
-  name: claymore
-  parent: MedievalIronClaymore
-  id: MedievalIronClaymoreKosmos
+  name: "shadow claymore"
+  parent: MedievalClaymoreIron
+  id: MedievalClaymoreIronKosmos
   description: A medieval claymore.
   components:
+  - type: MeleeWeapon
+    damage:
+      types:
+        Piercing: 7.5
+        Slash: 27
+  - type: PoiseDamage
+    poiseDamage: 20
   - type: Clothing
     sprite: Imperial/Medieval/Melee/kosmos_claymore_inhand.rsi
     slots:
@@ -871,11 +927,18 @@
     sprite: Imperial/Medieval/Melee/kosmos_claymore_inhand.rsi
 
 - type: entity
-  name: steel claymore
-  parent: MedievalIronClaymoreSteel
-  id: MedievalIronClaymoreSteelKosmos
+  name: "shadow claymore"
+  parent: MedievalClaymoreSteel
+  id: MedievalClaymoreSteelKosmos
   description: A medieval claymore.
   components:
+  - type: MeleeWeapon
+    damage:
+      types:
+        Piercing: 10.5
+        Slash: 33
+  - type: PoiseDamage
+    poiseDamage: 25
   - type: Clothing
     sprite: Imperial/Medieval/Melee/kosmos_claymore_inhand.rsi
     slots:
@@ -892,11 +955,13 @@
     sprite: Imperial/Medieval/Melee/kosmos_claymore_inhand.rsi
 
 - type: entity
-  name: claymore
-  parent: MedievalIronClaymore
-  id: MedievalIronClaymoreAbibi
+  name: "scarlet claymore"
+  parent: MedievalClaymoreIron
+  id: MedievalClaymoreIronAbibi
   description: A medieval claymore.
   components:
+  - type: PoiseDamage
+    poiseDamage: 20
   - type: Clothing
     sprite: Imperial/Medieval/Melee/abibi_claymore_inhand.rsi
     slots:
@@ -922,7 +987,6 @@
         Piercing: 6
         Slash: 6
         Structural: 2
-        ParryAble: 1
     soundHit:
       path: /Audio/Imperial/Medieval/cosmic_expansion.ogg
       params:
@@ -930,11 +994,13 @@
           volume: -2
 
 - type: entity
-  name: steel claymore
-  parent: MedievalIronClaymoreSteel
-  id: MedievalIronClaymoreSteelAbibi
+  name: "scarlet claymore"
+  parent: MedievalClaymoreSteel
+  id: MedievalClaymoreSteelAbibi
   description: A medieval claymore.
   components:
+  - type: PoiseDamage
+    poiseDamage: 25
   - type: Clothing
     sprite: Imperial/Medieval/Melee/abibi_claymore_inhand.rsi
     slots:
@@ -960,7 +1026,6 @@
         Piercing: 8
         Slash: 17.7
         Structural: 3
-        ParryAble: 1
     soundHit:
       path: /Audio/Imperial/Medieval/cosmic_expansion.ogg
       params:
@@ -968,11 +1033,15 @@
           volume: -2
 
 - type: entity
-  name: steel zweihander
-  parent: MedievalIronZweihanderSteel
-  id: MedievalIronZweihanderSteelAbibi
+  name: "scarlet zweihander"
+  parent: MedievalZweihanderSteel
+  id: MedievalZweihanderSteelAbibi
   description: A medieval zweihander.
   components:
+  - type: PoiseDamage
+    poiseDamage: 30
+  - type: MeleeWeapon
+    attackRate: 0.5
   - type: Clothing
     sprite: Imperial/Medieval/Melee/abibi_claymore_inhand.rsi
     slots:
@@ -989,11 +1058,15 @@
     sprite: Imperial/Medieval/Melee/abibi_claymore_inhand.rsi
 
 - type: entity
-  name: iron zweihander
-  parent: MedievalIronZweihander
-  id: MedievalIronZweihanderAbibi
+  name: "scarlet zweihander"
+  parent: MedievalZweihanderIron
+  id: MedievalZweihanderIronAbibi
   description: A medieval zweihander.
   components:
+  - type: PoiseDamage
+    poiseDamage: 25
+  - type: MeleeWeapon
+    attackRate: 0.5
   - type: Clothing
     sprite: Imperial/Medieval/Melee/abibi_claymore_inhand.rsi
     slots:
@@ -1010,9 +1083,9 @@
     sprite: Imperial/Medieval/Melee/abibi_claymore_inhand.rsi
 
 - type: entity
-  name: dagger
-  parent:  MedievalDaggerT3
-  id: MedievalDaggerT3Kosmos
+  name: "Bone Grip"
+  parent:  MedievalDaggerIron
+  id: MedievalDaggerIronKosmos
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -1027,9 +1100,9 @@
     sprite: Imperial/Medieval/Melee/kosmos_dagger.rsi
 
 - type: entity
-  name: dagger
-  parent:  MedievalDaggerT3Steel
-  id: MedievalDaggerT3SteelKosmos
+  name: "Bone Grip"
+  parent:  MedievalDaggerSteel
+  id: MedievalDaggerSteelKosmos
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -1045,8 +1118,8 @@
 
 - type: entity
   name: falshion
-  parent: MedievalFalshionT3
-  id: MedievalFalshionT3Legion
+  parent: MedievalLongswordIron
+  id: MedievalFalchionIronLegion
   description: An ancient war blade.
   components:
   - type: RDWeight
@@ -1098,7 +1171,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1107,8 +1180,8 @@
 
 - type: entity
   name: dark blade
-  parent: MedievalFalshionT3Legion
-  id: MedievalFalshionT3DarkSword
+  parent: MedievalFalchionIronLegion
+  id: MedievalSwordIronDarkSlim
   description: Is a mysterious and powerful weapon covered in age-old secrets. Its curved black blade, as if absorbing light, shines only in the light of the moon, thanks to ancient rune inscriptions that twinkle like stars in the night sky. The handle, wrapped in black leather and adorned with mysterious symbols, radiates coldness, causing those skilled in the art of combat to feel an inner strength and attraction.
   components:
   - type: Sharp
@@ -1122,8 +1195,8 @@
 
 - type: entity
   name: dark blade
-  parent: MedievalFalshionT3LegionSteel
-  id: MedievalFalshionT3DarkSwordSteel
+  parent: MedievalFalchionSteelLegion
+  id: MedievalSwordSteelDarkSlim
   description: Is a mysterious and powerful weapon covered in age-old secrets. Its curved black blade, as if absorbing light, shines only in the light of the moon, thanks to ancient rune inscriptions that twinkle like stars in the night sky. The handle, wrapped in black leather and adorned with mysterious symbols, radiates coldness, causing those skilled in the art of combat to feel an inner strength and attraction.
   components:
   - type: Sharp
@@ -1137,8 +1210,8 @@
 
 - type: entity
   name: dark blade
-  parent: MedievalFalshionT3Legion
-  id: MedievalFalshionT3DarkerSword
+  parent: MedievalFalchionIronLegion
+  id: MedievalSwordIronDarkBroad
   description: Is a mysterious and powerful weapon covered in age-old secrets. Its curved black blade, as if absorbing light, shines only in the light of the moon, thanks to ancient rune inscriptions that twinkle like stars in the night sky. The handle, wrapped in black leather and adorned with mysterious symbols, radiates coldness, causing those skilled in the art of combat to feel an inner strength and attraction.
   components:
   - type: Sharp
@@ -1152,8 +1225,8 @@
 
 - type: entity
   name: dark blade
-  parent: MedievalFalshionT3LegionSteel
-  id: MedievalFalshionT3DarkerSwordSteel
+  parent: MedievalFalchionSteelLegion
+  id: MedievalSwordSteelDarkBroad
   description: Is a mysterious and powerful weapon covered in age-old secrets. Its curved black blade, as if absorbing light, shines only in the light of the moon, thanks to ancient rune inscriptions that twinkle like stars in the night sky. The handle, wrapped in black leather and adorned with mysterious symbols, radiates coldness, causing those skilled in the art of combat to feel an inner strength and attraction.
   components:
   - type: Sharp
@@ -1168,9 +1241,11 @@
 - type: entity
   name: falshion
   parent: BaseMedievalBattleAxeSteel
-  id: MedievalFalshionT3FoxSteel
+  id: MedievalBattleAxeSteelFox
   description: An ancient war blade.
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: Sharp
   - type: Sprite
     sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
@@ -1181,9 +1256,9 @@
     safeToHitGroup: tree
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Fox
-  id: MedievalFalshionT3FoxGold
+  name: "gilded iron rebel battle axe"
+  parent: MedievalBattleAxeIronFox
+  id: MedievalBattleAxeIronFoxGilded
   description: An ancient war blade.
   components:
   - type: Sharp
@@ -1196,9 +1271,9 @@
     safeToHitGroup: tree
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3FoxSteel
-  id: MedievalFalshionT3FoxSteelGold
+  name: "gilded steel rebel battle axe"
+  parent: MedievalBattleAxeSteelFox
+  id: MedievalBattleAxeSteelFoxGilded
   description: An ancient war blade.
   components:
   - type: Sharp
@@ -1211,9 +1286,9 @@
     safeToHitGroup: tree
 
 - type: entity
-  name: falshion
-  parent: MedievalFalshionT3Legion
-  id: MedievalFalshionT3LegionSteel
+  name: "legionnaire's steel falchion"
+  parent: MedievalFalchionIronLegion
+  id: MedievalFalchionSteelLegion
   description: An ancient war blade.
   components:
   - type: EmitSoundOnLand
@@ -1238,7 +1313,6 @@
     damage:
       types:
         Slash: 22.5
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     soundSwing:
@@ -1275,7 +1349,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1285,9 +1359,11 @@
 - type: entity
   name: falshion
   parent: [ BaseItem, BaseOneHandedCharged ]
-  id: MedievalFalshionForest
+  id: MedievalSwordForest
   description: An ancient war blade.
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: EmitSoundOnLand
     sound:
       collection: MedievalIronDrop
@@ -1311,7 +1387,6 @@
       types:
         Slash: 22
         Caustic: 8
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     soundSwing:
@@ -1344,7 +1419,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.7
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 11 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1352,9 +1427,11 @@
 - type: entity
   name: falshion
   parent: [ BaseItem, BaseOneHandedCharged ]
-  id: MedievalFalshionVamp
+  id: MedievalSwordVampire
   description: An ancient war blade.
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: EmitSoundOnLand
     sound:
       collection: MedievalIronDrop
@@ -1379,7 +1456,6 @@
         Slash: 10
         Caustic: 1
         Bloodloss: 10
-        ParryAble: 1
       groups:
         Airloss: 10
     soundHit:
@@ -1415,7 +1491,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 16 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1423,7 +1499,7 @@
 - type: entity
   name: iron halberd
   parent: [ BaseItem, BaseTwoHandedCharged ]
-  id: MedievalIronHalberdBloodBerserk
+  id: MedievalHalberdBloodBerserker
   description: A medieval poleaxe.
   components:
   - type: EmitSoundOnLand
@@ -1453,9 +1529,10 @@
         Piercing: 15
         Slash: 15
         Structural: 40
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
+  - type: MedievalMeleeGrip
+    preset: Halberd
   - type: Wieldable
     useDelayOnWield: false
     #wieldTime: 3.5
@@ -1471,7 +1548,6 @@
     damage:
       types:
         Slash: 82
-  - type: MeleeRequiresWield
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -1482,17 +1558,19 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 2.3
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 35 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
 
 - type: entity
-  name: LongAxe
+  name: "twenty-meter iron axe"
   parent: [ BaseItem, BaseTwoHandedCharged ]
   id: MedievalLongAxe
   description: An ancient war blade.
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: RDWeight
     value: 35
   - type: EmitSoundOnLand
@@ -1520,7 +1598,6 @@
       types:
         Slash: 25
         Piercing: 35
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
   - type: Item
@@ -1533,7 +1610,7 @@
   #  quickEquip: false
   - type: DisarmMalus
   - type: MeleeThrowOnHit
-    distance: 3.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 55 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1543,9 +1620,11 @@
 - type: entity
   name: falshion
   parent: [ BaseItem, BaseOneHandedCharged ]
-  id: MedievalGoblinFalshion
+  id: MedievalSwordGoblinHooked
   description: An ancient war blade.
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: RDWeight
     value: 1.5
   - type: QuestItem
@@ -1573,7 +1652,6 @@
       types:
         Slash: 14
         Poison: 1.5
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     soundSwing:
@@ -1610,7 +1688,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 4 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -1618,9 +1696,9 @@
     resourceCount: 4
 
 - type: entity
-  name: short sword
-  parent: MedievalShortSword
-  id: MedievalShortSwordGoblinSlayer
+  name: "goblin slayer's iron short sword"
+  parent: MedievalShortSwordIron
+  id: MedievalShortSwordIronGoblinSlayer
   description: MedievalShortSwordGoblinSlayer
   components:
   - type: Sprite
@@ -1632,7 +1710,7 @@
     sprite: Imperial/Medieval/Melee/gs_sword.rsi
 
 - type: entity
-  name: short sword
+  name: "goblin slayer's steel short sword"
   parent: MedievalShortSwordSteel
   id: MedievalShortSwordSteelGoblinSlayer
   description: MedievalShortSwordSteelGoblinSlayer
@@ -1646,9 +1724,9 @@
     sprite: Imperial/Medieval/Melee/gs_sword.rsi
 
 - type: entity
-  name: short sword
-  parent: MedievalShortSword
-  id: MedievalShortSwordArtur
+  name: "Edge of Memories"
+  parent: MedievalShortSwordIron
+  id: MedievalShortSwordIronArtur
   description: MedievalShortSwordArtur
   components:
   - type: Sprite
@@ -1660,7 +1738,7 @@
     sprite: Imperial/Medieval/Melee/artur_sword.rsi
 
 - type: entity
-  name: short sword
+  name: "Edge of Memories"
   parent: MedievalShortSwordSteel
   id: MedievalShortSwordSteelArtur
   description: MedievalShortSwordSteelArtur
@@ -1674,9 +1752,9 @@
     sprite: Imperial/Medieval/Melee/artur_sword.rsi
 
 - type: entity
-  name: dagger
-  parent: MedievalShortSword
-  id: MedievalShortSwordGold
+  name: "gilded iron short sword"
+  parent: MedievalShortSwordIron
+  id: MedievalShortSwordIronGilded
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -1688,9 +1766,9 @@
     sprite: Imperial/Medieval/Melee/iron_sword_short_gold.rsi
 
 - type: entity
-  name: dagger
+  name: "gilded steel short sword"
   parent: MedievalShortSwordSteel
-  id: MedievalShortSwordGoldSteel
+  id: MedievalShortSwordSteelGilded
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -1712,9 +1790,9 @@
 
 
 - type: entity
-  name: dagger
-  parent: MedievalSaber
-  id: MedievalSaberGold
+  name: "gilded iron cutlass"
+  parent: MedievalSaberIron
+  id: MedievalSaberIronGilded
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -1733,9 +1811,9 @@
     quickEquip: false
 
 - type: entity
-  name: dagger
+  name: "gilded steel cutlass"
   parent: MedievalSaberSteel
-  id: MedievalSaberGoldSteel
+  id: MedievalSaberSteelGilded
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -1839,7 +1917,7 @@
 - type: entity
   name: wooden shield
   parent: BaseShield
-  id: MedievalWoodenShieldBucklerGoblin
+  id: MedievalBucklerWoodenGoblin
   description: Wooden shield.
   components:
     - type: RDWeight
@@ -1857,6 +1935,9 @@
       slots:
       - suitStorage
     - type: Blocking
+      medievalProfile: ShieldBlockLight
+      stopsMeleeRayWhileHeld: true
+      stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.9
@@ -1890,8 +1971,8 @@
 
 - type: entity
   name: wooden shield
-  parent: MedievalWoodenShieldKnight
-  id: MedievalWoodenShieldKnightCross
+  parent: MedievalShieldWoodenKnight
+  id: MedievalShieldWoodenKnightCross
   description: Wooden shield.
   components:
     - type: Sprite
@@ -1903,8 +1984,8 @@
 
 - type: entity
   name: wooden shield
-  parent: MedievalWoodenShield
-  id: MedievalWoodenShieldCross
+  parent: MedievalShieldWooden
+  id: MedievalShieldWoodenCross
   description: Wooden shield.
   components:
     - type: Sprite
@@ -1915,9 +1996,9 @@
       size: Normal
 
 - type: entity
-  name: wooden shield
-  parent: MedievalWoodenShieldBuckler
-  id: MedievalWoodenShieldBucklerCross
+  name: "wooden buckler"
+  parent: MedievalBucklerWooden
+  id: MedievalBucklerWoodenCross
   description: Wooden shield.
   components:
     - type: Sprite
@@ -1929,8 +2010,8 @@
 
 - type: entity
   name: wooden shield
-  parent: MedievalWoodenShieldBucklerGoblin
-  id: MedievalWoodenShieldBucklerGoblinCross
+  parent: MedievalBucklerWoodenGoblin
+  id: MedievalBucklerWoodenGoblinCross
   description: Wooden shield.
   components:
     - type: Sprite
@@ -1941,9 +2022,9 @@
       size: Normal
 
 - type: entity
-  name: MedievalIronRoyalSword
-  parent: MedievalFalshionT3
-  id: MedievalIronRoyalSword
+  name: "longsword of the Belosvet saints"
+  parent: MedievalLongswordIron
+  id: MedievalSwordIronRoyal
   description: MedievalIronRoyalSword
   components:
   - type: Tag
@@ -1955,9 +2036,9 @@
     sprite: Imperial/Medieval/Melee/royalsword.rsi
 
 - type: entity
-  name: MedievalSteelRoyalSword
-  parent: MedievalFalshionT3Steel
-  id: MedievalSteelRoyalSword
+  name: "longsword of the Belosvet saints"
+  parent: MedievalLongswordSteel
+  id: MedievalSwordSteelRoyal
   description: MedievalSteelRoyalSword
   components:
   - type: Tag
@@ -1969,20 +2050,19 @@
     sprite: Imperial/Medieval/Melee/royalsword.rsi
 
 - type: entity
-  name: medieval cavalery spear
+  name: "cavalry lance"
   parent: BaseItem
-  id: MedievalCavalerySpearT3
+  id: MedievalLance
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: AdvancedLightAttack
     preset: Lance
-  # normal cavalry lance balance and charged damage-type conversion.
+  # Normal cavalry lance balance.
   - type: MeleeWeapon
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     wideAnimationRotation: -140
     cPAnimationOffset: 1.8
-    angle: 140
     attackRate: 0.55
     clickDamageModifier: 1
     range: 2.5
@@ -1990,7 +2070,6 @@
       types:
         Piercing: 12
         Blunt: 6
-        ParryAble: 1
     resetOnHandSelected: false
   - type: IncreaseDamageOnWield
     damage:
@@ -2005,12 +2084,10 @@
     twoHandedPoiseBonus: 8
   - type: UseDelayAroundCursor
   - type: ChargedAttack
-    maxAttackTime: 3
     staticModifier: 0
     staminaDamage: 10
     speedModifer: 0.85
     effectProtoId: AttackEffect3s
-    convertPiercingToBlunt: true
   - type: UseDelay
     delay: 2.5
   # mounted lance collision = 20 per speed.
@@ -2053,9 +2130,9 @@
     resourceCount: 4
 
 - type: entity
-  name: medieval cavalery spear
-  parent: MedievalCavalerySpearT3
-  id: MedievalCavaleryNecroSpearT3
+  name: "cursed cavalry lance"
+  parent: MedievalLance
+  id: MedievalLanceDarkFollower
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: Sprite
@@ -2066,19 +2143,21 @@
     slope: 1
 
 - type: entity
-  name: baseball bat
+  name: "mercenary captain's cane"
   parent: BaseBallBat
-  id: BaseBallBatAlaraniel
+  id: MedievalBatAlaraniel
   description: A robust baseball bat.
   components:
+  - type: MeleeThrowOnHit
+    distance: 0
   - type: Sprite
     sprite: Imperial/Medieval/Melee/bat.rsi
     state: icon
 
 - type: entity
-  name: medieval spear
-  parent: MedievalSpearT3
-  id: MedievalSpearT3Bib
+  name: "celestial spear"
+  parent: MedievalSpearIron
+  id: MedievalSpearIronBib
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: Sprite
@@ -2089,7 +2168,7 @@
 - type: entity
   name: dragonslayer
   parent: [ BaseItem, BaseTwoHandedCharged ]
-  id: MedievalDragonslayer
+  id: MedievalDragonSlayer
   description: Dragonslayer.
   components:
   - type: RDWeight
@@ -2120,7 +2199,6 @@
         Blunt: 59
         Structural: 85
         Slash: 52
-        ParryAble: 1
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
   - type: MedievalMeleeResource
@@ -2149,7 +2227,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 1.2
+    distance: 0
     speed: 5
   - type: Meltable
     resourceCount: 15
@@ -2169,6 +2247,9 @@
   - type: StaminaDamageOnHit
     damage: 35 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
   - type: Blocking
+    medievalProfile: ShieldBlockMedium
+    stopsMeleeRayWhileHeld: true
+    stopsMeleeRayWhileEquipped: true
     passiveBlockFraction: 0.25
     activeBlockFraction: 0.7
     passiveBlockModifier: #PassiveMedievalWoodenShieldBlock

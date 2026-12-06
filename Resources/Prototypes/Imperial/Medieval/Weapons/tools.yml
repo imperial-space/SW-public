@@ -1,10 +1,11 @@
 - type: entity
   parent: [ Pickaxe, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalPickaxe
-  name: MedievalPickaxe
+  id: MedievalPickaxeIron
+  name: "iron pickaxe"
   description: MedievalPickaxe
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Default
   - type: PoiseDamage
     poiseDamage: 5
@@ -30,7 +31,6 @@
       types:
         Piercing: 5.48
         Structural: 29
-        ParryAble: 1
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -63,7 +63,7 @@
     safeToHitGroup: ore
     resourceWaste: 0.1
   - type: MeleeThrowOnHit
-    distance: 0.6
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -89,10 +89,11 @@
 - type: entity
   parent: [ Pickaxe, BaseTwoHandedCharged, BasePoiseTwoHanded ]
   id: MedievalPickaxeSteel
-  name: MedievalPickaxe
+  name: "steel pickaxe"
   description: MedievalPickaxe
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Default
   - type: PoiseDamage
     poiseDamage: 6
@@ -118,7 +119,6 @@
       types:
         Piercing: 7.1
         Structural: 47
-        ParryAble: 1
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -151,7 +151,7 @@
     safeToHitGroup: ore
     resourceWaste: 0.1
   - type: MeleeThrowOnHit
-    distance: 0.6
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -175,12 +175,13 @@
         Bloodloss: 0
 
 - type: entity
-  name: pickaxe
+  name: "ebonite pickaxe"
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalPickaxeEbonit
+  id: MedievalPickaxeEbonite
   description: Ebonit pickaxe.
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Default
   - type: PoiseDamage
     poiseDamage: 7
@@ -215,7 +216,6 @@
       types:
         Piercing: 10.2
         Structural: 68
-        ParryAble: 1
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -249,7 +249,7 @@
     safeToHitGroup: ore
     resourceWaste: 0.05
   - type: MeleeThrowOnHit
-    distance: 0.04
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 5
@@ -279,12 +279,13 @@
         Bloodloss: 0
 
 - type: entity
-  name: pickaxe
+  name: "forstone pickaxe"
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalPickaxeForStone
+  id: MedievalPickaxeForstone
   description: ForStone pickaxe.
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Default
   - type: PoiseDamage
     poiseDamage: 4
@@ -319,7 +320,6 @@
       types:
         Piercing: 4.25
         Structural: 34
-        ParryAble: 1
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -353,7 +353,7 @@
     safeToHitGroup: ore
     resourceWaste: 0.05
   - type: MeleeThrowOnHit
-    distance: 0.04
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 4
@@ -390,6 +390,8 @@
   components:
   - type: AdvancedLightAttack
     preset: Default
+    chargeStaminaCost: 9
+    chargeMoveSpeedMultiplier: 0.8
   - type: PoiseDamage
     poiseDamage: 5
   - type: EmitSoundOnLand
@@ -422,7 +424,7 @@
         Bloodloss: 0
         Structural: 3
   - type: MeleeThrowOnHit
-    distance: 0.2
+    distance: 0
     speed: 5
   - type: Meltable
     resourceCount: 1
@@ -473,7 +475,6 @@
     damage:
       types:
         Slash: 4.88
-        ParryAble: 1
         Blunt: 2.44
         Piercing: 0
         Heat: 0
@@ -523,11 +524,13 @@
 - type: entity
   name: plant clippers
   parent: [ BaseItem, BasePoiseSlashSmall ]
-  id: MedievalClippers
+  id: MedievalPlantClippers
   description: A tool used to take samples from plants.
   components:
   - type: AdvancedLightAttack
     preset: Dagger
+    chargeEnabled: false
+    twoHandedDamagePercent: 30
   - type: RDWeight
     value: 1
   - type: Tag
@@ -545,7 +548,6 @@
     damage:
       types:
         Slash: 4.8
-        ParryAble: 1
         Blunt: 0
         Piercing: 0
         Heat: 0
@@ -572,7 +574,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.3
+    distance: 0
     speed: 5
   - type: Meltable
     resourceCount: 2
@@ -602,6 +604,7 @@
   description: A sharp and curved blade on a long fibremetal handle, this tool makes it easy to reap what you sow.
   components:
   - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
     preset: Default
   - type: PoiseDamage
     poiseDamage: 12
@@ -629,7 +632,6 @@
     damage:
       types:
         Slash: 13
-        ParryAble: 1
         Blunt: 0
         Piercing: 2.6
         Heat: 0
@@ -681,7 +683,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.8
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -705,11 +707,13 @@
         Bloodloss: 0
 
 - type: entity
-  name: MedievalBanjoInstrument
+  name: "lute"
   parent: [ BanjoInstrument, BaseCrushingCharged, BasePoiseBlunt ]
-  id: MedievalBanjoInstrument
+  id: MedievalBanjo
   description: music!
   components:
+  - type: MedievalMeleeGrip
+    wieldVerbOnly: true
   - type: AdvancedLightAttack
     preset: Mace
   - type: PoiseDamage
@@ -745,7 +749,6 @@
     damage:
       types:
         Blunt: 6
-        ParryAble: 1
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -756,7 +759,7 @@
   #    5: 0
   #    6: 0
   - type: MeleeThrowOnHit
-    distance: 0.5
+    distance: 0
     speed: 5
   - type: StaminaDamageOnHit
     damage: 6 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
@@ -778,7 +781,7 @@
         Bloodloss: 0
 
 - type: entity
-  name: Весло
+  name: "wooden oar"
   parent: [ BaseItem, BasePoiseTwoHanded ]
   id: MedievalOar
   description: Обычное деревянное весло которое всем своим видом вселяет в тебя желание кого то ударить им.

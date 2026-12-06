@@ -382,7 +382,7 @@
         prob: 0.02
       - id: MedievalClothingUniformJumpsuitShitCloth16
         prob: 0.02
-      - id: MedievalWoodenSword
+      - id: MedievalLongswordWoodenTraining
         prob: 0.04
       - id: MedievalClothingOuterPlagueSuit
         prob: 0.03
@@ -596,13 +596,13 @@
         prob: 0.06
       - id: MedievalScythe
         prob: 0.01
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.024
       - id: MedievalReliefStoneStrong
         prob: 0.01
-      - id: MedievalMaceT3HeavyBone
+      - id: MedievalHeavyMaceBone
         prob: 0.004
-      - id: MedievalBanjoInstrument
+      - id: MedievalBanjo
         prob: 0.1
       - id: MedievalShovel
         prob: 0.03
@@ -670,7 +670,7 @@
         prob: 0.2
       - id: MedievalClothingHeadArcherHat
         prob: 0.1
-      - id: MedievalClippers
+      - id: MedievalPlantClippers
         prob: 0.035
       - id: MedievalHoe
         prob: 0.025
@@ -678,7 +678,7 @@
         prob: 0.055
       - id: MedievalQuiverSteel
         prob: 0.055
-      - id: MedievalPickaxe
+      - id: MedievalPickaxeIron
         prob: 0.012
       - id: MedievalKeyStorage
         prob: 0.07
@@ -770,11 +770,11 @@
         prob: 0.02
       - id: MedievalClothingUniformJumpsuitShitCloth34
         prob: 0.05
-      - id: MedievalWoodenShield
+      - id: MedievalShieldWooden
         prob: 0.01
-      - id: MedievalWoodenShieldKnight
+      - id: MedievalShieldWoodenKnight
         prob: 0.01
-      - id: MedievalWoodenShieldBuckler
+      - id: MedievalBucklerWooden
         prob: 0.01
       - id: MedievalClothingUniformJumpsuitShitCloth23
         prob: 0.05
@@ -814,7 +814,7 @@
         prob: 0.03
       - id: MedievalClothingHeadHelmetExecutor1
         prob: 0.03
-      - id: MedievalManaBurnGrenade
+      - id: MedievalGrenadeManaBurn
         prob: 0.01
       - id: Worm
         prob: 0.2
@@ -840,15 +840,15 @@
         prob: 0.15
       - id: MedievalRevent10
         prob: 0.08
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         prob: 0.08
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         prob: 0.08
-      - id: MedievalSpearRusty
+      - id: MedievalSpearIronRusty
         prob: 0.08
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         prob: 0.08
-      - id: MedievalShortSwordRusty
+      - id: MedievalShortSwordIronRusty
         prob: 0.08
 
 - type: entity
@@ -933,7 +933,7 @@
         prob: 0.02
       - id: MedievalClothingUniformJumpsuitShitCloth16
         prob: 0.02
-      - id: MedievalWoodenSword
+      - id: MedievalLongswordWoodenTraining
         prob: 0.04
       - id: MedievalClothingOuterPlagueSuit
         prob: 0.03
@@ -1051,13 +1051,13 @@
         prob: 0.08
       - id: MedievalScythe
         prob: 0.01
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.024
       - id: MedievalReliefStoneStrong
         prob: 0.015
-      - id: MedievalMaceT3HeavyBone
+      - id: MedievalHeavyMaceBone
         prob: 0.002
-      - id: MedievalBanjoInstrument
+      - id: MedievalBanjo
         prob: 0.01
       - id: MedievalShovel
         prob: 0.003
@@ -1125,7 +1125,7 @@
         prob: 0.2
       - id: MedievalClothingHeadArcherHat
         prob: 0.1
-      - id: MedievalClippers
+      - id: MedievalPlantClippers
         prob: 0.035
       - id: MedievalHoe
         prob: 0.025
@@ -1133,7 +1133,7 @@
         prob: 0.055
       - id: MedievalQuiverSteel
         prob: 0.055
-      - id: MedievalPickaxe
+      - id: MedievalPickaxeIron
         prob: 0.012
       - id: MedievalKeyStorage
         prob: 0.07
@@ -1225,11 +1225,11 @@
         prob: 0.02
       - id: MedievalClothingUniformJumpsuitShitCloth15
         prob: 0.03
-      - id: MedievalWoodenShield
+      - id: MedievalShieldWooden
         prob: 0.01
-      - id: MedievalWoodenShieldKnight
+      - id: MedievalShieldWoodenKnight
         prob: 0.01
-      - id: MedievalWoodenShieldBuckler
+      - id: MedievalBucklerWooden
         prob: 0.01
       - id: MedievalClothingUniformJumpsuitShitCloth23
         prob: 0.05
@@ -1295,7 +1295,7 @@
         prob: 0.0008
       - id: MedievalClothingOuterArmorIronCuirassLight
         prob: 0.0015
-      - id: MedievalSpearT3
+      - id: MedievalSpearIron
         prob: 0.007
       - id: MedievalLockpickPack
         prob: 0.015
@@ -1305,13 +1305,13 @@
         prob: 0.4
       - id: MedievalHandheldHealthAnalyzer
         prob: 0.07
-      - id: MedievalGrenade
+      - id: MedievalGrenadeAlchemyT1
         prob: 0.08
-      - id: MedievalGrenade
+      - id: MedievalGrenadeAlchemyT1
         prob: 0.08
-      - id: MedievalGrenade
+      - id: MedievalGrenadeAlchemyT1
         prob: 0.08
-      - id: MedievalManaBurnGrenade
+      - id: MedievalGrenadeManaBurn
         prob: 0.1
       - id: MedievalClothingBackpackSatchelTraveller
         prob: 0.06
@@ -1341,7 +1341,7 @@
         prob: 0.1
       - id: ClothingHeadHatPumpkin
         prob: 0.07
-      - id: MedievalKnut
+      - id: MedievalWhip
         prob: 0.09
       - id: MedievalAstrolitPiece
         prob: 0.13
@@ -1389,15 +1389,15 @@
         prob: 0.2
       - id: MedievalRevent10
         prob: 0.2
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         prob: 0.1
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         prob: 0.1
-      - id: MedievalSpearRusty
+      - id: MedievalSpearIronRusty
         prob: 0.1
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         prob: 0.1
-      - id: MedievalShortSwordRusty
+      - id: MedievalShortSwordIronRusty
         prob: 0.1
 
 - type: entity
@@ -1484,7 +1484,7 @@
         prob: 0.02
       - id: MedievalClothingUniformJumpsuitShitCloth16
         prob: 0.02
-      - id: MedievalWoodenSword
+      - id: MedievalLongswordWoodenTraining
         prob: 0.04
       - id: MedievalClothingOuterPlagueSuit
         prob: 0.03
@@ -1602,11 +1602,11 @@
         prob: 0.09
       - id: MedievalScythe
         prob: 0.1
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.14
-      - id: MedievalMaceT3HeavyBone
+      - id: MedievalHeavyMaceBone
         prob: 0.03
-      - id: MedievalBanjoInstrument
+      - id: MedievalBanjo
         prob: 0.1
       - id: MedievalAstrolitPiece
         prob: 0.3
@@ -1704,7 +1704,7 @@
         prob: 0.2
       - id: MedievalClothingHeadArcherHat
         prob: 0.1
-      - id: MedievalClippers
+      - id: MedievalPlantClippers
         prob: 0.035
       - id: MedievalHoe
         prob: 0.025
@@ -1712,7 +1712,7 @@
         prob: 0.055
       - id: MedievalQuiverSteel
         prob: 0.055
-      - id: MedievalPickaxe
+      - id: MedievalPickaxeIron
         prob: 0.072
       - id: MedievalKeyStorage
         prob: 0.07
@@ -1738,11 +1738,11 @@
         prob: 0.025
       - id: MedievalClothingUniformJumpsuitShitCloth15
         prob: 0.03
-      - id: MedievalWoodenShield
+      - id: MedievalShieldWooden
         prob: 0.01
-      - id: MedievalWoodenShieldKnight
+      - id: MedievalShieldWoodenKnight
         prob: 0.01
-      - id: MedievalWoodenShieldBuckler
+      - id: MedievalBucklerWooden
         prob: 0.01
       - id: MedievalClothingUniformJumpsuitShitCloth23
         prob: 0.05
@@ -1816,9 +1816,9 @@
         prob: 0.4
       - id: MedievalHandheldHealthAnalyzer
         prob: 0.07
-      - id: MedievalGrenade
+      - id: MedievalGrenadeAlchemyT1
         prob: 0.1
-      - id: MedievalManaBurnGrenade
+      - id: MedievalGrenadeManaBurn
         prob: 0.2
       - id: MedievalClothingBackpackSatchelTraveller
         prob: 0.06
@@ -1842,7 +1842,7 @@
         prob: 0.2
       - id: ClothingHeadHatPumpkin
         prob: 0.07
-      - id: MedievalKnut
+      - id: MedievalWhip
         prob: 0.09
       - id: MedaljonDark
         prob: 0.035
@@ -1902,7 +1902,7 @@
         prob: 0.5
       - id: ClothingOuterArmorBone
         prob: 0.1
-      - id: MedievalIronShieldBuckler
+      - id: MedievalBucklerIron
         prob: 0.02
       - id: MedievalClothingOuterArmorUpIron
         prob: 0.012
@@ -1964,7 +1964,7 @@
         prob: 0.45
       - id: ClothingEyesEyepatchHudMedical
         prob: 0.25
-      - id: MedievalWeaponCrossbow
+      - id: MedievalCrossbow
         prob: 0.35
       - id: MedievalRevent
         prob: 0.1
@@ -2022,15 +2022,15 @@
         prob: 0.2
       - id: MedievalRevent10
         prob: 0.2
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         prob: 0.065
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         prob: 0.065
-      - id: MedievalSpearRusty
+      - id: MedievalSpearIronRusty
         prob: 0.065
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         prob: 0.065
-      - id: MedievalShortSwordRusty
+      - id: MedievalShortSwordIronRusty
         prob: 0.065
       - id: MedievalPlushieRUCommunityAgata
         prob: 0.03
@@ -2094,7 +2094,7 @@
         prob: 0.02
       - id: MedievalClothingUniformJumpsuitShitCloth16
         prob: 0.02
-      - id: MedievalWoodenSword
+      - id: MedievalLongswordWoodenTraining
         prob: 0.04
       - id: MedievalClothingOuterPlagueSuit
         prob: 0.03
@@ -2212,13 +2212,13 @@
         prob: 0.03
       - id: MedievalRevent5
         prob: 0.03
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         prob: 0.035
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         prob: 0.035
-      - id: MedievalSpearRusty
+      - id: MedievalSpearIronRusty
         prob: 0.035
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         prob: 0.035
-      - id: MedievalShortSwordRusty
+      - id: MedievalShortSwordIronRusty
         prob: 0.035

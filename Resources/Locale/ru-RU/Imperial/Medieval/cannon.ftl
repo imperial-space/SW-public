@@ -1,4 +1,4 @@
-ent-MedievalBaseCannon = пушка
+ent-BaseMedievalCannon = пушка
     .desc = Дульнозарядная артиллерийская пушка.
     .suffix = medieval
 ent-MedievalShipCannon = корабельная пушка

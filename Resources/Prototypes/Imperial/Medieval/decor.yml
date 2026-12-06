@@ -1171,7 +1171,7 @@
         prob: 0.1
       - id: MedievalRevent
         prob: 0.1
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.06
       - id: FoodCarrot
         prob: 0.06
@@ -2315,17 +2315,17 @@
       storagebase: !type:Container
   - type: StorageFill
     contents:
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         prob: 0.2
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         prob: 0.2
       #- id: MedievalSpearRusty
       #  prob: 0.18
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         prob: 0.2
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.13
-      - id: MedievalWoodenSword
+      - id: MedievalLongswordWoodenTraining
         prob: 0.13
       - id: BaseBallBat
         prob: 0.13
@@ -4214,7 +4214,7 @@
         prob: 0.15
       - id: MedievalRevent
         prob: 0.15
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.06
       - id: FoodCarrot
         prob: 0.06
@@ -4396,7 +4396,7 @@
           MedievalMedievalRevent5Spawner:
             min: 15
             max: 40
-          MedievalShortSword:
+          MedievalShortSwordIron:
             min: 2
             max: 4
           MedievalShortSwordSteel:
@@ -4420,16 +4420,16 @@
           MedievalMedievalCoalSpawner:
             min: 14
             max: 36
-          MedievalFalshionT3:
+          MedievalLongswordIron:
             min: 1
             max: 2
-          MedievalIronSekirSteel:
+          MedievalGreatAxeSteel:
             min: 0
             max: 1
-          MedievalIronHammerSteel:
+          MedievalWarHammerSteel:
             min: 0
             max: 1
-          MedievalFalshionT3Steel:
+          MedievalLongswordSteel:
             min: 0
             max: 2
           MedievalBrutepackSpawner:

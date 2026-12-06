@@ -1405,7 +1405,7 @@
 
 - type: listing
   id: MdvShopMedievalDaggerT3
-  productEntity: MedievalDaggerT3
+  productEntity: MedievalDaggerIron
   cost:
     Revent: 15
   categories:
@@ -1437,7 +1437,7 @@
 
 - type: listing
   id: MdvShopMedievalWoodenShield
-  productEntity: MedievalWoodenShield
+  productEntity: MedievalShieldWooden
   cost:
     Revent: 25
   categories:
@@ -1445,7 +1445,7 @@
 
 - type: listing
   id: MdvShopMedievalWoodenShieldKnight
-  productEntity: MedievalWoodenShieldKnight
+  productEntity: MedievalShieldWoodenKnight
   cost:
     Revent: 37
   categories:
@@ -1453,7 +1453,7 @@
 
 - type: listing
   id: MdvShopMedievalWoodenShieldBuckler
-  productEntity: MedievalWoodenShieldBuckler
+  productEntity: MedievalBucklerWooden
   cost:
     Revent: 18
   categories:
@@ -1461,7 +1461,7 @@
 
 - type: listing
   id: MdvShopMedievalMaceT3
-  productEntity: MedievalMaceT3
+  productEntity: MedievalMaceIron
   cost:
     Revent: 35
   categories:
@@ -1469,7 +1469,7 @@
 
 - type: listing
   id: MdvShopMedievalPalice
-  productEntity: MedievalPalice
+  productEntity: MedievalClubIron
   cost:
     Revent: 50
   categories:
@@ -1477,7 +1477,7 @@
 
 - type: listing
   id: MdvShopMedievalMaceT3Heavy
-  productEntity: MedievalMaceT3Heavy
+  productEntity: MedievalHeavyMaceIron
   cost:
     Revent: 85
   categories:
@@ -1485,7 +1485,7 @@
 
 - type: listing
   id: MdvShopMedievalFalshionT3
-  productEntity: MedievalFalshionT3
+  productEntity: MedievalLongswordIron
   cost:
     Revent: 35
   categories:
@@ -1493,7 +1493,7 @@
 
 - type: listing
   id: MdvShopMedievalShortSword
-  productEntity: MedievalShortSword
+  productEntity: MedievalShortSwordIron
   cost:
     Revent: 30
   categories:
@@ -1501,7 +1501,7 @@
 
 - type: listing
   id: MdvShopMedievalSaber
-  productEntity: MedievalSaber
+  productEntity: MedievalSaberIron
   cost:
     Revent: 40
   categories:
@@ -1509,7 +1509,7 @@
 
 - type: listing
   id: MdvShopMedievalPickaxe
-  productEntity: MedievalPickaxe
+  productEntity: MedievalPickaxeIron
   cost:
     Revent: 40
   categories:
@@ -1533,7 +1533,7 @@
 
 - type: listing
   id: MdvShopMedievalSpearT3
-  productEntity: MedievalSpearT3
+  productEntity: MedievalSpearIron
   cost:
     Revent: 75
   categories:
@@ -1541,7 +1541,7 @@
 
 - type: listing
   id: MdvShopMedievalIronHammer
-  productEntity: MedievalIronHammer
+  productEntity: MedievalWarHammerIron
   cost:
     Revent: 110
   categories:
@@ -1549,7 +1549,7 @@
 
 - type: listing
   id: MdvShopMedievalGrenade
-  productEntity: MedievalGrenade
+  productEntity: MedievalGrenadeAlchemyT1
   cost:
     Revent: 60
   categories:
@@ -1557,7 +1557,7 @@
 
 - type: listing
   id: MdvFactionEagleMedievalIronShieldMainBuckler
-  productEntity: MedievalIronShieldBuckler
+  productEntity: MedievalBucklerIron
   cost:
     Revent: 60
   categories:
@@ -1565,7 +1565,7 @@
 
 - type: listing
   id: MdvFactionWolfMedievalWeaponCrossbowMain
-  productEntity: MedievalWeaponCrossbow
+  productEntity: MedievalCrossbow
   cost:
     Revent: 160
   categories:
@@ -1621,7 +1621,7 @@
 
 - type: listing
   id: MdvFactionEagleMedievalIronSekir
-  productEntity: MedievalIronSekir
+  productEntity: MedievalGreatAxeIron
   cost:
     Revent: 245
   categories:
@@ -1669,7 +1669,7 @@
 
 - type: listing
   id: MdvShopMedievalIronHalberdT3
-  productEntity: MedievalIronHalberdT3
+  productEntity: MedievalHalberdIron
   cost:
     Revent: 195
   categories:
@@ -2488,7 +2488,7 @@
 
 - type: listing
   id: MdvShopMedievalHammerBlacksmith
-  productEntity: MedievalHammerBlacksmith
+  productEntity: MedievalSmithingHammer
   cost:
     Revent: 15
   categories:
@@ -2688,7 +2688,7 @@
 
 - type: listing
   id: MdvShopMedievalBanjoInstrument
-  productEntity: MedievalBanjoInstrument
+  productEntity: MedievalBanjo
   cost:
     Revent: 20
   categories:
@@ -3096,7 +3096,7 @@
 
 - type: listing
   id: MdvShopMedievalClippers
-  productEntity: MedievalClippers
+  productEntity: MedievalPlantClippers
   cost:
     Revent: 20
   categories:
@@ -3481,7 +3481,7 @@
 
 - type: listing
   id: MdvMedievalCavalerySpearT3
-  productEntity: MedievalCavalerySpearT3
+  productEntity: MedievalLance
   cost:
     Revent: 220
   categories:
