@@ -23,6 +23,9 @@ public sealed partial class MedievalMillstonesComponent : Component
     public SoundSpecifier? GrindSound;
 
     [DataField]
+    public float SoundFadeTime = 0.5f;
+
+    [DataField]
     public SoundSpecifier? LoadSound;
 
     [ViewVariables]

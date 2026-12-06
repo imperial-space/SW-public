@@ -19,6 +19,7 @@ public sealed class MedievalMillstonesSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly MedievalSoundFadeSystem _fade = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
 
     public override void Initialize()
@@ -105,7 +106,7 @@ public sealed class MedievalMillstonesSystem : EntitySystem
     private void OnGrindDoAfter(EntityUid uid, MedievalMillstonesComponent mill, MedievalMillGrindDoAfterEvent args)
     {
         mill.Grinding = false;
-        mill.GrindStream = _audio.Stop(mill.GrindStream);
+        mill.GrindStream = _fade.FadeOut(mill.GrindStream, mill.SoundFadeTime);
 
         if (args.Cancelled || args.Handled || LoadedRecipe(mill) is not { } recipe)
         {

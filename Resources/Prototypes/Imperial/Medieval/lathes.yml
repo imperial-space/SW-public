@@ -1335,6 +1335,76 @@
         acts: [ "Destruction" ]
 
 - type: entity
+  parent: BaseStructure
+  id: MedievalChurn
+  name: butter churn
+  description: A tall wooden tub with a dasher. Pour milk in and churn it into butter.
+  components:
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/churn.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: churn
+      map: [ "churn" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalChurnVisuals.Working:
+        churn:
+          True: { state: churn-work }
+          False: { state: churn }
+  - type: SolutionContainerManager
+    solutions:
+      churn:
+        maxVol: 30
+  - type: RefillableSolution
+    solution: churn
+  - type: MedievalChurn
+    solution: churn
+    reagent: Milk
+    perResult: 15
+    result: FoodButter
+    churnTimes: [ 7, 15 ]
+    churnSound:
+      path: /Audio/Imperial/Medieval/Cooking/churn.ogg
+      params:
+        volume: -8
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 2
+
+- type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalAlcPlace
   noSpawn: true
