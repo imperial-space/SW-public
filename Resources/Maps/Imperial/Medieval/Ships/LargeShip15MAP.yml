@@ -2559,7 +2559,7 @@ entities:
     - type: Transform
       pos: 1.5,20.5
       parent: 2
-- proto: MedievalFalshionT3Legion
+- proto: MedievalFalchionIronLegion
   entities:
   - uid: 40
     components:
@@ -4970,7 +4970,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 3.5,13.5
       parent: 2
-- proto: MedievalWeaponCrossbow
+- proto: MedievalCrossbow
   entities:
   - uid: 359
     components:

@@ -2668,7 +2668,7 @@ entities:
     - type: Transform
       pos: 1.5,20.5
       parent: 2
-- proto: MedievalFalshionT3Fox
+- proto: MedievalBattleAxeIronFox
   entities:
   - uid: 232
     components:

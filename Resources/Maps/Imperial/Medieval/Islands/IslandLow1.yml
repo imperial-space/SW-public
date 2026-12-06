@@ -1152,7 +1152,7 @@ entities:
     - type: Transform
       pos: 1.5,14.5
       parent: 1
-- proto: MedievalBanjoInstrument
+- proto: MedievalBanjo
   entities:
   - uid: 236
     components:

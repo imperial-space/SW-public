@@ -2673,7 +2673,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: MedievalWeaponCrossbow
+- proto: MedievalCrossbow
   entities:
   - uid: 243
     components:

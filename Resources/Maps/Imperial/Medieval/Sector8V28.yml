@@ -209422,7 +209422,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -8.727482,55.43744
       parent: 1
-- proto: MedievalBanjoInstrument
+- proto: MedievalBanjo
   entities:
   - uid: 16028
     components:
@@ -212481,7 +212481,7 @@ entities:
       parent: 1
     - type: MedievalMobSpawner
       cooldown: -0.03207445
-- proto: MedievalClippers
+- proto: MedievalPlantClippers
   entities:
   - uid: 16356
     components:
@@ -213630,7 +213630,7 @@ entities:
       parent: 1
     - type: CommunicationsConsole
       announcementCooldownRemaining: -0.0333333
-- proto: MedievalDaggerT3
+- proto: MedievalDaggerIron
   entities:
   - uid: 1170
     components:
@@ -217326,7 +217326,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 31.099415,-70.28966
       parent: 1
-- proto: MedievalHammerBlacksmith
+- proto: MedievalSmithingHammer
   entities:
   - uid: 16159
     components:
@@ -218871,7 +218871,7 @@ entities:
     - type: Transform
       pos: -22.861784,-151.55272
       parent: 1
-- proto: MedievalKnut
+- proto: MedievalWhip
   entities:
   - uid: 16175
     components:
@@ -219913,7 +219913,7 @@ entities:
     - type: Transform
       pos: 28.5,31.5
       parent: 1
-- proto: MedievalPalice
+- proto: MedievalClubIron
   entities:
   - uid: 16321
     components:
@@ -220478,7 +220478,7 @@ entities:
       parent: 1
     - type: Physics
       canCollide: False
-- proto: MedievalPickaxe
+- proto: MedievalPickaxeIron
   entities:
   - uid: 16190
     components:
@@ -222213,7 +222213,7 @@ entities:
     - type: Transform
       pos: -39.5,-130.5
       parent: 1
-- proto: MedievalSpearT3
+- proto: MedievalSpearIron
   entities:
   - uid: 16322
     components:
@@ -286631,7 +286631,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: MedievalWeaponTurretNanoTrasen
+- proto: MedievalBallistaTurretNanoTrasen
   entities:
   - uid: 30026
     components:
@@ -286660,7 +286660,7 @@ entities:
     - type: Transform
       pos: -41.530746,-114.68296
       parent: 1
-- proto: MedievalWoodenShield
+- proto: MedievalShieldWooden
   entities:
   - uid: 4
     components:
@@ -286675,7 +286675,7 @@ entities:
         actions: !type:Container
           ents:
           - 5
-- proto: MedievalWoodenShieldBuckler
+- proto: MedievalBucklerWooden
   entities:
   - uid: 30031
     components:
@@ -286686,7 +286686,7 @@ entities:
       passiveBlockFraction: 0.75
     - type: Physics
       canCollide: False
-- proto: MedievalWoodenShieldKnight
+- proto: MedievalShieldWoodenKnight
   entities:
   - uid: 6
     components:
@@ -286702,7 +286702,7 @@ entities:
         actions: !type:Container
           ents:
           - 7
-- proto: MedievalWoodenSword
+- proto: MedievalLongswordWoodenTraining
   entities:
   - uid: 30032
     components:
