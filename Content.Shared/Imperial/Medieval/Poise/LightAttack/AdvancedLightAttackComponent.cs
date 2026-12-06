@@ -1,3 +1,5 @@
+using Content.Shared.Imperial.Medieval.Blocking;
+using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -10,10 +12,35 @@ namespace Content.Shared.Imperial.Medieval.Poise.LightAttack;
 public sealed partial class AdvancedLightAttackComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public ProtoId<AdvancedLightAttackPresetPrototype> Preset = "Default";
+    public ProtoId<AdvancedAttackPresetPrototype> Preset = "Default";
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<MedievalBlockProfilePrototype>? BlockProfile;
+
+    [DataField, AutoNetworkedField]
+    public bool? LightPenetrates;
+
+    [DataField, AutoNetworkedField]
+    public bool? ChargedPenetrates;
+
+    [DataField, AutoNetworkedField]
+    public bool? RequiresTwoHandedGrip;
+
+    [DataField, AutoNetworkedField]
+    public int? TwoHandedDamagePercent;
 
     [DataField, AutoNetworkedField]
     public float? StaminaCost;
+
+    /// <summary>Optional weapon override for whether its preset grants a charged attack.</summary>
+    [DataField, AutoNetworkedField]
+    public bool? ChargeEnabled;
+
+    [DataField, AutoNetworkedField]
+    public float? ChargeStaminaCost;
+
+    [DataField, AutoNetworkedField]
+    public float? ChargeMoveSpeedMultiplier;
 
     [DataField, AutoNetworkedField]
     public float? Windup;
@@ -24,7 +51,7 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId? WindupEffect;
 
-    // minimum visible heavy wind-up; maximum and cost remain on ChargedAttack.
+    // Optional weapon override for the minimum charging time.
     [DataField, AutoNetworkedField]
     public float? ChargeWindup;
 
@@ -53,13 +80,26 @@ public sealed partial class AdvancedLightAttackComponent : Component
     public bool IsCharged;
 
     [ViewVariables, AutoNetworkedField]
+    public float? NpcHeavyArc;
+
+    [AutoNetworkedField] internal NpcHeavyStrike? NpcHeavyStrike;
+
+    [ViewVariables, AutoNetworkedField]
     public bool SecondaryHeld;
 
     [ViewVariables, AutoNetworkedField, AutoPausedField]
-    public TimeSpan MinimumStrike;
+    public TimeSpan MinimumChargeEnd;
 
     [ViewVariables, AutoNetworkedField, AutoPausedField]
-    public TimeSpan MaximumStrike;
+    public TimeSpan MaximumChargeEnd;
+
+    // Release (or reaching maximum charge) fixes the power at ChargeEnds.
+    // The second preparation ends at StrikeCueStarts and contact occurs at Strikes.
+    [ViewVariables, AutoNetworkedField, AutoPausedField]
+    public TimeSpan ChargeEnds;
+
+    [ViewVariables, AutoNetworkedField, AutoPausedField]
+    public TimeSpan StrikeCueStarts;
 
     [ViewVariables, AutoNetworkedField]
     public bool PrimaryHeld;

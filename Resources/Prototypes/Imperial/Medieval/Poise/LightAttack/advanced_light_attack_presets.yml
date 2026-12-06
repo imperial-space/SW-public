@@ -1,107 +1,230 @@
 # reusable light stamina/wind-up presets. Default visible cue: 0.4 seconds.
 # Add more presets here and reference their IDs from AdvancedLightAttack.preset.
+# chargeWindup is the minimum charge time. chargeStrikeWindup controls the red cue after release preparation.
+# maxChargeTime is the time to full charge in seconds. Omit it to use ChargedAttack.maxAttackTime.
+# chargedRaycastArc is the full charged arc in degrees. Omit it to use MeleeWeapon.angle.
+# Charge cost and movement resolve weapon override, preset, then legacy ChargedAttack.
+# chargeEnabled grants a charged attack. chargeDamageMultiplier defaults to 2 at full charge.
+# Grip rules use requiresTwoHandedGrip or twoHandedDamagePercent. Weapons can override either.
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Default
+  twoHandedDamagePercent: 30
+  chargeEnabled: true
+  blockProfile: WeaponBlockLight
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 12
+  chargeMoveSpeedMultiplier: 1
+  windup: 0.8
+  raycastArc: 45
+  maxChargeTime: 3
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 60
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Sword
+  twoHandedDamagePercent: 30
+  chargeEnabled: true
+  blockProfile: WeaponBlockLight
+  chargedPenetrates: true
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 10
+  chargeMoveSpeedMultiplier: 0.9
+  windup: 0.8
+  raycastArc: 45
+  maxChargeTime: 3
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 65
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Dagger
-  staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
-
-- type: advancedLightAttackPreset
-  id: Rapier
+  chargeEnabled: true
+  blockProfile: WeaponBlockLight
   staminaCost: 3
-  windup: 0.3
+  chargeStaminaCost: 6
+  chargeMoveSpeedMultiplier: 1
+  windup: 0.4
   raycastArc: 30
-  chargeWindup: 0.5 # visible minimum, after preparation
+  maxChargeTime: 1
+  chargeWindup: 0.4
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 45
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
+  id: Rapier
+  twoHandedDamagePercent: 30
+  chargeEnabled: true
+  blockProfile: WeaponBlockLight
+  lightPenetrates: true
+  chargedPenetrates: true
+  staminaCost: 3
+  chargeStaminaCost: 7
+  chargeMoveSpeedMultiplier: 0.9
+  windup: 0.6
+  raycastArc: 30
+  maxChargeTime: 2
+  chargeWindup: 0.4
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 30
+
+- type: advancedAttackPreset
   id: Claymore
+  requiresTwoHandedGrip: true
+  chargeEnabled: true
+  blockProfile: WeaponBlockHeavy
+  lightPenetrates: true
+  chargedPenetrates: true
   staminaCost: 5
-  windup: 0.4
+  chargeStaminaCost: 16
+  chargeMoveSpeedMultiplier: 0.4
+  windup: 1
   raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  maxChargeTime: 5
+  chargeWindup: 0.8
+  chargeStrikeWindup: 1
+  chargedRaycastArc: 140
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Axe
+  twoHandedDamagePercent: 30
+  chargeEnabled: true
+  blockProfile: WeaponBlockLight
+  lightPenetrates: true
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 10
+  chargeMoveSpeedMultiplier: 0.9
+  windup: 0.8
+  raycastArc: 45
+  maxChargeTime: 3
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 80
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Greataxe
+  requiresTwoHandedGrip: true
+  chargeEnabled: true
+  blockProfile: WeaponBlockHeavy
+  chargedPenetrates: true
   staminaCost: 5
-  windup: 0.4
+  chargeStaminaCost: 16
+  chargeMoveSpeedMultiplier: 0.9
+  windup: 1
   raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  maxChargeTime: 6
+  chargeWindup: 0.8
+  chargeStrikeWindup: 1
+  chargedRaycastArc: 135
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Mace
+  twoHandedDamagePercent: 30
+  chargeEnabled: true
+  blockProfile: WeaponBlockLight
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 9
+  chargeMoveSpeedMultiplier: 0.8
+  windup: 0.9
+  raycastArc: 45
+  maxChargeTime: 4
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.9
+  chargedRaycastArc: 60
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: ChainMace
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  windup: 0.8
+  raycastArc: 90
+  maxChargeTime: 3
+  chargeWindup: 1.2
+  chargeStrikeWindup: 1.5
+  chargedRaycastArc: 360
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Spear
+  twoHandedDamagePercent: 30
+  chargeEnabled: true
+  blockProfile: WeaponBlockMedium
+  lightPenetrates: true
+  chargedPenetrates: true
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 10
+  chargeMoveSpeedMultiplier: 0.85
+  windup: 0.8
+  raycastArc: 25
+  maxChargeTime: 3
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 35
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Halberd
+  requiresTwoHandedGrip: true
+  chargeEnabled: true
+  blockProfile: WeaponBlockHeavy
+  lightPenetrates: true
+  chargedPenetrates: true
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 16
+  chargeMoveSpeedMultiplier: 0.4
+  windup: 1
+  raycastArc: 45
+  maxChargeTime: 7
+  chargeWindup: 0.8
+  chargeStrikeWindup: 1
+  chargedRaycastArc: 160
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Quarterstaff
+  blockProfile: WeaponBlockMedium
   staminaCost: 5
-  windup: 0.4
+  windup: 0.6
   raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  maxChargeTime: 2
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 60
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: WarHammer
+  requiresTwoHandedGrip: true
+  chargeEnabled: true
+  blockProfile: WeaponBlockHeavy
+  lightPenetrates: true
   staminaCost: 5
-  windup: 0.4
-  raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  chargeStaminaCost: 16
+  chargeMoveSpeedMultiplier: 0.4
+  windup: 1
+  raycastArc: 60
+  maxChargeTime: 7
+  chargeWindup: 0.8
+  chargeStrikeWindup: 1
+  chargedRaycastArc: 120
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Warpick
   staminaCost: 5
-  windup: 0.4
+  windup: 0.8
   raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  maxChargeTime: 4
+  chargeWindup: 0.8
+  chargeStrikeWindup: 0.8
+  chargedRaycastArc: 30
 
-- type: advancedLightAttackPreset
+- type: advancedAttackPreset
   id: Lance
+  chargeEnabled: true
+  blockProfile: WeaponBlockHeavy
+  lightPenetrates: true
   staminaCost: 5
-  windup: 0.4
+  chargeStaminaCost: 10
+  chargeMoveSpeedMultiplier: 0.85
+  windup: 1
   raycastArc: 30
-  chargeWindup: 0.6 # visible minimum, after preparation
+  maxChargeTime: 7
+  chargeWindup: 0.8
+  chargeStrikeWindup: 1.2
+  chargedRaycastArc: 140

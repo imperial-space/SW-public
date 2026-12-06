@@ -8,7 +8,7 @@ namespace Content.Client.Imperial.Medieval.Poise.LightAttack;
 public sealed class AdvancedLightAttackHandsSystem : EntitySystem
 {
     [Dependency] private readonly HandsSystem _hands = default!;
-    [Dependency] private readonly AdvancedLightAttackSystem _advanced = default!;
+    [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
 
     private EntityUid? _handsOwner;
 

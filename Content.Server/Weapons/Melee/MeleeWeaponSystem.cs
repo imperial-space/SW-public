@@ -1,12 +1,14 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Imperial.Medieval.Poise.LightAttack; // Imperial medieval edit
 using Content.Server.Imperial.Medieval.Parry; // Imperial medieval edit
+using Content.Server.MeleeBetterExaminable; // Imperial medieval edit
 using Content.Server.Movement.Systems;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Effects;
 using Content.Shared.Speech.Components;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Imperial.Medieval.Blocking; // Imperial medieval edit
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -19,6 +21,7 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
 {
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly DamageExamineSystem _damageExamine = default!;
+    [Dependency] private readonly MeleeBetterExaminableSystem _medievalExamine = default!; // Imperial medieval edit
     [Dependency] private readonly LagCompensationSystem _lag = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
     [Dependency] private readonly MeleeHitConfirmationSystem _confirmation = default!; // Imperial medieval edit
@@ -38,6 +41,12 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
 
         var damageSpec = GetDamage(uid, args.User, component);
+
+        // Imperial medieval start
+        if (_medievalExamine.TryAddMeleeDamageExamine(uid, args.Message, damageSpec,
+                GetHeavyDamageModifier(uid, args.User, component)))
+            return;
+        // Imperial medieval end
 
         if (damageSpec.Empty)
             return;
@@ -70,11 +79,12 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
         return base.TryGetLightAttackTargetPosition(user, target, out position);
     }
 
-    protected override HashSet<EntityUid> ArcRayCast(Vector2 position, Angle angle, Angle arcWidth, float range, MapId mapId, EntityUid ignore)
+    protected override MedievalMeleeRaycastContacts ArcRayCast(Vector2 position, Angle angle, Angle arcWidth, float range,
+        MapId mapId, EntityUid ignore, EntityUid weapon, bool charged)
     {
-        return _chargedHistory.TryArcRayCast(position, angle, arcWidth, range, mapId, ignore, out var targets)
+        return _chargedHistory.TryArcRayCast(position, angle, arcWidth, range, mapId, ignore, weapon, charged, out var targets)
             ? targets
-            : base.ArcRayCast(position, angle, arcWidth, range, mapId, ignore);
+            : base.ArcRayCast(position, angle, arcWidth, range, mapId, ignore, weapon, charged);
     }
     // Imperial medieval end
 
@@ -87,26 +97,18 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
         EntityUid ignore,
         ICommonSession? session)
     {
-        // Imperial medieval start - charged discovery and validation share one pose snapshot.
-        if (_chargedHistory.TryValidate(ignore, targetUid, range + 0.1f, session, out var valid))
-            return valid;
-        // Other player wide attacks use the same historical range hook as light attacks.
+        // Player arc validation uses the same history scope and fallback as the final range check.
         if (session != null)
             return InRange(ignore, targetUid, range + 0.1f, session);
-        // Imperial medieval end
 
-        // Keep the existing current-position check for attacks without a session.
-        if (!Interaction.InRangeUnobstructed(ignore, targetUid, range + 0.1f, overlapCheck: false))
-            return false;
-
-        return true;
+        return Interaction.InRangeUnobstructed(ignore, targetUid, range + 0.1f, overlapCheck: false);
     }
 
     // Imperial medieval start
     protected override bool TryDeferMeleeHit(EntityUid user, EntityUid weapon, List<EntityUid> targets,
-        Action<List<EntityUid>, int?> resolve)
+        MedievalMeleeRaycastContacts? contacts, Action<List<EntityUid>, int?> resolve)
     {
-        return _confirmation.TrySchedule(user, weapon, targets, resolve);
+        return _confirmation.TrySchedule(user, weapon, targets, contacts, resolve);
     }
     // Imperial medieval end
 
@@ -129,7 +131,8 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
     protected override void DoDamageEffect(List<EntityUid> targets, EntityUid? user, TransformComponent targetXform)
     {
-        var filter = Filter.Pvs(targetXform.Coordinates, entityMan: EntityManager).RemoveWhereAttachedEntity(o => o == user);
+        // Imperial medieval edit - include the attacker in confirmed feedback.
+        var filter = Filter.Pvs(targetXform.Coordinates, entityMan: EntityManager);
         _color.RaiseEffect(Color.Red, targets, filter);
     }
 

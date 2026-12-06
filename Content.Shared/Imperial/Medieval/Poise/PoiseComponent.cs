@@ -60,6 +60,11 @@ public sealed partial class PoiseComponent : Component
     [DataField, AutoNetworkedField]
     public bool PoiseBroken;
 
+    [DataField, AutoNetworkedField]
+    public bool PoiseBreakPenaltiesSuppressed;
+
+    public bool HasPoiseBreakPenalties => PoiseBroken && !PoiseBreakPenaltiesSuppressed;
+
     // Задержка после получения урона по стойке перед началом обычного восстановления.
     // base player delay; eligible torso armor halves recovery timers.
     [DataField]

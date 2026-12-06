@@ -60,7 +60,11 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
     public TimeSpan Strikes;
     public TimeSpan ServerRealSample;
     public TimeSpan ServerSimulationSample;
-    public string Effect = string.Empty;
+    public bool IsCharged;
+    public float? NpcHeavyArc;
+    public TimeSpan ChargeEnds;
+    public TimeSpan MaximumChargeEnd;
+    public TimeSpan StrikeCueStarts;
     public AdvancedMeleeVisualState PresentationState;
     public TimeSpan PresentationStrike;
     public AdvancedMeleeVisualData? Presentation;
@@ -77,7 +81,14 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
         Strikes = TimeSpan.FromTicks(buffer.ReadInt64());
         ServerRealSample = TimeSpan.FromTicks(buffer.ReadInt64());
         ServerSimulationSample = TimeSpan.FromTicks(buffer.ReadInt64());
-        Effect = buffer.ReadString();
+        IsCharged = buffer.ReadBoolean();
+        NpcHeavyArc = buffer.ReadBoolean() ? buffer.ReadFloat() : null;
+        if (IsCharged)
+        {
+            ChargeEnds = TimeSpan.FromTicks(buffer.ReadInt64());
+            MaximumChargeEnd = TimeSpan.FromTicks(buffer.ReadInt64());
+            StrikeCueStarts = TimeSpan.FromTicks(buffer.ReadInt64());
+        }
         PresentationState = (AdvancedMeleeVisualState) buffer.ReadByte();
         PresentationStrike = TimeSpan.FromTicks(buffer.ReadInt64());
         if (buffer.ReadBoolean())
@@ -103,14 +114,23 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
         buffer.Write(Attacker.Id);
         buffer.Write(AttackId);
         buffer.Write(Revision);
-        buffer.Write((byte) Phase);
+        buffer.Write((byte)Phase);
         buffer.Write(Started.Ticks);
         buffer.Write(CueStarts.Ticks);
         buffer.Write(Strikes.Ticks);
         buffer.Write(ServerRealSample.Ticks);
         buffer.Write(ServerSimulationSample.Ticks);
-        buffer.Write(Effect);
-        buffer.Write((byte) PresentationState);
+        buffer.Write(IsCharged);
+        buffer.Write(NpcHeavyArc.HasValue);
+        if (NpcHeavyArc is { } heavyArc)
+            buffer.Write(heavyArc);
+        if (IsCharged)
+        {
+            buffer.Write(ChargeEnds.Ticks);
+            buffer.Write(MaximumChargeEnd.Ticks);
+            buffer.Write(StrikeCueStarts.Ticks);
+        }
+        buffer.Write((byte)PresentationState);
         buffer.Write(PresentationStrike.Ticks);
         buffer.Write(Presentation != null);
         if (Presentation is { } presentation)

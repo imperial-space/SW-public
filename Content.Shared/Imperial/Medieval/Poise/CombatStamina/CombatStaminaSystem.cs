@@ -2,6 +2,7 @@ using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Inventory;
+using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -30,19 +31,28 @@ public sealed class CombatStaminaSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PoiseComponent, ComponentStartup>(OnPoiseStartup);
-        SubscribeLocalEvent<PoiseComponent, StaminaCostCheckEvent>(OnCostCheck);
-        SubscribeLocalEvent<PoiseComponent, StaminaCostPaidEvent>(OnCostPaid);
-        SubscribeLocalEvent<PoiseComponent, StaminaFinalChangeEvent>(OnFinalChange);
-        SubscribeLocalEvent<PoiseComponent, StaminaNaturalRegenAttemptEvent>(OnNaturalRegen);
-        SubscribeLocalEvent<PoiseComponent, StaminaDamageQueryEvent>(OnQuery);
+        SubscribeLocalEvent<StaminaComponent, StaminaCostCheckEvent>(OnCostCheck);
+        SubscribeLocalEvent<StaminaComponent, StaminaCostPaidEvent>(OnCostPaid);
+        SubscribeLocalEvent<StaminaComponent, StaminaFinalChangeEvent>(OnFinalChange);
+        SubscribeLocalEvent<StaminaComponent, StaminaNaturalRegenAttemptEvent>(OnNaturalRegen);
+        SubscribeLocalEvent<StaminaComponent, StaminaDamageQueryEvent>(OnQuery);
         SubscribeLocalEvent<PoiseComponent, RejuvenateEvent>(OnRejuvenate);
     }
 
     private bool Simulates(EntityUid uid) => _net.IsServer || _players.LocalEntity == uid;
 
-    private bool Eligible(EntityUid uid, PoiseComponent poise)
-        => !poise.Npc && !poise.PoiseBroken && PoiseSystem.GetEffectivePoiseThreshold(poise) > 0 &&
-           TryComp<CombatModeComponent>(uid, out var combat) && combat.IsInCombatMode;
+    private bool Eligible(EntityUid uid)
+    {
+        if (!TryComp<CombatModeComponent>(uid, out var combat) || !combat.IsInCombatMode)
+            return false;
+
+        var poise = CompOrNull<PoiseComponent>(uid);
+        if (poise?.HasPoiseBreakPenalties == true)
+            return false;
+
+        return HasComp<NpcPlayerCombatComponent>(uid) ||
+            poise is { Npc: false } && PoiseSystem.GetEffectivePoiseThreshold(poise) > 0;
+    }
 
     private void OnPoiseStartup(Entity<PoiseComponent> entity, ref ComponentStartup args)
     {
@@ -50,7 +60,7 @@ public sealed class CombatStaminaSystem : EntitySystem
             EnsureComp<CombatStaminaComponent>(entity.Owner);
     }
 
-    private void OnCostCheck(EntityUid uid, PoiseComponent poise, ref StaminaCostCheckEvent args)
+    private void OnCostCheck(EntityUid uid, StaminaComponent stamina, ref StaminaCostCheckEvent args)
     {
         if (!Simulates(uid))
             return;
@@ -61,14 +71,15 @@ public sealed class CombatStaminaSystem : EntitySystem
 
         // Match the final-change hook's actual units before checking affordability.
         var cost = args.Cost * _stamina.UniversalStaminaDamageModifier;
-        args.CheckCost = CombatStaminaMath.SplitCost(GetPending(uid), cost, combat.SprintMultiplier).NormalCost;
+        args.CheckCost = CombatStaminaMath.SplitCost(GetPending(uid, combat), cost, combat.SprintMultiplier).NormalCost;
     }
 
-    private void OnCostPaid(EntityUid uid, PoiseComponent poise, ref StaminaCostPaidEvent args)
+    private void OnCostPaid(EntityUid uid, StaminaComponent stamina, ref StaminaCostPaidEvent args)
     {
-        if (!Simulates(uid) || _contexts.ContainsKey(uid) || !Eligible(uid, poise) ||
-            !float.IsFinite(args.ActualCost) || args.ActualCost <= 0f ||
-            !TryComp<StaminaComponent>(uid, out var stamina) || stamina.Critical)
+        if (!Simulates(uid) || _contexts.ContainsKey(uid) || !Eligible(uid))
+            return;
+
+        if (args.ActualCost is not (> 0f and <= float.MaxValue) || stamina.Critical)
             return;
 
         var combat = EnsureComp<CombatStaminaComponent>(uid);
@@ -90,6 +101,9 @@ public sealed class CombatStaminaSystem : EntitySystem
 
     private float GetRefundFraction(EntityUid uid, CombatStaminaComponent combat)
     {
+        if (HasComp<NpcPlayerCombatComponent>(uid))
+            return NpcPlayerCombatComponent.CombatStaminaRefund;
+
         var fraction = combat.LightRefund;
         if (TryComp<InventoryComponent>(uid, out var inventory))
         {
@@ -111,7 +125,7 @@ public sealed class CombatStaminaSystem : EntitySystem
         return float.IsFinite(fraction) ? Math.Clamp(fraction, 0f, 1f) : 0f;
     }
 
-    private void OnFinalChange(EntityUid uid, PoiseComponent poise, ref StaminaFinalChangeEvent args)
+    private void OnFinalChange(EntityUid uid, StaminaComponent stamina, ref StaminaFinalChangeEvent args)
     {
         if (!Simulates(uid))
             return;
@@ -128,7 +142,7 @@ public sealed class CombatStaminaSystem : EntitySystem
             if (args.Value > 0f && TryComp<CombatStaminaComponent>(uid, out var combat))
             {
                 var multiplier = context.Kind == ChangeKind.Sprint ? combat.SprintMultiplier : 1f;
-                var split = CombatStaminaMath.SplitCost(GetPending(uid), args.Value, multiplier);
+                var split = CombatStaminaMath.SplitCost(GetPending(uid, combat), args.Value, multiplier);
                 args.Value = split.NormalCost;
                 SetPending(uid, combat, combat.Pending - split.CombatSpent);
             }
@@ -136,37 +150,40 @@ public sealed class CombatStaminaSystem : EntitySystem
 
         // External healing may restore non-refundable expenditure first. Never keep
         // a pending refund larger than the actual remaining stamina deficit.
-        if (args.Value < 0f && TryComp<CombatStaminaComponent>(uid, out var pending) &&
-            TryComp<StaminaComponent>(uid, out var stamina))
+        if (args.Value < 0f && TryComp<CombatStaminaComponent>(uid, out var pending))
             SetPending(uid, pending, MathF.Min(pending.Pending, MathF.Max(0f, stamina.StaminaDamage + args.Value)));
     }
 
-    private void OnNaturalRegen(EntityUid uid, PoiseComponent poise, ref StaminaNaturalRegenAttemptEvent args)
+    private void OnNaturalRegen(EntityUid uid, StaminaComponent stamina, ref StaminaNaturalRegenAttemptEvent args)
     {
         if (GetPending(uid) > CombatStaminaMath.Epsilon)
             args.Cancelled = true;
     }
 
-    private void OnQuery(EntityUid uid, PoiseComponent poise, ref StaminaDamageQueryEvent args)
+    private void OnQuery(EntityUid uid, StaminaComponent stamina, ref StaminaDamageQueryEvent args)
     {
-        if (GetPending(uid) > CombatStaminaMath.Epsilon && TryComp<StaminaComponent>(uid, out var stamina))
+        if (TryComp<CombatStaminaComponent>(uid, out var combat) && GetPending(combat, stamina) > CombatStaminaMath.Epsilon)
             args.Value = stamina.StaminaDamage;
     }
 
     private void OnRejuvenate(Entity<PoiseComponent> entity, ref RejuvenateEvent args) => Clear(entity.Owner);
 
-    public float GetPending(EntityUid uid)
+    public float GetPending(EntityUid uid, CombatStaminaComponent? combat = null, StaminaComponent? stamina = null)
     {
-        if (!TryComp<CombatStaminaComponent>(uid, out var combat) ||
-            !TryComp<StaminaComponent>(uid, out var stamina) || !float.IsFinite(combat.Pending))
+        if (!Resolve(uid, ref combat, false) || !Resolve(uid, ref stamina, false))
             return 0f;
-        return Math.Clamp(combat.Pending, 0f, MathF.Max(0f, stamina.StaminaDamage));
+
+        return GetPending(combat, stamina);
     }
 
+    private static float GetPending(CombatStaminaComponent combat, StaminaComponent stamina)
+        => float.IsFinite(combat.Pending)
+            ? Math.Clamp(combat.Pending, 0f, MathF.Max(0f, stamina.StaminaDamage))
+            : 0f;
+
     public bool CanFundSprint(EntityUid uid)
-        => TryComp<PoiseComponent>(uid, out var poise) && Eligible(uid, poise) &&
-           TryComp<StaminaComponent>(uid, out var stamina) && !stamina.Critical &&
-           GetPending(uid) > CombatStaminaMath.Epsilon;
+        => Eligible(uid) && TryComp<StaminaComponent>(uid, out var stamina) && !stamina.Critical &&
+           GetPending(uid, stamina: stamina) > CombatStaminaMath.Epsilon;
 
     public bool TrySpendSprint(EntityUid uid, float cost)
     {
@@ -194,7 +211,8 @@ public sealed class CombatStaminaSystem : EntitySystem
         {
             // Preserve the existing parry's resistance behavior and lack of a weapon
             // origin: it must bypass poise protection and cannot itself be parried.
-            _stamina.TakeStaminaDamage(uid, damage);
+            // The perfect-parry outcome supplies its own flash.
+            _stamina.TakeStaminaDamage(uid, damage, visual: false);
         }
         finally
         {
@@ -234,9 +252,9 @@ public sealed class CombatStaminaSystem : EntitySystem
         Dirty(uid, combat);
     }
 
-    private float RestoreStamina(EntityUid uid, float amount)
+    private float RestoreStamina(EntityUid uid, float amount, StaminaComponent? stamina = null)
     {
-        if (!float.IsFinite(amount) || amount <= 0f || !TryComp<StaminaComponent>(uid, out var stamina) || stamina.Critical)
+        if (!float.IsFinite(amount) || amount <= 0f || !Resolve(uid, ref stamina, false) || stamina.Critical)
             return 0f;
         amount = MathF.Min(amount, stamina.StaminaDamage);
         var before = stamina.StaminaDamage;
@@ -269,14 +287,20 @@ public sealed class CombatStaminaSystem : EntitySystem
 
     private void Advance(EntityUid uid)
     {
-        if (!Simulates(uid) || !TryComp<CombatStaminaComponent>(uid, out var combat) || combat.Pending <= 0f ||
-            !TryComp<PoiseComponent>(uid, out var poise) || !TryComp<StaminaComponent>(uid, out var stamina))
+        if (!Simulates(uid) || !TryComp<CombatStaminaComponent>(uid, out var combat) || combat.Pending <= 0f)
             return;
-        if (!Eligible(uid, poise))
+        Advance(uid, combat);
+    }
+
+    private void Advance(EntityUid uid, CombatStaminaComponent combat)
+    {
+        if (!TryComp<StaminaComponent>(uid, out var stamina))
+            return;
+        if (!Eligible(uid))
         {
             // Explicit break handling pays the emergency refund. Invalid/removed
             // combat state must never allow an old pool to survive.
-            Clear(uid);
+            SetPending(uid, combat, 0f);
             return;
         }
 
@@ -288,12 +312,12 @@ public sealed class CombatStaminaSystem : EntitySystem
             return;
         }
         var amount = stamina.Critical ? 0f : CombatStaminaMath.RecoveryAmount(
-            GetPending(uid), combat.RecoveryPerSecond, combat.LastUpdate, combat.RecoveryStarts, now);
+            GetPending(combat, stamina), combat.RecoveryPerSecond, combat.LastUpdate, combat.RecoveryStarts, now);
         combat.LastUpdate = now;
         // Set the clock before invoking stamina: movement refresh callbacks may reenter.
         if (amount > 0f)
         {
-            var restored = RestoreStamina(uid, amount);
+            var restored = RestoreStamina(uid, amount, stamina);
             SetPending(uid, combat, MathF.Min(stamina.StaminaDamage, combat.Pending - restored));
         }
         else if (combat.Pending > stamina.StaminaDamage)
@@ -309,7 +333,7 @@ public sealed class CombatStaminaSystem : EntitySystem
         while (query.MoveNext(out var uid, out var combat))
         {
             if (combat.Pending > 0f && Simulates(uid))
-                Advance(uid);
+                Advance(uid, combat);
         }
     }
 }

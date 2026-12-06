@@ -7,9 +7,10 @@ public static class CombatStaminaMath
 
     public static (float CombatSpent, float NormalCost) SplitCost(float pending, float cost, float multiplier)
     {
-        if (!float.IsFinite(pending) || !float.IsFinite(cost) || !float.IsFinite(multiplier) ||
-            pending <= 0f || cost <= 0f || multiplier <= 0f)
-            return (0f, MathF.Max(0f, float.IsFinite(cost) ? cost : 0f));
+        if (cost is not (> 0f and <= float.MaxValue))
+            return (0f, 0f);
+        if (pending is not (> 0f and <= float.MaxValue) || multiplier is not (> 0f and <= float.MaxValue))
+            return (0f, cost);
 
         var covered = MathF.Min(cost, pending / multiplier);
         return (covered * multiplier, MathF.Max(0f, cost - covered));

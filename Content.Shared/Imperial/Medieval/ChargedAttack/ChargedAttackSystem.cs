@@ -1,7 +1,9 @@
 // retain charge behavior; block overlapping attack routes and parry lockout.
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
+using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 using System.Linq;
 using System.Numerics;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Hands.EntitySystems;
@@ -27,7 +29,8 @@ namespace Content.Shared.Imperial.Medieval.ChargedAttack;
 
 public sealed class ChargedAttackSystem : EntitySystem
 {
-    [Dependency] private readonly AdvancedLightAttackSystem _advanced = default!;
+    [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
+    [Dependency] private readonly MeleeLockOnSystem _lockOn = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _weaponSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
@@ -111,23 +114,15 @@ public sealed class ChargedAttackSystem : EntitySystem
         if (!args.HitEntities.Any())
             return;
 
-        args.BonusDamage = args.BaseDamage * (modifier - 1);
+        args.BonusDamage = GetChargeBonusDamage(args.BaseDamage, modifier);
+    }
 
-        var convertPiercing = args.ChargeModifierOverride != null
-            ? args.ChargeConvertsPiercingToBlunt
-            : charged.ConvertPiercingToBlunt;
-        if (!convertPiercing)
-            return;
+    public static DamageSpecifier GetChargeBonusDamage(DamageSpecifier baseDamage, float modifier)
+    {
+        if (modifier == 0f)
+            return new DamageSpecifier();
 
-        var piercing = args.BaseDamage.DamageDict.GetValueOrDefault("Piercing") +
-                       args.BonusDamage.DamageDict.GetValueOrDefault("Piercing");
-
-        // BonusDamage was freshly allocated above. Add the conversion to this hit
-        // without changing the weapon's base damage or its cached wield bonus.
-        args.BonusDamage.DamageDict["Piercing"] =
-            args.BonusDamage.DamageDict.GetValueOrDefault("Piercing") - piercing;
-        args.BonusDamage.DamageDict["Blunt"] =
-            args.BonusDamage.DamageDict.GetValueOrDefault("Blunt") + piercing;
+        return baseDamage * (modifier - 1f);
     }
 
     private void OnStaminaHit(EntityUid weapon, ChargedAttackComponent charged, StaminaMeleeHitEvent args)
@@ -175,7 +170,7 @@ public sealed class ChargedAttackSystem : EntitySystem
     private void OnRefreshMovespeed(EntityUid uid, HumanoidAppearanceComponent component, RefreshMovementSpeedModifiersEvent args)
     {
         // Bow slowdown.
-        if (_handsSystem.TryGetActiveItem(uid, out var activeItem) && TryComp<MedievalBowChargeComponent>(activeItem, out var bowCharge) && bowCharge.IsCharging && bowCharge.ChargingUser == uid)
+        if (_handsSystem.TryGetActiveItem(uid, out var activeItem) && CompOrNull<MedievalBowChargeComponent>(activeItem) is { Crossbow: false, IsCharging: true } bowCharge && bowCharge.ChargingUser == uid)
         {
             args.ModifySpeed(bowCharge.ChargingMoveSpeedMultiplier, bowCharge.ChargingMoveSpeedMultiplier);
         }
@@ -187,7 +182,10 @@ public sealed class ChargedAttackSystem : EntitySystem
         {
             if (!TryComp<ChargedAttackComponent>(held, out var heldCharge) || !heldCharge.CurrentAttacking)
                 continue;
-            speed = MathF.Min(speed, heldCharge.SpeedModifer);
+            var multiplier = TryComp<AdvancedLightAttackComponent>(held, out var advanced)
+                ? _advanced.GetChargeMoveSpeedMultiplier(advanced, heldCharge)
+                : heldCharge.SpeedModifer;
+            speed = MathF.Min(speed, multiplier);
             charging = true;
         }
         if (charging)
@@ -208,7 +206,7 @@ public sealed class ChargedAttackSystem : EntitySystem
         if (_advanced.IsPending(weaponUid) || _advanced.IsAttackLocked(user))
             return;
 
-        if (!TryComp<ChargedAttackComponent>(weaponUid, out var charged))
+        if (!_advanced.TryGetChargedAttack(weaponUid, out var charged))
             return;
 
         // a new right-click charge owns its existing release latch.
@@ -218,6 +216,7 @@ public sealed class ChargedAttackSystem : EntitySystem
             Dirty(weaponUid, advanced);
         }
         charged.AttackStart = _timing.CurTime;
+        charged.LockedPlayerTarget = _lockOn.GetChargedPlayerTarget(user);
         charged.CurrentAttacking = true;
         Dirty(weaponUid, charged);
         _modifierSystem.RefreshMovementSpeedModifiers(user);
@@ -236,7 +235,7 @@ public sealed class ChargedAttackSystem : EntitySystem
         if (HasComp<AdvancedLightAttackComponent>(weaponUid))
             return;
 
-        if (!TryComp<ChargedAttackComponent>(weaponUid, out var charged))
+        if (!_advanced.TryGetChargedAttack(weaponUid, out var charged))
             return;
 
         if (!TryComp<MeleeWeaponComponent>(weaponUid, out var weapon))
@@ -312,6 +311,7 @@ public sealed class ChargedAttackSystem : EntitySystem
             return;
         }
         charged.CurrentAttacking = false;
+        charged.LockedPlayerTarget = null;
         charged.AttackStart = TimeSpan.FromSeconds(0f);
         charged.Modifier = 0f;
         charged.PoiseChargeRatio = 0f;

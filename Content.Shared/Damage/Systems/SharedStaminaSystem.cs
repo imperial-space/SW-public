@@ -276,18 +276,14 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         if (!Resolve(uid, ref component, false))
             return true;
 
-        // Imperial medieval start - report a cost attempt without classifying it in base code.
-        var costCheck = new StaminaCostCheckEvent(value, value);
-        RaiseLocalEvent(uid, ref costCheck);
-        // Imperial medieval end
-        var oldStam = component.StaminaDamage;
-
-        // Imperial medieval start - honor the extension's affordability result.
-        if (oldStam + costCheck.CheckCost >= component.CritThreshold || component.Critical)
+        // Imperial Medieval start
+        if (!CanTakeStamina(uid, value, component))
             return false;
-        // Imperial medieval end
 
-        TakeStaminaDamage(uid, value, component, source, with, visual: visual, ignoreResist: ignoreResist, log: log); // Imperial Medieval Stamina Log Disable
+        var oldStam = component.StaminaDamage;
+        // Imperial Medieval stop
+        TakeStaminaDamage(uid, value, component, source, with, visual: visual, ignoreResist: ignoreResist, log: log,
+            expenditure: true); // Imperial medieval edit
         // Imperial medieval start - actual expenditure only, including modifier/cancellation results.
         var paid = new StaminaCostPaidEvent(component.StaminaDamage - oldStam);
         RaiseLocalEvent(uid, ref paid);
@@ -295,14 +291,27 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         return true;
     }
 
+    // Imperial Medieval start
+    /// <summary>Checks whether an expenditure is affordable without spending stamina.</summary>
+    public bool CanTakeStamina(EntityUid uid, float value, StaminaComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false))
+            return true;
+
+        var costCheck = new StaminaCostCheckEvent(value, value);
+        RaiseLocalEvent(uid, ref costCheck);
+        return !(component.StaminaDamage + costCheck.CheckCost >= component.CritThreshold) && !component.Critical;
+    }
+    // Imperial Medieval stop
+
     public void TakeStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
         EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool ignoreResist = false
-        , bool log = true) // Imperial Medieval Stamina Log Disable
+        , bool log = true, bool expenditure = false) // Imperial medieval edit
     {
         if (!Resolve(uid, ref component, false))
             return;
 
-        var ev = new BeforeStaminaDamageEvent(value, Origin: source, With: with); // Добавлен источник урона, нужен для системы парирования
+        var ev = new BeforeStaminaDamageEvent(value, Origin: source, With: with) { Expenditure = expenditure }; // Imperial medieval edit
         RaiseLocalEvent(uid, ref ev);
         if (ev.Cancelled)
             return;

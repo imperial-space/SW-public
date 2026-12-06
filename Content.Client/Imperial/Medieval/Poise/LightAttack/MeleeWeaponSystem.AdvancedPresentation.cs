@@ -40,10 +40,12 @@ public sealed partial class MeleeWeaponSystem
     }
 
     private static bool ValidObserverData(AdvancedMeleeVisualData data)
-        => float.IsFinite(data.WorldOffset.X) && float.IsFinite(data.WorldOffset.Y) &&
-           float.IsFinite(data.WorldOffset.LengthSquared()) && data.WorldOffset.LengthSquared() > 0f &&
-           float.IsFinite(data.Length) && data.Length >= 0f && float.IsFinite(data.Offset) &&
-           double.IsFinite(data.Angle.Theta) && double.IsFinite(data.SpriteRotation.Theta);
+    {
+        var offsetLengthSquared = data.WorldOffset.LengthSquared();
+        return float.IsFinite(offsetLengthSquared) && offsetLengthSquared > 0f &&
+               float.IsFinite(data.Length) && data.Length >= 0f && float.IsFinite(data.Offset) &&
+               double.IsFinite(data.Angle.Theta) && double.IsFinite(data.SpriteRotation.Theta);
+    }
 
     public sealed class ObserverMeleeSwing : IDisposable
     {

@@ -1,38 +1,47 @@
 using System;
 using System.Numerics;
 using Content.Shared.Weapons.Melee;
+using Robust.Shared.Map;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
 namespace Content.Shared.Imperial.Medieval.Poise.LightAttack;
 
-public sealed partial class AdvancedLightAttackSystem
+public sealed partial class AdvancedAttackSystem
 {
     private void UpdateScheduledPresentation(EntityUid weapon, AdvancedLightAttackComponent component)
     {
         if (component.PresentationState != AdvancedMeleeVisualState.Scheduled)
             return;
         component.PresentationStrike = component.Strikes;
-        if (component.PendingAttack is { } attack)
-            CaptureScheduledPresentation(weapon, component, attack.Coordinates);
+        if (component.PendingAttack is { } attack && component.Attacker is { } user &&
+            TryComp<MeleeWeaponComponent>(weapon, out var melee))
+            CaptureScheduledPresentation(user, melee, component, GetNetCoordinates(_aim.GetStrikeCoordinates(user,
+                component.NpcHeavyStrike?.Range ?? melee.Range, attack.Coordinates)));
     }
 
-    private void CaptureScheduledPresentation(EntityUid weapon, AdvancedLightAttackComponent component,
-        Robust.Shared.Map.NetCoordinates aim)
+    private void CaptureScheduledPresentation(EntityUid user, MeleeWeaponComponent melee,
+        AdvancedLightAttackComponent component, NetCoordinates aim)
     {
-        if (component.Attacker is not { } user || !TryComp<MeleeWeaponComponent>(weapon, out var melee) ||
-            !TryGetEntity(aim.NetEntity, out _) || !GetCoordinates(aim).IsValid(EntityManager))
+        if (!TryGetEntity(aim.NetEntity, out var coordinateEntity))
             return;
-        var target = _transform.ToMapCoordinates(GetCoordinates(aim));
+        var coordinates = new EntityCoordinates(coordinateEntity.Value, aim.Position);
+        if (!coordinates.IsValid(EntityManager))
+            return;
+        var target = _transform.ToMapCoordinates(coordinates);
         if (target.MapId != Transform(user).MapID)
             return;
         var offset = target.Position - _transform.GetWorldPosition(user);
         // Match DoLungeAnimation's existing visual reach buffer.
-        var length = MathF.Max(0f, melee.Range - 0.2f);
-        if (offset.LengthSquared() > length * length && offset.LengthSquared() > 0f)
+        var length = MathF.Max(0f, (component.NpcHeavyStrike?.Range ?? melee.Range) - 0.2f);
+        if (offset.LengthSquared() > length * length)
             offset = Vector2.Normalize(offset) * length;
-        component.Presentation = Snapshot(melee, offset, melee.Angle,
-            component.IsCharged ? melee.WideAnimation.Id : melee.Animation.Id, confirmed: false);
+        var angle = component.NpcHeavyArc is { } heavyArc
+            ? Angle.FromDegrees(heavyArc)
+            : component.IsCharged ? GetChargedAttackArc(component, melee) : melee.Angle;
+        component.Presentation = Snapshot(melee, offset, angle,
+            component.IsCharged || component.NpcHeavyArc != null ? melee.WideAnimation.Id : melee.Animation.Id,
+            confirmed: false);
     }
 
     private static AdvancedMeleeVisualData Snapshot(MeleeWeaponComponent melee, Vector2 worldOffset,

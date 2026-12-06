@@ -4,6 +4,7 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Imperial.Medieval.Wielding;
 using Content.Shared.Input;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Components;
@@ -31,6 +32,7 @@ namespace Content.Shared.Imperial.Medieval.MobRiding
         [Dependency] private readonly SharedStunSystem _stun = default!;
         [Dependency] private readonly DamageableSystem _damageable = default!;
         [Dependency] private readonly SharedHandsSystem _hands = default!;
+        [Dependency] private readonly MedievalMeleeGripSystem _meleeGrip = default!;
         [Dependency] private readonly ThrowingSystem _throwing = default!;
         [Dependency] private readonly IGameTiming _gameTiming = default!;
         [Dependency] private readonly InventorySystem _inventory = default!;
@@ -176,8 +178,8 @@ namespace Content.Shared.Imperial.Medieval.MobRiding
                 if (!TryComp<MeleeWeaponComponent>(spear, out var melee))
                     return;
 
-                var dmg = melee.Damage * 4;
-                ThrowFromRideable(rider, 4, dmg, 0.6f);
+                var braceDamage = _meleeGrip.GetUnsplitBaseDamage((spear.Value, melee)) * 4;
+                ThrowFromRideable(rider, 4, braceDamage, 0.6f);
                 return;
             }
 

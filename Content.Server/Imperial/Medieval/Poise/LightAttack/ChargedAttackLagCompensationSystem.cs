@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared.Imperial.Medieval.Blocking;
 using System.Numerics;
 using Content.Server.Movement.Components;
 using Content.Server.Movement.Systems;
@@ -24,6 +26,7 @@ namespace Content.Server.Imperial.Medieval.Poise.LightAttack;
 /// </summary>
 public sealed class ChargedAttackLagCompensationSystem : EntitySystem
 {
+    [Dependency] private readonly MedievalMeleeRaycastSystem _medievalRaycast = default!;
     [Dependency] private readonly LagCompensationSystem _history = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
@@ -44,6 +47,9 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
         return new StrikeScope(this, strike);
     }
 
+    private Strike? GetPlayerStrike(EntityUid user)
+        => _strikes.TryPeek(out var strike) && strike.Session != null && strike.User == user ? strike : null;
+
     private void CaptureTargets(Strike strike, Vector2 position, float range)
     {
         // Query BOTH positions: history recovers bodies that moved out of reach;
@@ -59,13 +65,23 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
             CaptureTarget(strike, uid);
     }
 
-    private void CaptureTarget(Strike strike, EntityUid uid)
+    private void CaptureTarget(Strike strike, EntityUid uid, TransformComponent? xform = null)
     {
-        if (!strike.Captured.Add(uid) || uid == strike.User || TerminatingOrDeleted(uid) || IsPaused(uid) ||
-            !HasComp<LagCompensationComponent>(uid) ||
-            !TryComp<PhysicsComponent>(uid, out var body) || !body.CanCollide ||
-            !TryComp<FixturesComponent>(uid, out var fixtures) ||
-            !TryComp(uid, out TransformComponent? xform) || xform.MapID != strike.Map)
+        // Record rejected candidates too so later rays do not reconsider them during this strike.
+        if (!strike.CaptureAttempts.Add(uid))
+            return;
+
+        if (uid == strike.User || !TryComp(uid, out MetaDataComponent? metadata))
+            return;
+        if (metadata.EntityLifeStage >= EntityLifeStage.Terminating || metadata.EntityPaused)
+            return;
+
+        if (!HasComp<LagCompensationComponent>(uid) || CompOrNull<PhysicsComponent>(uid) is not { CanCollide: true })
+            return;
+
+        if (!TryComp<FixturesComponent>(uid, out var fixtures))
+            return;
+        if (!Resolve(uid, ref xform, false) || xform.MapID != strike.Map)
             return;
 
         var (coordinates, angle) = _history.GetCoordinatesAngle(uid, strike.Session, xform);
@@ -98,7 +114,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
         }
 
         if (bounds.Count != 0)
-            strike.Replaced[uid] = new HistoricalBody(bounds, matrix, inverse);
+            strike.Replaced[uid] = new HistoricalBody(bounds, matrix, inverse, mapPosition);
     }
 
     private bool TryFreezePose(EntityCoordinates coordinates, Angle localAngle, MapId map,
@@ -123,17 +139,28 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
     }
 
     public bool TryArcRayCast(Vector2 position, Angle angle, Angle arcWidth, float range,
-        MapId map, EntityUid user, out HashSet<EntityUid> targets)
+        MapId map, EntityUid user, EntityUid weapon, bool charged,
+        [NotNullWhen(true)] out MedievalMeleeRaycastContacts? targets)
     {
-        targets = new HashSet<EntityUid>();
-        if (!_strikes.TryPeek(out var strike) || strike.Session == null || strike.User != user || strike.Map != map)
+        targets = null;
+        if (GetPlayerStrike(user) is not { } strike || strike.Map != map)
             return false;
+
+        targets = new MedievalMeleeRaycastContacts();
         if (!float.IsFinite(range) || range < 0f)
             return true;
 
         // Freeze local candidates before ray callbacks or hit events can move
         // them. A strike scope is synchronous; nested scopes remain independent.
         CaptureTargets(strike, position, range);
+
+        var rayStops = new Dictionary<EntityUid, bool>();
+        var penetrates = _medievalRaycast.AllowsPenetration(weapon, charged);
+        var parryAble = penetrates && _medievalRaycast.IsParryable(weapon);
+        var origin = new MapCoordinates(position, map);
+        bool ValidateContact(EntityUid target) => Validate(strike, target, range + 0.1f);
+        Vector2? ContactPosition(EntityUid target) =>
+            strike.Replaced.TryGetValue(target, out var body) ? body.MapPosition : null;
 
         // Preserve the exact existing arc sample count and directions.
         var widthRad = arcWidth;
@@ -157,14 +184,9 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
             results = sort.HitEntities;
             if (results.Count == 0)
                 continue;
-            var nearest = results[0].Distance;
-            foreach (var hit in results)
-            {
-                // Native ArcRayCast accepts every exact tie, not an arbitrary one.
-                if (hit.Distance.Equals(nearest) && Validate(strike, hit.HitEntity, range + 0.1f))
-                    targets.Add(hit.HitEntity);
-            }
+            _medievalRaycast.AddContacts(results, targets, rayStops, penetrates, origin, parryAble, ray.Direction, ValidateContact, ContactPosition);
         }
+        _medievalRaycast.FinishContacts(targets, origin, _medievalRaycast.IsActiveBlockable(weapon));
         return true;
     }
 
@@ -172,7 +194,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
     public bool TryGetHistoricalPosition(EntityUid user, EntityUid target, out Vector2 position)
     {
         position = default;
-        if (!_strikes.TryPeek(out var strike) || strike.Session == null || strike.User != user ||
+        if (GetPlayerStrike(user) is not { } strike ||
             !strike.Poses.TryGetValue(target, out var pose) ||
             !pose.Coordinates.IsValid(EntityManager))
             return false;
@@ -184,8 +206,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
     public bool TryValidate(EntityUid user, EntityUid target, float range, ICommonSession? session, out bool valid)
     {
         valid = false;
-        if (!_strikes.TryPeek(out var strike) || strike.Session == null || strike.User != user ||
-            session == null || strike.Session.UserId != session.UserId)
+        if (GetPlayerStrike(user) is not { } strike || session == null || strike.Session!.UserId != session.UserId)
             return false;
         valid = Validate(strike, target, range);
         return true;
@@ -198,13 +219,15 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
             return false;
         if (!strike.Poses.TryGetValue(target, out var pose))
         {
-            CaptureTarget(strike, target);
+            CaptureTarget(strike, target, xform);
             // Untracked world objects retain current geometry. Remember their
             // first checked pose too, rather than repeatedly reading transforms.
-            if (!strike.Poses.TryGetValue(target, out pose) &&
-                !TryFreezePose(xform.Coordinates, xform.LocalRotation, strike.Map, out pose, out _, out _))
-                return false;
-            strike.Poses[target] = pose;
+            if (!strike.Poses.TryGetValue(target, out pose))
+            {
+                if (!TryFreezePose(xform.Coordinates, xform.LocalRotation, strike.Map, out pose, out _, out _))
+                    return false;
+                strike.Poses[target] = pose;
+            }
         }
         if (!pose.Coordinates.IsValid(EntityManager))
             return false;
@@ -228,7 +251,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
         public readonly EntityUid User = user;
         public readonly ICommonSession? Session = session;
         public readonly MapId Map = map;
-        public readonly HashSet<EntityUid> Captured = new();
+        public readonly HashSet<EntityUid> CaptureAttempts = new();
         public readonly Dictionary<EntityUid, Pose> Poses = new();
         public readonly Dictionary<EntityUid, HistoricalBody> Replaced = new();
     }
@@ -248,8 +271,10 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
         }
     }
 
-    private sealed class HistoricalBody(List<Box2> bounds, Matrix3x2 matrix, Matrix3x2 inverse)
+    private sealed class HistoricalBody(List<Box2> bounds, Matrix3x2 matrix, Matrix3x2 inverse, Vector2 mapPosition)
     {
+        public readonly Vector2 MapPosition = mapPosition;
+
         public void AddIntersections(EntityUid uid, CollisionRay ray, float range, List<RayCastResults> results)
         {
             var localRay = new CollisionRay(Vector2.Transform(ray.Position, inverse),

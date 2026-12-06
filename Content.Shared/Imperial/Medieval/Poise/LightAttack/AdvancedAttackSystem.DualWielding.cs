@@ -5,7 +5,7 @@ using Content.Shared.Weapons.Melee;
 
 namespace Content.Shared.Imperial.Medieval.Poise.LightAttack;
 
-public sealed partial class AdvancedLightAttackSystem
+public sealed partial class AdvancedAttackSystem
 {
     private void InitializeDualWielding()
     {

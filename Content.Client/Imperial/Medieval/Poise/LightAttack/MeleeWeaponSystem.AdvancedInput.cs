@@ -1,6 +1,8 @@
+using System.Linq;
 using Content.Client.Gameplay;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
+using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Input;
@@ -12,7 +14,7 @@ namespace Content.Client.Weapons.Melee;
 
 public sealed partial class MeleeWeaponSystem
 {
-    [Dependency] private readonly AdvancedLightAttackSystem _advanced = default!;
+    [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
     [Dependency] private readonly SharedHandsSystem _advancedHands = default!;
     private uint _nextAdvancedAttackId; // Allocated once per physical/predicted input.
 
@@ -38,13 +40,17 @@ public sealed partial class MeleeWeaponSystem
         var targetChecked = false;
         EntityUid? target = null;
 
-        foreach (var uid in _advancedHands.EnumerateHeld(user))
+        var playerNpc = HasComp<NpcPlayerCombatComponent>(user);
+        var held = _advancedHands.EnumerateHeld(user);
+        var weapons = playerNpc ? held.Prepend(user) : held;
+        foreach (var uid in weapons)
         {
             if (!TryComp<AdvancedLightAttackComponent>(uid, out var component) ||
                 !TryComp<MeleeWeaponComponent>(uid, out var melee))
                 continue;
 
-            if (component.IsCharged && component.SecondaryHeld && secondary != BoundKeyState.Down)
+            var playerNpcHeavy = playerNpc && uid == user && component.NpcHeavyArc.HasValue;
+            if ((component.IsCharged || playerNpcHeavy) && component.SecondaryHeld && secondary != BoundKeyState.Down)
             {
                 // A late release only clears its latch; the server ignores its coordinates.
                 if (!cursorChecked && component.Attacker == user && _advanced.IsPending(uid))

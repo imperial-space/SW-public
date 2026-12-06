@@ -9,25 +9,31 @@ using Content.Shared.Database;
 using Content.Shared.Damage.Events;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Damage;
+using Content.Shared.Imperial.Medieval.Blocking;
+using Robust.Shared.Map;
 using Content.Shared.FixedPoint;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
 // normal mounted lance two-handed poise
 using Content.Shared.Imperial.Medieval.Lances;
 using Content.Shared.Wieldable.Components;
 using Content.Shared.Explosion;
+using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.StatusEffectNew;
+using Content.Shared.Stunnable;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Poise;
 
 public sealed class PoiseSystem : EntitySystem
 {
+    [Dependency] private readonly MedievalBlockingSystem _medievalBlocking = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly CombatStaminaSystem _combatStamina = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private readonly SharedStunSystem _stun = default!;
     private static readonly EntProtoId NpcStagger = "MedievalStatusEffectPoiseStagger";
 
 
@@ -53,9 +59,18 @@ public sealed class PoiseSystem : EntitySystem
     private void OnMeleeHitResolved(EntityUid uid, PoiseComponent component, ref MeleeHitResolvedEvent args)
     {
         var attack = args.Attack;
+        var oldPoiseDamage = component.PoiseDamage;
         if (attack.PoiseDamageOverride is > 0)
             TakePoiseDamage(uid, attack.PoiseDamageOverride.Value, source: attack.User,
                 with: attack.Used == attack.User ? null : attack.Used);
+
+        if (_net.IsServer && HasComp<NpcDefenseComponent>(uid) &&
+            (args.DealtHealthDamage || component.PoiseDamage > oldPoiseDamage) &&
+            _medievalBlocking.GetBlockAgainst(uid, attack.User) == null)
+        {
+            var pressure = new NpcDefensivePressureEvent();
+            RaiseLocalEvent(uid, ref pressure);
+        }
     }
 
     /// <summary>Capture charge/grip-dependent poise at contact, before hit confirmation.</summary>
@@ -73,13 +88,15 @@ public sealed class PoiseSystem : EntitySystem
             damage += lance.TwoHandedPoiseBonus;
 
         if (TryComp<ChargedAttackComponent>(weapon, out var charged) && charged.CurrentAttacking)
-        {
-            var multiplier = 1f + (poise.HeavyPoiseMultiplier - 1f) * charged.PoiseChargeRatio;
-            // preserve the lance's current grip bonus when charging.
-            damage = (int)MathF.Round(damage * multiplier, MidpointRounding.AwayFromZero);
-        }
+            damage = ScaleMeleePoiseDamage(damage, poise.HeavyPoiseMultiplier, charged.PoiseChargeRatio);
 
         return damage;
+    }
+
+    public static int ScaleMeleePoiseDamage(int damage, float heavyMultiplier, float chargeFraction)
+    {
+        var multiplier = 1f + (heavyMultiplier - 1f) * chargeFraction;
+        return (int)MathF.Round(damage * multiplier, MidpointRounding.AwayFromZero);
     }
 
     public static int GetEffectivePoiseThreshold(PoiseComponent component)
@@ -105,7 +122,8 @@ public sealed class PoiseSystem : EntitySystem
     PoiseComponent? component = null,
     EntityUid? source = null,
     EntityUid? with = null,
-    bool log = true)
+    bool log = true,
+        MapCoordinates? blockOrigin = null)
     {
         if (!Resolve(uid, ref component))
             return;
@@ -120,10 +138,15 @@ public sealed class PoiseSystem : EntitySystem
             return;
 
         // reduce the hit before accumulating damage or checking for a break.
-        amount = (int)MathF.Round(amount * GetPoiseDamageCoefficient(uid), MidpointRounding.AwayFromZero);
-        if (amount <= 0)
+        var block = blockOrigin is { } position
+            ? _medievalBlocking.GetBlockAgainst(uid, position)
+            : _medievalBlocking.GetBlockAgainst(uid, source);
+        var resistedAmount = MathF.Round(amount * GetPoiseDamageCoefficient(uid) *
+            (block?.PoiseAndStaminaCoefficient ?? 1f), MidpointRounding.AwayFromZero);
+        if (!float.IsFinite(resistedAmount) || resistedAmount <= 0f)
             return;
 
+        amount = (int) Math.Min((double) resistedAmount, int.MaxValue);
         // ordinary hits use resistance; combat-exit damage enters below it.
         ApplyPoiseDamage(uid, amount, component, source, with, log);
     }
@@ -138,7 +161,8 @@ public sealed class PoiseSystem : EntitySystem
     {
         var oldDamage = component.PoiseDamage;
 
-        component.PoiseDamage = Math.Clamp(component.PoiseDamage + amount, 0, GetEffectivePoiseThreshold(component));
+        component.PoiseDamage = (int) Math.Clamp((long) component.PoiseDamage + amount, 0,
+            GetEffectivePoiseThreshold(component));
 
         var actualDamage = component.PoiseDamage - oldDamage;
 
@@ -183,7 +207,7 @@ public sealed class PoiseSystem : EntitySystem
         if (component.Npc)
             return;
 
-        if (component.PoiseDamage <= 0)
+        if (component.PoiseDamage <= 0 || component.PoiseBroken)
             return;
 
         _combatStamina.Clear(uid);
@@ -281,10 +305,14 @@ public sealed class PoiseSystem : EntitySystem
     {
         if (component.Npc && (!_net.IsServer || component.PoiseThreshold <= 0))
             return;
+        TryComp<NpcSurvivalComponent>(uid, out var survival);
         if (component.PoiseBroken)
             return;
 
-        _combatStamina.OnPoiseBroken(uid);
+        component.PoiseBreakPenaltiesSuppressed = survival?.PoiseBreakImmune == true;
+        if (!component.PoiseBreakPenaltiesSuppressed)
+            _combatStamina.OnPoiseBroken(uid);
+
         component.PoiseBroken = true;
         // halve break and recovery timers for qualifying torsos.
         component.PoiseRecoveryStarts = _timing.CurTime + GetRecoveryTime(uid, component, component.PoiseRecoveryDelay);
@@ -294,9 +322,10 @@ public sealed class PoiseSystem : EntitySystem
         if (component.PoiseBreakEnds < component.PoiseRecoveryBlockedUntil)
             component.PoiseBreakEnds = component.PoiseRecoveryBlockedUntil;
 
-        // stun without knockdown; the dedicated status permits StunImmune NPCs.
-        if (component.Npc)
-            _status.TrySetStatusEffectDuration(uid, NpcStagger, component.PoiseBreakDuration);
+        // Use the stamina-critical knockdown with the NPC's own stagger timer.
+        if (component.Npc && survival?.StaggerImmune != true &&
+            _stun.TryUpdateParalyzeDuration(uid, component.PoiseBreakDuration, NpcStagger))
+            _stun.TrySeeingStars(uid);
 
         EnsureComp<ActivePoiseComponent>(uid);
 
@@ -312,12 +341,12 @@ public sealed class PoiseSystem : EntitySystem
     {
         // broken vulnerability persists until recovery, including outside combat.
         // NPC state remains authoritative on the server.
-        if (component.Npc && !_net.IsServer)
+        if (component.Npc && (!_net.IsServer || HasComp<NpcSurvivalComponent>(uid)))
             return;
 
         float multiplier;
 
-        if (component.PoiseBroken)
+        if (component.HasPoiseBreakPenalties)
         {
             multiplier = component.BrokenHealthDamageMultiplier;
             if (multiplier == 1f)
@@ -371,7 +400,7 @@ public sealed class PoiseSystem : EntitySystem
         if (!CanUsePoise(uid, component))
             return;
 
-        if (component.PoiseBroken)
+        if (component.HasPoiseBreakPenalties)
             return;
 
         if (args.With is not { } weapon)
@@ -386,7 +415,8 @@ public sealed class PoiseSystem : EntitySystem
     // explosion damage bypasses DamageModifyEvent, so protect it separately.
     private void OnExplosionResistance(EntityUid uid, PoiseComponent component, ref GetExplosionResistanceEvent args)
     {
-        if (!component.Npc || !CanUsePoise(uid, component) || component.PoiseBroken)
+        if (!component.Npc || !CanUsePoise(uid, component) || component.HasPoiseBreakPenalties ||
+            HasComp<NpcSurvivalComponent>(uid))
             return;
 
         args.DamageCoefficient *= 1f - component.ExplosionDamageReduction;
@@ -444,6 +474,7 @@ public sealed class PoiseSystem : EntitySystem
     private void ReturnPoise(EntityUid uid, PoiseComponent component)
     {
         component.PoiseBroken = false;
+        component.PoiseBreakPenaltiesSuppressed = false;
 
         // eligible NPCs recover fully as soon as their stagger ends.
         if (component.Npc)

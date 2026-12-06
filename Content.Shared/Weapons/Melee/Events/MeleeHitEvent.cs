@@ -37,7 +37,7 @@ public sealed class MeleeHitEvent : HandledEntityEventArgs
     // Imperial medieval start
     /// <summary>Charge state captured at contact for a deferred hit; null uses the live weapon state.</summary>
     public float? ChargeModifierOverride;
-    public bool ChargeConvertsPiercingToBlunt;
+    public bool IsChargedAttack { get; init; }
     // Imperial medieval end
 
     /// <summary>
