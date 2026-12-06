@@ -45,7 +45,7 @@ public sealed partial class BlockingSystem
     {
         if (TryComp<BlockingComponent>(component.BlockingItem, out var blocking))
         {
-            if (args.Damage.GetTotal() <= 0)
+            if (blocking.MedievalProfile != null || args.Damage.GetTotal() <= 0) // Imperial medieval edit
                 return;
 
             // A shield should only block damage it can itself absorb. To determine that we need the Damageable component on it.

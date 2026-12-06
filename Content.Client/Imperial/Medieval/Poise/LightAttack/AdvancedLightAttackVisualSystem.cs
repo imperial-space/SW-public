@@ -1,54 +1,211 @@
 using System.Numerics;
 using Content.Shared.GameTicking;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid;
+using Content.Shared.Imperial.ICCVar;
+using Content.Shared.Imperial.Medieval.Blocking;
+using Content.Shared.Imperial.Medieval.Archery;
+using Content.Shared.Imperial.Medieval.NPCCombat;
+using Content.Shared.Imperial.Medieval.Poise.CombatAim;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
+using Content.Shared.Inventory.VirtualItem;
+using Content.Shared.MeleeParry;
+using Content.Shared.MeleeParry.Components;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Client.Input;
 using Robust.Client.Player;
-using Robust.Shared.Timing;
+using Robust.Client.ResourceManagement;
+using Robust.Client.Timing;
+using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client.Imperial.Medieval.Poise.LightAttack;
 
-/// <summary>
-/// Direct notifications and authoritative state feed one client-only
-/// visual per weapon. Observer timing uses a server real/simulation clock pair,
-/// never the local player's prediction-ahead CurTime.
-/// </summary>
+/// <summary>Combines the attack, guard, parry and cursor cues into one indicator per actor.</summary>
 public sealed class AdvancedLightAttackVisualSystem : EntitySystem
 {
-    private const float StackSpacing = 0.125f;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    private const float BowWindupArc = 45f;
+    private static readonly TimeSpan BlockAfterimageDuration = TimeSpan.FromMilliseconds(440);
+    private static readonly TimeSpan ParryVisualDuration = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan ParryReadyDuration = TimeSpan.FromMilliseconds(300);
+    private static readonly ProtoId<ShaderPrototype> GuardCooldownBackfillShader = "MedievalGuardCooldownBackfill";
+
+    [Dependency] private readonly IClientGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly AdvancedLightAttackSystem _advanced = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly IEyeManager _eye = default!;
+    [Dependency] private readonly IInputManager _input = default!;
+    [Dependency] private readonly IOverlayManager _overlays = default!;
+    [Dependency] private readonly MeleeParrySystem _parry = default!;
+    [Dependency] private readonly IResourceCache _resources = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly SpriteSystem _sprites = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedContainerSystem _containers = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly MedievalCombatAimSystem _aim = default!;
+    [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
+    [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
     [Dependency] private readonly AdvancedMeleePresentationSystem _presentation = default!;
 
     private readonly Dictionary<NetEntity, MsgAdvancedLightAttackCue> _remote = new();
-    private readonly Dictionary<NetEntity, Visual> _visuals = new();
-    private readonly HashSet<NetEntity> _visible = new();
+    private readonly Dictionary<EntityUid, AttackDisplay> _attacks = new();
+    private readonly HashSet<EntityUid> _actors = new();
     private readonly List<NetEntity> _remove = new();
-    private readonly List<(NetEntity Weapon, EntityUid User, TimeSpan Started, uint AttackId)> _stack = new();
+    private readonly List<MeleeCombatIndicator> _indicators = new();
+    private readonly List<MeleeParryImpactCueEvent> _parryImpacts = new();
+    private readonly List<MeleeParryTrailIndicator> _parryTrails = new();
+    private readonly List<MeleeBlockImpactCueEvent> _blockImpacts = new();
+    private readonly List<MeleeBlockAfterimage> _blockAfterimages = new();
+    private (EntityUid Actor, EntityUid? Weapon, TimeSpan Starts)? _parryReady;
+    private TimeSpan _lastAimSent;
+    private EntityUid? _lastAimUser;
+    private Angle _lastAim;
+    private MeleeIndicatorArtworkCache _artwork = default!;
 
-    private sealed record Visual(EntityUid Entity, uint AttackId, string Effect, EntityUid User);
+    private struct AttackDisplay
+    {
+        public float Width;
+        public float Left;
+        public float Right;
+        public bool Dual;
+        public AttackArtSource LeftArt;
+        public AttackArtSource RightArt;
+        public bool Bow;
+        public Angle? Heading;
+    }
+
+    private readonly record struct AttackArtSource(EntityUid? Weapon, bool Charged, AttackCueTint Tint = AttackCueTint.Default,
+        float? ArcDegrees = null);
+
+    private readonly record struct WindupCue
+    {
+        public required uint AttackId { get; init; }
+        public required bool IsCharged { get; init; }
+        public required TimeSpan CueStarts { get; init; }
+        public required TimeSpan StrikeAt { get; init; }
+        public required TimeSpan ChargeEnds { get; init; }
+        public required TimeSpan MaximumChargeEnd { get; init; }
+        public required TimeSpan StrikeCueStarts { get; init; }
+        public required float? NpcHeavyArc { get; init; }
+    }
 
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesBefore.Add(typeof(MedievalCombatAimSystem));
+        UpdatesAfter.Add(typeof(TransformSystem));
         UpdatesBefore.Add(typeof(SpriteSystem));
         SubscribeLocalEvent<AdvancedLightAttackCueReceivedEvent>(OnCue);
+        SubscribeNetworkEvent<MeleeParryImpactCueEvent>(OnParryImpact);
+        SubscribeNetworkEvent<MeleeBlockImpactCueEvent>(OnBlockImpact);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnLocalPlayerAttached);
+
+        _artwork = new MeleeIndicatorArtworkCache(_resources, _prototypes);
+        SubscribeLocalEvent<MeleeIndicatorStyleComponent, ComponentStartup>(OnStyleStartup);
+        SubscribeLocalEvent<MeleeIndicatorStyleComponent, ComponentShutdown>(OnStyleShutdown);
+        SubscribeLocalEvent<MeleeIndicatorStyleComponent, AfterAutoHandleStateEvent>(OnStyleState);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnArtworkPrototypesReloaded);
+        _config.OnValueChanged(ICCVars.MeleeIndicatorCharacterArtwork, OnArtworkPreferenceChanged);
         _net.Disconnect += OnDisconnect;
+        _overlays.AddOverlay(new MeleeCombatIndicatorOverlay(_indicators, _blockAfterimages, _parryTrails,
+            _prototypes.Index(GuardCooldownBackfillShader).Instance()));
+    }
+
+    private void OnParryImpact(MeleeParryImpactCueEvent args) => _parryImpacts.Add(args);
+
+    private void OnBlockImpact(MeleeBlockImpactCueEvent args) => _blockImpacts.Add(args);
+
+    private void OnStyleStartup(EntityUid uid, MeleeIndicatorStyleComponent style, ComponentStartup args)
+        => _artwork.Update(uid, style);
+
+    private void OnStyleShutdown(EntityUid uid, MeleeIndicatorStyleComponent style, ComponentShutdown args)
+        => _artwork.Remove(uid);
+
+    private void OnStyleState(EntityUid uid, MeleeIndicatorStyleComponent style, ref AfterAutoHandleStateEvent args)
+        => _artwork.Update(uid, style);
+
+    private void OnArtworkPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (!args.WasModified<MeleeIndicatorStylePrototype>())
+            return;
+
+        _artwork.Clear();
+        var styles = EntityManager.AllEntityQueryEnumerator<MeleeIndicatorStyleComponent>();
+        while (styles.MoveNext(out var uid, out var style))
+            _artwork.Update(uid, style);
+    }
+
+    private void OnLocalPlayerAttached(LocalPlayerAttachedEvent args)
+        => SendArtworkPreference(args.Entity, _config.GetCVar(ICCVars.MeleeIndicatorCharacterArtwork));
+
+    private void OnArtworkPreferenceChanged(bool useCharacterArtwork)
+    {
+        if (_players.LocalEntity is { } character)
+            SendArtworkPreference(character, useCharacterArtwork);
+    }
+
+    private void SendArtworkPreference(EntityUid character, bool useCharacterArtwork)
+    {
+        if (_net.IsConnected && !TerminatingOrDeleted(character))
+            RaiseNetworkEvent(new SetMeleeIndicatorArtworkEvent(GetNetEntity(character), useCharacterArtwork));
+    }
+
+    public override void Update(float frameTime)
+    {
+        if (!_timing.IsFirstTimePredicted || _players.LocalEntity is not { } user ||
+            !_aim.ControlsFacing(user) || GetCursorHeading(user) is not { } heading)
+        {
+            if (_timing.IsFirstTimePredicted)
+                _lastAimUser = null;
+            return;
+        }
+
+        // Existing attack input already validates and transmits per-weapon cursor positions.
+        // This tiny event also keeps a guard steerable when no attack input is active.
+        if (_lastAimUser == user &&
+            _timing.RealTime - _lastAimSent < TimeSpan.FromMilliseconds(100) &&
+            Math.Abs(Angle.ShortestDistance(_lastAim, heading).Degrees) < 0.5)
+            return;
+
+        _lastAimUser = user;
+        _lastAim = heading;
+        _lastAimSent = _timing.RealTime;
+        RaisePredictiveEvent(new MedievalCombatAimEvent(heading));
+    }
+
+    private Angle? GetCursorHeading(EntityUid user, MapCoordinates? actorCoordinates = null)
+    {
+        var screen = _input.MouseScreenPosition;
+        if (!screen.IsValid)
+            return null;
+
+        var cursor = _eye.PixelToMap(screen);
+        var actor = actorCoordinates ?? _transform.GetMapCoordinates(user);
+        var delta = cursor.Position - actor.Position;
+        return cursor.MapId == actor.MapId && delta.LengthSquared() > 0.000001f
+            ? delta.ToWorldAngle()
+            : null;
     }
 
     private void OnCue(AdvancedLightAttackCueReceivedEvent args)
     {
-        var message = args.Message;
-        // The owner's rollback state is its only visual source. A server echo
-        // must not create a second cue alongside local prediction.
-        if (_players.LocalEntity is { } local && GetNetEntity(local) == message.Attacker)
+        var cue = args.Message;
+        if (_players.LocalEntity is { } local && GetNetEntity(local) == cue.Attacker)
             return;
-        Accept(message);
+
+        Accept(cue);
     }
 
     private void Accept(MsgAdvancedLightAttackCue message)
@@ -62,174 +219,643 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
-        base.FrameUpdate(frameTime);
-        _visible.Clear();
-        _stack.Clear();
+        var observerTime = AdvancedMeleePresentationTimeline.ObserverTime(_timing);
+        var serverRealTime = _timing.Paused ? TimeSpan.Zero : _timing.ServerTime;
+        TimeSpan? inputTime = !_timing.Paused && _players.LocalEntity != null ? _timing.CurTime : null;
 
-        var query = EntityQueryEnumerator<AdvancedLightAttackComponent>();
-        while (query.MoveNext(out var weapon, out var component))
+        _attacks.Clear();
+        var weapons = EntityQueryEnumerator<AdvancedLightAttackComponent>();
+        while (weapons.MoveNext(out var weapon, out var attack))
         {
-            if (component.Attacker is not { } user || TerminatingOrDeleted(user))
+            if (attack.Attacker is not { } user || !CanDisplay(user))
                 continue;
             var netWeapon = GetNetEntity(weapon);
             if (_players.LocalEntity == user)
             {
                 _remote.Remove(netWeapon);
-                Present(netWeapon, user, component.AttackId, component.Phase,
-                    component.Started, component.CueStarts, component.Strikes,
-                    _timing.CurTime, _advanced.GetCueEffect(weapon, component).Id);
+                if (attack.Phase is not (AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup))
+                    continue;
+
+                var presentation = new WindupCue
+                {
+                    AttackId = attack.AttackId,
+                    IsCharged = attack.IsCharged,
+                    CueStarts = attack.CueStarts,
+                    StrikeAt = attack.Strikes,
+                    ChargeEnds = attack.ChargeEnds,
+                    MaximumChargeEnd = attack.MaximumChargeEnd,
+                    StrikeCueStarts = attack.StrikeCueStarts,
+                    NpcHeavyArc = attack.NpcHeavyArc,
+                };
+                Present((weapon, attack), user, presentation, _timing.CurTime);
                 continue;
             }
 
-            // Skip unchanged or older replicated state before allocating a cue.
-            // Cached cues still animate below, and newer cancellation packets win.
-            if (_remote.TryGetValue(netWeapon, out var current) && component.Revision <= current.Revision)
+            if (attack.ServerSimulationSample > observerTime ||
+                _remote.TryGetValue(netWeapon, out var current) && attack.Revision <= current.Revision)
                 continue;
 
+            // Replicated state also covers actors that enter view after the direct message.
             Accept(new MsgAdvancedLightAttackCue
             {
                 Weapon = netWeapon,
                 Attacker = GetNetEntity(user),
-                AttackId = component.AttackId,
-                Revision = component.Revision,
-                Phase = component.Phase,
-                Started = component.Started,
-                CueStarts = component.CueStarts,
-                Strikes = component.Strikes,
-                ServerRealSample = component.ServerRealSample,
-                ServerSimulationSample = component.ServerSimulationSample,
-                Effect = _advanced.GetCueEffect(weapon, component).Id,
-                PresentationState = component.PresentationState,
-                PresentationStrike = component.PresentationStrike,
-                Presentation = component.Presentation,
+                AttackId = attack.AttackId,
+                Revision = attack.Revision,
+                Phase = attack.Phase,
+                Started = attack.Started,
+                CueStarts = attack.CueStarts,
+                Strikes = attack.Strikes,
+                ChargeEnds = attack.ChargeEnds,
+                MaximumChargeEnd = attack.MaximumChargeEnd,
+                StrikeCueStarts = attack.StrikeCueStarts,
+                ServerRealSample = attack.ServerRealSample,
+                ServerSimulationSample = attack.ServerSimulationSample,
+                IsCharged = attack.IsCharged,
+                NpcHeavyArc = attack.NpcHeavyArc,
+                PresentationState = attack.PresentationState,
+                PresentationStrike = attack.PresentationStrike,
+                Presentation = attack.Presentation,
             });
         }
 
+        _remove.Clear();
         foreach (var (weapon, cue) in _remote)
         {
-            if (!TryGetEntity(cue.Attacker, out var user) || TerminatingOrDeleted(user) ||
-                _players.LocalEntity == user || _timing.ServerTime == TimeSpan.Zero)
+            if (!TryGetEntityData(weapon, out var item, out var weaponMeta) ||
+                weaponMeta.EntityLifeStage >= EntityLifeStage.Terminating)
+            {
+                if (observerTime > cue.ServerSimulationSample + TimeSpan.FromSeconds(10))
+                    _remove.Add(weapon);
                 continue;
-            if ((MetaData(user.Value).Flags & MetaDataFlags.Detached) != 0)
+            }
+
+            if (cue.PresentationState == AdvancedMeleeVisualState.Cancelled ||
+                (weaponMeta.Flags & MetaDataFlags.Detached) != 0)
                 continue;
-            if (cue.PresentationState == AdvancedMeleeVisualState.Cancelled || _presentation.HasPresented(cue))
+
+            if (_presentation.HasPresented(cue, out var timeline))
                 continue;
-            var now = AdvancedMeleePresentationTimeline.SimulationTime(cue, _timing.ServerTime);
+
+            if (!TryGetEntityData(cue.Attacker, out var actor, out var actorMeta) ||
+                _players.LocalEntity == actor || !CanDisplay(actor.Value, actorMeta))
+                continue;
+
+            var windup = AdvancedMeleePresentationSystem.GetWindupTimes(cue, timeline, observerTime, serverRealTime, inputTime);
+            if (_presentation.WasInterruptedByParry(actor.Value, cue, windup.AttackTime))
+                continue;
+
             var strike = cue.PresentationState == AdvancedMeleeVisualState.None ? cue.Strikes : cue.PresentationStrike;
             var phase = cue.Phase == AdvancedLightAttackPhase.Recovery && cue.PresentationState != AdvancedMeleeVisualState.None
-                ? AdvancedLightAttackPhase.Windup : cue.Phase;
-            Present(weapon, user.Value, cue.AttackId, phase,
-                cue.Started, cue.CueStarts, strike, now, cue.Effect);
-        }
-
-        _stack.Sort(static (a, b) =>
-        {
-            var owner = a.User.CompareTo(b.User);
-            if (owner != 0)
-                return owner;
-            var start = a.Started.CompareTo(b.Started);
-            return start != 0 ? start : a.AttackId.CompareTo(b.AttackId);
-        });
-        EntityUid? previous = null;
-        var index = 0;
-        foreach (var item in _stack)
-        {
-            if (previous != item.User)
-                index = 0;
-            previous = item.User;
-            if (_visuals.TryGetValue(item.Weapon, out var visual))
-                _transform.SetLocalPosition(visual.Entity, new Vector2(0f, -StackSpacing * index++));
-        }
-
-        _remove.Clear();
-        foreach (var (weapon, visual) in _visuals)
-        {
-            if (_visible.Contains(weapon))
+                ? AdvancedLightAttackPhase.Windup
+                : cue.Phase;
+            if (phase is not (AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup))
                 continue;
-            if (!TerminatingOrDeleted(visual.Entity))
-            {
-                if (TryComp<SpriteComponent>(visual.Entity, out var sprite))
-                    _sprite.SetVisible((visual.Entity, sprite), false);
-                QueueDel(visual.Entity);
-            }
-            _remove.Add(weapon);
-        }
-        foreach (var weapon in _remove)
-            _visuals.Remove(weapon);
 
-        // Retain revision tombstones while the weapon exists, including while
-        // outside PVS. Remove them only when its entity really disappears.
-        _remove.Clear();
-        foreach (var (weapon, cue) in _remote)
-        {
-            if ((!TryGetEntity(weapon, out var entity) || TerminatingOrDeleted(entity)) &&
-                _timing.ServerTime > cue.ServerRealSample + TimeSpan.FromSeconds(10))
-                _remove.Add(weapon);
+            var presentation = new WindupCue
+            {
+                AttackId = cue.AttackId,
+                IsCharged = cue.IsCharged,
+                CueStarts = cue.CueStarts,
+                StrikeAt = strike,
+                ChargeEnds = cue.ChargeEnds,
+                MaximumChargeEnd = cue.MaximumChargeEnd,
+                StrikeCueStarts = cue.StrikeCueStarts,
+                NpcHeavyArc = cue.NpcHeavyArc,
+            };
+            Present(item.Value, actor.Value, presentation, windup.WindupTime);
         }
-        foreach (var weapon in _remove)
-            _remote.Remove(weapon);
+
+        foreach (var netWeapon in _remove)
+            _remote.Remove(netWeapon);
+
+        CollectBowWindups(observerTime);
+        CollectRangedWindups(observerTime);
+        CollectIndicators(observerTime);
     }
 
-    private void Present(NetEntity weapon, EntityUid user, uint attackId, AdvancedLightAttackPhase phase,
-        TimeSpan started, TimeSpan cueStarts, TimeSpan strikes, TimeSpan now, string effect)
+    private void CollectBowWindups(TimeSpan observerTime)
     {
-        if (phase is not (AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup) ||
-            Paused(user) || now < cueStarts || now >= strikes || strikes <= cueStarts)
-            return;
-        var progress = Math.Clamp((float)((now - cueStarts).TotalSeconds / (strikes - cueStarts).TotalSeconds), 0f, 1f);
-
-        if (!_visuals.TryGetValue(weapon, out var visual) || visual.AttackId != attackId ||
-            visual.Effect != effect || visual.User != user || TerminatingOrDeleted(visual.Entity))
+        var bows = EntityQueryEnumerator<MedievalBowChargeComponent, MetaDataComponent>();
+        while (bows.MoveNext(out var bow, out var charge, out var metadata))
         {
-            if (visual != null && !TerminatingOrDeleted(visual.Entity))
-                QueueDel(visual.Entity);
-            var entity = SpawnAttachedTo(effect, Transform(user).Coordinates);
-            _transform.SetParent(entity, user);
-            _transform.SetLocalPosition(entity, Vector2.Zero);
-            _transform.SetLocalRotation(entity, Angle.Zero);
-            visual = new Visual(entity, attackId, effect, user);
-            _visuals[weapon] = visual;
+            if (charge.Crossbow)
+            {
+                CollectCrossbowWindup(bow, charge, metadata, observerTime);
+                continue;
+            }
+
+            if (!charge.IsCharging || charge.ChargingUser is not { } user || !CanDisplay(bow, metadata))
+                continue;
+
+            var now = PresentationTime(user, observerTime);
+            var queued = charge.QueuedShot;
+            if (now < charge.ChargeStartTime || queued is { } expired && now >= expired.FiresAt)
+                continue;
+
+            var chargeSample = queued is { } release && release.ChargeEnds < now ? release.ChargeEnds : now;
+            var elapsed = (chargeSample - charge.ChargeStartTime).TotalSeconds;
+            var tint = user == _players.LocalEntity && (float) elapsed < charge.MinChargeTime
+                ? AttackCueTint.BowBelowMinimum
+                : AttackCueTint.Default;
+            var progress = charge.MaxChargeTime <= 0f ? 1f : Math.Clamp((float) (elapsed / charge.MaxChargeTime), 0f, 1f);
+            Angle? heading = null;
+            if (queued is { } shot)
+            {
+                heading = shot.Aim.Direction;
+                if (now >= shot.ReleaseCueStarts)
+                {
+                    tint = AttackCueTint.BowRelease;
+                    progress = DefenseProgress(now, shot.ReleaseCueStarts, shot.FiresAt);
+                }
+            }
+
+            var art = new AttackArtSource(bow, true, tint, BowWindupArc);
+            _attacks[user] = new AttackDisplay
+            {
+                Width = BowWindupArc,
+                Left = progress,
+                Right = progress,
+                LeftArt = art,
+                RightArt = art,
+                Bow = true,
+                Heading = heading,
+            };
+        }
+    }
+
+    private void CollectRangedWindups(TimeSpan observerTime)
+    {
+        var query = EntityQueryEnumerator<RangedAttackWindupComponent, MetaDataComponent>();
+        while (query.MoveNext(out var user, out var windup, out var metadata))
+        {
+            if (windup.Pending is not { } attack || !CanDisplay(user, metadata))
+                continue;
+
+            var now = PresentationTime(user, observerTime);
+            if (now < attack.Starts || now >= attack.ReleasesAt)
+                continue;
+
+            var releaseCue = now >= attack.ReleaseCueStarts;
+            var progress = releaseCue
+                ? DefenseProgress(now, attack.ReleaseCueStarts, attack.ReleasesAt)
+                : DefenseProgress(now, attack.Starts, attack.ReleaseCueStarts);
+            var tint = releaseCue ? AttackCueTint.BowRelease : AttackCueTint.Default;
+            var art = new AttackArtSource(user, false, tint, windup.CueArc);
+            _attacks[user] = new AttackDisplay
+            {
+                Width = windup.CueArc,
+                Left = progress,
+                Right = progress,
+                LeftArt = art,
+                RightArt = art,
+                Heading = attack.UseAimHeading ? attack.Aim.Direction : null,
+            };
+        }
+    }
+
+    private void CollectCrossbowWindup(EntityUid weapon, MedievalBowChargeComponent charge, MetaDataComponent metadata,
+        TimeSpan observerTime)
+    {
+        if (charge.ChargingUser is { } shooter && charge.QueuedShot is { } shot)
+        {
+            var now = PresentationTime(shooter, observerTime);
+            if (now >= shot.ReleaseCueStarts && now < shot.FiresAt && CanDisplay(weapon, metadata))
+            {
+                var progress = DefenseProgress(now, shot.ReleaseCueStarts, shot.FiresAt);
+                PresentCrossbowWindup(weapon, shooter, now, progress, AttackCueTint.BowRelease, shot.Aim.Direction);
+            }
+            return;
         }
 
-        _visible.Add(weapon);
-        _stack.Add((weapon, user, started, attackId));
-        if (!TryComp<SpriteComponent>(visual.Entity, out var sprite))
-            return;
-        _sprite.SetVisible((visual.Entity, sprite), true);
-        if (!_sprite.TryGetLayer((visual.Entity, sprite), 0, out var layer, false) ||
-            layer.ActualRsi is not { } rsi || !rsi.TryGetState(layer.State, out var state))
+        if (charge.LoadingBolt is not { } load || !CanDisplay(weapon, metadata) ||
+            !TryGetEntity(load.Loader, out var loader))
             return;
 
-        _sprite.LayerSetAutoAnimated(layer, false);
-        var duration = 0f;
-        for (var frame = 0; frame < state.DelayCount; frame++)
-            duration += state.GetDelay(frame);
-        _sprite.LayerSetAnimationTime(layer,
-            MathF.Min(duration * progress, MathF.Max(0f, duration - 0.000001f)));
+        var time = PresentationTime(loader.Value, observerTime);
+        if (time >= load.Starts && time < load.Ends)
+        {
+            var progress = DefenseProgress(time, load.Starts, load.Ends);
+            PresentCrossbowWindup(weapon, loader.Value, time, progress, AttackCueTint.Default);
+        }
+    }
+
+    private void PresentCrossbowWindup(EntityUid weapon, EntityUid user, TimeSpan now, float progress,
+        AttackCueTint tint, Angle? heading = null)
+    {
+        _attacks.TryGetValue(user, out var display);
+        if (heading != null)
+        {
+            display.Bow = true;
+            display.Heading = heading;
+        }
+
+        var art = new AttackArtSource(weapon, true, tint, BowWindupArc);
+        SetWindupProgress(user, now, progress, art, ref display, !HasComp<GunRequiresWieldComponent>(weapon));
+        _attacks[user] = display;
+    }
+
+    private void Present(Entity<AdvancedLightAttackComponent?> weapon, EntityUid user, in WindupCue cue, TimeSpan now)
+    {
+        if (now < cue.CueStarts || now >= cue.StrikeAt)
+            return;
+
+        if (!Resolve(weapon, ref weapon.Comp, false) || !TryComp<MeleeWeaponComponent>(weapon, out var melee))
+            return;
+
+        var strikeCue = cue.IsCharged && now >= cue.StrikeCueStarts;
+        // Hold the charge fill during release preparation. Early release changes
+        // the deadline without changing the scale of the first cue.
+        var start = strikeCue ? cue.StrikeCueStarts : cue.CueStarts;
+        var end = cue.IsCharged && !strikeCue ? cue.MaximumChargeEnd : cue.StrikeAt;
+        var sample = cue.IsCharged && !strikeCue && now > cue.ChargeEnds ? cue.ChargeEnds : now;
+        var progress = end <= start ? 1f :
+            Math.Clamp((float)((sample - start).TotalSeconds / (end - start).TotalSeconds), 0f, 1f);
+        var width = cue.NpcHeavyArc ?? _advanced.GetAttackArc(weapon.Comp, melee, cue.IsCharged);
+        _attacks.TryGetValue(user, out var display);
+
+        var npcHeavy = cue.NpcHeavyArc.HasValue;
+        var tint = strikeCue || npcHeavy ? AttackCueTint.Strike : AttackCueTint.Default;
+        var art = new AttackArtSource(weapon.Owner, cue.IsCharged || npcHeavy, tint, width);
+        SetWindupProgress(user, now, progress, art, ref display, splitHands: true);
+        _attacks[user] = display;
+    }
+
+    private void SetWindupProgress(EntityUid user, TimeSpan now, float progress, AttackArtSource art,
+        ref AttackDisplay display, bool splitHands)
+    {
+        var width = art.ArcDegrees ?? 0f;
+        if (splitHands && art.Weapon is { } weapon && TryGetDualSide(user, weapon, now, ref width, out var rightSide, out var otherArt))
+        {
+            display.Dual = true;
+            if (rightSide)
+            {
+                SetHand(ref display.Right, ref display.RightArt);
+                if (display.LeftArt.Weapon == null)
+                    display.LeftArt = otherArt;
+            }
+            else
+            {
+                SetHand(ref display.Left, ref display.LeftArt);
+                if (display.RightArt.Weapon == null)
+                    display.RightArt = otherArt;
+            }
+        }
+        else
+        {
+            display.Left = display.Right = progress;
+            display.LeftArt = display.RightArt = art;
+        }
+
+        display.Width = MathF.Max(display.Width, width);
+
+        void SetHand(ref float handProgress, ref AttackArtSource handArt)
+        {
+            if (progress >= handProgress)
+            {
+                handProgress = progress;
+                handArt = art;
+            }
+        }
+    }
+
+    private bool TryGetDualSide(EntityUid user, EntityUid weapon, TimeSpan now, ref float width, out bool right,
+        out AttackArtSource otherArt)
+    {
+        right = false;
+        otherArt = default;
+        if (weapon == user || !TryComp<HandsComponent>(user, out var hands))
+            return false;
+
+        var handsEntity = (user, hands);
+        (string Id, HandLocation Location)? attackHand = null;
+        (EntityUid Item, string HandId, HandLocation Location, MeleeWeaponComponent? Melee)? otherWeapon = null;
+        foreach (var handId in _hands.EnumerateHands(handsEntity))
+        {
+            if (!_hands.TryGetHand(handsEntity, handId, out var hand) ||
+                !_containers.TryGetContainer(user, handId, out var container))
+                continue;
+
+            var items = container.ContainedEntities;
+            if (items.Count == 0)
+                continue;
+
+            var held = items[0];
+            var location = hand.Value.Location;
+            if (held == weapon)
+                attackHand = (handId, location);
+            else if (otherWeapon == null && !HasComp<VirtualItemComponent>(held))
+            {
+                if (CompOrNull<MedievalBowChargeComponent>(held) is { Crossbow: true })
+                {
+                    if (!HasComp<GunRequiresWieldComponent>(held))
+                        otherWeapon = (held, handId, location, null);
+                }
+                else if (TryComp<MeleeWeaponComponent>(held, out var melee) && !melee.MustBeEquippedToUse)
+                    otherWeapon = (held, handId, location, melee);
+            }
+
+            if (attackHand != null && otherWeapon != null)
+                break;
+        }
+
+        if (attackHand is not { } attack || otherWeapon is not { } partner)
+            return false;
+
+        // Left and right take priority over the hand order used by non-human bodies.
+        right = attack.Location != partner.Location
+            ? attack.Location == HandLocation.Right || partner.Location == HandLocation.Left
+            : string.CompareOrdinal(attack.Id, partner.HandId) > 0;
+
+        if (partner.Melee is not { } partnerMelee)
+        {
+            width = MathF.Max(width, BowWindupArc);
+            otherArt = new AttackArtSource(partner.Item, true, ArcDegrees: BowWindupArc);
+            return true;
+        }
+
+        var otherCharged = false;
+        if (TryComp<AdvancedLightAttackComponent>(partner.Item, out var other))
+        {
+            otherCharged = other.Attacker == user && other.IsCharged &&
+                (other.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup);
+            if (_players.LocalEntity != user && _remote.TryGetValue(GetNetEntity(partner.Item), out var cue) &&
+                cue.Attacker == GetNetEntity(user))
+            {
+                otherCharged = cue.IsCharged && cue.PresentationState != AdvancedMeleeVisualState.Cancelled &&
+                    now >= cue.Started && now < cue.Strikes;
+            }
+            width = MathF.Max(width, _advanced.GetAttackArc(other, partnerMelee, otherCharged));
+        }
+        else
+        {
+            width = MathF.Max(width, (float)partnerMelee.Angle.Degrees);
+        }
+
+        otherArt = new AttackArtSource(partner.Item, otherCharged);
+        return true;
+    }
+
+    private bool CanDisplay(EntityUid user, MetaDataComponent? metadata = null)
+    {
+        if (!Resolve(user, ref metadata, false))
+            return false;
+
+        return metadata.EntityLifeStage < EntityLifeStage.Terminating && !metadata.EntityPaused &&
+            (metadata.Flags & MetaDataFlags.Detached) == 0;
+    }
+
+    private void CollectIndicators(TimeSpan observerTime)
+    {
+        _indicators.Clear();
+        CollectParryTrails(observerTime);
+        CollectBlockAfterimages(observerTime);
+        _actors.Clear();
+        foreach (var user in _attacks.Keys)
+            _actors.Add(user);
+        _blocking.AddEarlyBlockCueActors(_actors, observerTime);
+        var guards = EntityQueryEnumerator<MedievalBlockStateComponent>();
+        while (guards.MoveNext(out var user, out var guard))
+        {
+            if (guard.StanceShield != null ||
+                guard.VisualItem != null && guard.ActiveUntil > PresentationTime(user, observerTime) ||
+                user == _players.LocalEntity && guard.NextActiveBlockTime > _timing.CurTime)
+                _actors.Add(user);
+        }
+
+        var parries = EntityQueryEnumerator<MeleeParryStorageComponent>();
+        while (parries.MoveNext(out var user, out var parry))
+        {
+            if (parry.VisualEnds > PresentationTime(user, observerTime))
+                _actors.Add(user);
+        }
+
+        UpdateParryReady();
+        if (_parryReady is { } readyCue)
+            _actors.Add(readyCue.Actor);
+
+        var loopTime = _timing.RealTime.TotalSeconds;
+        foreach (var user in _actors)
+        {
+            if (!CanDisplay(user) || !TryComp<SpriteComponent>(user, out var sprite) || !sprite.Visible)
+                continue;
+
+            var now = PresentationTime(user, observerTime);
+            var parrying = TryComp<MeleeParryStorageComponent>(user, out var parry) &&
+                now >= parry.VisualStarts && now < parry.VisualEnds;
+            var guard = parrying ? null : _blocking.GetVisualGuard(user, now);
+            var activation = guard?.Activation;
+            var defenseProgress = parrying
+                ? DefenseProgress(now, parry!.VisualStarts, parry.VisualEnds)
+                : guard is { Activation: { } block } activeGuard
+                    ? DefenseProgress(now, block.Start, block.Start + TimeSpan.FromSeconds(activeGuard.Window))
+                    : 0f;
+            var guardWidth = guard?.Width ?? 0;
+            var hasAttack = _attacks.TryGetValue(user, out var attack);
+            var characterArtwork = _artwork.CharacterArtwork(user);
+            var cooldown = !parrying && activation == null
+                ? GetGuardCooldown(user, now, characterArtwork)
+                : null;
+            Texture? parryReady = null;
+            if (_parryReady is { } ready && ready.Actor == user)
+            {
+                var readyArtwork = characterArtwork ?? _artwork.EquipmentArtwork(ready.Weapon);
+                parryReady = readyArtwork.General.ParryReady.AtProgress(
+                    DefenseProgress(now, ready.Starts, ready.Starts + ParryReadyDuration)).Texture;
+            }
+
+            if (!parrying && guardWidth == 0 && !hasAttack && cooldown == null && parryReady == null)
+                continue;
+
+            var xform = Transform(user);
+            var (center, heading) = _transform.GetWorldPositionRotation(xform);
+            var height = GetBodyHeight(user, sprite);
+            var defenseItem = parrying ? parry!.VisualWeapon : activation?.Item ?? guard?.StanceShield;
+
+            var cursor = user == _players.LocalEntity && (guardWidth > 0 || hasAttack ||
+                parrying && MedievalCombatAimSystem.GuardCoverage(_parry.GetParryArc(user)) > 0)
+                ? GetCursorHeading(user, new MapCoordinates(center, xform.MapID))
+                : null;
+            var leftArtwork = characterArtwork ?? _artwork.EquipmentArtwork(attack.LeftArt.Weapon);
+            var rightArtwork = attack.RightArt.Weapon == attack.LeftArt.Weapon
+                ? leftArtwork
+                : characterArtwork ?? _artwork.EquipmentArtwork(attack.RightArt.Weapon);
+            var defenseArtwork = characterArtwork ?? _artwork.EquipmentArtwork(defenseItem);
+            var pointer = cursor != null
+                ? (characterArtwork ?? _artwork.EquipmentArtwork(_hands.GetActiveItem(user))).General.Pointer
+                    .AtLoopTime(loopTime).Texture
+                : null;
+            var guardHeading = guard != null || cooldown != null
+                ? _aim.GetGuardHeading(xform, heading)
+                : Angle.Zero;
+            var attackHeading = (attack.Bow ? cursor : null) ?? attack.Heading ?? heading;
+            _indicators.Add(new MeleeCombatIndicator(xform.MapID, center, height, attackHeading,
+                guardHeading, guardWidth, parrying, activation != null,
+                defenseProgress, cooldown,
+                hasAttack ? MedievalCombatAimSystem.AttackDisplayWidth(attack.Width) : 0,
+                attack.LeftArt.ArcDegrees, attack.RightArt.ArcDegrees,
+                attack.Left, attack.Right, attack.LeftArt.Tint, attack.RightArt.Tint, attack.Dual, cursor,
+                leftArtwork.ForAttack(attack.LeftArt.Charged), rightArtwork.ForAttack(attack.RightArt.Charged),
+                defenseArtwork.General, pointer, parryReady, loopTime));
+        }
+    }
+
+    private void UpdateParryReady()
+    {
+        var now = _timing.CurTime;
+        if (_players.LocalEntity is not { } actor || !TryComp<MeleeParryStorageComponent>(actor, out var parry))
+        {
+            _parryReady = null;
+            return;
+        }
+
+        // A zero deadline means there was no cooldown or a perfect parry cleared it.
+        if (parry.NextParryTime > TimeSpan.Zero &&
+            now >= parry.NextParryTime && now < parry.NextParryTime + ParryReadyDuration)
+        {
+            _parryReady = (actor, parry.VisualWeapon, parry.NextParryTime);
+        }
+        else if (_parryReady is { } ready &&
+            (ready.Actor != actor || now < ready.Starts || now >= ready.Starts + ParryReadyDuration))
+        {
+            _parryReady = null;
+        }
+    }
+
+    private MeleeGuardCooldown? GetGuardCooldown(EntityUid user, TimeSpan now, MeleeIndicatorArtwork? characterArtwork)
+    {
+        if (user != _players.LocalEntity || !TryComp<MedievalBlockStateComponent>(user, out var guard))
+            return null;
+
+        if (now < guard.ActiveUntil || now >= guard.NextActiveBlockTime)
+            return null;
+
+        if (_blocking.GetPotentialGuardVisual(user) is not { } visual || visual.Width == 0)
+            return null;
+
+        var progress = DefenseProgress(now, guard.ActiveUntil, guard.NextActiveBlockTime);
+        var artwork = characterArtwork ?? _artwork.EquipmentArtwork(visual.Item);
+        return new MeleeGuardCooldown(visual.Width, progress, artwork.General.ActiveGuard);
+    }
+
+    private void CollectParryTrails(TimeSpan observerTime)
+    {
+        _parryTrails.Clear();
+        for (var i = _parryImpacts.Count - 1; i >= 0; i--)
+        {
+            var cue = _parryImpacts[i];
+            // Confirmed contact belongs to the snapshot timeline even for the local defender.
+            var start = cue.Impact > cue.ParryStart ? cue.Impact : cue.ParryStart;
+            var end = cue.ParryStart + ParryVisualDuration;
+            if (observerTime >= end)
+            {
+                _parryImpacts.RemoveAt(i);
+                continue;
+            }
+
+            if (observerTime < start || !TryGetEntityData(cue.Defender, out var defender, out var metadata))
+                continue;
+
+            var user = defender.Value;
+            if (!CanDisplay(user, metadata) || CompOrNull<SpriteComponent>(user) is not { Visible: true } sprite)
+                continue;
+
+            TryGetEntity(cue.Weapon, out var weapon);
+            var artwork = _artwork.CharacterArtwork(user) ?? _artwork.EquipmentArtwork(weapon);
+            var texture = artwork.General.ParryTrail.AtProgress(DefenseProgress(observerTime, start, end)).Texture;
+            var xform = Transform(user);
+            _parryTrails.Add(new MeleeParryTrailIndicator(xform.MapID, _transform.GetWorldPosition(xform),
+                GetBodyHeight(user, sprite), cue.Heading, texture));
+        }
+    }
+
+    private void CollectBlockAfterimages(TimeSpan observerTime)
+    {
+        _blockAfterimages.Clear();
+        for (var i = _blockImpacts.Count - 1; i >= 0; i--)
+        {
+            var cue = _blockImpacts[i];
+            var end = cue.Start + BlockAfterimageDuration;
+            if (observerTime >= end)
+            {
+                _blockImpacts.RemoveAt(i);
+                continue;
+            }
+
+            if (observerTime < cue.Start || !TryGetEntityData(cue.Defender, out var defender, out var metadata))
+                continue;
+
+            var user = defender.Value;
+            if (!CanDisplay(user, metadata) || CompOrNull<SpriteComponent>(user) is not { Visible: true } sprite)
+                continue;
+
+            EntityUid? item = null;
+            if (cue.Item is { } netItem)
+                TryGetEntity(netItem, out item);
+            var artwork = _artwork.CharacterArtwork(user) ?? _artwork.EquipmentArtwork(item);
+            var progress = DefenseProgress(observerTime, cue.Start, end);
+            var trail = artwork.General.BlockTrail;
+            var texture = trail.AtProgress(progress).Texture;
+            var tint = _artwork.IsDefaultBlockTrail(trail)
+                ? MeleeCombatIndicatorOverlay.GetGuardFillTint(cue.Active)
+                : Color.White;
+            var xform = Transform(user);
+            _blockAfterimages.Add(new MeleeBlockAfterimage(xform.MapID, _transform.GetWorldPosition(xform),
+                GetBodyHeight(user, sprite), cue.Heading, texture, progress, tint));
+        }
+    }
+
+    private float GetBodyHeight(EntityUid user, SpriteComponent sprite)
+    {
+        // Use the body layer even when armor hides it. Composite sprite bounds include held items and markings.
+        SpriteComponent.Layer? body;
+        if (HasComp<HumanoidAppearanceComponent>(user))
+            _sprites.TryGetLayer((user, sprite), HumanoidVisualLayers.Chest, out body, false);
+        else
+            _sprites.TryGetLayer((user, sprite), 0, out body, false);
+
+        var height = body is { PixelSize.Y: > 0 }
+            ? body.PixelSize.Y * MathF.Abs(body.Scale.Y) / EyeManager.PixelsPerMeter
+            : 1f;
+        height *= MathF.Abs(sprite.Scale.Y);
+        return float.IsFinite(height) && height > 0f ? height : 1f;
+    }
+
+    internal static float DefenseProgress(TimeSpan now, TimeSpan start, TimeSpan end)
+    {
+        return end > start ? Math.Clamp((float)((now - start) / (end - start)), 0f, 1f) : 0f;
+    }
+
+    private TimeSpan PresentationTime(EntityUid user, TimeSpan observerTime)
+    {
+        return _players.LocalEntity == user ? _timing.CurTime : observerTime;
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
         _presentation.Clear();
-        foreach (var visual in _visuals.Values)
-        {
-            if (!TerminatingOrDeleted(visual.Entity))
-            {
-                if (TryComp<SpriteComponent>(visual.Entity, out var sprite))
-                    _sprite.SetVisible((visual.Entity, sprite), false);
-                QueueDel(visual.Entity);
-            }
-        }
-        _visuals.Clear();
         _remote.Clear();
+        _attacks.Clear();
+        _indicators.Clear();
+        _parryImpacts.Clear();
+        _parryTrails.Clear();
+        _blockImpacts.Clear();
+        _blockAfterimages.Clear();
+        _parryReady = null;
+        _lastAimUser = null;
     }
 
     private void OnDisconnect(object? sender, NetDisconnectedArgs args)
-        => OnRoundRestart(new RoundRestartCleanupEvent());
+    {
+        _artwork.Clear();
+        OnRoundRestart(new RoundRestartCleanupEvent());
+    }
 
     public override void Shutdown()
     {
         _net.Disconnect -= OnDisconnect;
+        _config.UnsubValueChanged(ICCVars.MeleeIndicatorCharacterArtwork, OnArtworkPreferenceChanged);
+        _overlays.RemoveOverlay<MeleeCombatIndicatorOverlay>();
         OnRoundRestart(new RoundRestartCleanupEvent());
         base.Shutdown();
     }

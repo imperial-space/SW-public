@@ -18,9 +18,20 @@ namespace Content.Shared.MeleeParry.Components
         [DataField]
         public SoundSpecifier ParryWindowSound = new SoundCollectionSpecifier("MeleeParryWindow");
 
+        /// <summary>How many seconds before parry input an impact can still qualify for a normal parry.</summary>
         [DataField, AutoNetworkedField]
         [ViewVariables(VVAccess.ReadWrite)]
-        public float ParryWindow = 0.2f;
+        public float NormalParryBeforeWindow = 0.033f;
+
+        /// <summary>Perfect parry duration in seconds.</summary>
+        [DataField, AutoNetworkedField]
+        [ViewVariables(VVAccess.ReadWrite)]
+        public float ParryWindow = 0.066f;
+
+        /// <summary>Normal parry duration in seconds after the perfect window.</summary>
+        [DataField, AutoNetworkedField]
+        [ViewVariables(VVAccess.ReadWrite)]
+        public float NormalParryAfterWindow = 0.066f;
 
         [DataField, AutoNetworkedField]
         [ViewVariables(VVAccess.ReadWrite)]

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Imperial.Medieval.Blocking; // Imperial medieval edit
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.Components;
@@ -382,13 +383,19 @@ public sealed partial class ExplosionSystem
         return SpaceQueryCallback(ref state, in uid);
     }
 
+    [Dependency] private readonly MedievalBlockingSystem _medievalBlocking = default!;// Imperial medieval edit
+
     private DamageSpecifier GetDamage(EntityUid uid,
-        string id, DamageSpecifier damage, out float damageCoefficient) // Imperial medieval edit
+        string id, DamageSpecifier damage, MapCoordinates epicenter, out float damageCoefficient) // Imperial medieval edit
     {
         // TODO Explosion Performance
         // Cache this? I.e., instead of raising an event, check for a component?
         var resistanceEv = new GetExplosionResistanceEvent(id);
         RaiseLocalEvent(uid, ref resistanceEv);
+
+        if (_medievalBlocking.GetBlockAgainst(uid, epicenter) is { } block)// Imperial medieval edit
+            resistanceEv.DamageCoefficient *= block.ExplosionCoefficient;
+
         resistanceEv.DamageCoefficient = Math.Max(0, resistanceEv.DamageCoefficient);
         damageCoefficient = resistanceEv.DamageCoefficient; // Imperial medieval edit
 
@@ -399,12 +406,12 @@ public sealed partial class ExplosionSystem
         return damage;
     }
 
-    private void GetEntitiesToDamage(EntityUid uid, DamageSpecifier originalDamage, string prototype, float intensity)
+    private void GetEntitiesToDamage(EntityUid uid, DamageSpecifier originalDamage, string prototype, float intensity, MapCoordinates epicenter)// Imperial medieval edit
     {
         _toDamage.Clear();
 
         // don't raise BeforeExplodeEvent if the entity is completely immune to explosions
-        var thisDamage = GetDamage(uid, prototype, originalDamage, out var rootDamageCoefficient); // Imperial medieval edit
+        var thisDamage = GetDamage(uid, prototype, originalDamage, epicenter, out var rootDamageCoefficient); // Imperial medieval edit
         if (thisDamage.Empty)
             return;
 
@@ -428,7 +435,7 @@ public sealed partial class ExplosionSystem
             foreach (var contained in _containedEntities)
             {
                 // Imperial medieval start
-                var newDamage = GetDamage(contained, prototype, damage, out var containedCoefficient);
+                var newDamage = GetDamage(contained, prototype, damage, epicenter, out var containedCoefficient);// Imperial medieval edit
                 // Keep the same accumulated protection as the health damage, including containers.
                 _toDamage.Add((contained, newDamage, inheritedCoefficient * ev.DamageCoefficient * containedCoefficient));
                 // Imperial medieval end
@@ -452,7 +459,7 @@ public sealed partial class ExplosionSystem
     {
         if (originalDamage != null)
         {
-            GetEntitiesToDamage(uid, originalDamage, id, intensity);
+            GetEntitiesToDamage(uid, originalDamage, id, intensity, epicenter);
             var poisePerIntensity = _prototypeManager.Index<ExplosionPrototype>(id).PoiseDamagePerIntensity; // Imperial medieval edit
             foreach (var (entity, damage, damageCoefficient) in _toDamage) // Imperial medieval edit
             {
@@ -486,7 +493,7 @@ public sealed partial class ExplosionSystem
                     var poiseDamage = (int)MathF.Round(
                         poisePerIntensity * intensity * damageCoefficient,
                         MidpointRounding.AwayFromZero);
-                    _explosionPoise.TakePoiseDamage(entity, poiseDamage, poise, source: cause);
+                    _explosionPoise.TakePoiseDamage(entity, poiseDamage, poise, source: cause, blockOrigin: epicenter);
                 }
                 // Imperial medieval end
 

@@ -157,8 +157,10 @@ namespace Content.Shared.Input
 
 
         #region EnhancedMeleeSystem
+        public static readonly BoundKeyFunction MedievalBlock = "MedievalBlock";
         public static readonly BoundKeyFunction MedievalMeleeParry = "MeleeParry";
         public static readonly BoundKeyFunction MedievalMeleeQuickTarget = "MedievalMeleeQuickTarget";
+        public static readonly BoundKeyFunction RangedAttack = "RangedAttack";
 
         #endregion
         // Imperial Options End

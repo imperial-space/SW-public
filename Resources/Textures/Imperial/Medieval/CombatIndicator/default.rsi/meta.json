@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "Original geometric placeholder created for Spellward; revised default placeholder artwork.",
+  "size": {
+    "x": 256,
+    "y": 256
+  },
+  "states": [
+    {
+      "name": "attack_120_track"
+    },
+    {
+      "name": "attack_120_fill"
+    },
+    {
+      "name": "attack_240_track"
+    },
+    {
+      "name": "attack_240_fill"
+    },
+    {
+      "name": "attack_360_track"
+    },
+    {
+      "name": "attack_360_fill"
+    },
+    {
+      "name": "attack_boundary"
+    },
+    {
+      "name": "aim_pointer"
+    },
+    {
+      "name": "hand_left"
+    },
+    {
+      "name": "hand_right"
+    },
+    {
+      "name": "block_sector_frame"
+    },
+    {
+      "name": "block_sector_fill"
+    },
+    {
+      "name": "block_clockwise_half_frame"
+    },
+    {
+      "name": "block_clockwise_half_fill"
+    },
+    {
+      "name": "block_counterclockwise_half_frame"
+    },
+    {
+      "name": "block_counterclockwise_half_fill"
+    },
+    {
+      "name": "block_trail",
+      "delays": [
+        [
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036667,
+          0.036663
+        ]
+      ]
+    },
+    {
+      "name": "parry_pulse",
+      "delays": [
+        [
+          0.0165,
+          0.0165,
+          0.0165,
+          0.0165,
+          0.0165,
+          0.0165,
+          0.0165,
+          0.0165
+        ]
+      ]
+    },
+    {
+      "name": "parry_trail",
+      "delays": [
+        [
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025
+        ]
+      ]
+    },
+    {
+      "name": "parry_ready",
+      "delays": [
+        [
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025,
+          0.025
+        ]
+      ]
+    }
+  ]
+}

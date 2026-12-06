@@ -1,0 +1,67 @@
+- type: medievalBlockProfile
+  id: WeaponBlockLight
+  bruteResistance: 0.10
+  poiseResistance: 0.20
+  movementMultiplier: 0.80
+  turningMultiplier: 0.80
+  arcDegrees: 45
+
+- type: medievalBlockProfile
+  id: WeaponBlockMedium
+  bruteResistance: 0.20
+  poiseResistance: 0.35
+  movementMultiplier: 0.60
+  turningMultiplier: 0.60
+  arcDegrees: 90
+
+- type: medievalBlockProfile
+  id: WeaponBlockHeavy
+  bruteResistance: 0.30
+  poiseResistance: 0.50
+  movementMultiplier: 0.40
+  turningMultiplier: 0.40
+  arcDegrees: 90
+
+- type: medievalBlockProfile
+  id: ShieldBlockLight
+  activeResistanceMultiplier: 2
+  resistanceCap: 0.90
+  bruteResistance: 0.30
+  elementalResistance: 0.10
+  explosionResistance: 0.10
+  poiseResistance: 0.20
+  movementMultiplier: 0.80
+  turningMultiplier: 0.80
+  arcDegrees: 90
+
+- type: medievalBlockProfile
+  id: ShieldBlockMedium
+  activeResistanceMultiplier: 2
+  resistanceCap: 0.90
+  stanceBlocksMovement: true
+  bruteResistance: 0.45
+  elementalResistance: 0.20
+  explosionResistance: 0.20
+  poiseResistance: 0.40
+  movementMultiplier: 0.60
+  turningMultiplier: 0.60
+  arcDegrees: 135
+
+- type: medievalBlockProfile
+  id: ShieldBlockHeavy
+  activeResistanceMultiplier: 2
+  resistanceCap: 0.90
+  stanceBlocksMovement: true
+  bruteResistance: 0.60
+  elementalResistance: 0.30
+  explosionResistance: 0.30
+  poiseResistance: 0.60
+  movementMultiplier: 0.40
+  turningMultiplier: 0.40
+  arcDegrees: 180
+
+- type: entity
+  parent: ActionToggleBlock
+  id: ActionMedievalShieldStance
+  name: Shield Stance
+  description: Raise or lower your shield to guard against frontal hits.

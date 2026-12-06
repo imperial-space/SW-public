@@ -5,9 +5,9 @@ namespace Content.Shared.CCVar;
 public sealed partial class CCVars
 {
     // Imperial medieval start
-    /// <summary>Seconds to hold parryable melee consequences. Clamped to 0-100 ms by the parry system.</summary>
+    /// <summary>Seconds to hold a parryable melee hit and accept late parries. Clamped to 0-100 ms before tick rounding.</summary>
     public static readonly CVarDef<float> ParryConfirmationBuffer =
-        CVarDef.Create("parry.confirmation_buffer", 0.05f, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
+        CVarDef.Create("parry.confirmation_buffer", 0.075f, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
     // Imperial medieval end
 
     public static readonly CVarDef<float> ParryDesyncTolerance =
