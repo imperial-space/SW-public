@@ -3,7 +3,6 @@ using Content.Shared.Imperial.Medieval.Archery;
 using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
-using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
@@ -19,7 +18,6 @@ public sealed partial class AdvancedAttackSystem
     private void InitializeRangedWindups()
     {
         SubscribeLocalEvent<RangedAttackWindupComponent, RefreshMovementSpeedModifiersEvent>(OnRangedWindupSpeed);
-        SubscribeLocalEvent<RangedAttackWindupComponent, AfterAutoHandleStateEvent>(OnRangedWindupState);
         SubscribeLocalEvent<RangedAttackWindupComponent, EntityPausedEvent>(OnRangedWindupPaused);
     }
 
@@ -80,9 +78,6 @@ public sealed partial class AdvancedAttackSystem
         if (entity.Comp.Pending is { MovementMultiplier: var multiplier })
             args.ModifySpeed(multiplier, multiplier);
     }
-
-    private void OnRangedWindupState(Entity<RangedAttackWindupComponent> entity, ref AfterAutoHandleStateEvent args)
-        => _rangedMovement.RefreshMovementSpeedModifiers(entity);
 
     private void OnRangedWindupPaused(Entity<RangedAttackWindupComponent> entity, ref EntityPausedEvent args)
     {

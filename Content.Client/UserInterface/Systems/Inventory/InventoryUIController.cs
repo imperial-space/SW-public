@@ -470,19 +470,21 @@ public sealed class InventoryUIController : UIController, IOnStateEntered<Gamepl
     // Monkey Sees Action
     // Neuron Activation
     // Monkey copies code
+    // Imperial Medieval start
     public void OnSystemLoaded(HandsSystem system)
     {
-        _handsSystem.OnPlayerItemAdded += OnItemAdded;
-        _handsSystem.OnPlayerItemRemoved += OnItemRemoved;
-        _handsSystem.OnPlayerSetActiveHand += SetActiveHand;
+        system.OnPlayerItemAdded += OnItemAdded;
+        system.OnPlayerItemRemoved += OnItemRemoved;
+        system.OnPlayerSetActiveHand += SetActiveHand;
     }
 
     public void OnSystemUnloaded(HandsSystem system)
     {
-        _handsSystem.OnPlayerItemAdded -= OnItemAdded;
-        _handsSystem.OnPlayerItemRemoved -= OnItemRemoved;
-        _handsSystem.OnPlayerSetActiveHand -= SetActiveHand;
+        system.OnPlayerItemAdded -= OnItemAdded;
+        system.OnPlayerItemRemoved -= OnItemRemoved;
+        system.OnPlayerSetActiveHand -= SetActiveHand;
     }
+    // Imperial Medieval stop
 
 
     private void OnItemAdded(string name, EntityUid entity)
