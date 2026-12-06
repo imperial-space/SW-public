@@ -1,5 +1,6 @@
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
+using Content.Shared.Imperial.Medieval.Archery;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Verbs;
@@ -15,6 +16,7 @@ public abstract partial class SharedGunSystem
 {
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly MobileCrossbowReloadSystem _mobileReload = default!;
 
 
     protected virtual void InitializeBallistic()
@@ -57,22 +59,49 @@ public abstract partial class SharedGunSystem
         //Imperial Medieval Event start
         if (component.CartridgeFillDelay > TimeSpan.Zero)
         {
+            args.Handled = true;
+            var crossbow = CompOrNull<MedievalBowChargeComponent>(uid) is { Crossbow: true } charge ? charge : null;
+            if (crossbow?.QueuedShot != null)
+                return;
+
+            var user = GetNetEntity(args.User);
+            var bolt = GetNetEntity(args.Used);
+            if (crossbow?.LoadingBolt is { } previous && IsCrossbowLoading(crossbow) &&
+                (previous.Loader != user || previous.Bolt != bolt))
+                return;
+
+            var mobileReload = CompOrNull<MobileCrossbowReloadComponent>(uid);
             Audio.PlayPredicted(component.SoundInsert, uid, args.User);
-            _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, component.CartridgeFillDelay, new CartridgeReloadDoAfterEvent(), used: args.Used, target: uid, eventTarget: uid)
+            var reload = new DoAfterArgs(EntityManager, args.User, component.CartridgeFillDelay,
+                new CartridgeReloadDoAfterEvent { UseCrossbowCue = crossbow != null },
+                used: args.Used, target: uid, eventTarget: uid)
             {
-                BreakOnMove = true,
+                BreakOnMove = mobileReload == null,
                 BreakOnDamage = true,
                 NeedHand = true,
-            });
-            args.Handled = true;
+            };
+
+            if (_doAfter.TryStartDoAfter(reload, out var id) && _doAfter.IsRunning(id))
+            {
+                if (crossbow != null)
+                {
+                    var now = Timing.CurTime;
+                    crossbow.LoadingBolt = new CrossbowLoad(user, bolt, id.Value.Index, now, now + reload.Delay);
+                    DirtyField(uid, crossbow, nameof(crossbow.LoadingBolt));
+                }
+
+                if (mobileReload is { MovementMultiplier: < 1f })
+                    _mobileReload.ApplySlowdown(id.Value, mobileReload.MovementMultiplier);
+            }
             return;
         }
         //Imperial Medieval Event end
-        component.Entities.Add(args.Used);
-        Containers.Insert(args.Used, component.Container);
-        // Not predicted so
-        Audio.PlayPredicted(component.SoundInsert, uid, args.User);
         args.Handled = true;
+        if (!Containers.Insert(args.Used, component.Container))
+            return;
+
+        component.Entities.Add(args.Used);
+        Audio.PlayPredicted(component.SoundInsert, uid, args.User);
         UpdateBallisticAppearance(uid, component);
         DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
     }
@@ -309,17 +338,29 @@ public abstract partial class SharedGunSystem
 //Imperial Medieval Event start
     private void OnCartridgeReloadDoAfter(EntityUid uid, BallisticAmmoProviderComponent component, CartridgeReloadDoAfterEvent args)
     {
+        if (args.UseCrossbowCue &&
+            TryComp<MedievalBowChargeComponent>(uid, out var crossbow) &&
+            crossbow.LoadingBolt is { } load && load.DoAfterIndex == args.DoAfter.Id.Index &&
+            load.Loader == GetNetEntity(args.User))
+        {
+            crossbow.LoadingBolt = null;
+            DirtyField(uid, crossbow, nameof(crossbow.LoadingBolt));
+        }
+
         args.Handled = true;
         if (args.Cancelled)
             return;
         if (Deleted(args.Used))
             return;
-        if (_whitelistSystem.IsWhitelistFailOrNull(component.Whitelist, args.Used.Value))
+        var ammo = args.Used.Value;
+        if (_whitelistSystem.IsWhitelistFailOrNull(component.Whitelist, ammo))
             return;
         if (GetBallisticShots(component) >= component.Capacity)
             return;
-        component.Entities.Add(args.Used.Value);
-        Containers.Insert(args.Used.Value, component.Container);
+        if (!Containers.Insert(ammo, component.Container))
+            return;
+
+        component.Entities.Add(ammo);
         UpdateBallisticAppearance(uid, component);
         DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
     }
@@ -335,7 +376,11 @@ public sealed partial class AmmoFillDoAfterEvent : SimpleDoAfterEvent
 }
 //Imperial Medieval Event start
 [Serializable, NetSerializable]
-public sealed partial class CartridgeReloadDoAfterEvent : SimpleDoAfterEvent
+public sealed partial class CartridgeReloadDoAfterEvent : DoAfterEvent
 {
+    [DataField]
+    public bool UseCrossbowCue;
+
+    public override DoAfterEvent Clone() => new CartridgeReloadDoAfterEvent { UseCrossbowCue = UseCrossbowCue };
 }
 //Imperial Medieval Event end

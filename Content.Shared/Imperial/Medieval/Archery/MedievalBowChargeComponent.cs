@@ -3,12 +3,13 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Audio;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.Archery;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentPause, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentPause, AutoGenerateComponentState(true, fieldDeltas: true)]
 public sealed partial class MedievalBowChargeComponent : Component
 {
     [DataField, AutoNetworkedField]
@@ -52,9 +53,26 @@ public sealed partial class MedievalBowChargeComponent : Component
     [DataField, AutoNetworkedField]
     public float ChargingMoveSpeedMultiplier = 0.7f;
     [DataField, AutoNetworkedField]
-    public EntProtoId ChargeEffectProtoId = "AttackEffect3s";
+    public float ReleaseWindup = 0.4f;
+
+    [DataField, AutoNetworkedField]
+    public bool Crossbow;
+
+    [DataField, AutoNetworkedField]
+    public float BoltDamageMultiplier = 1f;
+
+    [DataField, AutoNetworkedField]
+    public float BoltPoiseMultiplier = 1f;
+
     [ViewVariables, AutoNetworkedField]
-    public EntityUid EffectSpawnedEntity = EntityUid.Invalid;
+    public CrossbowLoad? LoadingBolt;
+
+    [ViewVariables, AutoNetworkedField]
+    public QueuedBowShot? QueuedShot;
+
+    // Only the server needs a recent history to verify an optional correction.
+    internal List<BowAimSample>? AimHistory;
+    internal BowAimSample? CorrectedAim;
 
     [ViewVariables, AutoNetworkedField]
     public bool IsCharging;
@@ -99,15 +117,13 @@ public sealed class MedievalBowChargeCancel : EntityEventArgs
 public sealed class MedievalBowChargeRelease : EntityEventArgs
 {
     public readonly NetEntity Bow;
-    public readonly NetCoordinates Coordinates;
-    public readonly GameTick ProjectileInputTick;
+    public readonly MapId Map;
+    public readonly BowAimSample Aim;
 
-    public MedievalBowChargeRelease(
-        NetEntity bow,
-        NetCoordinates coordinates, GameTick projectileInputTick = default)
+    public MedievalBowChargeRelease(NetEntity bow, MapId map, BowAimSample aim)
     {
         Bow = bow;
-        Coordinates = coordinates;
-        ProjectileInputTick = projectileInputTick;
+        Map = map;
+        Aim = aim;
     }
 }

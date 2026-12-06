@@ -61,7 +61,7 @@ public sealed class PoiseArcherySystem : EntitySystem
 
     private void OnBowDamageExamine(EntityUid bow, MedievalBowChargeComponent charge, ref DamageExamineEvent args)
     {
-        if (!_prototypes.TryIndex(charge.LastLoadedArrow, out var arrowProto) ||
+        if (charge.Crossbow || !_prototypes.TryIndex(charge.LastLoadedArrow, out var arrowProto) ||
             !arrowProto.TryGetComponent<PoiseArcheryComponent>(out var arrow, Factory))
             return;
 
@@ -93,7 +93,7 @@ public sealed class PoiseArcherySystem : EntitySystem
 
     private void OnTakeAmmo(EntityUid bow, MedievalBowChargeComponent charge, TakeAmmoEvent args)
     {
-        if (!charge.IsCharging || !charge.AllowShot || charge.ChargingUser != args.User)
+        if (charge.Crossbow || !charge.IsCharging || !charge.AllowShot || charge.ChargingUser != args.User)
             return;
 
         var chargeMultiplier = _bowSystem.GetChargeMultiplier(bow);
@@ -118,9 +118,10 @@ public sealed class PoiseArcherySystem : EntitySystem
     private void OnAmmoShot(EntityUid bow, MedievalBowChargeComponent charge, AmmoShotEvent args)
     {
         // Ammo extraction or a canceled draw is not a successful attack.
-        if (args.FiredProjectiles.Count == 0 || charge.ChargingUser is not { } user ||
-            !TryComp<PoiseComponent>(user, out var poise) || poise.Npc ||
-            poise.PoiseBroken || poise.PoiseDamage <= 0)
+        if (charge.Crossbow || args.FiredProjectiles.Count == 0 || charge.ChargingUser is not { } user)
+            return;
+
+        if (!TryComp<PoiseComponent>(user, out var poise) || poise.Npc || poise.PoiseDamage <= 0)
             return;
 
         _poiseSystem.DelayPoiseRecovery(user, charge.PoiseRecoveryDelayAfterAttack, poise);

@@ -135,7 +135,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             return;
         }
 
-        if (ent != GetEntity(msg.Gun))
+        if (ent != GetEntity(msg.Gun) || HasComp<RangedAttackInputComponent>(ent))
         {
             Projectiles.CompletePrediction(msg.Gun, msg.ProjectileInputTick, user.Value, false); // Imperial medieval edit
             return;

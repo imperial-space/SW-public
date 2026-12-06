@@ -64,6 +64,7 @@ public sealed partial class ProjectilePredictionSystem : EntitySystem
     {
         public MapCoordinates Previous;
         public MapCoordinates Current;
+        public MapCoordinates Drawn;
         public Vector2 SpriteOffset;
         public GameTick Tick;
     }
@@ -145,7 +146,7 @@ public sealed partial class ProjectilePredictionSystem : EntitySystem
                 var coordinates = _transform.GetMapCoordinates(ent);
                 _flight[ent] = new FlightPresentation
                 {
-                    Previous = coordinates, Current = coordinates, SpriteOffset = localSprite.Offset,
+                    Previous = coordinates, Current = coordinates, Drawn = coordinates, SpriteOffset = localSprite.Offset,
                 };
             }
             _physics.UpdateIsPredicted(ent);
@@ -187,6 +188,7 @@ public sealed partial class ProjectilePredictionSystem : EntitySystem
 
     private void UnregisterServerProjectile(EntityUid uid)
     {
+        EndBowFlightBlend(uid);
         if (!_serverKeys.Remove(uid, out var key) ||
             !_server.TryGetValue(key, out var registered) || registered != uid)
             return;
@@ -307,6 +309,9 @@ public sealed partial class ProjectilePredictionSystem : EntitySystem
     {
         var coordinates = GetCoordinates(args.Coordinates);
         _confirmed[args.Key] = _timing.RealTime;
+        if (_server.TryGetValue(args.Key, out var server))
+            EndBowFlightBlend(server);
+
         if (Exists(coordinates.EntityId))
         {
             Present(args.Key, args.Target, coordinates, args.Sound, args.VaryPitch, args.EmbedSound, args.Effect, args.Flash);
@@ -354,7 +359,8 @@ public sealed partial class ProjectilePredictionSystem : EntitySystem
                     flight.Current = _transform.GetMapCoordinates(uid, xform);
         foreach (var (uid, pose) in _replay)
         {
-            if (!Exists(uid))
+            if (!TryComp(uid, out TransformComponent? xform) || !xform.ParentUid.IsValid() ||
+                TerminatingOrDeleted(pose.Position.EntityId))
                 continue;
             _transform.SetCoordinates(uid, pose.Position);
             _transform.SetLocalRotation(uid, pose.Rotation);
@@ -380,15 +386,22 @@ public sealed partial class ProjectilePredictionSystem : EntitySystem
             if (flight.Previous.MapId == flight.Current.MapId && flight.Current.MapId == xform.MapID)
             {
                 var drawn = Vector2.Lerp(flight.Previous.Position, flight.Current.Position, step);
-                var delta = drawn - _transform.GetWorldPosition(uid);
-                var rotation = _transform.GetWorldRotation(uid);
-                var renderRotation = sprite.NoRotation ? -eyeRotation : rotation;
-                if (!sprite.NoRotation && sprite.SnapCardinals)
-                    renderRotation -= (rotation + eyeRotation).RoundToCardinalAngle();
-                offset = (-renderRotation).RotateVec(delta);
+                flight.Drawn = new MapCoordinates(drawn, xform.MapID);
+                var (position, rotation) = _transform.GetWorldPositionRotation(xform);
+                offset = WorldToSpriteOffset(sprite, rotation, drawn - position, eyeRotation);
             }
             _sprites.SetOffset((uid, sprite), flight.SpriteOffset + offset);
         }
+
+        UpdateBowFlightBlends(eyeRotation);
+    }
+
+    private static Vector2 WorldToSpriteOffset(SpriteComponent sprite, Angle rotation, Vector2 delta, Angle eyeRotation)
+    {
+        var renderRotation = sprite.NoRotation ? -eyeRotation : rotation;
+        if (!sprite.NoRotation && sprite.SnapCardinals)
+            renderRotation -= (rotation + eyeRotation).RoundToCardinalAngle();
+        return (-renderRotation).RotateVec(delta);
     }
 
     private void StopFlightSmoothing(EntityUid uid)

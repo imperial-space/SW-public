@@ -122,9 +122,12 @@
   - type: Sprite
     sprite: Imperial/Medieval/Forged/upgrades.rsi
     state: iron_arm_crossbow_item
-  - type: MedievalCrossbowShotModifier
-    damageMultiplier: 0.6
-    poiseMultiplier: 1
+  - type: MedievalBowCharge
+    crossbow: true
+    releaseWindup: 0.15
+    boltDamageMultiplier: 0.6
+    boltPoiseMultiplier: 1
+  - type: MobileCrossbowReload
   - type: BallisticAmmoProvider
     whitelist:
       tags:
@@ -138,9 +141,9 @@
   - type: Gun
     resetOnHandSelected: false
     fireRate: 0.4
-    selectedMode: FullAuto
+    selectedMode: SemiAuto
     availableModes:
-    - FullAuto
+    - SemiAuto
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Arrow_Release_1_-_SFX_Producer.ogg
   - type: ContainerContainer
@@ -153,8 +156,8 @@
       - ForgedArmCrossbow
 
 - type: entity
-  name: ForgedArmCannon1
-  id: ForgedArmCannon1
+  name: "magic cannon \"Arrow\""
+  id: ForgedArmCannonArrow
   parent: BaseItem
   components:
   - type: Sprite
@@ -181,8 +184,8 @@
     hungerCost: 2
 
 - type: entity
-  name: ForgedArmCannon2
-  id: ForgedArmCannon2
+  name: "magic cannon \"Double Arrow\""
+  id: ForgedArmCannonTwinArrow
   parent: BaseItem
   components:
   - type: Sprite
@@ -209,8 +212,8 @@
     hungerCost: 2
 
 - type: entity
-  name: ForgedArmCannon3
-  id: ForgedArmCannon3
+  name: "magic cannon \"Arrow of Darkness\""
+  id: ForgedArmCannonDarkArrow
   parent: BaseItem
   components:
   - type: Sprite
@@ -237,8 +240,8 @@
     hungerCost: 3
 
 - type: entity
-  name: ForgedArmCannon4
-  id: ForgedArmCannon4
+  name: "magic cannon \"Antimatter Arrow\""
+  id: ForgedArmCannonAntimatterArrow
   parent: BaseItem
   components:
   - type: Sprite
@@ -265,8 +268,8 @@
     hungerCost: 4
 
 - type: entity
-  name: ForgedArmCannon5
-  id: ForgedArmCannon5
+  name: "magic cannon \"Besieger\""
+  id: ForgedArmCannonSiege
   parent: BaseItem
   components:
   - type: Sprite

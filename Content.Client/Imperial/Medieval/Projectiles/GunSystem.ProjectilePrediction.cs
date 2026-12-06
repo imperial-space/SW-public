@@ -2,6 +2,7 @@
 using System.Numerics;
 using Content.Client.Projectiles;
 using Content.Shared.Imperial.Medieval.Archery; // Imperial medieval edit
+using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
@@ -86,8 +87,12 @@ public sealed partial class GunSystem
             }
 
             // Imperial medieval start - values select local feedback, never apply damage.
-            if (TryComp<MedievalBowChargeComponent>(gunUid, out var charge) &&
-                TryComp<PoiseArcheryComponent>(projectile, out var arrow))
+            TryComp<MedievalBowChargeComponent>(gunUid, out var charge);
+            if (charge is { Crossbow: true })
+            {
+                component.Damage *= MathF.Max(0f, charge.BoltDamageMultiplier);
+            }
+            else if (charge != null && TryComp<PoiseArcheryComponent>(projectile, out var arrow))
             {
                 var multiplier = EntityManager.System<MedievalBowChargeSystem>().GetChargeMultiplier(gunUid);
                 component.Damage = MedievalBowChargeSystem.CalculateArrowHealthDamage(charge, arrow, multiplier);
@@ -118,6 +123,9 @@ public sealed partial class GunSystem
                 if (gun.Target is { } target && !TerminatingOrDeleted(target))
                     EnsureComp<TargetedProjectileComponent>(uid).Target = target;
                 MarkPredictedProjectile(uid, gunUid, user, i == 0 ? source : null);
+                var aimedRelease = charge?.QueuedShot != null || CompOrNull<RangedAttackWindupComponent>(gunUid)?.Pending != null;
+                if (aimedRelease && TryComp<ProjectilePredictionComponent>(uid, out var prediction))
+                    prediction.BlendBowFlight = true;
                 ShootProjectile(uid, direction, shot.InheritedVelocity, gunUid, user, gun.ProjectileSpeedModified);
             }
         }

@@ -1,0 +1,13 @@
+- type: entity
+  parent: BaseAction
+  id: ActionRangedAttack
+  name: Ranged Attack
+  description: Fire one shot toward the selected point while in combat mode.
+  components:
+  - type: Action
+    icon: { entity: MedievalSteelNormalArrow }
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:RangedAttackInputEvent

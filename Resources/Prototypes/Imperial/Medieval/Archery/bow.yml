@@ -2,20 +2,20 @@
   name: Chargebow
   parent: BaseBow
   abstract: true
-  id: BaseMedievalBowCharged
+  id: BaseMedievalChargeBow
   components:
   - type: MedievalBowCharge
-    baseBowDamage: 12
+    baseBowDamage: 16
     baseBluntImpact: 5
     basePoiseDamage: 15
     minChargeTime: 0.75
-    maxChargeTime: 3.5
+    maxChargeTime: 3
     minChargeMultiplier: 0.20
     maxChargeMultiplier: 1.1
     staminaDrainPerSecond: 4
     staminaDrainInterval: 0.25
     chargingMoveSpeedMultiplier: 0.8
-    meleeKnockback: 3
+    meleeKnockback: 0
   - type: RDWeight
     value: 1.5
   - type: ItemSlots
@@ -50,9 +50,9 @@
       collection: WeakHit
 
 - type: entity
-  id: MedievalBowImprovised
-  parent: BaseMedievalBowCharged
-  name: Shortbow
+  id: MedievalShortbowImprovised
+  parent: BaseMedievalChargeBow
+  name: "improvised shortbow"
   components:
   - type: Sprite
     layers:
@@ -94,9 +94,9 @@
     value: 1.5
 
 - type: entity
-  name: Long Bow
-  parent: BaseMedievalBowCharged
-  id: MedievalWeaponBow
+  name: "longbow"
+  parent: BaseMedievalChargeBow
+  id: MedievalLongbow
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   - type: Sprite
@@ -130,21 +130,21 @@
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Bow_Release_Arrow_-_SFX_Producer.ogg
   - type: MedievalBowCharge
-    baseBowDamage: 16
+    baseBowDamage: 21
     baseBluntImpact: 5
-    basePoiseDamage: 20
+    basePoiseDamage: 25
     minChargeTime: 1.5
     maxChargeTime: 5
     minChargeMultiplier: 0.5
-    maxChargeMultiplier: 1.75
+    maxChargeMultiplier: 2
     staminaDrainPerSecond: 6
     staminaDrainInterval: 0.25
     chargingMoveSpeedMultiplier: 0.7
-    meleeKnockback: 4
+    meleeKnockback: 0
 
 - type: entity
-  name: Quick Bow
-  parent: BaseMedievalBowCharged
+  name: "quick bow"
+  parent: BaseMedievalChargeBow
   id: MedievalQuickBow
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
@@ -190,12 +190,12 @@
     staminaDrainPerSecond: 8
     staminaDrainInterval: 0.25
     chargingMoveSpeedMultiplier: 0.9
-    meleeKnockback: 2
+    meleeKnockback: 0
 
 - type: entity
-  name: Dark Follower Shortbow
-  parent: BaseMedievalBowCharged
-  id: MedievalWeaponBowNecro
+  name: "dark follower shortbow"
+  parent: BaseMedievalChargeBow
+  id: MedievalShortbowDarkFollower
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   - type: Sprite

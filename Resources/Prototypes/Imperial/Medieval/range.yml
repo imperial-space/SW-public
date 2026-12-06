@@ -3,14 +3,16 @@
 - type: entity
   name: crossbow
   parent: BaseWeaponSniper
-  id: MedievalWeaponCrossbow
+  id: MedievalCrossbow
   suffix: Medieval
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   # projectile damage and poise scaling
-  - type: MedievalCrossbowShotModifier
-    damageMultiplier: 1.5
-    poiseMultiplier: 1
+  - type: MedievalBowCharge
+    crossbow: true
+    releaseWindup: 0.25
+    boltDamageMultiplier: 1.5
+    boltPoiseMultiplier: 1
   - type: RDWeight
     value: 5
   - type: Sprite
@@ -31,9 +33,9 @@
     defaultSpread: 10
     resetOnHandSelected: false
     fireRate: 0.25
-    selectedMode: FullAuto
+    selectedMode: SemiAuto
     availableModes:
-    - FullAuto
+    - SemiAuto
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Arrow_Release_1_-_SFX_Producer.ogg
   - type: StealTarget
@@ -54,15 +56,18 @@
     skill: Crossbow
 
 - type: entity
-  name: crossbow
-  parent: MedievalWeaponCrossbow
-  id: MedievalWeaponMiniCrossbow
+  name: "wrist-mounted crossbow"
+  parent: MedievalCrossbow
+  id: MedievalCrossbowMini
   suffix: Medieval
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
-  - type: MedievalCrossbowShotModifier
-    damageMultiplier: 0.5
-    poiseMultiplier: 1
+  - type: MedievalBowCharge
+    crossbow: true
+    releaseWindup: 0.15
+    boltDamageMultiplier: 0.5
+    boltPoiseMultiplier: 1
+  - type: MobileCrossbowReload
   - type: Gun
     fireRate: 0.5
   - type: UseDelay
@@ -73,13 +78,17 @@
 - type: entity
   name: crossbow
   parent: BaseWeaponSniper
-  id: MedievalWeaponCrossbowSpeed
+  id: MedievalCrossbowRepeating
   suffix: Medieval
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
-  - type: MedievalCrossbowShotModifier
-    damageMultiplier: 0.75
-    poiseMultiplier: 0.5
+  - type: MedievalBowCharge
+    crossbow: true
+    releaseWindup: 0.2
+    boltDamageMultiplier: 0.75
+    boltPoiseMultiplier: 0.5
+  - type: MobileCrossbowReload
+    movementMultiplier: 0.75
   - type: Sprite
     sprite: Imperial/Medieval/Gun/crossbow.rsi
   - type: Clothing
@@ -97,22 +106,24 @@
   - type: Gun
     resetOnHandSelected: false
     fireRate: 0.8
-    selectedMode: FullAuto
+    selectedMode: SemiAuto
     availableModes:
-    - FullAuto
+    - SemiAuto
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Arrow_Release_1_-_SFX_Producer.ogg
 
 - type: entity
   name: crossbowheavy
   parent: BaseWeaponSniper
-  id: MedievalWeaponCrossbowHeavy
+  id: MedievalHeavyCrossbow
   suffix: Medieval
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
-  - type: MedievalCrossbowShotModifier
-    damageMultiplier: 3
-    poiseMultiplier: 3
+  - type: MedievalBowCharge
+    crossbow: true
+    releaseWindup: 0.4
+    boltDamageMultiplier: 3
+    boltPoiseMultiplier: 3
   - type: RDWeight
     value: 25
   - type: Sprite
@@ -143,9 +154,9 @@
     defaultSpread: 10
     resetOnHandSelected: false
     fireRate: 1
-    selectedMode: FullAuto
+    selectedMode: SemiAuto
     availableModes:
-    - FullAuto
+    - SemiAuto
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Arrow_Release_1_-_SFX_Producer.ogg
   - type: HeldSpeedModifier
@@ -168,8 +179,8 @@
 
 - type: entity
   name: crossbow
-  parent: MedievalWeaponCrossbow
-  id: MedievalWeaponCrossbowWhois
+  parent: MedievalCrossbow
+  id: MedievalCrossbowWhois
   suffix: MedievalSkin
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
@@ -179,9 +190,9 @@
     sprite: Imperial/Medieval/Gun/crossbow_whois.rsi
 
 - type: entity
-  name: crossbow
-  parent: MedievalWeaponCrossbowHeavy
-  id: MedievalWeaponCrossbowHeavyWhois
+  name: "heavy crossbow"
+  parent: MedievalHeavyCrossbow
+  id: MedievalHeavyCrossbowWhois
   suffix: MedievalSkin
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
@@ -413,9 +424,9 @@
 # Bow skins
 
 - type: entity
-  name: bow
-  parent: MedievalWeaponBow
-  id: MedievalWeaponBowWhois
+  name: "longbow"
+  parent: MedievalLongbow
+  id: MedievalLongbowWhois
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   - type: Sprite
@@ -424,9 +435,9 @@
     sprite: Imperial/Medieval/Gun/bow_whois.rsi
 
 - type: entity
-  name: bow
+  name: "improvised shortbow"
   parent: BowImprovised
-  id: BowImprovisedWhois
+  id: MedievalShortbowImprovisedWhois
   description: The original rooty tooty point and shooty.
   components:
   - type: Sprite
@@ -437,9 +448,9 @@
 # Wand, runes and their projectiles
 
 - type: entity
-  name: MedievalWeaponWand
+  name: "magical staff"
   parent: BaseWeaponSniper
-  id: MedievalWeaponWand
+  id: MedievalWand
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   - type: Sprite

@@ -23,6 +23,7 @@ public sealed partial class ProjectilePredictionComponent : Component
     public bool Impact;
     public GameTick ContactTick;
     public bool PredictExplosion;
+    public bool BlendBowFlight;
 
     public ProjectilePredictionKey Key => new(Weapon, InputTick, Index);
 }

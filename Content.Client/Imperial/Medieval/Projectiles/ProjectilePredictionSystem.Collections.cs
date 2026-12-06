@@ -51,7 +51,7 @@ public sealed partial class ProjectilePredictionSystem
         }
         catch
         {
-            buffer.Release();
+            buffer.Release(count);
             throw;
         }
     }
@@ -61,10 +61,10 @@ public sealed partial class ProjectilePredictionSystem
         public T[] Items = [];
         public bool InUse;
 
-        public void Release()
+        public void Release(int count)
         {
             if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                Array.Clear(Items);
+                Array.Clear(Items, 0, count);
             InUse = false;
         }
     }
@@ -75,7 +75,7 @@ public sealed partial class ProjectilePredictionSystem
 
         public void Dispose()
         {
-            buffer?.Release();
+            buffer?.Release(count);
         }
 
         public struct Enumerator(T[] items, int count)
@@ -118,50 +118,70 @@ public sealed partial class ProjectilePredictionSystem
 
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
     {
-        if (_timing.IsFirstTimePredicted)
+        if (!_timing.IsFirstTimePredicted)
         {
-            foreach (var (uid, flight) in _flight)
+            _replay.Clear();
+            foreach (var uid in _local.Values)
             {
-                if (flight.Tick == _timing.CurTick || !TryComp(uid, out TransformComponent? xform))
+                // Coordinates refer to the projectile itself when it has no parent.
+                if (!TryComp(uid, out TransformComponent? xform) || !xform.ParentUid.IsValid() ||
+                    !TryComp<PhysicsComponent>(uid, out var body))
                     continue;
-                flight.Previous = _transform.GetMapCoordinates(uid, xform);
-                flight.Tick = _timing.CurTick;
+
+                _replay[uid] = (xform.Coordinates, xform.LocalRotation, body.LinearVelocity, body.AngularVelocity);
             }
 
-            using var local = Snapshot(_local);
-            foreach (var (key, uid) in local)
-            {
-                if (!TryComp<ProjectilePredictionComponent>(uid, out var predicted) || predicted.Impact ||
-                    !TryComp<ProjectileComponent>(uid, out var projectile) || projectile.ProjectileSpent ||
-                    !TryComp<PhysicsComponent>(uid, out var body) || !body.CanCollide ||
-                    _fixtures.GetFixtureOrNull(uid, SharedProjectileSystem.ProjectileFixture) is not { } sensor ||
-                    sensor.Contacts.Count == 0)
-                    continue;
-                _overlapping.Clear();
-                _lookup.GetEntitiesIntersecting(Transform(uid).MapID, sensor.Shape,
-                    _physics.GetPhysicsTransform(uid), _overlapping, LookupFlags.Dynamic | LookupFlags.Static);
-                using var contacts = Snapshot(sensor.Contacts);
-                foreach (var (otherFixture, contact) in contacts)
-                {
-                    var target = otherFixture.Owner;
-                    if (contact.Deleting || !contact.Enabled || !otherFixture.Hard || !_overlapping.Contains(target) ||
-                        target == predicted.Source || target == projectile.Shooter || target == projectile.Weapon ||
-                        TryComp<ProjectilePredictionComponent>(target, out var matching) && matching.Key == key ||
-                        !TryComp<PhysicsComponent>(target, out var targetBody) || !targetBody.CanCollide ||
-                        !TryComp<FixturesComponent>(target, out var targetFixtures) ||
-                        !HasSingleHardFixture(targetFixtures))
-                        continue;
-                    PresentContact((uid, predicted), projectile, target, body);
-                    if (predicted.Impact)
-                        break;
-                }
-            }
             return;
         }
-        _replay.Clear();
-        foreach (var uid in _local.Values)
-            if (TryComp<PhysicsComponent>(uid, out var body) && TryComp(uid, out TransformComponent? xform))
-                _replay[uid] = (xform.Coordinates, xform.LocalRotation, body.LinearVelocity, body.AngularVelocity);
+
+        foreach (var (uid, flight) in _flight)
+        {
+            if (flight.Tick == _timing.CurTick || !TryComp(uid, out TransformComponent? xform))
+                continue;
+            flight.Previous = _transform.GetMapCoordinates(uid, xform);
+            flight.Tick = _timing.CurTick;
+        }
+
+        using var local = Snapshot(_local);
+        foreach (var (key, uid) in local)
+        {
+            if (CompOrNull<ProjectilePredictionComponent>(uid) is not { Impact: false } predicted ||
+                CompOrNull<ProjectileComponent>(uid) is not { ProjectileSpent: false } projectile)
+                continue;
+
+            if (CompOrNull<PhysicsComponent>(uid) is not { CanCollide: true } body ||
+                _fixtures.GetFixtureOrNull(uid, SharedProjectileSystem.ProjectileFixture) is not { Contacts.Count: > 0 } sensor)
+                continue;
+
+            _overlapping.Clear();
+            var xform = Transform(uid);
+            _lookup.GetEntitiesIntersecting(xform.MapID, sensor.Shape,
+                _physics.GetPhysicsTransform(uid, xform), _overlapping, LookupFlags.Dynamic | LookupFlags.Static);
+
+            using var contacts = Snapshot(sensor.Contacts);
+            foreach (var (otherFixture, contact) in contacts)
+            {
+                if (contact is not { Deleting: false, Enabled: true } || !otherFixture.Hard)
+                    continue;
+
+                var target = otherFixture.Owner;
+                if (!_overlapping.Contains(target))
+                    continue;
+
+                if (target == predicted.Source || target == projectile.Shooter || target == projectile.Weapon)
+                    continue;
+                if (CompOrNull<ProjectilePredictionComponent>(target)?.Key == key)
+                    continue;
+
+                if (CompOrNull<PhysicsComponent>(target) is not { CanCollide: true } ||
+                    !TryComp<FixturesComponent>(target, out var targetFixtures) || !HasSingleHardFixture(targetFixtures))
+                    continue;
+
+                PresentContact((uid, predicted), projectile, target, body);
+                if (predicted.Impact)
+                    break;
+            }
+        }
     }
 
     public override void Update(float frameTime)
@@ -171,37 +191,55 @@ public sealed partial class ProjectilePredictionSystem
         using var local = Snapshot(_local);
         foreach (var (key, uid) in local)
         {
-            if (!Enabled || !Exists(uid) || _player.LocalEntity == null ||
-                !_server.ContainsKey(key) && _timing.RealTime - _created[key] > TimeSpan.FromSeconds(3))
-                Retire(key);
-            else if (_server.TryGetValue(key, out var server))
+            if (!Enabled || _player.LocalEntity == null)
             {
-                if (TerminatingOrDeleted(server) || !TryComp(server, out TransformComponent? realTransform) ||
-                    realTransform.MapID == MapId.Nullspace ||
-                    !TryComp<ProjectileComponent>(server, out var real) || real.ProjectileSpent ||
-                    real.Shooter != _player.LocalEntity ||
-                    TryComp<EmbeddableProjectileComponent>(server, out var embedded) && embedded.EmbeddedIntoUid != null)
+                Retire(key);
+                continue;
+            }
+
+            if (!TryComp(uid, out TransformComponent? localTransform) || !localTransform.ParentUid.IsValid())
+            {
+                Retire(key);
+                continue;
+            }
+
+            if (!_server.TryGetValue(key, out var server))
+            {
+                if (_timing.RealTime - _created[key] > TimeSpan.FromSeconds(3))
                     Retire(key);
-                else
-                {
-                    SetVisible(server, false);
-                    // A real state past the predicted contact can establish a miss without a client hit report.
-                    // This is an impact disagreement, not routine correction of an uninterrupted flight.
-                    var localPrediction = Comp<ProjectilePredictionComponent>(uid);
-                    if (localPrediction.Impact && !_confirmed.ContainsKey(key) &&
-                        TryComp<ProjectilePredictionComponent>(server, out var realPrediction) &&
-                        localPrediction.ContactTick >= localPrediction.LaunchTick)
-                    {
-                        var flightTicks = localPrediction.ContactTick.Value - localPrediction.LaunchTick.Value;
-                        if (_timing.LastRealTick > realPrediction.LaunchTick + flightTicks + 2u)
-                            Retire(key);
-                    }
-                }
+                continue;
+            }
+
+            if (TerminatingOrDeleted(server) || !TryComp(server, out TransformComponent? realTransform) ||
+                realTransform.MapID == MapId.Nullspace ||
+                !TryComp<ProjectileComponent>(server, out var real) || real.ProjectileSpent ||
+                real.Shooter != _player.LocalEntity ||
+                TryComp<EmbeddableProjectileComponent>(server, out var embedded) && embedded.EmbeddedIntoUid != null)
+            {
+                Retire(key);
+                continue;
+            }
+
+            var localPrediction = Comp<ProjectilePredictionComponent>(uid);
+            if (localPrediction.BlendBowFlight && !localPrediction.Impact &&
+                TryBlendBowFlight(key, uid, server, realTransform))
+                continue;
+
+            SetVisible(server, false);
+            // A real state past the predicted contact can establish a miss without a client hit report.
+            // This is an impact disagreement, not routine correction of an uninterrupted flight.
+            if (localPrediction.Impact && !_confirmed.ContainsKey(key) &&
+                TryComp<ProjectilePredictionComponent>(server, out var realPrediction) &&
+                localPrediction.ContactTick >= localPrediction.LaunchTick)
+            {
+                var flightTicks = localPrediction.ContactTick.Value - localPrediction.LaunchTick.Value;
+                if (_timing.LastRealTick > realPrediction.LaunchTick + flightTicks + 2u)
+                    Retire(key);
             }
         }
-        using var created = Snapshot(_created.Keys);
-        foreach (var key in created)
-            if (!_local.ContainsKey(key) && _timing.RealTime - _created[key] > TimeSpan.FromSeconds(10))
+        using var created = Snapshot(_created);
+        foreach (var (key, time) in created)
+            if (!_local.ContainsKey(key) && _timing.RealTime - time > TimeSpan.FromSeconds(10))
                 _created.Remove(key);
         using var presented = Snapshot(_presented);
         foreach (var (key, value) in presented)
@@ -218,6 +256,10 @@ public sealed partial class ProjectilePredictionSystem
         using var localKeys = Snapshot(_local.Keys);
         foreach (var key in localKeys)
             Retire(key);
+        using var blends = Snapshot(_bowFlightBlends.Keys);
+        foreach (var uid in blends)
+            EndBowFlightBlend(uid);
+
         _server.Clear();
         _serverKeys.Clear();
         _created.Clear();

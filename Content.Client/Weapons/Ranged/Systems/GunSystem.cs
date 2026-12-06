@@ -88,6 +88,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         InitializeMagazineVisuals();
         InitializeSpentAmmo();
+        InitializeRangedAttackInput();
     }
 
     private void OnUpdateClientAmmo(EntityUid uid, AmmoCounterComponent ammoComp, ref UpdateClientAmmoEvent args)
@@ -174,6 +175,9 @@ public sealed partial class GunSystem : SharedGunSystem
         {
             return;
         }
+
+        if (HasComp<RangedAttackInputComponent>(gunUid))
+            return;
 
         // imperial medieval start
         if (HasComp<MedievalBowChargeComponent>(gunUid))

@@ -45,7 +45,7 @@ public sealed class PoiseImpactSystem : EntitySystem
         var weaponPoise = TryComp<PoiseDamageComponent>(uid, out var poise) ? poise.RangedPoiseDamage : null;
 
         // shared bolts hold their poise; the crossbow adjusts both damage types at firing time.
-        TryComp<MedievalCrossbowShotModifierComponent>(uid, out var crossbow);
+        var crossbow = CompOrNull<MedievalBowChargeComponent>(uid) is { Crossbow: true } charge ? charge : null;
 
         // This event contains the actual bullets, including cartridge contents and spread shots.
         foreach (var projectile in args.FiredProjectiles)
@@ -53,7 +53,7 @@ public sealed class PoiseImpactSystem : EntitySystem
             // adjust the spawned bullet, not the cartridge or its reusable prototype.
             if (crossbow != null)
             {
-                var damageMultiplier = MathF.Max(0f, crossbow.DamageMultiplier);
+                var damageMultiplier = MathF.Max(0f, crossbow.BoltDamageMultiplier);
 
                 if (TryComp<ProjectileComponent>(projectile, out var shot))
                     shot.Damage = shot.Damage * damageMultiplier;
@@ -86,7 +86,7 @@ public sealed class PoiseImpactSystem : EntitySystem
             // only player crossbow bolt poise gets the weapon multiplier.
             var poiseMultiplier = weaponPoise != null || crossbow == null
                 ? 1f
-                : MathF.Max(0f, crossbow.PoiseMultiplier);
+                : MathF.Max(0f, crossbow.BoltPoiseMultiplier);
             var adjustedPoise = (int)MathF.Round(
                 MathF.Max(0f, damage.Value * poiseMultiplier), MidpointRounding.AwayFromZero);
 

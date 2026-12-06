@@ -26,12 +26,18 @@ public abstract partial class SharedGunSystem
         _projectilePredictionIndex = 0;
         try
         {
-            gun.ShootCoordinates = coordinates;
-            // Ordinary held-fire requests preserve the original fire-mode counter and clicked target.
-            // Explicit single shots (including bow release) use the existing public firing API.
-            var result = resetShotCounter
-                ? AttemptShoot(user, gunUid, gun, coordinates)
-                : AttemptShoot(user, gunUid, gun);
+            bool result;
+            if (resetShotCounter)
+            {
+                result = AttemptShoot(user, gunUid, gun, coordinates);
+            }
+            else
+            {
+                // Ordinary held-fire requests preserve the fire-mode counter and clicked target.
+                gun.ShootCoordinates = coordinates;
+                result = AttemptShoot(user, gunUid, gun);
+            }
+
             Projectiles.CompletePrediction(GetNetEntity(gunUid), inputTick, user, _projectilePredictionIndex > 0);
             return result;
         }
