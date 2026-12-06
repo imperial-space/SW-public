@@ -243,3 +243,18 @@
   components:
   - type: Sprite
     state: bread3-burnt
+
+- type: entity
+  parent: FoodBakingBase
+  id: MedievalFoodDoughRye
+  name: rye dough
+  description: A heavy piece of dark rye dough. Bake it in an oven.
+  components:
+  - type: Item
+    size: Normal
+  - type: FlavorProfile
+    flavors:
+      - dough
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: rye-dough

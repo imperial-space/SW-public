@@ -16,3 +16,5 @@ ent-MedievalFoodBreadTinLoafBurnt = burnt tin loaf
     .desc = A square lump of coal that used to be bread.
 ent-MedievalFoodDoughBerry = berry dough
     .desc = A piece of dough with berries kneaded in.
+ent-MedievalFoodDoughRye = rye dough
+    .desc = A heavy piece of dark rye dough. Bake it in an oven.

@@ -1045,6 +1045,9 @@
   - productEntity: WheatSeeds
     cost: 10
     reputationForBuying: 0.3
+  - productEntity: MedievalRyeSeeds
+    cost: 10
+    reputationForBuying: 0.3
   - productEntity: PotatoSeeds
     cost: 5
     reputationForBuying: 0.15

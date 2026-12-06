@@ -873,6 +873,8 @@
           oven-loaf-bread: { visible: true, state: oven-loaf-bread }
           oven-loaf-burnt: { visible: true, state: oven-loaf-burnt }
           oven-loaf-dough: { visible: true, state: oven-loaf-dough }
+          oven-rye-bread: { visible: true, state: oven-rye-bread }
+          oven-rye-dough: { visible: true, state: oven-rye-dough }
           oven-tin-berry: { visible: true, state: oven-tin-berry }
           oven-tin-bread: { visible: true, state: oven-tin-bread }
           oven-tin-burnt: { visible: true, state: oven-tin-burnt }
@@ -1057,6 +1059,10 @@
         result: FoodBreadPlain
         burnt: MedievalFoodBreadBurnt
         time: 70
+      - input: MedievalFoodDoughRye
+        result: MedievalFoodBreadRye
+        burnt: MedievalFoodBreadBurnt
+        time: 90
       - input: MedievalBreadTinDough
         result: MedievalBreadTinBread
         burnt: MedievalBreadTinBurnt
@@ -1073,6 +1079,8 @@
         FoodDough: oven-loaf-dough
         FoodBreadPlain: oven-loaf-bread
         MedievalFoodBreadBurnt: oven-loaf-burnt
+        MedievalFoodDoughRye: oven-rye-dough
+        MedievalFoodBreadRye: oven-rye-bread
         MedievalBreadTinDough: oven-tin-dough
         MedievalBreadTinBerryDough: oven-tin-berry
         MedievalBreadTinBread: oven-tin-bread
@@ -1311,6 +1319,9 @@
     recipes:
     - input: WheatBushel
       result: MedievalFoodFlourPile
+      count: 2
+    - input: MedievalRyeBushel
+      result: MedievalFoodRyeFlourPile
       count: 2
   - type: ContainerContainer
     containers:

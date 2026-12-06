@@ -16,3 +16,5 @@ ent-MedievalFoodBreadTinLoafBurnt = горелый формовой хлеб
     .desc = Квадратный уголёк, который когда-то был хлебом.
 ent-MedievalFoodDoughBerry = ягодное тесто
     .desc = Тесто с вмешанными ягодами.
+ent-MedievalFoodDoughRye = ржаное тесто
+    .desc = Тяжёлый кусок тёмного ржаного теста. Испеките его в печи.
