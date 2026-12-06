@@ -6,6 +6,7 @@ using Content.Shared.Camera;
 using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
+using Content.Shared.Imperial.Medieval.NPCCombat; // Imperial medieval edit
 using Content.Shared.Projectiles;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Player;
@@ -67,6 +68,13 @@ public sealed class ProjectileSystem : SharedProjectileSystem
             damageRequired -= damageableComponent.TotalDamage;
             damageRequired = FixedPoint2.Max(damageRequired, FixedPoint2.Zero);
         }
+        // Imperial medieval start - an opted-in NPC can raise its shield against ranged pressure.
+        if (HasComp<NpcDefenseComponent>(target))
+        {
+            var threat = new NpcProjectileThreatEvent(component.Shooter);
+            RaiseLocalEvent(target, ref threat);
+        }
+        // Imperial medieval end
         var modifiedDamage = _damageableSystem.TryChangeDamage(target, ev.Damage, component.IgnoreResistances, damageable: damageableComponent, origin: component.Shooter);
         var deleted = Deleted(target);
 

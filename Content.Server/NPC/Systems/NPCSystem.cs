@@ -9,6 +9,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Prying.Components; // Imperial Medieval npc-obstacle-handling
+using Content.Shared.Weapons.Ranged.Systems;
 using Prometheus;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
@@ -28,6 +29,7 @@ namespace Content.Server.NPC.Systems
         [Dependency] private readonly IConfigurationManager _configurationManager = default!;
         [Dependency] private readonly HTNSystem _htn = default!;
         [Dependency] private readonly MobStateSystem _mobState = default!;
+        [Dependency] private readonly RangedAttackInputSystem _rangedAttackInput = default!;
 
         /// <summary>
         /// Whether any NPCs are allowed to run at all.
@@ -51,6 +53,7 @@ namespace Content.Server.NPC.Systems
         {
             RevokeNPCPrying(uid); // Imperial Medieval npc-obstacle-handling
             SleepNPC(uid, component);
+            _rangedAttackInput.GrantIntrinsicAction(uid);
         }
 
         public void OnPlayerNPCDetach(EntityUid uid, HTNComponent component, PlayerDetachedEvent args)
@@ -74,6 +77,8 @@ namespace Content.Server.NPC.Systems
             EnsureComp<NPCTargetMemoryComponent>(uid);
             // Imperial Medieval npc-obstacle-handling End
             WakeNPC(uid, component);
+            if (HasComp<ActorComponent>(uid))
+                _rangedAttackInput.GrantIntrinsicAction(uid);
         }
 
         // Imperial Medieval npc-obstacle-handling Start

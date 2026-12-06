@@ -1,0 +1,99 @@
+# Base magical resistance fractions and designated optional immunity.
+# Each magical tier scales resistance and weakness independently. Optional immunity persists through poise break.
+
+- type: npcMagicalResistanceProfile
+  id: Neutral
+  heat: 0.0
+  cold: 0.0
+  shock: 0.0
+  caustic: 0.0
+  radiation: 0.0
+
+- type: npcMagicalResistanceProfile
+  id: Vulnerable
+  heat: -0.2
+  cold: -0.2
+  shock: -0.2
+  caustic: -0.2
+  radiation: -0.2
+
+- type: npcMagicalResistanceProfile
+  id: Balanced
+  heat: 0.15
+  cold: 0.15
+  shock: 0.15
+  caustic: 0.15
+  radiation: 0.15
+  immunityStat: All
+
+- type: npcMagicalResistanceProfile
+  id: Pyro
+  heat: 0.3
+  cold: -0.3
+  shock: 0.0
+  caustic: 0.0
+  radiation: 0.0
+  immunityStat: Heat
+
+- type: npcMagicalResistanceProfile
+  id: Bone
+  heat: 0.3
+  cold: 0.0
+  shock: 0.3
+  caustic: 0.0
+  radiation: 0.3
+  immunityStat: Radiation
+
+- type: npcMagicalResistanceProfile
+  id: Chitinous
+  heat: -0.15
+  cold: -0.3
+  shock: 0.0
+  caustic: 0.5
+  radiation: 0.0
+  immunityStat: Caustic
+
+- type: npcMagicalResistanceProfile
+  id: HeatResistant
+  heat: 0.3
+  cold: 0.0
+  shock: 0.0
+  caustic: 0.0
+  radiation: 0.0
+  immunityStat: Heat
+
+- type: npcMagicalResistanceProfile
+  id: ColdResistant
+  heat: 0.0
+  cold: 0.3
+  shock: 0.0
+  caustic: 0.0
+  radiation: 0.0
+  immunityStat: Cold
+
+- type: npcMagicalResistanceProfile
+  id: ShockResistant
+  heat: 0.0
+  cold: 0.0
+  shock: 0.3
+  caustic: 0.0
+  radiation: 0.0
+  immunityStat: Shock
+
+- type: npcMagicalResistanceProfile
+  id: CausticResistant
+  heat: 0.0
+  cold: 0.0
+  shock: 0.0
+  caustic: 0.3
+  radiation: 0.0
+  immunityStat: Caustic
+
+- type: npcMagicalResistanceProfile
+  id: RadiationResistant
+  heat: 0.0
+  cold: 0.0
+  shock: 0.0
+  caustic: 0.0
+  radiation: 0.3
+  immunityStat: Radiation

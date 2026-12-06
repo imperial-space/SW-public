@@ -301,8 +301,12 @@ public abstract partial class SharedStunSystem : EntitySystem
     }
 
     public bool TryUpdateParalyzeDuration(EntityUid uid, TimeSpan? duration)
+        => TryUpdateParalyzeDuration(uid, duration, StunId); // Imperial medieval edit
+
+    // Imperial medieval start
+    internal bool TryUpdateParalyzeDuration(EntityUid uid, TimeSpan? duration, EntProtoId stunEffect)
     {
-        if (!_status.TryUpdateStatusEffectDuration(uid, StunId, duration))
+        if (!_status.TryUpdateStatusEffectDuration(uid, stunEffect, duration))
             return false;
 
         // We can't exit knockdown when we're stunned, so this prevents knockdown lasting longer than the stun.
@@ -311,6 +315,7 @@ public abstract partial class SharedStunSystem : EntitySystem
 
         return true;
     }
+    // Imperial medieval end
 
     public bool TryUnstun(Entity<StunnedComponent?> entity)
     {

@@ -304,6 +304,30 @@ public sealed class MobThresholdSystem : EntitySystem
         VerifyThresholds(target, threshold);
     }
 
+    // Imperial medieval: apply NPC combat health and its optional critical margin atomically.
+    public bool TrySetHealthThresholds(EntityUid target, FixedPoint2 combatHealth, FixedPoint2 criticalHealth,
+        MobThresholdsComponent? threshold = null)
+    {
+        if (combatHealth <= FixedPoint2.Zero || criticalHealth < FixedPoint2.Zero ||
+            (long) combatHealth.Value + criticalHealth.Value > FixedPoint2.MaxValue.Value ||
+            !Resolve(target, ref threshold))
+            return false;
+
+        // Replace the old thresholds together: a zero margin must not retain an inherited critical state.
+        var thresholds = new SortedDictionary<FixedPoint2, MobState>
+        {
+            [FixedPoint2.Zero] = MobState.Alive,
+            [combatHealth + criticalHealth] = MobState.Dead,
+        };
+        if (criticalHealth > FixedPoint2.Zero)
+            thresholds[combatHealth] = MobState.Critical;
+
+        threshold.Thresholds = thresholds;
+        Dirty(target, threshold);
+        VerifyThresholds(target, threshold);
+        return true;
+    }
+
     /// <summary>
     /// Checks to see if we should change states based on thresholds.
     /// Call this if you change the amount of damagable without triggering a damageChangedEvent or if you change

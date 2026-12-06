@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.NPC.Components;
+using Content.Server.NPC.Systems; // Imperial Medieval edit
 using Content.Shared.CombatMode;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -56,7 +57,10 @@ public sealed partial class GunOperator : HTNOperator, IHtnConditionalShutdown
             return (false, null);
         }
 
-        return (true, null);
+        // Imperial Medieval start
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        return (_entManager.System<NPCCombatSystem>().WantsIntrinsicRangedAttack(owner, target), null);
+        // Imperial Medieval stop
     }
 
     public override void Startup(NPCBlackboard blackboard)
@@ -98,7 +102,13 @@ public sealed partial class GunOperator : HTNOperator, IHtnConditionalShutdown
             combat.Target = target;
 
             // Success
-            if (_entManager.TryGetComponent<MobStateComponent>(combat.Target, out var mobState) &&
+            // Imperial Medieval start
+            if (combat.IntrinsicShotCompleted)
+            {
+                status = HTNOperatorStatus.Finished;
+            }
+            // Imperial Medieval stop
+            else if (_entManager.TryGetComponent<MobStateComponent>(combat.Target, out var mobState) && // Imperial Medieval edit
                 mobState.CurrentState > TargetState)
             {
                 status = HTNOperatorStatus.Finished;

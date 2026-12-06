@@ -137,9 +137,6 @@ namespace Content.Shared.Imperial.Medieval.Myrmex
             var buff = MyrmexBuff.MultiplyBuffs(comp.Buffs);
             var damage = args.Damage * buff.Damage;
 
-            if (args.Damage.DamageDict.TryGetValue("ParryAble", out var parryAble))
-                damage.DamageDict["ParryAble"] = parryAble;
-
             args.Damage = damage;
         }
 

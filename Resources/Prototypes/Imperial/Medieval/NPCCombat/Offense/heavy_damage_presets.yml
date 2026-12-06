@@ -1,0 +1,17 @@
+# Multiplier applied to the entire weighted heavy attack budget.
+
+- type: npcHeavyDamagePreset
+  id: Minor
+  multiplier: 1.25
+
+- type: npcHeavyDamagePreset
+  id: Medium
+  multiplier: 1.5
+
+- type: npcHeavyDamagePreset
+  id: Major
+  multiplier: 1.75
+
+- type: npcHeavyDamagePreset
+  id: Extreme
+  multiplier: 2

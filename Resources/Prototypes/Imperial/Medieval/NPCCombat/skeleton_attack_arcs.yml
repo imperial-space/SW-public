@@ -1,0 +1,76 @@
+- type: entity
+  id: MedievalNpcDaggerArc
+  parent: CP14WeaponArcThrust
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/necro_dagger.rsi
+    layers:
+      - state: icon
+        rotation: -135
+
+- type: entity
+  id: MedievalNpcFighterArc
+  parent: CP14WeaponArcSlash
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/necro_iron_sword.rsi
+    layers:
+      - state: icon
+        rotation: -135
+
+- type: entity
+  id: MedievalNpcSpearArc
+  parent: CP14WeaponArcThrust
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/necro_iron_spear.rsi
+    layers:
+      - state: spear
+        rotation: -135
+
+- type: entity
+  id: MedievalNpcMaceArc
+  parent: CP14WeaponArcSlash
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/necro_iron_mace.rsi
+    layers:
+      - state: icon
+        rotation: -135
+
+- type: entity
+  id: MedievalNpcHalberdArc
+  parent: CP14WeaponArcSlash
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/necro_halberd.rsi
+    layers:
+      - state: icon
+        rotation: -135
+
+- type: entity
+  id: MedievalNpcLegionArc
+  parent: CP14WeaponArcSlash
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/iron_sword_legion.rsi
+    layers:
+      - state: icon
+        rotation: -135
+
+- type: entity
+  id: MedievalNpcLegionArcHeavy
+  parent: CP14WeaponArcThrust
+  save: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/iron_sword_legion.rsi
+    layers:
+      - state: icon
+        rotation: -135

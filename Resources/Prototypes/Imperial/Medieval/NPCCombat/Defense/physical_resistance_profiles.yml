@@ -1,0 +1,62 @@
+# Base physical resistance fractions and optional static stat.
+# Positive resistance and negative weakness scale separately with tier. A static stat uses its base value.
+
+- type: npcPhysicalResistanceProfile
+  id: Neutral
+  blunt: 0.0
+  slash: 0.0
+  piercing: 0.0
+
+- type: npcPhysicalResistanceProfile
+  id: Vulnerable
+  blunt: -0.2
+  slash: -0.2
+  piercing: -0.2
+
+- type: npcPhysicalResistanceProfile
+  id: Balanced
+  blunt: 0.1
+  slash: 0.1
+  piercing: 0.1
+
+- type: npcPhysicalResistanceProfile
+  id: Soft
+  blunt: 0.25
+  slash: -0.05
+  piercing: -0.2
+
+- type: npcPhysicalResistanceProfile
+  id: Pliable
+  blunt: 0.15
+  slash: 0.05
+  piercing: 0.1
+
+- type: npcPhysicalResistanceProfile
+  id: Segmented
+  blunt: 0.15
+  slash: 0.2
+  piercing: -0.2
+
+- type: npcPhysicalResistanceProfile
+  id: Brittle
+  blunt: -0.25
+  slash: 0.15
+  piercing: 0.15
+
+- type: npcPhysicalResistanceProfile
+  id: Hardened
+  blunt: 0.05
+  slash: 0.25
+  piercing: 0.2
+
+- type: npcPhysicalResistanceProfile
+  id: Elastic
+  blunt: 0.15
+  slash: -0.25
+  piercing: 0.15
+
+- type: npcPhysicalResistanceProfile
+  id: Ethereal
+  blunt: 0.34
+  slash: 0.34
+  piercing: 0.34
