@@ -39,7 +39,10 @@ public sealed class MedievalPotIcons : LayoutContainer
     private const float SinkTime = 0.35f;
     private const float PluckTime = 0.15f;
     private const float BumpTime = 0.2f;
-    private const float WaterShowTime = 2.5f;
+    private const float ShowTime = 2.5f;
+    // time to move the mouse from the pot up to the icons
+    private const float HoverLinger = 0.4f;
+    private const float ClickAlpha = 0.5f;
     private const float FadeSpeed = 8f;
     private const float SlideSpeed = 12f;
     private const float PixelsPerTile = 32f;
@@ -69,14 +72,15 @@ public sealed class MedievalPotIcons : LayoutContainer
     private float _dishAge;
     private int _waterShown = -1;
     private int _maxWaterShown = -1;
-    private float _waterTimer;
-    private float _waterAlpha;
-    private bool _potHovered;
+    private float _showTimer;
+    private float _alpha;
 
     public Func<EntityUid, bool>? TryTake;
 
     // when false, clicks go through to the world
     public bool Interactive;
+
+    public bool PotHovered;
 
     public TimeSpan NextSightCheck;
 
@@ -92,7 +96,8 @@ public sealed class MedievalPotIcons : LayoutContainer
             _water.AddChild(_pips[i]);
         }
 
-        _water.Modulate = Color.Transparent;
+        // hidden until the pot is hovered or something changes
+        Modulate = Color.Transparent;
         AddChild(_water);
 
         _dish.Visible = false;
@@ -158,6 +163,9 @@ public sealed class MedievalPotIcons : LayoutContainer
                 icon.Leave(LeaveKind.Pluck);
         }
 
+        if (_synced)
+            _showTimer = ShowTime;
+
         _synced = true;
         // place now so new icons don't flash in the corner
         Animate(0f);
@@ -187,6 +195,7 @@ public sealed class MedievalPotIcons : LayoutContainer
         }
 
         _dishAge = -SinkTime;
+        _showTimer = ShowTime;
         foreach (var icon in _icons)
         {
             if (icon.Leaving == LeaveKind.None)
@@ -194,14 +203,13 @@ public sealed class MedievalPotIcons : LayoutContainer
         }
     }
 
-    public void SetWater(int water, int max, bool potHovered)
+    public void SetWater(int water, int max)
     {
-        _potHovered = potHovered;
         if (water == _waterShown && max == _maxWaterShown)
             return;
 
         if (_waterShown >= 0)
-            _waterTimer = WaterShowTime;
+            _showTimer = ShowTime;
 
         _waterShown = water;
         _maxWaterShown = max;
@@ -232,6 +240,7 @@ public sealed class MedievalPotIcons : LayoutContainer
         var mouth = (HeightTiles - MouthTiles) * _tile;
         var size = IconTiles * _tile;
 
+        UpdateFade(delta);
         RemoveGoneIcons();
         SlideIcons(delta, centre);
 
@@ -242,7 +251,7 @@ public sealed class MedievalPotIcons : LayoutContainer
 
         UpdateDrops(delta, centre, mouth);
         UpdateDish(delta, centre, row, mouth);
-        UpdateWater(delta, centre, row);
+        UpdateWater(centre, row);
     }
 
     private void RemoveGoneIcons()
@@ -317,7 +326,7 @@ public sealed class MedievalPotIcons : LayoutContainer
             scale = 1f + MathF.Sin(icon.BumpAge / BumpTime * MathF.PI) * BumpGrowth;
         }
 
-        icon.Show(scale * _tile / PixelsPerTile * IconTiles, Interactive);
+        icon.Show(scale * _tile / PixelsPerTile * IconTiles, Interactive && _alpha > ClickAlpha);
         SetPosition(icon, new Vector2(x - size / 2f, y - size / 2f));
     }
 
@@ -368,20 +377,40 @@ public sealed class MedievalPotIcons : LayoutContainer
         SetPosition(_portions, new Vector2(centre + dishSize * 0.3f, row));
     }
 
-    private void UpdateWater(float delta, float centre, float row)
+    private void UpdateFade(float delta)
     {
-        _waterTimer = Math.Max(0f, _waterTimer - delta);
+        _showTimer = Math.Max(0f, _showTimer - delta);
 
-        var hovered = _potHovered;
+        var hovered = PotHovered;
         foreach (var icon in _icons)
         {
             hovered |= icon.Hovered;
         }
 
-        var target = hovered || _waterTimer > 0f ? 1f : 0f;
-        _waterAlpha = MathHelper.Lerp(_waterAlpha, target, Math.Min(1f, delta * FadeSpeed));
-        _water.Modulate = Color.White.WithAlpha(_waterAlpha);
+        if (hovered)
+            _showTimer = Math.Max(_showTimer, HoverLinger);
 
+        var target = _showTimer > 0f ? 1f : 0f;
+        _alpha = MathHelper.Lerp(_alpha, target, Math.Min(1f, delta * FadeSpeed));
+
+        var tint = Color.White.WithAlpha(_alpha);
+        Modulate = tint;
+
+        // sprite views ignore the parent tint, so tint each one
+        _dish.Modulate = tint;
+        foreach (var icon in _icons)
+        {
+            icon.Tint(tint);
+        }
+
+        foreach (var drop in _drops)
+        {
+            drop.View.Modulate = tint;
+        }
+    }
+
+    private void UpdateWater(float centre, float row)
+    {
         var count = Math.Clamp(_maxWaterShown, 0, MaxPips);
         var width = count * PipWidthTiles * _tile + Math.Max(0, count - 1) * PipGapTiles * _tile;
         SetPosition(_water, new Vector2(centre - width / 2f, row + PipsBelowRowTiles * _tile));
@@ -529,6 +558,7 @@ public sealed class MedievalPotIcons : LayoutContainer
             MouseFilter = MouseFilterMode.Ignore;
 
             _view.SetPrototype(prototype);
+            _view.Modulate = Color.Transparent;
             AddChild(_view);
 
             _count.HorizontalAlignment = HAlignment.Right;
@@ -536,6 +566,11 @@ public sealed class MedievalPotIcons : LayoutContainer
             AddChild(_count);
 
             Resize(size);
+        }
+
+        public void Tint(Color color)
+        {
+            _view.Modulate = color;
         }
 
         public void Resize(float size)

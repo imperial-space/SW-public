@@ -126,3 +126,120 @@
   solids:
     FoodDough: 1
     FoodBerries: 3
+
+- type: Tag
+  id: MedievalDough
+
+- type: Tag
+  id: MedievalBerry
+
+- type: Tag
+  id: MedievalBerryDough
+
+- type: entity
+  parent: FoodBakingBase
+  id: MedievalFoodDoughBerry
+  name: berry dough
+  description: A piece of dough with berries kneaded in.
+  components:
+  - type: Item
+    size: Normal
+  - type: FlavorProfile
+    flavors:
+    - dough
+    - berry
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: berry-dough
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 20
+        - ReagentId: Vitamin
+          Quantity: 6
+  - type: Tag
+    tags:
+    - Ingredient
+    - MedievalBerryDough
+  - type: Construction
+    graph: Pizza
+    node: berryDough
+
+- type: entity
+  parent: FoodBreadBase
+  id: MedievalFoodBreadTinLoaf
+  name: tin loaf
+  description: An even square loaf baked in a tin.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: bread3
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: bread-inhand-left
+      right:
+      - state: bread-inhand-right
+  - type: SliceableFood
+    slice: MedievalFoodBreadTinLoafSlice
+
+- type: entity
+  parent: FoodBreadSliceBase
+  id: MedievalFoodBreadTinLoafSlice
+  name: tin loaf slice
+  description: A square slice of tin loaf.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: bread3-slice
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: bread-slice-inhand-left
+      right:
+      - state: bread-slice-inhand-right
+
+- type: entity
+  parent: FoodBreadBase
+  id: MedievalFoodBreadBurnt
+  name: burnt bread
+  description: Black crust and bitter smoke. Better not eat it.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - terrible
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: bread-burnt
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: bread-burnt-inhand-left
+      right:
+      - state: bread-burnt-inhand-right
+  - type: Tag
+    tags:
+    - Trash
+  - type: StaticPrice
+    price: 1
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: GastroToxin
+          Quantity: 6
+
+- type: entity
+  parent: MedievalFoodBreadBurnt
+  id: MedievalFoodBreadTinLoafBurnt
+  name: burnt tin loaf
+  description: A square lump of coal that used to be bread.
+  components:
+  - type: Sprite
+    state: bread3-burnt

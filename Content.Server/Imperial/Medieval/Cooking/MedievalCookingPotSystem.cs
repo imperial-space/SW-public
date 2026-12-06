@@ -86,7 +86,7 @@ public sealed class MedievalCookingPotSystem : EntitySystem
 
     private void OnInteractUsing(EntityUid uid, MedievalCookingPotComponent pot, InteractUsingEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || !MedievalStoveZones.Contains(_transform, Transform(uid).Coordinates, pot.Zone, args.ClickLocation))
             return;
 
         if (_whitelist.IsWhitelistPass(pot.BowlWhitelist, args.Used))
@@ -264,6 +264,22 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         _appearance.SetData(uid, MedievalPotVisuals.Portions, pot.Portions);
         _appearance.SetData(uid, MedievalPotVisuals.Water, GetWaterMeasures(uid, pot));
         _appearance.SetData(uid, MedievalPotVisuals.MaxWater, GetMaxWaterMeasures(uid, pot));
+        _appearance.SetData(uid, MedievalPotVisuals.Tint, GetTint(pot));
+    }
+
+    private Color GetTint(MedievalCookingPotComponent pot)
+    {
+        if (pot.State == MedievalPotState.Burnt)
+            return pot.BurntColor;
+
+        if (pot.State == MedievalPotState.Ready && pot.Recipe != null
+            && _prototypes.TryIndex<MedievalCookRecipePrototype>(pot.Recipe, out var recipe)
+            && recipe.Color is { } color)
+        {
+            return color;
+        }
+
+        return pot.WaterColor;
     }
 
     private void Serve(EntityUid uid, MedievalCookingPotComponent pot, EntityUid user, EntityUid bowl)
@@ -396,7 +412,7 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         }
 
         SetState(uid, pot, MedievalPotState.Cooking);
-        pot.Progress += elapsed;
+        pot.Progress += elapsed * pot.CookSpeed;
 
         _prototypes.TryIndex<MedievalCookRecipePrototype>(pot.Recipe, out var recipe);
         if (pot.Progress >= (recipe?.CookTime ?? pot.MessCookTime))

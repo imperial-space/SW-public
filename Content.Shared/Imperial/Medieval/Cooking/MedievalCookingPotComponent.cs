@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
@@ -35,6 +36,26 @@ public sealed partial class MedievalCookingPotComponent : Component
 
     [DataField]
     public ProtoId<ReagentPrototype> WaterReagent = "Water";
+
+    [DataField]
+    public float CookSpeed = 1f;
+
+    // where the icons hang, in screen tiles from the centre, y is up
+    [DataField]
+    public Vector2 IconsOffset;
+
+    [DataField]
+    public Box2? Zone;
+
+    // layers the client paints with the pot colour
+    [DataField]
+    public List<string> TintLayers = new();
+
+    [DataField]
+    public Color WaterColor = Color.White;
+
+    [DataField]
+    public Color BurntColor = Color.White;
 
     // all times are in seconds
     [DataField]

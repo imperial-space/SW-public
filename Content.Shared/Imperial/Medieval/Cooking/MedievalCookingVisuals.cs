@@ -25,7 +25,8 @@ public enum MedievalPotVisuals : byte
     Result,
     Portions,
     Water,
-    MaxWater
+    MaxWater,
+    Tint
 }
 
 [Serializable, NetSerializable]

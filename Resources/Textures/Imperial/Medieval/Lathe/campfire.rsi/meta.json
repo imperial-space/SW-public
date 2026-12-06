@@ -5,7 +5,7 @@
         "y": 32
     },
     "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
-    "copyright": "Made for the Imperial Space community, authors'es discord nickname: pyrolizz",
+    "copyright": "Made for the Imperial Space community, authors'es discord nickname: pyrolizz; pot-steam, pot-ready and pot-burnt redrawn by Ipno",
     "states": [
         {
             "name": "mw_running_unlit",
@@ -20,36 +20,15 @@
         },
         {
             "name": "pot-steam",
-            "delays": [
-                [
-                    0.2,
-                    0.2,
-                    0.2,
-                    0.2
-                ]
-            ]
+            "delays": [[0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]]
         },
         {
             "name": "pot-ready",
-            "delays": [
-                [
-                    0.25,
-                    0.25,
-                    0.25,
-                    0.25
-                ]
-            ]
+            "delays": [[0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]]
         },
         {
             "name": "pot-burnt",
-            "delays": [
-                [
-                    0.25,
-                    0.25,
-                    0.25,
-                    0.25
-                ]
-            ]
+            "delays": [[0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]]
         },
         {
             "name": "stones"

@@ -2479,6 +2479,7 @@
   - type: Tag
     tags:
     - Fruit
+    - MedievalBerry # Imperial Medieval
   - type: FoodSequenceElement
     entries:
       Taco: Berries

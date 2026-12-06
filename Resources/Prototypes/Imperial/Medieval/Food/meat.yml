@@ -4,6 +4,9 @@
   name: raw sausage
   description: A raw sausage. Better cooked before eating.
   components:
+  - type: Construction
+    graph: MedievalSausage
+    node: start
   - type: Item
     inhandVisuals:
       left:
@@ -31,6 +34,9 @@
   name: fried sausage
   description: A sausage fried until golden brown.
   components:
+  - type: Construction
+    graph: MedievalSausage
+    node: cooked
   - type: Tag
     tags:
     - Cooked
@@ -62,6 +68,9 @@
   name: raw mollusk
   description: A small mollusk. Better cooked before eating.
   components:
+  - type: Construction
+    graph: MedievalMollusk
+    node: start
   - type: Item
     size: Tiny
     inhandVisuals:
@@ -92,6 +101,9 @@
   name: fried mollusk
   description: A small mollusk, fried and still warm.
   components:
+  - type: Construction
+    graph: MedievalMollusk
+    node: cooked
   - type: Tag
     tags:
     - Cooked
@@ -136,9 +148,13 @@
   - type: Sprite
     sprite: Imperial/Medieval/Food/meat.rsi
     state: chicken3-raw
-  - type: SliceableFood
-    count: 2
-    slice: FoodMeatChicken
+  - type: Butcherable
+    butcherDelay: 2
+    spawned:
+    - id: MedievalFoodChickenLeg
+      amount: 2
+    - id: MedievalFoodChickenWing
+      amount: 2
   - type: SolutionContainerManager
     solutions:
       food:
@@ -148,6 +164,72 @@
           Quantity: 18
         - ReagentId: Fat
           Quantity: 9
+
+- type: entity
+  parent: FoodMeatChicken
+  id: MedievalFoodChickenLeg
+  name: raw chicken leg
+  description: A raw chicken leg. Better cooked before eating.
+  components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken-raw-inhand-left
+      right:
+      - state: chicken-raw-inhand-right
+  - type: Construction
+    graph: MedievalChickenLeg
+    node: start
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/meat.rsi
+    layers:
+    - state: chicken-raw
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        chicken-raw: ""
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
+        - ReagentId: Fat
+          Quantity: 2
+
+- type: entity
+  parent: FoodMeatChicken
+  id: MedievalFoodChickenWing
+  name: raw chicken wing
+  description: A raw chicken wing. Better cooked before eating.
+  components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken2-raw-inhand-left
+      right:
+      - state: chicken2-raw-inhand-right
+  - type: Construction
+    graph: MedievalChickenWing
+    node: start
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/meat.rsi
+    layers:
+    - state: chicken2-raw
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        chicken2-raw: ""
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 4
+        - ReagentId: Fat
+          Quantity: 2
 
 - type: entity
   parent: FoodMeatBase
@@ -180,3 +262,143 @@
           Quantity: 10
         - ReagentId: Protein
           Quantity: 10
+
+- type: entity
+  parent: MedievalFoodChickenWholeFried
+  id: MedievalFoodChickenWholeBurnt
+  name: burnt whole chicken
+  description: A whole chicken burnt to coal. Better not eat it.
+  components:
+  - type: Tag
+    tags:
+    - Trash
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken3-burnt-inhand-left
+      right:
+      - state: chicken3-burnt-inhand-right
+  - type: FlavorProfile
+    flavors:
+    - terrible
+  - type: Sprite
+    state: chicken3-burnt
+  - type: StaticPrice
+    price: 1
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: GastroToxin
+          Quantity: 6
+
+- type: entity
+  parent: FoodMeatChickenFried
+  id: MedievalFoodChickenLegFried
+  name: fried chicken leg
+  description: A chicken leg fried until golden.
+  components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken-fried-inhand-left
+      right:
+      - state: chicken-fried-inhand-right
+  - type: Construction
+    graph: MedievalChickenLeg
+    node: cooked
+  - type: Sprite
+    layers:
+    - state: chicken-fried
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        chicken-fried: ""
+
+- type: entity
+  parent: FoodMeatChickenFried
+  id: MedievalFoodChickenWingFried
+  name: fried chicken wing
+  description: A chicken wing fried until golden.
+  components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: chicken2-fried-inhand-left
+      right:
+      - state: chicken2-fried-inhand-right
+  - type: Construction
+    graph: MedievalChickenWing
+    node: cooked
+  - type: Sprite
+    layers:
+    - state: chicken2-fried
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        chicken2-fried: ""
+
+- type: constructionGraph
+  id: MedievalSausage
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: cooked
+      completed:
+      - !type:PlaySound
+        sound: /Audio/Effects/sizzle.ogg
+      steps:
+      - minTemperature: 335
+  - node: cooked
+    entity: MedievalFoodSausageCooked
+
+- type: constructionGraph
+  id: MedievalMollusk
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: cooked
+      completed:
+      - !type:PlaySound
+        sound: /Audio/Effects/sizzle.ogg
+      steps:
+      - minTemperature: 335
+  - node: cooked
+    entity: MedievalFoodMolluskFried
+
+- type: constructionGraph
+  id: MedievalChickenLeg
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: cooked
+      completed:
+      - !type:PlaySound
+        sound: /Audio/Effects/sizzle.ogg
+      steps:
+      - minTemperature: 345
+  - node: cooked
+    entity: MedievalFoodChickenLegFried
+
+- type: constructionGraph
+  id: MedievalChickenWing
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: cooked
+      completed:
+      - !type:PlaySound
+        sound: /Audio/Effects/sizzle.ogg
+      steps:
+      - minTemperature: 345
+  - node: cooked
+    entity: MedievalFoodChickenWingFried
