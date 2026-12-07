@@ -60,9 +60,9 @@ public sealed partial class MedievalMagicSystem
             return;
         }
 
-        var origin = Transform(performer).Coordinates;
-        var from = _spellTransform.ToMapCoordinates(origin);
+        var from = _spellTransform.ToMapCoordinates(Transform(performer).Coordinates);
         var to = _spellTransform.ToMapCoordinates(GetCoordinates(args.Coordinates));
+        var origin = GetProjectileSpawnCoordinates(performer, from, to, args.SpawnForwardOffset);
         var index = 0;
         foreach (var (angle, prototype) in args.ProjectilePrototype)
         {

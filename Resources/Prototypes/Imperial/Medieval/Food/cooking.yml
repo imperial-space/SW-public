@@ -1,0 +1,349 @@
+- type: soundCollection
+  id: MedievalLadlePour
+  files:
+  - /Audio/Imperial/Medieval/Cooking/ladle_pour_1.ogg
+  - /Audio/Imperial/Medieval/Cooking/ladle_pour_2.ogg
+  - /Audio/Imperial/Medieval/Cooking/ladle_pour_3.ogg
+  - /Audio/Imperial/Medieval/Cooking/ladle_pour_4.ogg
+
+- type: Tag
+  id: MedievalBowl
+
+- type: entity
+  parent: FoodBowlBase
+  id: MedievalFoodMess
+  name: poor stew
+  description: Whatever was in the pot, boiled together. It fills the belly and little else.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bowls.rsi
+    layers:
+    - state: bowl
+    - state: mess-4
+      map: [ "enum.SolutionContainerLayers.Fill" ]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 4
+    fillBaseName: mess-
+    changeColor: false
+    inHandsFillBaseName: -mess-
+    inHandsMaxFillLevels: 2
+  - type: Appearance
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: bowl-inhand-left
+      right:
+      - state: bowl-inhand-right
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+        - ReagentId: Water
+          Quantity: 4
+
+- type: entity
+  parent: FoodBowlBase
+  id: MedievalFoodBurntMess
+  name: burnt mess
+  description: Burnt black and stuck together. Eating this is a bad idea.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - terrible
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bowls.rsi
+    layers:
+    - state: bowl
+    - state: burnt-4
+      map: [ "enum.SolutionContainerLayers.Fill" ]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 4
+    fillBaseName: burnt-
+    changeColor: false
+    inHandsFillBaseName: -burnt-
+    inHandsMaxFillLevels: 2
+  - type: Appearance
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: bowl-inhand-left
+      right:
+      - state: bowl-inhand-right
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 8
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: GastroToxin
+          Quantity: 6
+
+- type: medievalCookRecipe
+  id: MedievalCookBorsch
+  color: "#69000d"
+  ingredients:
+  - id: MedievalFoodBeet
+    count: 2
+  - id: FoodPotato
+    count: 2
+  - ids: [ FoodMeatCutlet, FoodMeatChicken, MedievalFoodChickenLeg, MedievalFoodChickenWing ]
+  extras:
+  - MedievalFoodBeet
+  - FoodPotato
+  - FoodCarrot
+  - FoodMeatCutlet
+  - FoodMeatChicken
+  - MedievalFoodChickenLeg
+  - MedievalFoodChickenWing
+  cookTime: 90
+  result: FoodSoupBeet
+
+- type: medievalCookRecipe
+  id: MedievalCookMeatStew
+  color: "#ffaa31"
+  ingredients:
+  - ids: [ FoodMeatCutlet, FoodMeatChicken, MedievalFoodChickenLeg, MedievalFoodChickenWing ]
+    count: 3
+  - id: FoodPotato
+    count: 2
+  extras:
+  - FoodMeatCutlet
+  - FoodMeatChicken
+  - MedievalFoodChickenLeg
+  - MedievalFoodChickenWing
+  - FoodPotato
+  - FoodCarrot
+  - FoodMushroom
+  portions: 3
+  maxPortions: 5
+  cookTime: 100
+  result: FoodSoupStew
+
+- type: medievalCookRecipe
+  id: MedievalCookVegetableStew
+  color: "#ff2e16"
+  ingredients:
+  - id: FoodCarrot
+    count: 2
+  - id: FoodPotato
+    count: 2
+  extras:
+  - FoodCarrot
+  - FoodPotato
+  - FoodMushroom
+  - MedievalFoodBeet
+  - MedievalFoodCucumber
+  - MedievalFoodSweetPepper
+  portions: 3
+  maxPortions: 5
+  cookTime: 75
+  result: FoodSoupVegetable
+
+- type: medievalCookRecipe
+  id: MedievalCookMushroomSoup
+  color: "#fadd97"
+  ingredients:
+  - id: FoodMushroom
+    count: 3
+  extras:
+  - FoodMushroom
+  - MedievalFoodSweetPepper
+  - MedievalFoodCucumber
+  portions: 2
+  maxPortions: 4
+  cookTime: 70
+  result: FoodSoupMushroom
+
+- type: medievalCookRecipe
+  id: MedievalCookPurpleMushroomSoup
+  color: "#ffffe3"
+  ingredients:
+  - id: MedievalMushroom1
+    count: 3
+  extras:
+  - MedievalMushroom1
+  - FoodMushroom
+  portions: 2
+  maxPortions: 4
+  cookTime: 70
+  result: MedievalFoodSoupMushroomPurple
+
+- type: medievalCookRecipe
+  id: MedievalCookMashedPotato
+  color: "#fffdc3"
+  ingredients:
+  - id: FoodPotato
+    count: 3
+  extras:
+  - FoodPotato
+  - MedievalFoodPotatoClean
+  portions: 3
+  maxPortions: 5
+  water: 40
+  cookTime: 60
+  result: MedievalFoodPotatoMashed
+  silentServe: true
+
+- type: medievalCookRecipe
+  id: MedievalCookPorridge
+  color: "#ffffff"
+  ingredients:
+  - id: WheatBushel
+    count: 2
+  extras:
+  - WheatBushel
+  portions: 3
+  maxPortions: 5
+  water: 40
+  cookTime: 60
+  result: FoodOatmeal
+  silentServe: true
+
+- type: medievalCookRecipe
+  id: MedievalCookWormSoup
+  color: "#ddc5a2"
+  ingredients:
+  - id: Worm
+    count: 3
+  portions: 2
+  cookTime: 60
+  result: MedievalFoodSoupWorm
+
+- type: medievalCookRecipe
+  id: MedievalCookRottenSoup
+  color: "#848448"
+  ingredients:
+  - id: FoodMeatRotten
+  extras:
+  - FoodMeatRotten
+  - Worm
+  portions: 1
+  maxPortions: 3
+  cookTime: 70
+  result: MedievalFoodSoupRotten
+
+- type: medievalCookRecipe
+  id: MedievalCookCrabSoup
+  color: "#ff7f49"
+  ingredients:
+  - id: FoodMeatCrab
+    count: 3
+  extras:
+  - FoodMeatCrab
+  - FoodPotato
+  - FoodGarlic
+  portions: 2
+  maxPortions: 4
+  cookTime: 80
+  result: MedievalFoodSoupCrab
+
+- type: medievalCookRecipe
+  id: MedievalCookFishSoup
+  color: "#ffcd51"
+  ingredients:
+  - ids: [ FishPlotva, FishLin, FishSterlyad, FishOkun, FishZherekh, FishSom, FishKefal, FishKambalaTurbo, FishGoldSpar, FishStavrida, FishZubatka, FishTuna ]
+  - id: FoodPotato
+    count: 2
+  extras:
+  - FishPlotva
+  - FishLin
+  - FishSterlyad
+  - FishOkun
+  - FishZherekh
+  - FishSom
+  - FishKefal
+  - FishKambalaTurbo
+  - FishGoldSpar
+  - FishStavrida
+  - FishZubatka
+  - FishTuna
+  - FoodPotato
+  - FoodCarrot
+  - FoodGarlic
+  portions: 3
+  maxPortions: 5
+  cookTime: 80
+  result: MedievalFoodSoupFish
+
+- type: medievalCookRecipe
+  id: MedievalCookGarlicSoup
+  color: "#ffffd2"
+  ingredients:
+  - id: FoodGarlic
+  - id: FoodPotato
+    count: 2
+  extras:
+  - FoodGarlic
+  - FoodPotato
+  portions: 2
+  maxPortions: 4
+  cookTime: 70
+  result: MedievalFoodSoupGarlic
+
+- type: medievalCookRecipe
+  id: MedievalCookCheeseSoup
+  color: "#ffd34b"
+  ingredients:
+  - ids: [ FoodCheeseSlice, MedievalFoodCheesePiece, MedievalFoodCheeseGoatSlice, MedievalFoodCheeseGoatPiece ]
+    count: 2
+  - id: FoodPotato
+    count: 2
+  extras:
+  - FoodCheeseSlice
+  - MedievalFoodCheesePiece
+  - MedievalFoodCheeseGoatSlice
+  - MedievalFoodCheeseGoatPiece
+  - FoodPotato
+  portions: 2
+  maxPortions: 4
+  cookTime: 70
+  result: MedievalFoodSoupCheese
+
+- type: medievalCookRecipe
+  id: MedievalCookTomatoSoup
+  color: "#fa5639"
+  ingredients:
+  - id: FoodTomato
+    count: 3
+  extras:
+  - FoodTomato
+  - MedievalFoodSweetPepper
+  - FoodGarlic
+  portions: 2
+  maxPortions: 4
+  cookTime: 65
+  result: MedievalFoodSoupTomato
+
+- type: medievalCookRecipe
+  id: MedievalCookCucumberSoup
+  color: "#e3ffaa"
+  ingredients:
+  - id: MedievalFoodCucumber
+    count: 3
+  extras:
+  - MedievalFoodCucumber
+  - MedievalFoodSweetPepper
+  - FoodGarlic
+  portions: 2
+  maxPortions: 4
+  cookTime: 60
+  result: MedievalFoodSoupCucumber
+
+- type: medievalCookRecipe
+  id: MedievalCookAppleChickenSoup
+  color: "#ffe670"
+  ingredients:
+  - id: FoodApple
+  - ids: [ MedievalFoodChickenWhole, FoodMeatChicken, MedievalFoodChickenLeg, MedievalFoodChickenWing ]
+  - id: FoodOrange
+  extras:
+  - FoodApple
+  - FoodOrange
+  portions: 2
+  maxPortions: 4
+  cookTime: 80
+  result: MedievalFoodSoupAppleChicken

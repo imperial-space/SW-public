@@ -1,10 +1,18 @@
 using Content.Shared.DoAfter;
+using Content.Shared.Physics;
+using Robust.Shared.Map;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Shared.Imperial.Medieval.Magic;
 
 
 public abstract partial class SharedMedievalMagicSystem
 {
+    [Dependency] private readonly SharedPhysicsSystem _projectileSpawnPhysics = default!;
+
+    private const float ProjectileWallGap = 0.15f;
+
     private void InitializeTargetSpells()
     {
         #region Spells Events
@@ -48,12 +56,22 @@ public abstract partial class SharedMedievalMagicSystem
         );
 
         args.SpellCastDoAfter.CopyToDoAfter(ref doAfterArgs);
-        TryStartSpellDoAfter(
+        var started = TryStartSpellDoAfter(
             args.Performer,
             args.Action,
             casterComponent,
             speedModifier,
             doAfterArgs);
+
+        if (started && args is MedievalProjectileSpellEvent { FaceTargetWhileCasting: true })
+        {
+            var target = _transformSystem.ToMapCoordinates(args.Target);
+
+            if (!float.IsFinite(target.Position.X) || !float.IsFinite(target.Position.Y))
+                return;
+
+            EnsureComp<MedievalCastFacingComponent>(args.Performer).Target = target;
+        }
     }
 
     #region Helpers
@@ -71,8 +89,9 @@ public abstract partial class SharedMedievalMagicSystem
                     CastSpeedModifier = projectileSpell.SpellCastDoAfter?.SpeedModifier ?? 1.0f,
                     Action = GetNetEntity(projectileSpell.Action),
                     InputTick = projectileSpell.InputTick,
+                    TargetSpellType = projectileSpell.TargetSpellType,
                     ProjectileSpeed = projectileSpell.ProjectileSpeed,
-                    TargetSpellType = projectileSpell.TargetSpellType
+                    SpawnForwardOffset = projectileSpell.SpawnForwardOffset
                 });
                 break;
             case MedievalSpawnSpellEvent spawnSpell:
@@ -115,7 +134,8 @@ public abstract partial class SharedMedievalMagicSystem
                         Action = GetNetEntity(projectileSpell.Action),
                         InputTick = projectileSpell.InputTick,
                         TargetSpellType = projectileSpell.TargetSpellType,
-                        ProjectileSpeed = projectileSpell.ProjectileSpeed
+                        ProjectileSpeed = projectileSpell.ProjectileSpeed,
+                        SpawnForwardOffset = projectileSpell.SpawnForwardOffset
                     }
                 },
             MedievalSpawnSpellEvent spawnSpell =>
@@ -152,6 +172,37 @@ public abstract partial class SharedMedievalMagicSystem
     protected virtual bool CanInstantlyCastSpell(MedievalTargetSpellData args, TargetSpellType spellType)
     {
         return spellType != TargetSpellType.TargetOnCurrentMousePosition;
+    }
+
+    protected EntityCoordinates GetProjectileSpawnCoordinates(
+        EntityUid performer,
+        MapCoordinates casterPosition,
+        MapCoordinates targetPosition,
+        float forwardOffset)
+    {
+        var toTarget = targetPosition.Position - casterPosition.Position;
+        var distanceSquared = toTarget.LengthSquared();
+        if (forwardOffset > 0f && casterPosition.MapId != MapId.Nullspace &&
+            casterPosition.MapId == targetPosition.MapId && distanceSquared is > 0.01f and <= float.MaxValue)
+        {
+            var distance = MathF.Sqrt(distanceSquared);
+            var forward = toTarget / distance;
+            var offset = MathF.Min(forwardOffset, distance);
+            var ray = new CollisionRay(casterPosition.Position, forward, (int) CollisionGroup.Impassable);
+
+            // Use the nearest hit by distance, regardless of broadphase traversal order.
+            foreach (var hit in _projectileSpawnPhysics.IntersectRay(
+                         casterPosition.MapId, ray, offset + ProjectileWallGap, performer, returnOnFirstHit: false))
+            {
+                offset = MathF.Max(0f, hit.Distance - ProjectileWallGap);
+                break;
+            }
+
+            return _transformSystem.ToCoordinates(
+                new MapCoordinates(casterPosition.Position + forward * offset, casterPosition.MapId));
+        }
+
+        return Transform(performer).Coordinates;
     }
 
     #region Server/Client implementation

@@ -24,6 +24,7 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared.CombatMode;
 using Content.Shared.Imperial.Medieval.Archery;
+using Content.Shared.Imperial.Medieval.Weapons;
 
 namespace Content.Shared.Imperial.Medieval.ChargedAttack;
 
@@ -209,12 +210,10 @@ public sealed class ChargedAttackSystem : EntitySystem
         if (!_advanced.TryGetChargedAttack(weaponUid, out var charged))
             return;
 
-        // a new right-click charge owns its existing release latch.
-        if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advanced))
-        {
-            advanced.UsesPrimaryLatch = false;
-            Dirty(weaponUid, advanced);
-        }
+        if (HasComp<MeleeSwingComponent>(weaponUid) &&
+            (charged.CurrentAttacking || !EntityManager.System<MeleeSwingSystem>().CanCharge(weaponUid, user)))
+            return;
+
         charged.AttackStart = _timing.CurTime;
         charged.LockedPlayerTarget = _lockOn.GetChargedPlayerTarget(user);
         charged.CurrentAttacking = true;
@@ -240,6 +239,22 @@ public sealed class ChargedAttackSystem : EntitySystem
 
         if (!TryComp<MeleeWeaponComponent>(weaponUid, out var weapon))
             return;
+
+        if (HasComp<MeleeSwingComponent>(weaponUid))
+        {
+            var swings = EntityManager.System<MeleeSwingSystem>();
+            if (!swings.CanCharge(weaponUid, user))
+                return;
+            try
+            {
+                swings.TryRelease(weaponUid, user, coordinates);
+            }
+            finally
+            {
+                StopAttacking(weaponUid, charged, user);
+            }
+            return;
+        }
 
         ChargedAttack(user, coordinates, (weaponUid, weapon), charged, attackTime, args.SenderSession);
         StopAttacking(weaponUid, charged, user);

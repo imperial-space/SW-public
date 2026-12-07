@@ -1,4 +1,5 @@
 using Content.Shared.Damage;
+using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Inventory;
 
 namespace Content.Shared.Imperial.Medieval.ArmorIntegrity;
@@ -56,10 +57,13 @@ public sealed partial class MedievalArmorIntegritySystem
 
     private void OnDamagePreModify(Entity<DamageableComponent> ent, ref DamagePreModifyEvent args)
     {
-        if (!_net.IsServer || args.IgnoreArmorDamage || !args.Damage.AnyPositive() || !TryComp<InventoryComponent>(ent, out var inventory))
-        {
+        if (!_net.IsServer || args.IgnoreArmorDamage || !args.Damage.AnyPositive() ||
+            !TryComp<InventoryComponent>(ent, out var inventory))
             return;
-        }
+
+        var arenaRules = EntityManager.System<SharedBossArenaRulesSystem>();
+        if (arenaRules.PreservesArmor(ent.Owner, args.Origin))
+            return;
 
         var incomingDamage = GetArmorRelevantDamage(args.Damage, ent.Comp);
         var armorDamage = GetArmorDamage(incomingDamage);

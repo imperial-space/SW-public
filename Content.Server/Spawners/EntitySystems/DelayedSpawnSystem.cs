@@ -19,11 +19,15 @@ public sealed class DelayedSpawnSystem : EntitySystem
         {
             if (comp.IsSpawned) continue;
             if (comp.SpawnTime > _timing.CurTime) continue;
+            //Imperial medieval start
+            var rules = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>();
+            using var source = rules.WithSource(uid);
             var entity = Spawn(comp.Proto, Transform(uid).Coordinates);
+            rules.TagSpell(entity, uid);
 
-            var ev = new DelayedSpawnedEvent(entity);//Imperial medieval edit
-            RaiseLocalEvent(uid, ref ev);//Imperial medieval edit
-
+            var ev = new DelayedSpawnedEvent(entity);
+            RaiseLocalEvent(uid, ref ev);
+            //Imperial medieval stop
             if (comp.Attached)
                 _transform.SetParent(entity, uid);
             comp.IsSpawned = true;

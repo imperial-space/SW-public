@@ -598,14 +598,12 @@
         Bloodloss: 0
 
 - type: entity
+  abstract: true
   name: scythe
   parent: [ BaseItem, BaseTwoHandedCharged, BasePoiseTwoHanded ]
-  id: MedievalScythe
+  id: BaseMedievalScythe
   description: A sharp and curved blade on a long fibremetal handle, this tool makes it easy to reap what you sow.
   components:
-  - type: AdvancedLightAttack
-    twoHandedDamagePercent: 0
-    preset: Default
   - type: PoiseDamage
     poiseDamage: 12
   - type: RDWeight
@@ -853,3 +851,11 @@
         Radiation: 0
         Holy: 0
         Bloodloss: 0
+
+- type: entity
+  parent: BaseMedievalScythe
+  id: MedievalScythe
+  components:
+  - type: AdvancedLightAttack
+    twoHandedDamagePercent: 0
+    preset: Default

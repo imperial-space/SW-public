@@ -252,6 +252,22 @@
   #- type: Anchorable
 
 - type: entity
+  parent: BaseItem
+  id: MedievalStoveCraft
+  name: stove kit
+  description: Click the spot where the stove should stand.
+  components:
+  - type: Item
+    size: Normal
+  - type: SpawnAfterInteract
+    prototype: MedievalStove
+    doAfter: 8
+    deleteOnInteract: true
+  - type: Sprite
+    sprite: Imperial/Medieval/CraftBosses/stockade.rsi
+    state: icon
+
+- type: entity
   name: MedievalCatapultCraft
   description: MedievalCatapultCraft
   id: MedievalCatapultCraft

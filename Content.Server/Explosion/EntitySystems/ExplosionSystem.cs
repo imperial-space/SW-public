@@ -185,6 +185,11 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         var posFound = _transformSystem.TryGetMapOrGridCoordinates(uid, out var gridPos, pos);
 
+        //Imperial medieval start
+        var arenaRules = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>();
+        using var source = arenaRules.WithSource(arenaRules.IsArena(mapPos)
+            ? arenaRules.ResolveSource(user) ?? arenaRules.ResolveSource(uid) : null, Content.Shared.Imperial.Medieval.Boss.BossArenaDamageKind.Explosions);
+        //Imperial medieval stop
         QueueExplosion(mapPos, typeId, totalIntensity, slope, maxTileIntensity, uid, tileBreakScale, maxTileBreak, canCreateVacuum, addLog: false);
 
         if (!addLog)
@@ -232,13 +237,21 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         if (addLog) // dont log if already created a separate, more detailed, log.
             _adminLogger.Add(LogType.Explosion, LogImpact.High, $"Explosion ({typeId}) spawned at {epicenter:coordinates} with intensity {totalIntensity} slope {slope}");
 
-        // try to combine explosions on the same tile if they are the same type
+        //Imperial medieval start
+        var arenaRules = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>();
+        var arenaSource = arenaRules.IsArena(epicenter) ? arenaRules.ResolveSource(cause, Content.Shared.Imperial.Medieval.Boss.BossArenaDamageKind.Explosions) : null;
+        if (arenaRules.RuleDenied(epicenter, Content.Shared.Imperial.Medieval.Boss.BossArenaRule.Building))
+        {
+            maxTileBreak = 0;
+            canCreateVacuum = false;
+        }
+        //Imperial medieval stop
+
+        // Combine nearby explosions only when their type and arena source match.
         foreach (var queued in _queuedExplosions)
         {
-            // ignore different types or those on different maps
-            // Imperial medieval start
-            if (!type.CanCombine || queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
-            // Imperial medieval end
+            if (!type.CanCombine || queued.ArenaSource != arenaSource ||
+                queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
                 continue;
 
             var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
@@ -262,6 +275,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
             Cause = cause,
+            ArenaSource = arenaSource,
             Predictions = CapturePrediction(cause), // Imperial medieval edit
         };
         _explosionQueue.Enqueue(boom);
@@ -324,6 +338,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         SendPredictedSound(queued, farFilter, farSound, global: true); // Imperial medieval edit
         _audio.PlayGlobal(farSound, farFilter, true, farSound.Params);
 
+        //Imperial medieval start
         return new Explosion(this,
             queued.Proto,
             spaceData,
@@ -340,7 +355,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             _mapManager,
             visualEnt,
             queued.Cause,
-            _map);
+            _map) { ArenaSource = queued.ArenaSource };
+        //Imperial medieval stop
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)

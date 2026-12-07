@@ -99,6 +99,7 @@ namespace Content.Shared.EntityEffects.Effects
                 ignoreArmorDamage = reagentArgs.OrganEntity != null;
             }
 
+            //Imperial medieval start
             var universalReagentDamageModifier = args.EntityManager.System<DamageableSystem>().UniversalReagentDamageModifier;
             var universalReagentHealModifier = args.EntityManager.System<DamageableSystem>().UniversalReagentHealModifier;
 
@@ -118,7 +119,16 @@ namespace Content.Shared.EntityEffects.Effects
             }
 
             args.EntityManager.System<DamageableSystem>()
-            .TryChangeDamage(args.TargetEntity, damageSpec * scale, IgnoreResistances, interruptsDoAfters: false, ignoreArmorDamage: ignoreArmorDamage);
+                .TryChangeDamage(
+                    args.TargetEntity,
+                    damageSpec * scale,
+                    IgnoreResistances,
+                    interruptsDoAfters: false,
+                    origin: args.EntityManager
+                        .System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().IsArena(args.TargetEntity)
+                        ? args.Origin : null,
+                    ignoreArmorDamage: ignoreArmorDamage);
+            //Imperial medieval stop
         }
     }
 }

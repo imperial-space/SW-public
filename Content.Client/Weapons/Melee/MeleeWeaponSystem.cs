@@ -10,6 +10,7 @@ using Content.Shared.Effects;
 using Content.Shared.Hands.Components;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
 using Content.Shared.Imperial.Medieval.NPCCombat;
+using Content.Shared.Imperial.Medieval.Weapons;
 using Content.Shared.Mobs.Components;
 using Content.Shared.StatusEffect;
 using Content.Shared.Weapons.Melee;
@@ -129,8 +130,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // Imperial medieval end
 
         // Imperial medieval start - a charged press has its own latch, independent of mouse release/hand selection.
+        var hasCustomSwing = HasComp<MeleeSwingComponent>(weaponUid);
         var playerNpc = weaponUid == entity ? CompOrNull<NpcPlayerCombatComponent>(entity) : null;
         if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advancedCharge) &&
+            !hasCustomSwing &&
             (playerNpc?.HeavyStrike != null ||
                 playerNpc == null && _advanced.TryGetChargedAttack(weaponUid, out _, advancedCharge)) &&
             !HasComp<MedievalBowChargeComponent>(weaponUid) &&
@@ -229,7 +232,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         // imperial medieval charged attack start
-        if (_advanced.TryGetChargedAttack(weaponUid, out var charged, advancedCharge))
+        if (_advanced.TryGetChargedAttack(weaponUid, out var charged, advancedCharge) &&
+            (!hasCustomSwing ||
+             EntityManager.System<MeleeSwingSystem>().CanCharge(weaponUid, entity)))
         {
             if (!charged.CurrentAttacking)
             {

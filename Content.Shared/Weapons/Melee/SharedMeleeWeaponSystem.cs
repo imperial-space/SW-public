@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Imperial.Medieval.Blocking; // Imperial medieval edit
+using Content.Shared.Imperial.Medieval.Boss;
 using System.Numerics;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
@@ -44,7 +45,6 @@ using Robust.Shared.Timing;
 using ItemToggleMeleeWeaponComponent = Content.Shared.Item.ItemToggle.Components.ItemToggleMeleeWeaponComponent;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
 // Imperial medieval start
-using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
 using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 // Imperial medieval end
@@ -827,7 +827,8 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         {
             ChargeModifierOverride = chargeModifierOverride
         };
-        RaiseLocalEvent(meleeUid, hitEvent);
+        using (EntityManager.System<SharedBossArenaRulesSystem>().WithSource(user, BossArenaDamageKind.Melee))
+            RaiseLocalEvent(meleeUid, hitEvent);
 
         if (hitEvent.Handled)
             return;
@@ -1085,7 +1086,8 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             IsChargedAttack = isChargedAttack,
             ChargeModifierOverride = chargeModifierOverride
         };
-        RaiseLocalEvent(meleeUid, hitEvent);
+        using (EntityManager.System<SharedBossArenaRulesSystem>().WithSource(user, BossArenaDamageKind.Melee))
+            RaiseLocalEvent(meleeUid, hitEvent);
 
         if (hitEvent.Handled)
             return;
@@ -1421,8 +1423,12 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         const float bufferLength = 0.2f;
         var visualLength = length - bufferLength;
 
-        if (localPos.Length() > visualLength)
+        //Imperial medieval start
+        if (Content.Shared.Imperial.Medieval.Weapons.MeleeSwingVisuals.IsSwingAnimation(animation))
+            localPos = localPos.Normalized() * length;
+        else if (localPos.Length() > visualLength)
             localPos = localPos.Normalized() * visualLength;
+        //Imperial medieval stop
 
         // Imperial medieval edit - only advanced observer visuals bypass buffered lunge delivery.
         if (advanced && _advancedAttack.TryPresentAdvancedSwing(user, weapon, angle, localPos, animation))

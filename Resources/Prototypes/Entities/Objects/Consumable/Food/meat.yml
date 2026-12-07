@@ -288,8 +288,18 @@
   name: raw chicken meat
   description: A slab of raw chicken. Remember to wash your hands!
   components:
+  # Imperial Medieval Start
   - type: Sprite
-    state: bird
+    sprite: Imperial/Medieval/Food/meat.rsi
+    layers:
+    - state: chicken-raw
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        chicken-raw: ""
+        chicken2-raw: ""
+  # Imperial Medieval End
   - type: SolutionContainerManager
     solutions:
       food:
@@ -298,9 +308,9 @@
           Quantity: 9
         - ReagentId: Fat
           Quantity: 9
-  - type: SliceableFood
-    count: 3
-    slice: FoodMeatChickenCutlet
+  # Imperial Medieval Start
+  # chicken pieces are not cut into cutlets
+  # Imperial Medieval End
   - type: InternalTemperature
     conductivity: 0.41
   - type: Construction
@@ -308,12 +318,15 @@
     node: start
     defaultTarget: cooked chicken
   - type: Item
+    # Imperial Medieval Start
+    sprite: Imperial/Medieval/Food/meat.rsi
     storedOffset: -1,1
     inhandVisuals:
       left:
-      - state: generic-pink-inhand-left
+      - state: chicken-raw-inhand-left
       right:
-      - state: generic-pink-inhand-right
+      - state: chicken-raw-inhand-right
+    # Imperial Medieval End
 
 - type: entity
   parent: FoodMeatRawBase
@@ -1227,6 +1240,9 @@
     - Cooked
     - Meat
   - type: Sprite
+    # Imperial Medieval Start
+    sprite: Imperial/Medieval/Food/meat.rsi
+    # Imperial Medieval End
     layers:
     - state: chicken-fried
       map: [ "enum.DamageStateVisualLayers.Base" ]
@@ -1248,13 +1264,14 @@
       Burger: MeatChicken
       Taco: MeatChicken
   - type: Item
+    # Imperial Medieval Start
+    sprite: Imperial/Medieval/Food/meat.rsi
     inhandVisuals:
       left:
-      - state: plain-cooked-inhand-left
-        color: "#F7E3A3"
+      - state: chicken-fried-inhand-left
       right:
-      - state: plain-cooked-inhand-right
-        color: "#F7E3A3"
+      - state: chicken-fried-inhand-right
+    # Imperial Medieval End
 
 - type: entity
   parent: FoodMeatBase

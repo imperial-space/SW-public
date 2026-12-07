@@ -7,7 +7,7 @@
   - type: MedievalRain
     drop: MedievalIcicleDrop
     marker: MedievalIcicleHailMarkerSmall
-    count: 10
+    count: 14
     radius: 2
     duration: 4.5
   - type: TimedDespawn
@@ -21,7 +21,7 @@
   - type: MedievalRain
     drop: MedievalIcicleDrop
     marker: MedievalIcicleHailMarkerMid
-    count: 20
+    count: 22
     radius: 2.5
     duration: 5
 
@@ -109,8 +109,8 @@
     radius: 0.8
     damage:
       types:
-        Piercing: 12
-        Cold: 4
+        Piercing: 10
+        Cold: 8
     apDamage:
       types:
         Cold: 1.5
