@@ -12,7 +12,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: mimike_pet_active
-      sprite: Imperial/Medieval/Mobs/mimic/pet.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/pet.rsi
   - type: SpriteMovement
     movementLayers:
       movement:

@@ -12,7 +12,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: mimike_pet_idel
-      sprite: Imperial/Medieval/Mobs/mimic/pet.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/pet.rsi
   - type: Physics
   - type: Fixtures
     fixtures:

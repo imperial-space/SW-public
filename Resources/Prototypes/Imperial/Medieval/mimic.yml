@@ -160,7 +160,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: spawn
-      sprite: Imperial/Medieval/Mobs/mimic/mimic.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic.rsi
   - type: SpawnOnDespawn
     prototype: MobMimicChestOpenPlayerAI
   - type: Transform
@@ -179,7 +179,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: dead
-      sprite: Imperial/Medieval/Mobs/mimic/mimic.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic.rsi
   - type: SpawnOnDespawn
     prototype: MedievalChestWithLoot4
   - type: Transform
@@ -308,7 +308,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: spawn
-      sprite: Imperial/Medieval/Mobs/mimic/mimic2.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic2.rsi
   - type: SpawnOnDespawn
     prototype: MobMimicChestOpenPlayerAI2
   - type: Transform
@@ -327,7 +327,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: dead
-      sprite: Imperial/Medieval/Mobs/mimic/mimic2.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic2.rsi
   - type: SpawnOnDespawn
     prototype: MedievalChestWithLoot
   - type: Transform
@@ -472,7 +472,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: spawn
-      sprite: Imperial/Medieval/Mobs/mimic/mimic3.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic3.rsi
   - type: SpawnOnDespawn
     prototype: MobMimicChestOpenPlayerAI3
   - type: Transform
@@ -491,7 +491,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: dead
-      sprite: Imperial/Medieval/Mobs/mimic/mimic3.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic3.rsi
   - type: SpawnOnDespawn
     prototype: MedievalChestWithLoot2
   - type: Transform
@@ -636,7 +636,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: spawn
-      sprite: Imperial/Medieval/Mobs/mimic/mimic4.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic4.rsi
   - type: SpawnOnDespawn
     prototype: MobMimicChestOpenPlayerAI4
   - type: Transform
@@ -655,7 +655,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: dead
-      sprite: Imperial/Medieval/Mobs/mimic/mimic4.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic4.rsi
   - type: SpawnOnDespawn
     prototype: MedievalChestWithLoot3
   - type: Transform
@@ -685,7 +685,7 @@
   suffix: Filled Safe, Medieval
   components:
   - type: Sprite
-    sprite: Imperial/Medieval/Mobs/mimic/loot.rsi
+    sprite: Imperial/Medieval/Mobs/Mimic/loot.rsi
     layers:
       - state: present
   - type: SpawnItemsOnUse
@@ -1194,7 +1194,7 @@
   components:
   - type: Action
     icon:
-      sprite: Imperial/Medieval/Mobs/mimic/pet.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/pet.rsi
       state: mimike_pet_action_2
     useDelay: 60
   - type: InstantAction
@@ -1209,7 +1209,7 @@
   # components:
   # - type: Action
     # icon:
-      # sprite: Imperial/Medieval/Mobs/mimic/pet.rsi
+      # sprite: Imperial/Medieval/Mobs/Mimic/pet.rsi
       # state: mimike_pet_action_2
     # useDelay: 10
   # - type: InstantAction

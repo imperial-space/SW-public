@@ -9,7 +9,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic.rsi
   - type: SpriteMovement
     movementLayers:
       movement:
@@ -191,7 +191,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic2.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic2.rsi
   - type: SpriteMovement
     movementLayers:
       movement:
@@ -279,7 +279,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic3.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic3.rsi
   - type: SpriteMovement
     movementLayers:
       movement:
@@ -389,7 +389,7 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: goliath
-      sprite: Imperial/Medieval/Mobs/mimic/mimic4.rsi
+      sprite: Imperial/Medieval/Mobs/Mimic/mimic4.rsi
   - type: SpriteMovement
     movementLayers:
       movement:
@@ -501,7 +501,7 @@
     lifetime: 60
   - type: Sprite
     drawdepth: Mobs
-    sprite: Imperial/Medieval/Mobs/mimic/mimic4skeleton.rsi
+    sprite: Imperial/Medieval/Mobs/Mimic/mimic4skeleton.rsi
     layers:
     - map: [ "enum.DamageStateVisualLayers.Base" ]
       state: base
