@@ -623,14 +623,6 @@
       state: poofed
 
 - type: marking
-  id: HumanHairPoofy
-  bodyPart: Hair
-  markingCategory: Hair
-  sprites:
-    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
-      state: poofy
-
-- type: marking
   id: HumanHairPrincess
   bodyPart: Hair
   markingCategory: Hair
@@ -831,14 +823,6 @@
       state: spikehawk
 
 - type: marking
-  id: HumanHairSpikey
-  bodyPart: Hair
-  markingCategory: Hair
-  sprites:
-    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
-      state: spikey
-
-- type: marking
   id: HumanHairSpikeyLong
   bodyPart: Hair
   markingCategory: Hair
@@ -975,14 +959,6 @@
       state: twilight
 
 - type: marking
-  id: HumanHairTwintail
-  bodyPart: Hair
-  markingCategory: Hair
-  sprites:
-    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
-      state: twintail
-
-- type: marking
   id: HumanHairTwintailsberly
   bodyPart: Hair
   markingCategory: Hair
@@ -1109,14 +1085,6 @@
   sprites:
     - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
       state: braid_crooked_bangs
-
-- type: marking
-  id: HumanHairBraidedFront
-  bodyPart: Hair
-  markingCategory: Hair
-  sprites:
-    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
-      state: braided_front
 
 - type: marking
   id: HumanHairMelissa
