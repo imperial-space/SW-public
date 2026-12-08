@@ -1,3 +1,4 @@
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -16,6 +17,10 @@ public sealed partial class MedievalCookRecipePrototype : IPrototype
     [DataField]
     public int Water = 60;
 
+    // empty means the pot's water
+    [DataField]
+    public List<ProtoId<ReagentPrototype>> Liquids = new();
+
     // seconds on a lit fire
     [DataField(required: true)]
     public float CookTime;
@@ -31,6 +36,13 @@ public sealed partial class MedievalCookRecipePrototype : IPrototype
 
     [DataField]
     public float ExtraSatietyLoss = 0.1f;
+
+    // dressings add no portion but give back satiety
+    [DataField]
+    public List<EntProtoId> Dressings = new();
+
+    [DataField]
+    public float DressingSatiety = 0.1f;
 
     [DataField(required: true)]
     public EntProtoId Result;

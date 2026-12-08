@@ -140,6 +140,9 @@
   - MedievalFoodSweetPepper
   portions: 3
   maxPortions: 5
+  dressings:
+  - FoodButterSlice
+  - FoodButter
   cookTime: 75
   result: FoodSoupVegetable
 
@@ -155,6 +158,9 @@
   - MedievalFoodCucumber
   portions: 2
   maxPortions: 4
+  dressings:
+  - FoodButterSlice
+  - FoodButter
   cookTime: 70
   result: FoodSoupMushroom
 
@@ -183,7 +189,11 @@
   - MedievalFoodPotatoClean
   portions: 3
   maxPortions: 5
+  dressings:
+  - FoodButterSlice
+  - FoodButter
   water: 40
+  liquids: [ Water, Milk ]
   cookTime: 60
   result: MedievalFoodPotatoMashed
   silentServe: true
@@ -198,9 +208,31 @@
   - WheatBushel
   portions: 3
   maxPortions: 5
+  dressings:
+  - FoodButterSlice
+  - FoodButter
   water: 40
   cookTime: 60
   result: FoodOatmeal
+  silentServe: true
+
+- type: medievalCookRecipe
+  id: MedievalCookMilkPorridge
+  color: "#fff6e0"
+  ingredients:
+  - id: WheatBushel
+    count: 2
+  extras:
+  - WheatBushel
+  portions: 3
+  maxPortions: 5
+  dressings:
+  - FoodButterSlice
+  - FoodButter
+  water: 40
+  liquids: [ Milk ]
+  cookTime: 60
+  result: MedievalFoodPorridgeMilk
   silentServe: true
 
 - type: medievalCookRecipe

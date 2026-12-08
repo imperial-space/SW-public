@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
-  "copyright": "by Prazat, burnt states recolored and berry-dough by Ipno, rye-dough recolored by Ipno",
+  "copyright": "by Prazat, burnt states recolored and berry-dough by Ipno, rye-dough recolored by Ipno, butter spread by Ipno",
   "size": {
     "x": 32,
     "y": 32
@@ -110,6 +110,21 @@
     },
     {
       "name": "rye-dough"
+    },
+    {
+      "name": "bread1-slice-butter"
+    },
+    {
+      "name": "bread2-slice-butter"
+    },
+    {
+      "name": "bread3-slice-butter"
+    },
+    {
+      "name": "rye_bread1-slice-butter"
+    },
+    {
+      "name": "rye_bread2-slice-butter"
     }
   ]
 }

@@ -28,7 +28,7 @@ ent-MedievalFoodMess = невнятное варево
 ent-MedievalFoodBurntMess = горелое месиво
     .desc = Чёрное и слипшееся. Есть это не стоит.
 medieval-pot-bowl-full = В миске уже что-то есть. Нужна пустая миска.
-medieval-pot-examine-water = Воды: { $count } из { $max }.
+medieval-pot-examine-water = Жидкости: { $count } из { $max }.
 
 ent-MedievalStove = плита
     .desc = Железная плита со сковородой, кастрюлей и топкой для выпечки. Топится дровами.
@@ -73,3 +73,4 @@ medieval-churn-spilled = Вы выливаете из маслобойки вс�
 medieval-churn-need-milk = Нужно хотя бы { $amount } ед. молока.
 medieval-churn-done = Вы сбили масло: { $count } шт.
 medieval-churn-examine = Молока внутри: { $amount }/{ $max } ед.
+medieval-spread-done = Вы намазываете масло: { $target }.

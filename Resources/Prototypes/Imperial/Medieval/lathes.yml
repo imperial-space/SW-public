@@ -712,6 +712,7 @@
     stackFuels:
       WoodPlank: 180
   - type: MedievalCookingPot
+    extraLiquids: [ Milk ]
     ingredientWhitelist:
       components:
       - Edible
@@ -1003,6 +1004,7 @@
     stackFuels:
       WoodPlank: 180
   - type: MedievalCookingPot
+    extraLiquids: [ Milk ]
     cookSpeed: 1.5
     iconsOffset: 0, 0.125
     waterColor: "#78a9e6"

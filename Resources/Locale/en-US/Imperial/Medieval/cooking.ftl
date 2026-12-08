@@ -28,7 +28,7 @@ ent-MedievalFoodMess = poor stew
 ent-MedievalFoodBurntMess = burnt mess
     .desc = Burnt black and stuck together. Eating this is a bad idea.
 medieval-pot-bowl-full = The bowl is not empty. Use an empty bowl.
-medieval-pot-examine-water = Water: { $count } of { $max }.
+medieval-pot-examine-water = Liquid: { $count } of { $max }.
 
 ent-MedievalStove = stove
     .desc = An iron stove with a pan, a pot and a firebox for baking. Feed it wood.
@@ -73,3 +73,4 @@ medieval-churn-spilled = You pour out everything that is not milk.
 medieval-churn-need-milk = You need at least { $amount }u of milk.
 medieval-churn-done = You churn { $count } butter.
 medieval-churn-examine = Milk inside: { $amount }/{ $max }u.
+medieval-spread-done = You spread the butter: { $target }.

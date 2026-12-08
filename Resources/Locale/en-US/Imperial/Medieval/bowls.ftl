@@ -20,3 +20,5 @@ ent-MedievalFoodSoupCucumber = cucumber soup
     .desc = A light cucumber soup with a sour touch.
 ent-MedievalFoodSoupAppleChicken = apples in chicken broth
     .desc = Chicken broth with apple and orange slices. Sweet, sour and warming.
+ent-MedievalFoodPorridgeMilk = milk porridge
+    .desc = Wheat boiled in milk until thick and creamy.

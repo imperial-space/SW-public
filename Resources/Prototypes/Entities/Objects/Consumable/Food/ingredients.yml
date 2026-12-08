@@ -716,6 +716,11 @@
   - type: Sprite
     sprite: Imperial/Medieval/Food/dairy.rsi
     state: butter-slice
+  - type: MedievalSpread
+    results:
+      FoodBreadPlainSlice: MedievalFoodBreadSliceButter
+      MedievalFoodBreadTinLoafSlice: MedievalFoodBreadTinLoafSliceButter
+      MedievalFoodBreadRyeSlice: MedievalFoodBreadRyeSliceButter
   # Imperial Medieval End
   - type: SolutionContainerManager
     solutions:
