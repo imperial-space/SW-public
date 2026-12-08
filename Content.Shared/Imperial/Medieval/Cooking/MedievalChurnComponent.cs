@@ -39,6 +39,8 @@ public sealed partial class MedievalChurnComponent : Component
     public int Portions;
 
     public EntityUid? ChurnStream;
+
+    public DoAfterId? ChurnDoAfter;
 }
 
 [Serializable, NetSerializable]

@@ -60,6 +60,7 @@ ent-MedievalFoodFlourPile = handful of flour
 medieval-mill-load = Grain loaded ({ $count }/{ $max }).
 medieval-mill-full = The millstones hold enough grain already.
 medieval-mill-other-grain = Another grain is already in the millstones.
+medieval-mill-verb-take = Take out grain
 medieval-mill-busy = The millstones are already turning.
 medieval-mill-empty = There is no grain in the millstones.
 medieval-mill-done = You get { $item }.

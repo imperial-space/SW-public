@@ -33,6 +33,8 @@ public sealed partial class MedievalMillstonesComponent : Component
 
     public EntityUid? GrindStream;
 
+    public DoAfterId? GrindDoAfter;
+
     public Container Grain = default!;
 }
 

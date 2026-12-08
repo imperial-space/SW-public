@@ -60,6 +60,7 @@ ent-MedievalFoodFlourPile = горсть муки
 medieval-mill-load = Зерно засыпано ({ $count }/{ $max }).
 medieval-mill-full = В жерновах уже достаточно зерна.
 medieval-mill-other-grain = В жерновах другое зерно.
+medieval-mill-verb-take = Вынуть зерно
 medieval-mill-busy = Жернова уже крутятся.
 medieval-mill-empty = В жерновах нет зерна.
 medieval-mill-done = Получилась { $item }.

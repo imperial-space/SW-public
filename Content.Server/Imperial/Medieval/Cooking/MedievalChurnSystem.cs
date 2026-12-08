@@ -35,6 +35,7 @@ public sealed class MedievalChurnSystem : SharedMedievalChurnSystem
 
         args.Handled = true;
 
+        ResetIfStuck(uid, churn);
         if (churn.Churning)
         {
             _popup.PopupEntity(Loc.GetString("medieval-churn-busy"), uid, args.User);
@@ -54,16 +55,18 @@ public sealed class MedievalChurnSystem : SharedMedievalChurnSystem
             return;
         }
 
-        var doAfter = new DoAfterArgs(EntityManager, args.User, GetChurnTime(churn, portions), new MedievalChurnDoAfterEvent(), uid, target: uid)
+        var time = GetChurnTime(churn, portions);
+        var doAfter = new DoAfterArgs(EntityManager, args.User, time, new MedievalChurnDoAfterEvent(), uid, target: uid)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter))
+        if (!_doAfter.TryStartDoAfter(doAfter, out var id))
             return;
 
         churn.Churning = true;
+        churn.ChurnDoAfter = id;
         churn.Portions = portions;
         if (churn.ChurnSound != null)
             churn.ChurnStream = _audio.PlayPvs(churn.ChurnSound, uid, churn.ChurnSound.Params.WithLoop(true))?.Entity;
@@ -73,9 +76,7 @@ public sealed class MedievalChurnSystem : SharedMedievalChurnSystem
 
     private void OnChurnDoAfter(EntityUid uid, MedievalChurnComponent churn, MedievalChurnDoAfterEvent args)
     {
-        churn.Churning = false;
-        churn.ChurnStream = _fade.FadeOut(churn.ChurnStream, churn.SoundFadeTime);
-        _appearance.SetData(uid, MedievalChurnVisuals.Working, false);
+        StopChurning(uid, churn);
 
         if (args.Cancelled || args.Handled)
             return;
@@ -105,6 +106,21 @@ public sealed class MedievalChurnSystem : SharedMedievalChurnSystem
 
         args.PushMarkup(Loc.GetString("medieval-churn-examine",
             ("amount", solution.GetTotalPrototypeQuantity(churn.Reagent.Id)), ("max", solution.MaxVolume)));
+    }
+
+    private void StopChurning(EntityUid uid, MedievalChurnComponent churn)
+    {
+        churn.Churning = false;
+        churn.ChurnDoAfter = null;
+        churn.ChurnStream = _fade.FadeOut(churn.ChurnStream, churn.SoundFadeTime);
+        _appearance.SetData(uid, MedievalChurnVisuals.Working, false);
+    }
+
+    // the churner may be deleted without a cancel event
+    private void ResetIfStuck(EntityUid uid, MedievalChurnComponent churn)
+    {
+        if (churn.Churning && !_doAfter.IsRunning(churn.ChurnDoAfter))
+            StopChurning(uid, churn);
     }
 
     // anything else that got in, for example by spiking, is poured out

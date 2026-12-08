@@ -29,6 +29,7 @@ public sealed class MedievalPotIconsSystem : EntitySystem
     private static readonly Enum PortionsKey = MedievalPotVisuals.Portions;
     private static readonly Enum WaterKey = MedievalPotVisuals.Water;
     private static readonly Enum MaxWaterKey = MedievalPotVisuals.MaxWater;
+    private static readonly Enum OtherLiquidKey = MedievalPotVisuals.OtherLiquid;
     private static readonly TimeSpan SightCheckInterval = TimeSpan.FromSeconds(0.25);
 
     [Dependency] private readonly IEyeManager _eye = default!;
@@ -236,10 +237,11 @@ public sealed class MedievalPotIconsSystem : EntitySystem
         _appearance.TryGetData<int>(uid, PortionsKey, out var portions, appearance);
         _appearance.TryGetData<int>(uid, WaterKey, out var water, appearance);
         _appearance.TryGetData<int>(uid, MaxWaterKey, out var maxWater, appearance);
+        _appearance.TryGetData<int>(uid, OtherLiquidKey, out var other, appearance);
 
         var done = state is MedievalPotState.Ready or MedievalPotState.Burnt && !string.IsNullOrEmpty(result);
         icons.SetDish(done ? result : null, portions);
-        icons.SetWater(water, maxWater);
+        icons.SetWater(water, maxWater, other);
     }
 
     private void RemoveFarPots()

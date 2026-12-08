@@ -6,6 +6,7 @@ using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Imperial.Medieval.Cooking;
 using Content.Shared.Interaction;
+using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 
@@ -32,6 +33,7 @@ public sealed class MedievalMillstonesSystem : EntitySystem
         SubscribeLocalEvent<MedievalMillstonesComponent, MedievalMillGrindDoAfterEvent>(OnGrindDoAfter);
         SubscribeLocalEvent<MedievalMillstonesComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<MedievalMillstonesComponent, DestructionEventArgs>(OnDestroyed);
+        SubscribeLocalEvent<MedievalMillstonesComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
     }
 
     private void OnInit(EntityUid uid, MedievalMillstonesComponent mill, ComponentInit args)
@@ -46,6 +48,7 @@ public sealed class MedievalMillstonesSystem : EntitySystem
 
         args.Handled = true;
 
+        ResetIfStuck(uid, mill);
         var loaded = mill.Grain.ContainedEntities;
         if (mill.Grinding)
         {
@@ -76,10 +79,17 @@ public sealed class MedievalMillstonesSystem : EntitySystem
 
     private void OnInteractHand(EntityUid uid, MedievalMillstonesComponent mill, InteractHandEvent args)
     {
-        if (args.Handled || mill.Grinding)
+        if (args.Handled)
             return;
 
         args.Handled = true;
+
+        ResetIfStuck(uid, mill);
+        if (mill.Grinding)
+        {
+            _popup.PopupEntity(Loc.GetString("medieval-mill-busy"), uid, args.User);
+            return;
+        }
 
         if (LoadedRecipe(mill) is not { } recipe)
         {
@@ -93,10 +103,11 @@ public sealed class MedievalMillstonesSystem : EntitySystem
             BreakOnDamage = true,
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter))
+        if (!_doAfter.TryStartDoAfter(doAfter, out var id))
             return;
 
         mill.Grinding = true;
+        mill.GrindDoAfter = id;
         if (mill.GrindSound != null)
             mill.GrindStream = _audio.PlayPvs(mill.GrindSound, uid, mill.GrindSound.Params.WithLoop(true))?.Entity;
 
@@ -106,6 +117,7 @@ public sealed class MedievalMillstonesSystem : EntitySystem
     private void OnGrindDoAfter(EntityUid uid, MedievalMillstonesComponent mill, MedievalMillGrindDoAfterEvent args)
     {
         mill.Grinding = false;
+        mill.GrindDoAfter = null;
         mill.GrindStream = _fade.FadeOut(mill.GrindStream, mill.SoundFadeTime);
 
         if (args.Cancelled || args.Handled || LoadedRecipe(mill) is not { } recipe)
@@ -138,9 +150,46 @@ public sealed class MedievalMillstonesSystem : EntitySystem
             ("count", mill.Grain.ContainedEntities.Count), ("max", recipe.Count)));
     }
 
+    private void OnGetVerbs(EntityUid uid, MedievalMillstonesComponent mill, GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || mill.Grinding || mill.Grain.ContainedEntities.Count == 0)
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("medieval-mill-verb-take"),
+            Act = () => TakeGrain(uid, mill, user)
+        });
+    }
+
+    private void TakeGrain(EntityUid uid, MedievalMillstonesComponent mill, EntityUid user)
+    {
+        ResetIfStuck(uid, mill);
+        if (mill.Grinding || mill.Grain.ContainedEntities.Count == 0)
+            return;
+
+        var grain = mill.Grain.ContainedEntities[^1];
+        _container.Remove(grain, mill.Grain);
+        _hands.PickupOrDrop(user, grain, dropNear: true);
+        UpdateVisuals(uid, mill);
+    }
+
     private void OnDestroyed(EntityUid uid, MedievalMillstonesComponent mill, DestructionEventArgs args)
     {
         _container.EmptyContainer(mill.Grain);
+    }
+
+    // the grinder may be deleted without a cancel event
+    private void ResetIfStuck(EntityUid uid, MedievalMillstonesComponent mill)
+    {
+        if (!mill.Grinding || _doAfter.IsRunning(mill.GrindDoAfter))
+            return;
+
+        mill.Grinding = false;
+        mill.GrindDoAfter = null;
+        mill.GrindStream = _fade.FadeOut(mill.GrindStream, mill.SoundFadeTime);
+        UpdateVisuals(uid, mill);
     }
 
     private float GetGrindTime(MedievalMillstonesComponent mill)
