@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
+  "copyright": "flour by Prazat, inhand by Ipno, rye flour recolored by Ipno",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "flour"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "rye-flour"
+    },
+    {
+      "name": "rye-flour-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "rye-flour-inhand-right",
+      "directions": 4
+    }
+  ]
+}

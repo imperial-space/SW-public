@@ -432,3 +432,44 @@
           Quantity: 4
         - ReagentId: Water
           Quantity: 8
+
+- type: entity
+  parent: FoodBowlBase
+  id: MedievalFoodPorridgeMilk
+  name: milk porridge
+  description: Wheat boiled in milk until thick and creamy.
+  components:
+  - type: FlavorProfile
+    flavors:
+      - oats
+      - milk
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bowls.rsi
+    layers:
+    - state: bowl
+    - state: milk_porridge-4
+      map: [ "enum.SolutionContainerLayers.Fill" ]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 4
+    fillBaseName: milk_porridge-
+    changeColor: false
+    inHandsFillBaseName: -milk_porridge-
+    inHandsMaxFillLevels: 2
+  - type: Appearance
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: bowl-inhand-left
+      right:
+      - state: bowl-inhand-right
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 2
+        - ReagentId: Milk
+          Quantity: 12
