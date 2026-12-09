@@ -13,14 +13,14 @@ namespace Content.Server.Imperial.Medieval.SmithingSystem;
 
 public sealed partial class SmithingSystem
 {
-    private readonly Dictionary<ItemQuality, string> _itemQualityDecorators = new()
+    private static readonly Dictionary<ItemQuality, string> ItemQualityNames = new()
     {
-        { ItemQuality.Worst, "отвр. " },
-        { ItemQuality.ReallyBad, "ужс. " },
-        { ItemQuality.Bad, "плох. " },
-        { ItemQuality.Default, "хор. " },
-        { ItemQuality.Good, "отл. " },
-        { ItemQuality.Excellent, "шедевр. " },
+        { ItemQuality.Terrible, "smithing-quality-terrible" },
+        { ItemQuality.Poor, "smithing-quality-poor" },
+        { ItemQuality.Good, "smithing-quality-good" },
+        { ItemQuality.Superior, "smithing-quality-superior" },
+        { ItemQuality.Excellent, "smithing-quality-excellent" },
+        { ItemQuality.Masterpiece, "smithing-quality-masterpiece" },
     };
 
     [Dependency] private readonly MedievalMeleeResourceSystem _meleeResource = default!;
@@ -191,16 +191,18 @@ public sealed partial class SmithingSystem
     {
         var name = Identity.Name(entityUid, EntityManager);
 
-        foreach (var prefix in _itemQualityDecorators.Values)
+        foreach (var qualityName in ItemQualityNames.Values)
         {
-            if (name.StartsWith(prefix))
+            var prefix = Loc.GetString("smithing-quality-prefix", ("grade", Loc.GetString(qualityName))) + " ";
+            if (name.StartsWith(prefix, StringComparison.Ordinal))
             {
                 name = name[prefix.Length..];
                 break;
             }
         }
 
-        var newName = _itemQualityDecorators[quality] + name;
+        var grade = Loc.GetString(ItemQualityNames[quality]);
+        var newName = Loc.GetString("smithing-quality-prefix", ("grade", grade)) + " " + name;
         _metaDataSystem.SetEntityName(entityUid, newName);
     }
 

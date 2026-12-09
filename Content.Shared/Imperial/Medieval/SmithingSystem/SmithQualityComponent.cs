@@ -21,5 +21,5 @@ public sealed partial class SmithQualityComponent : Component
     public float Modifier = 1f;
 
     [DataField] [AutoNetworkedField]
-    public ItemQuality Quality = ItemQuality.Default;
+    public ItemQuality Quality = ItemQuality.Superior;
 }
