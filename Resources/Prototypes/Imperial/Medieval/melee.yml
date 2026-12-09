@@ -290,16 +290,17 @@
       stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.77
-          Slash: 0.75
-          Piercing: 0.75
-          Heat: 0.8
+          Blunt: 0.5
+          Slash: 0.5
+          Piercing: 0.5
+          Heat: 0.7
       activeBlockModifier: #ActiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.7
-          Slash: 0.67
-          Piercing: 0.7
-          Heat: 0.75
+          Blunt: 0.4
+          Slash: 0.4
+          Piercing: 0.4
+          Heat: 0.7
+          Structural: 0.6
         #flatReductions:
         #  Blunt: 2.5
         #  Slash: 2.5
@@ -383,16 +384,17 @@
       stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.9
-          Slash: 0.82
-          Piercing: 0.86
-          Heat: 0.83
+          Blunt: 0.5
+          Slash: 0.5
+          Piercing: 0.5
+          Heat: 0.7
       activeBlockModifier: #ActiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.75
-          Slash: 0.7
-          Piercing: 0.7
-          Heat: 0.75
+          Blunt: 0.4
+          Slash: 0.4
+          Piercing: 0.4
+          Heat: 0.7
+          Structural: 0.7
         #flatReductions:
         #  Blunt: 1.5
         #  Slash: 1.5
@@ -438,16 +440,17 @@
       stopsMeleeRayWhileEquipped: false
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.94
-          Slash: 0.89
-          Piercing: 0.93
-          Heat: 0.9
+          Blunt: 0.7
+          Slash: 0.7
+          Piercing: 0.7
+          Heat: 0.8
       activeBlockModifier: #ActiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.85
-          Slash: 0.78
-          Piercing: 0.78
-          Heat: 0.85
+          Blunt: 0.5
+          Slash: 0.5
+          Piercing: 0.5
+          Heat: 0.8
+          Structural: 0.8
         #flatReductions:
         #  Blunt: 1
         #  Slash: 1
@@ -508,13 +511,14 @@
           Blunt: 0.75
           Slash: 0.55
           Piercing: 0.65
-          Heat: 0.6
+          Heat: 0
       activeBlockModifier: #ActiveMedievalWoodenShieldBlock
         coefficients:
           Blunt: 0.4
           Slash: 0.32
           Piercing: 0.31
-          Heat: 0.4
+          Heat: 0
+          Structural: 0.5
         #flatReductions:
         #  Blunt: 12
         #  Slash: 5
@@ -523,7 +527,7 @@
       thresholds:
         - trigger:
             !type:DamageTrigger
-            damage: 450 # this shield is unobtainable but oh well
+            damage: 350 # this shield is unobtainable but oh well
           behaviors:
             - !type:DoActsBehavior
               acts: [ "Destruction" ]
@@ -564,21 +568,22 @@
       slots:
       - suitStorage
     - type: Blocking
-      medievalProfile: ShieldBlockLight
+      medievalProfile: ShieldBlockbuckler
       stopsMeleeRayWhileHeld: true
       stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.93
-          Slash: 0.9
-          Piercing: 0.93
-          Heat: 0.9
+          Blunt: 0.8
+          Slash: 0.8
+          Piercing: 0.8
+          Heat: 0.8
       activeBlockModifier: #ActiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.82
-          Slash: 0.85
-          Piercing: 0.85
-          Heat: 0.8
+          Blunt: 0
+          Slash: 0
+          Piercing: 0
+          Heat: 0
+          Structural: 0.5
         #flatReductions:
         #  Blunt: 2
         #  Slash: 1
@@ -1239,21 +1244,32 @@
     safeToHitGroup: tree
 
 - type: entity
-  name: falshion
-  parent: BaseMedievalBattleAxeSteel
-  id: MedievalBattleAxeSteelFox
+  name: iron battle axe
+  parent: MedievalHatchet
+  id: MedievalBattleAxeIronFox
   description: An ancient war blade.
   components:
-  - type: MedievalMeleeGrip
-    preset: Default
-  - type: Sharp
   - type: Sprite
     sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
     state: icon
+  - type: Item
+    sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
   - type: Clothing
     sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
-  - type: MedievalMeleeResource
-    safeToHitGroup: tree
+
+- type: entity
+  name: steel battle axe
+  parent: MedievalHatchetSteel
+  id: MedievalBattleAxeSteelFox
+  description: An ancient war blade.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
+    state: icon
+  - type: Item
+    sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
 
 - type: entity
   name: "gilded iron rebel battle axe"
@@ -1269,6 +1285,8 @@
     sprite: Imperial/Medieval/Melee/iron_battle_axe_gold.rsi
   - type: MedievalMeleeResource
     safeToHitGroup: tree
+  - type: Item
+    sprite: Imperial/Medieval/Melee/iron_battle_axe_gold.rsi
 
 - type: entity
   name: "gilded steel rebel battle axe"
@@ -1284,6 +1302,8 @@
     sprite: Imperial/Medieval/Melee/iron_battle_axe_gold.rsi
   - type: MedievalMeleeResource
     safeToHitGroup: tree
+  - type: Item
+    sprite: Imperial/Medieval/Melee/iron_battle_axe_gold.rsi
 
 - type: entity
   name: "legionnaire's steel falchion"
@@ -1940,16 +1960,16 @@
       stopsMeleeRayWhileEquipped: true
       passiveBlockModifier: #PassiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.9
-          Slash: 0.9
-          Piercing: 0.93
-          Heat: 0.85
+          Blunt: 0.8
+          Slash: 0.8
+          Piercing: 0.8
+          Heat: 1
       activeBlockModifier: #ActiveMedievalWoodenShieldBlock
         coefficients:
-          Blunt: 0.82
-          Slash: 0.82
-          Piercing: 0.82
-          Heat: 0.82
+          Blunt: 0.75
+          Slash: 0.75
+          Piercing: 0.75
+          Heat: 1
         #flatReductions:
         #  Blunt: 2
         #  Slash: 2
@@ -2057,10 +2077,9 @@
   components:
   - type: AdvancedLightAttack
     preset: Lance
-  # Normal cavalry lance balance.
   - type: MeleeWeapon
     animation: CP14WeaponArcThrust
-    wideAnimation: CP14WeaponArcSlash
+    wideAnimation: CP14WeaponArcThrust
     wideAnimationRotation: -140
     cPAnimationOffset: 1.8
     attackRate: 0.55
@@ -2074,22 +2093,14 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Piercing: 13
-        Blunt: 7
+        Piercing: 12
+        Blunt: 6
   - type: PoiseDamage
     poiseDamage: 12
-    heavyPoiseMultiplier: 1
+    heavyPoiseMultiplier: 2.4
   - type: LanceMelee
     minimumOneHandStrength: 16
-    twoHandedPoiseBonus: 8
-  - type: UseDelayAroundCursor
-  - type: ChargedAttack
-    staticModifier: 0
-    staminaDamage: 10
-    speedModifer: 0.85
-    effectProtoId: AttackEffect3s
-  - type: UseDelay
-    delay: 2.5
+    twoHandedPoiseBonus: 6
   # mounted lance collision = 20 per speed.
   - type: Pike
     ridingDamage:

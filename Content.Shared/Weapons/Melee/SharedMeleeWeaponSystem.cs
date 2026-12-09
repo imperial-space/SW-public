@@ -518,13 +518,17 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var swings = 0;
 
         // Imperial medieval start - advanced recovery starts at the actual strike.
-        var npcHeavy = completingAdvanced && attack is HeavyAttackEvent &&
-                       TryComp<AdvancedLightAttackComponent>(weaponUid, out var advancedHeavy)
-            ? advancedHeavy.NpcHeavyStrike
-            : null;
+        NpcHeavyStrike? npcHeavy = null;
         if (completingAdvanced)
         {
-            weapon.NextAttack = curTime + (npcHeavy?.Recovery ?? fireRate);
+            var recovery = fireRate;
+            if (attack is HeavyAttackEvent && TryComp<AdvancedLightAttackComponent>(weaponUid, out var advancedHeavy))
+            {
+                npcHeavy = advancedHeavy.NpcHeavyStrike;
+                recovery = npcHeavy?.Recovery ?? TimeSpan.FromSeconds(_advancedAttack.GetChargedRecoverySeconds(advancedHeavy, rate));
+            }
+
+            weapon.NextAttack = curTime + recovery;
             swings = 1;
         }
         else
@@ -683,7 +687,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         MeleeWeaponComponent weapon, LightAttackEvent accepted, ChargedAttackComponent charged, uint attackId)
     {
         var advanced = Comp<AdvancedLightAttackComponent>(weaponUid);
-        var fractions = AdvancedAttackSystem.GetChargeFractions(advanced.ChargeEnds, advanced.MinimumChargeEnd, advanced.MaximumChargeEnd);
+        var fractions = _advancedAttack.GetChargeFractions(advanced, advanced.ChargeEnds, advanced.MinimumChargeEnd, advanced.MaximumChargeEnd);
         charged.Modifier = _advancedAttack.GetChargeDamageMultiplier(advanced, charged, fractions.Damage);
         charged.PoiseChargeRatio = fractions.Poise;
         Dirty(weaponUid, charged);

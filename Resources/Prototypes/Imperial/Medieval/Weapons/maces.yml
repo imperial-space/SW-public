@@ -24,15 +24,15 @@
   - type: MeleeWeapon
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.8
+    attackRate: 0.77
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
     cPAnimationOffset: 1
     damage:
       types:
-        Blunt: 13.86
-        Piercing: 5.04
+        Blunt: 19.8
+        Piercing: 7.2
         Slash: 0
         Heat: 0
         Shock: 0
@@ -76,7 +76,8 @@
   - type: Meltable
     resourceCount: 3
   - type: PoiseDamage
-    poiseDamage: 10
+    poiseDamage: 13
+    heavyPoiseMultiplier: 2.7
   - type: MedievalWeaponSkillCategory
     skill: OneHandedBluntLight
   - type: APDamageOnHit
@@ -101,6 +102,7 @@
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: Mace
   - type: RDWeight
     value: 2
@@ -124,11 +126,11 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.8
+    attackRate: 0.77
     damage:
       types:
-        Blunt: 15.12
-        Piercing: 11.34
+        Blunt: 21.6
+        Piercing: 16.2
         Slash: 0
         Heat: 0
         Shock: 0
@@ -172,7 +174,8 @@
   - type: Meltable
     resourceCount: 3
   - type: PoiseDamage
-    poiseDamage: 10
+    poiseDamage: 13
+    heavyPoiseMultiplier: 2.7
   - type: MedievalWeaponSkillCategory
     skill: OneHandedBluntLight
   - type: APDamageOnHit
@@ -281,9 +284,10 @@
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
-    preset: Mace
+    preset: HeavyMace
   - type: PoiseDamage
-    poiseDamage: 15
+    poiseDamage: 17
+    heavyPoiseMultiplier: 2.8
   - type: RDWeight
     value: 3
   - type: QuestItem
@@ -306,11 +310,11 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.65
+    attackRate: 0.67
     damage:
       types:
-        Blunt: 26.6
-        Piercing: 6.65
+        Blunt: 36.1
+        Piercing: 9.03
         Slash: 0
         Heat: 0
         Shock: 0
@@ -377,9 +381,11 @@
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
-    preset: Mace
+    materialTier: 2
+    preset: HeavyMace
   - type: PoiseDamage
-    poiseDamage: 15
+    poiseDamage: 17
+    heavyPoiseMultiplier: 2.8
   - type: RDWeight
     value: 4
   - type: QuestItem
@@ -402,11 +408,11 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.65
+    attackRate: 0.67
     damage:
       types:
-        Blunt: 15.96
-        Piercing: 13.965
+        Blunt: 43.31
+        Piercing: 10.83
         Slash: 0
         Heat: 0
         Shock: 0
@@ -425,7 +431,7 @@
   - type: DamageOtherOnHit
     damage:
       types:
-        Blunt: 7
+        Blunt: 21.6
   #- type: QualityOfItem
   #  qualityWeights:
   #    0: 0
@@ -560,7 +566,7 @@
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
-    preset: Mace
+    preset: Cudgel
   - type: RDWeight
     value: 3.5
   - type: QuestItem
@@ -586,10 +592,10 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.85
+    attackRate: 0.78
     damage:
       types:
-        Blunt: 19.5
+        Blunt: 27.86
         Piercing: 0
         Slash: 0
         Heat: 0
@@ -640,6 +646,7 @@
     resourceCount: 4
   - type: PoiseDamage
     poiseDamage: 12
+    heavyPoiseMultiplier: 2.6
   - type: MedievalWeaponSkillCategory
     skill: OneHandedBlunt
   - type: APDamageOnHit
@@ -664,9 +671,11 @@
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
-    preset: Mace
+    materialTier: 2
+    preset: Cudgel
   - type: PoiseDamage
     poiseDamage: 14
+    heavyPoiseMultiplier: 2.6
   - type: RDWeight
     value: 3.5
   - type: QuestItem
@@ -692,10 +701,10 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.85
+    attackRate: 0.78
     damage:
       types:
-        Blunt: 23.94
+        Blunt: 34.2
         Piercing: 0
         Slash: 0
         Heat: 0

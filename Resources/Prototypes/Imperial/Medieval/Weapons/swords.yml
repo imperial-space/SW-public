@@ -31,9 +31,9 @@
     cPAnimationOffset: 1
     damage:
       types:
-        Slash: 11.5
+        Slash: 16.28
         Blunt: 0
-        Piercing: 9.2
+        Piercing: 13.23
         Heat: 0
         Shock: 0
         Cold: 0
@@ -88,7 +88,8 @@
   - type: Meltable
     resourceCount: 4
   - type: PoiseDamage
-    poiseDamage: 10
+    poiseDamage: 8
+    heavyPoiseMultiplier: 2.15
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashLarge
   - type: APDamageOnHit
@@ -113,6 +114,7 @@
   description: An ancient war blade.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: Sword
   - type: RDWeight
     value: 2
@@ -139,9 +141,9 @@
     attackRate: 1
     damage:
       types:
-        Slash: 16.1
+        Slash: 23.07
         Blunt: 0
-        Piercing: 11.5
+        Piercing: 16.28
         Heat: 0
         Shock: 0
         Cold: 0
@@ -195,7 +197,8 @@
   - type: Meltable
     resourceCount: 4
   - type: PoiseDamage
-    poiseDamage: 10
+    poiseDamage: 8
+    heavyPoiseMultiplier: 2.15
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashLarge
   - type: APDamageOnHit
@@ -314,9 +317,10 @@
   components:
   - type: AdvancedLightAttack
     twoHandedDamagePercent: 0
-    preset: Sword
+    preset: ShortSword
   - type: PoiseDamage
     poiseDamage: 5
+    heavyPoiseMultiplier: 2.2
   - type: RDWeight
     value: 1.5
   - type: QuestItem
@@ -336,16 +340,17 @@
     sprite: Imperial/Medieval/Melee/iron_short_sword.rsi
   - type: MeleeParry
   - type: MeleeWeapon
+    autoAttack: true
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
     cPAnimationOffset: 1
     clickDamageModifier: 1
-    attackRate: 1.1
-    range: 1.4
+    attackRate: 1.06
+    range: 1.3
     damage:
       types:
-        Slash: 7.5
+        Slash: 9
         Blunt: 0
         Piercing: 5
         Heat: 0
@@ -408,7 +413,7 @@
       types:
         Blunt: 0
         Slash: 0
-        Piercing: 2
+        Piercing: 5
         Heat: 0
         Shock: 0
         Cold: 0
@@ -425,7 +430,8 @@
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
-    preset: Sword
+    materialTier: 2
+    preset: ShortSword
   - type: QuestItem
     contractName: "любые одноручные мечи"
   - type: EmitSoundOnLand
@@ -443,18 +449,19 @@
     sprite: Imperial/Medieval/Melee/iron_short_sword.rsi
   - type: MeleeParry
   - type: MeleeWeapon
+    autoAttack: true
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
     cPAnimationOffset: 1
     clickDamageModifier: 1
-    attackRate: 1.1
-    range: 1.4
+    attackRate: 1.06
+    range: 1.3
     damage:
       types:
-        Slash: 10.4
+        Slash: 12
         Blunt: 0
-        Piercing: 5.2
+        Piercing: 5
         Heat: 0
         Shock: 0
         Cold: 0
@@ -499,6 +506,7 @@
     resourceCount: 3
   - type: PoiseDamage
     poiseDamage: 5
+    heavyPoiseMultiplier: 2.2
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashLarge
   - type: APDamageOnHit
@@ -506,7 +514,7 @@
       types:
         Blunt: 0
         Slash: 0
-        Piercing: 2
+        Piercing: 5
         Heat: 0
         Shock: 0
         Cold: 0
@@ -632,11 +640,11 @@
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
-    preset: Sword
-    chargeStaminaCost: 3
+    preset: Cutlass
     chargeMoveSpeedMultiplier: 1
   - type: PoiseDamage
     poiseDamage: 8
+    heavyPoiseMultiplier: 2.3
   - type: RDWeight
     value: 1.7
   - type: QuestItem
@@ -663,10 +671,10 @@
     range: 1.42
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 1.15
+    attackRate: 1.03
     damage:
       types:
-        Slash: 9.6
+        Slash: 18.28
         Blunt: 0
         Piercing: 0
         Heat: 0
@@ -745,7 +753,9 @@
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
-    preset: Sword
+    materialTier: 2
+    preset: Cutlass
+    chargeMoveSpeedMultiplier: 1
   - type: Sprite
     sprite: Imperial/Medieval/Melee/iron_saber.rsi
     size: Small
@@ -762,10 +772,10 @@
     range: 1.45
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 1.1
+    attackRate: 0.99
     damage:
       types:
-        Slash: 10.8
+        Slash: 20.57
         Blunt: 0
         Piercing: 0
         Heat: 0
@@ -812,6 +822,7 @@
     speed: 5
   - type: PoiseDamage
     poiseDamage: 8
+    heavyPoiseMultiplier: 2.3
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashLarge
   - type: APDamageOnHit
@@ -837,7 +848,6 @@
   components:
   - type: AdvancedLightAttack
     preset: Sword
-    chargeStaminaCost: 3
     chargeMoveSpeedMultiplier: 1
   - type: PoiseDamage
     poiseDamage: 7
@@ -971,8 +981,8 @@
     range: 1.9
     damage:
       types:
-        Piercing: 13.5
-        Slash: 21
+        Piercing: 14.5
+        Slash: 22.55
         Structural: 10
         Blunt: 0
         Heat: 0
@@ -1044,6 +1054,7 @@
     state: icon
   - type: PoiseDamage
     poiseDamage: 18
+    heavyPoiseMultiplier: 2.4
   - type: MedievalWeaponSkillCategory
     skill: TwoHanded
   - type: APDamageOnHit
@@ -1068,9 +1079,11 @@
   description: A medieval claymore.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: Claymore
   - type: PoiseDamage
     poiseDamage: 20
+    heavyPoiseMultiplier: 2.4
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -1095,8 +1108,8 @@
     range: 2
     damage:
       types:
-        Piercing: 16.5
-        Slash: 27
+        Piercing: 17.66
+        Slash: 28.89
         Structural: 12
         Blunt: 0
         Heat: 0
@@ -1188,9 +1201,10 @@
   description: A medieval zweihander.
   components:
   - type: AdvancedLightAttack
-    preset: Claymore
+    preset: Zweihander
   - type: PoiseDamage
     poiseDamage: 18
+    heavyPoiseMultiplier: 2.6
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -1211,12 +1225,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.45
+    attackRate: 0.47
     range: 1.85
     damage:
       types:
-        Piercing: 7.5
-        Slash: 12
+        Piercing: 7.13
+        Slash: 11.4
         Structural: 15
         Blunt: 0
         Heat: 0
@@ -1238,10 +1252,10 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 6
+        Blunt: 5.7
         Structural: 0
-        Slash: 18
-        Piercing: 9
+        Slash: 17.1
+        Piercing: 8.55
         Heat: 0
         Shock: 0
         Cold: 0
@@ -1310,9 +1324,11 @@
   description: A medieval zweihander.
   components:
   - type: AdvancedLightAttack
-    preset: Claymore
+    materialTier: 2
+    preset: Zweihander
   - type: PoiseDamage
     poiseDamage: 20
+    heavyPoiseMultiplier: 2.6
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -1333,12 +1349,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.45
+    attackRate: 0.47
     range: 1.85
     damage:
       types:
-        Piercing: 9
-        Slash: 15
+        Piercing: 8.55
+        Slash: 14.25
         Structural: 22
         Blunt: 0
         Heat: 0
@@ -1360,10 +1376,10 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 7.5
+        Blunt: 7.13
         Structural: 0
-        Slash: 21
-        Piercing: 10.5
+        Slash: 20
+        Piercing: 10
         Heat: 0
         Shock: 0
         Cold: 0
@@ -1431,6 +1447,7 @@
   components:
   - type: PoiseDamage
     poiseDamage: 5
+    heavyPoiseMultiplier: 2.1
   - type: MedievalWeaponSkillCategory
     skill: Rapier
   - type: AdvancedLightAttack
@@ -1465,18 +1482,19 @@
       path: /Audio/Imperial/Medieval/sword_eqip.ogg
   - type: MeleeParry
   - type: MeleeWeapon
+    autoAttack: true
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     wideAnimationRotation: -140
     cPSwingBeverage: false
     cPAnimationOffset: 1
     clickDamageModifier: 1.0
-    attackRate: 1.2
+    attackRate: 1.14
     range: 1.55
     damage:
       types:
-        Slash: 2.3
-        Piercing: 9.2
+        Slash: 3.28
+        Piercing: 12.14
     soundHit:
       path: /Audio/Imperial/Medieval/ES_Knife_Stab_2_-_SFX_Producer.ogg
     soundSwing:
@@ -1484,7 +1502,7 @@
   - type: APDamageOnHit
     damage:
       types:
-        Piercing: 4
+        Piercing: 5
   - type: MedievalMeleeResource
     resourceWaste: 0.4
   - type: StaminaDamageOnHit

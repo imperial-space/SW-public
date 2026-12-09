@@ -724,6 +724,7 @@
   - type: PoiseDamage
   - type: AdvancedLightAttack
     chargeEnabled: false
+    staminaCost: 5
   - type: NpcMeleeStaminaDamage
   - type: Damageable
     damageContainer: Biological
@@ -792,6 +793,7 @@
   - type: PoiseDamage
   - type: AdvancedLightAttack
     chargeEnabled: false
+    staminaCost: 5
   - type: NpcMeleeAttack
     damageBudgetPreset: WeakIII
     damageProfile: NaturalClaw

@@ -94,11 +94,13 @@ namespace Content.Server.MeleeBetterExaminable
                 }
 
                 if (advanced != null)
-                    PushStaminaTier(args, "medieval-melee-examine-light-stamina", _advancedAttack.GetStaminaCost(advanced));
+                    PushStaminaTier(args, "medieval-melee-examine-light-stamina", _advancedAttack.GetStaminaCost(uid, advanced, component));
 
                 if (charge != null)
                 {
-                    var chargeCost = advanced == null ? charge.StaminaDamage : _advancedAttack.GetChargeStaminaCost(advanced, charge);
+                    var chargeCost = advanced == null
+                        ? charge.StaminaDamage
+                        : _advancedAttack.GetChargeStaminaCost(uid, advanced, component, charge);
                     PushStaminaTier(args, "medieval-melee-examine-charged-stamina", chargeCost);
                 }
 
@@ -261,7 +263,7 @@ namespace Content.Server.MeleeBetterExaminable
 
             var (minimum, maximum) = _advancedAttack.GetChargeTimes(advanced, charge);
             var min = TimeSpan.FromSeconds(minimum);
-            return AdvancedAttackSystem.GetChargeFractions(min, min, TimeSpan.FromSeconds(maximum));
+            return _advancedAttack.GetChargeFractions(advanced, min, min, TimeSpan.FromSeconds(maximum));
         }
 
         private DamageSpecifier GetChargedDamage(DamageSpecifier baseDamage, float multiplier)
@@ -332,7 +334,7 @@ namespace Content.Server.MeleeBetterExaminable
                 if (advanced != null)
                 {
                     chargeTime = _advancedAttack.GetChargeTimes(advanced, charge).Maximum;
-                    chargeStaminaCost = _advancedAttack.GetChargeStaminaCost(advanced, charge);
+                    chargeStaminaCost = _advancedAttack.GetChargeStaminaCost(uid, advanced, component, charge);
                 }
 
                 args.PushMarkup(Loc.GetString("melee-examine-charge-time") + Math.Round(chargeTime, 2) + "[/color]");

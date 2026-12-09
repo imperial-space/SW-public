@@ -93,6 +93,7 @@
   description: MedievalPickaxe
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     twoHandedDamagePercent: 0
     preset: Default
   - type: PoiseDamage
@@ -390,7 +391,6 @@
   components:
   - type: AdvancedLightAttack
     preset: Default
-    chargeStaminaCost: 9
     chargeMoveSpeedMultiplier: 0.8
   - type: PoiseDamage
     poiseDamage: 5

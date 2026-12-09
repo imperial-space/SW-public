@@ -1,9 +1,9 @@
-# reusable light stamina/wind-up presets. Default visible cue: 0.4 seconds.
+# Reusable advanced attack presets. Default visible cue: 0.4 seconds.
 # Add more presets here and reference their IDs from AdvancedLightAttack.preset.
 # chargeWindup is the minimum charge time. chargeStrikeWindup controls the red cue after release preparation.
 # maxChargeTime is the time to full charge in seconds. Omit it to use ChargedAttack.maxAttackTime.
 # chargedRaycastArc is the full charged arc in degrees. Omit it to use MeleeWeapon.angle.
-# Charge cost and movement resolve weapon override, preset, then legacy ChargedAttack.
+# Charge movement resolves weapon override, preset, then ChargedAttack.
 # chargeEnabled grants a charged attack. chargeDamageMultiplier defaults to 2 at full charge.
 # Grip rules use requiresTwoHandedGrip or twoHandedDamagePercent. Weapons can override either.
 
@@ -12,8 +12,6 @@
   twoHandedDamagePercent: 30
   chargeEnabled: true
   blockProfile: WeaponBlockLight
-  staminaCost: 5
-  chargeStaminaCost: 12
   chargeMoveSpeedMultiplier: 1
   windup: 0.8
   raycastArc: 45
@@ -26,48 +24,79 @@
   id: Sword
   twoHandedDamagePercent: 30
   chargeEnabled: true
-  blockProfile: WeaponBlockLight
+  blockProfile: WeaponBlockMedium
   chargedPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 10
   chargeMoveSpeedMultiplier: 0.9
   windup: 0.8
   raycastArc: 45
-  maxChargeTime: 3
+  chargeDamageMultiplier: 2
+  maxChargeTime: 2.2
   chargeWindup: 0.8
   chargeStrikeWindup: 0.8
   chargedRaycastArc: 65
+  minimumChargeDamageFraction: 0.15
+  minimumChargePoiseFraction: 0.35
+  chargedRecoveryMultiplier: 0.8
+
+- type: advancedAttackPreset
+  id: ShortSword
+  parent: Sword
+  chargeDamageMultiplier: 2
+  maxChargeTime: 1.8
+  chargeWindup: 0.8
+  windup: 0.65
+  chargeStrikeWindup: 0.65
+  chargeMoveSpeedMultiplier: 0.9
+  minimumChargeDamageFraction: 0.2
+  minimumChargePoiseFraction: 0.35
+  chargedRecoveryMultiplier: 0.75
+
+- type: advancedAttackPreset
+  id: Cutlass
+  parent: Sword
+  chargeDamageMultiplier: 2.3
+  maxChargeTime: 2
+  chargeWindup: 0.8
+  windup: 0.7
+  chargeStrikeWindup: 0.75
+  chargeMoveSpeedMultiplier: 0.9
+  minimumChargeDamageFraction: 0.18
+  minimumChargePoiseFraction: 0.35
+  chargedRecoveryMultiplier: 0.75
 
 - type: advancedAttackPreset
   id: Dagger
   chargeEnabled: true
   blockProfile: WeaponBlockLight
-  staminaCost: 3
-  chargeStaminaCost: 6
   chargeMoveSpeedMultiplier: 1
   windup: 0.4
   raycastArc: 30
-  maxChargeTime: 1
-  chargeWindup: 0.4
-  chargeStrikeWindup: 0.8
+  chargeDamageMultiplier: 1.95
+  maxChargeTime: 0.9
+  chargeWindup: 0.5
+  chargeStrikeWindup: 0.6
   chargedRaycastArc: 45
+  minimumChargeDamageFraction: 0.35
+  minimumChargePoiseFraction: 0.5
+  chargedRecoveryMultiplier: 0.65
 
 - type: advancedAttackPreset
   id: Rapier
-  twoHandedDamagePercent: 30
   chargeEnabled: true
   blockProfile: WeaponBlockLight
   lightPenetrates: true
   chargedPenetrates: true
-  staminaCost: 3
-  chargeStaminaCost: 7
   chargeMoveSpeedMultiplier: 0.9
-  windup: 0.6
+  windup: 0.55
   raycastArc: 30
-  maxChargeTime: 2
-  chargeWindup: 0.4
-  chargeStrikeWindup: 0.8
+  chargeDamageMultiplier: 2.15
+  maxChargeTime: 1.45
+  chargeWindup: 0.5
+  chargeStrikeWindup: 0.65
   chargedRaycastArc: 30
+  minimumChargeDamageFraction: 0.12
+  minimumChargePoiseFraction: 0.3
+  chargedRecoveryMultiplier: 0.7
 
 - type: advancedAttackPreset
   id: Claymore
@@ -76,31 +105,48 @@
   blockProfile: WeaponBlockHeavy
   lightPenetrates: true
   chargedPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 16
-  chargeMoveSpeedMultiplier: 0.4
   windup: 1
   raycastArc: 30
-  maxChargeTime: 5
+  chargeDamageMultiplier: 1.95
+  minimumChargeDamageFraction: 0.02
+  minimumChargePoiseFraction: 0.2
+  chargedRecoveryMultiplier: 0.8
+  maxChargeTime: 3.3
   chargeWindup: 0.8
   chargeStrikeWindup: 1
+  chargeMoveSpeedMultiplier: 0.4
   chargedRaycastArc: 140
+
+- type: advancedAttackPreset
+  id: Zweihander
+  parent: Claymore
+  chargeDamageMultiplier: 1.74
+  maxChargeTime: 5.2
+  chargeWindup: 0.8
+  windup: 1.1
+  chargeStrikeWindup: 1.1
+  chargeMoveSpeedMultiplier: 0.4
+  minimumChargeDamageFraction: 0.05
+  minimumChargePoiseFraction: 0.21
+  chargedRecoveryMultiplier: 1.1
 
 - type: advancedAttackPreset
   id: Axe
   twoHandedDamagePercent: 30
   chargeEnabled: true
-  blockProfile: WeaponBlockLight
+  blockProfile: WeaponBlockMedium
   lightPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 10
   chargeMoveSpeedMultiplier: 0.9
   windup: 0.8
   raycastArc: 45
-  maxChargeTime: 3
+  chargeDamageMultiplier: 2.4
+  maxChargeTime: 4.22
   chargeWindup: 0.8
   chargeStrikeWindup: 0.8
   chargedRaycastArc: 80
+  minimumChargeDamageFraction: 0.05
+  minimumChargePoiseFraction: 0.35
+  chargedRecoveryMultiplier: 0.8
 
 - type: advancedAttackPreset
   id: Greataxe
@@ -108,40 +154,61 @@
   chargeEnabled: true
   blockProfile: WeaponBlockHeavy
   chargedPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 16
-  chargeMoveSpeedMultiplier: 0.9
-  windup: 1
+  chargeMoveSpeedMultiplier: 0.6
+  windup: 1.05
   raycastArc: 30
-  maxChargeTime: 6
+  chargeDamageMultiplier: 2.11
+  maxChargeTime: 3.6
   chargeWindup: 0.8
-  chargeStrikeWindup: 1
+  chargeStrikeWindup: 1.05
   chargedRaycastArc: 135
+  minimumChargeDamageFraction: 0.11
+  minimumChargePoiseFraction: 0.42
+  chargedRecoveryMultiplier: 1.3
 
 - type: advancedAttackPreset
   id: Mace
   twoHandedDamagePercent: 30
   chargeEnabled: true
-  blockProfile: WeaponBlockLight
-  staminaCost: 5
-  chargeStaminaCost: 9
+  blockProfile: WeaponBlockMedium
   chargeMoveSpeedMultiplier: 0.8
-  windup: 0.9
+  windup: 0.85
   raycastArc: 45
-  maxChargeTime: 4
+  chargeDamageMultiplier: 1.85
+  maxChargeTime: 2.7
   chargeWindup: 0.8
-  chargeStrikeWindup: 0.9
+  chargeStrikeWindup: 0.85
   chargedRaycastArc: 60
+  minimumChargeDamageFraction: 0.1
+  minimumChargePoiseFraction: 0.3
+  chargedRecoveryMultiplier: 0.8
 
 - type: advancedAttackPreset
-  id: ChainMace
-  staminaCost: 5
+  id: Cudgel
+  parent: Mace
+  chargeDamageMultiplier: 1.85
+  maxChargeTime: 2.6
+  chargeWindup: 0.8
   windup: 0.8
-  raycastArc: 90
-  maxChargeTime: 3
-  chargeWindup: 1.2
-  chargeStrikeWindup: 1.5
-  chargedRaycastArc: 360
+  chargeStrikeWindup: 0.8
+  chargeMoveSpeedMultiplier: 0.8
+  minimumChargeDamageFraction: 0.11
+  minimumChargePoiseFraction: 0.3
+  chargedRecoveryMultiplier: 0.8
+
+- type: advancedAttackPreset
+  id: HeavyMace
+  parent: Mace
+  chargeDamageMultiplier: 1.74
+  maxChargeTime: 3.2
+  chargeWindup: 0.8
+  windup: 0.95
+  chargeStrikeWindup: 0.95
+  chargeMoveSpeedMultiplier: 0.8
+  minimumChargeDamageFraction: 0.06
+  minimumChargePoiseFraction: 0.25
+  chargedRecoveryMultiplier: 0.8
+
 
 - type: advancedAttackPreset
   id: Spear
@@ -150,15 +217,17 @@
   blockProfile: WeaponBlockMedium
   lightPenetrates: true
   chargedPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 10
   chargeMoveSpeedMultiplier: 0.85
   windup: 0.8
   raycastArc: 25
-  maxChargeTime: 3
+  chargeDamageMultiplier: 2.05
+  maxChargeTime: 2.2
   chargeWindup: 0.8
   chargeStrikeWindup: 0.8
   chargedRaycastArc: 35
+  minimumChargeDamageFraction: 0.14
+  minimumChargePoiseFraction: 0.35
+  chargedRecoveryMultiplier: 0.85
 
 - type: advancedAttackPreset
   id: Halberd
@@ -167,20 +236,21 @@
   blockProfile: WeaponBlockHeavy
   lightPenetrates: true
   chargedPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 16
-  chargeMoveSpeedMultiplier: 0.4
-  windup: 1
+  chargeMoveSpeedMultiplier: 0.6
+  windup: 0.85
   raycastArc: 45
-  maxChargeTime: 7
+  chargeDamageMultiplier: 1.95
+  minimumChargeDamageFraction: 0.07
+  minimumChargePoiseFraction: 0.25
+  chargedRecoveryMultiplier: 0.85
+  maxChargeTime: 3
   chargeWindup: 0.8
-  chargeStrikeWindup: 1
+  chargeStrikeWindup: 0.85
   chargedRaycastArc: 160
 
 - type: advancedAttackPreset
   id: Quarterstaff
   blockProfile: WeaponBlockMedium
-  staminaCost: 5
   windup: 0.6
   raycastArc: 30
   maxChargeTime: 2
@@ -194,37 +264,31 @@
   chargeEnabled: true
   blockProfile: WeaponBlockHeavy
   lightPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 16
   chargeMoveSpeedMultiplier: 0.4
-  windup: 1
+  windup: 1.15
   raycastArc: 60
-  maxChargeTime: 7
+  chargeDamageMultiplier: 2
+  minimumChargeDamageFraction: 0.07
+  minimumChargePoiseFraction: 0.3
+  chargedRecoveryMultiplier: 1.2
+  maxChargeTime: 4.5
   chargeWindup: 0.8
-  chargeStrikeWindup: 1
+  chargeStrikeWindup: 1.15
   chargedRaycastArc: 120
-
-- type: advancedAttackPreset
-  id: Warpick
-  staminaCost: 5
-  windup: 0.8
-  raycastArc: 30
-  maxChargeTime: 4
-  chargeWindup: 0.8
-  chargeStrikeWindup: 0.8
-  chargedRaycastArc: 30
 
 - type: advancedAttackPreset
   id: Lance
   chargeEnabled: true
   blockProfile: WeaponBlockHeavy
   lightPenetrates: true
-  staminaCost: 5
-  chargeStaminaCost: 10
-  chargeMoveSpeedMultiplier: 0.85
+  chargeMoveSpeedMultiplier: 0.5
   windup: 1
   raycastArc: 30
-  maxChargeTime: 7
+  chargeDamageMultiplier: 1.95
+  maxChargeTime: 3.3
   chargeWindup: 0.8
   chargeStrikeWindup: 1.2
-  chargedRaycastArc: 140
+  chargedRaycastArc: 45
+  minimumChargeDamageFraction: 0.02
+  minimumChargePoiseFraction: 0.2
+  chargedRecoveryMultiplier: 0.8

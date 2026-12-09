@@ -21,6 +21,7 @@
     sprite: Imperial/Medieval/Melee/dagger.rsi
   - type: MeleeParry
   - type: MeleeWeapon
+    autoAttack: true
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
@@ -31,9 +32,9 @@
     range: 1
     damage:
       types:
-        Slash: 3.325
+        Slash: 4.33
         Blunt: 0
-        Piercing: 3.325
+        Piercing: 4.33
         Heat: 0
         Shock: 0
         Cold: 0
@@ -80,14 +81,15 @@
     resourceCount: 1
   - type: PoiseDamage
     poiseDamage: 2
+    heavyPoiseMultiplier: 2
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashSmall
   - type: APDamageOnHit
     damage:
       types:
         Blunt: 0
-        Slash: 2
-        Piercing: 1
+        Slash: 1
+        Piercing: 4
         Heat: 0
         Shock: 0
         Cold: 0
@@ -104,8 +106,8 @@
   description: A deadly knife intended for melee confrontations.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: Dagger
-  # dedicated thrown hit poise, distinct from melee poise
   - type: PoiseImpact
     poiseDamage: 10
   - type: ThrownWeaponPoiseReset
@@ -118,6 +120,7 @@
     sprite: Imperial/Medieval/Melee/dagger.rsi
   - type: MeleeParry
   - type: MeleeWeapon
+    autoAttack: true
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
@@ -127,9 +130,9 @@
     range: 1
     damage:
       types:
-        Slash: 3.99
+        Slash: 5
         Blunt: 0
-        Piercing: 3.99
+        Piercing: 5
         Heat: 0
         Shock: 0
         Cold: 0
@@ -172,14 +175,15 @@
     resourceCount: 2
   - type: PoiseDamage
     poiseDamage: 2
+    heavyPoiseMultiplier: 2
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashSmall
   - type: APDamageOnHit
     damage:
       types:
         Blunt: 0
-        Slash: 3
-        Piercing: 2
+        Slash: 2
+        Piercing: 5
         Heat: 0
         Shock: 0
         Cold: 0
@@ -211,6 +215,7 @@
     size: Small
     sprite: Imperial/Medieval/Melee/dagger_bone.rsi
   - type: MeleeWeapon
+    autoAttack: true
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true

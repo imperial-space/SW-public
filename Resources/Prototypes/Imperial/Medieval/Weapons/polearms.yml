@@ -8,6 +8,7 @@
     preset: Halberd
   - type: PoiseDamage
     poiseDamage: 20
+    heavyPoiseMultiplier: 2.6
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -39,12 +40,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.55
+    attackRate: 0.57
     range: 2.1
     damage:
       types:
-        Piercing: 10.8
-        Slash: 10.8
+        Piercing: 7.62
+        Slash: 7.62
         Structural: 10
         Blunt: 0
         Heat: 0
@@ -66,10 +67,10 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 5
+        Blunt: 3.53
         Structural: 0
-        Piercing: 3
-        Slash: 3
+        Piercing: 2.12
+        Slash: 2.12
         Heat: 0
         Shock: 0
         Cold: 0
@@ -112,7 +113,7 @@
       types:
         Blunt: 0
         Slash: 0
-        Piercing: 0
+        Piercing: 4
         Heat: 0
         Shock: 0
         Cold: 0
@@ -129,9 +130,11 @@
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: Halberd
   - type: PoiseDamage
     poiseDamage: 23
+    heavyPoiseMultiplier: 2.6
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -158,12 +161,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.6
+    attackRate: 0.62
     range: 2.1
     damage:
       types:
-        Piercing: 13.5
-        Slash: 14.85
+        Piercing: 9.14
+        Slash: 10
         Structural: 14
         Blunt: 0
         Heat: 0
@@ -185,10 +188,10 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 6
+        Blunt: 4
         Structural: 0
-        Piercing: 3
-        Slash: 4
+        Piercing: 2.03
+        Slash: 2.7
         Heat: 0
         Shock: 0
         Cold: 0
@@ -236,7 +239,7 @@
       types:
         Blunt: 0
         Slash: 0
-        Piercing: 0
+        Piercing: 5
         Heat: 0
         Shock: 0
         Cold: 0
@@ -247,7 +250,7 @@
         Bloodloss: 0
 
 - type: entity
-  name: iron halberd
+  name: Iron Great Axe
   parent: [ BaseItem, BaseSekirCharged, BasePoiseTwoHanded ]
   id: MedievalGreatAxeIron
   description: A medieval poleaxe.
@@ -280,12 +283,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.55
+    attackRate: 0.57
     range: 1.85
     damage:
       types:
-        Blunt: 4.8
-        Slash: 6
+        Blunt: 4.56
+        Slash: 5.7
         Structural: 14
         Piercing: 0
         Heat: 0
@@ -307,9 +310,9 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 5.7
+        Blunt: 5.42
         Structural: 0
-        Slash: 18
+        Slash: 17.1
         Piercing: 0
         Heat: 0
         Shock: 0
@@ -353,6 +356,7 @@
     sprintModifier: 0.85
   - type: PoiseDamage
     poiseDamage: 20
+    heavyPoiseMultiplier: 2.7
   - type: MedievalWeaponSkillCategory
     skill: TwoHanded
   - type: APDamageOnHit
@@ -371,15 +375,17 @@
         Bloodloss: 0
 
 - type: entity
-  name: iron halberd
+  name: Steel Great Axe
   parent: [ BaseItem, BaseSekirCharged, BasePoiseTwoHanded ]
   id: MedievalGreatAxeSteel
   description: A medieval poleaxe.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: Greataxe
   - type: PoiseDamage
     poiseDamage: 22
+    heavyPoiseMultiplier: 2.7
   - type: RDWeight
     value: 7
   - type: QuestItem
@@ -406,12 +412,12 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.6
+    attackRate: 0.62
     range: 1.85
     damage:
       types:
-        Blunt: 6
-        Slash: 7.2
+        Blunt: 5.7
+        Slash: 6.84
         Structural: 18
         Piercing: 0
         Heat: 0
@@ -433,9 +439,9 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 7.5
+        Blunt: 7.13
         Structural: 0
-        Slash: 22.8
+        Slash: 21.66
         Piercing: 0
         Heat: 0
         Shock: 0

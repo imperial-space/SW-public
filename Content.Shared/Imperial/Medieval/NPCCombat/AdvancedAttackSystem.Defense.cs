@@ -6,19 +6,20 @@ namespace Content.Shared.Imperial.Medieval.Poise.LightAttack;
 
 public sealed partial class AdvancedAttackSystem
 {
-    private float GetCommittedStaminaCost(EntityUid user, EntityUid weapon, AdvancedLightAttackComponent attack)
+    private float GetCommittedStaminaCost(EntityUid user, EntityUid weapon, AdvancedLightAttackComponent attack,
+        MeleeWeaponComponent melee)
     {
         var heavy = attack.NpcHeavyStrike != null;
         if (user == weapon && TryComp<NpcPlayerCombatComponent>(user, out var controlled))
             return heavy ? controlled.HeavyAttackStaminaCost : controlled.AttackStaminaCost;
 
         if (attack.IsCharged && TryComp<ChargedAttackComponent>(weapon, out var charged))
-            return GetChargeStaminaCost(attack, charged);
+            return GetChargeStaminaCost(weapon, attack, melee, charged);
 
         if (heavy && CompOrNull<NpcSurvivalComponent>(user)?.UsesAttackStamina != true)
             return 0f;
 
-        return GetStaminaCost(attack);
+        return GetStaminaCost(weapon, attack, melee);
     }
 
     private void PublishNpcDefenseThreat(EntityUid user, EntityUid weapon, MeleeWeaponComponent melee,

@@ -403,7 +403,6 @@
   components:
   - type: AdvancedLightAttack
     preset: Greataxe
-    chargeStaminaCost: 16
     chargeMoveSpeedMultiplier: 0.4
   - type: PoiseDamage
     poiseDamage: 22

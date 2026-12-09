@@ -89,12 +89,6 @@ public sealed partial class AdvancedAttackSystem : EntitySystem
         return TimeSpan.FromTicks((long)MathF.Ceiling(seconds * tickRate) * tickPeriod.Ticks);
     }
 
-    public float GetStaminaCost(AdvancedLightAttackComponent component)
-    {
-        var cost = component.StaminaCost ?? _prototypes.Index(component.Preset).StaminaCost;
-        return float.IsFinite(cost) ? MathF.Max(0f, cost) : 0f;
-    }
-
     private bool? GetPresetChargeEnabled(AdvancedLightAttackComponent advanced)
         => advanced.ChargeEnabled ?? _prototypes.Index(advanced.Preset).ChargeEnabled;
 
@@ -131,14 +125,6 @@ public sealed partial class AdvancedAttackSystem : EntitySystem
         }
 
         return 1f + charged.StaticModifier * fraction;
-    }
-
-    public float GetChargeStaminaCost(AdvancedLightAttackComponent component, ChargedAttackComponent charged)
-    {
-        var cost = component.ChargeStaminaCost
-            ?? _prototypes.Index(component.Preset).ChargeStaminaCost
-            ?? charged.StaminaDamage;
-        return MathF.Max(0f, cost);
     }
 
     public float GetChargeMoveSpeedMultiplier(AdvancedLightAttackComponent component, ChargedAttackComponent charged)
@@ -260,12 +246,18 @@ public sealed partial class AdvancedAttackSystem : EntitySystem
     }
 
     /// <summary>Only the charge bonus changes; base health/poise damage is retained.</summary>
-    public static (float Damage, float Poise) GetChargeFractions(TimeSpan chargeEnd, TimeSpan minimum, TimeSpan maximum)
+    public (float Damage, float Poise) GetChargeFractions(AdvancedLightAttackComponent attack,
+        TimeSpan chargeEnd, TimeSpan minimum, TimeSpan maximum)
     {
+        var preset = _prototypes.Index(attack.Preset);
         var progress = maximum <= minimum ? 1f :
             Math.Clamp((float)((chargeEnd - minimum).TotalSeconds / (maximum - minimum).TotalSeconds), 0f, 1f);
-        return (0.1f + 0.9f * progress, 0.5f + 0.5f * progress);
+        return (preset.MinimumChargeDamageFraction + (1f - preset.MinimumChargeDamageFraction) * progress,
+            preset.MinimumChargePoiseFraction + (1f - preset.MinimumChargePoiseFraction) * progress);
     }
+
+    internal float GetChargedRecoverySeconds(AdvancedLightAttackComponent attack, float attackRate)
+        => _prototypes.Index(attack.Preset).ChargedRecoveryMultiplier / attackRate;
 
     private void OnChargedStart(AdvancedChargedAttackStartEvent message, EntitySessionEventArgs args)
     {
@@ -339,14 +331,15 @@ public sealed partial class AdvancedAttackSystem : EntitySystem
 
     private void ScheduleChargedStrike(AdvancedLightAttackComponent component, TimeSpan chargeEnd)
     {
-        var cueDuration = _prototypes.Index(component.Preset).ChargeStrikeWindup;
-        if (!float.IsFinite(cueDuration))
-            cueDuration = 0.4f;
+        var cueDuration = GetChargeStrikeWindup(_prototypes.Index(component.Preset));
 
         component.ChargeEnds = chargeEnd;
         component.StrikeCueStarts = chargeEnd + TickDuration(InputDelay, _timing.TickRate, _timing.TickPeriod);
         component.Strikes = component.StrikeCueStarts + TickDuration(cueDuration, _timing.TickRate, _timing.TickPeriod);
     }
+
+    private static float GetChargeStrikeWindup(AdvancedAttackPresetPrototype preset)
+        => float.IsFinite(preset.ChargeStrikeWindup) ? MathF.Max(0f, preset.ChargeStrikeWindup) : 0.4f;
 
     public bool IsPending(EntityUid weapon)
         => TryComp<AdvancedLightAttackComponent>(weapon, out var component) && IsPending(component);
@@ -543,9 +536,11 @@ public sealed partial class AdvancedAttackSystem : EntitySystem
                     Cancel(weapon, component);
                     continue;
                 }
-                var cost = GetCommittedStaminaCost(user, weapon, component);
+                var cost = GetCommittedStaminaCost(user, weapon, component, melee);
                 if (!float.IsFinite(cost))
                 {
+                    if (_net.IsServer)
+                        Log.Error($"Invalid advanced attack stamina cost for {ToPrettyString(weapon)}. Check its melee statistics, material tier, craftsmanship or manual cost.");
                     Cancel(weapon, component);
                     continue;
                 }

@@ -29,6 +29,11 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [DataField, AutoNetworkedField]
     public int? TwoHandedDamagePercent;
 
+    /// <summary>Material tier for automatic costs. Omit to use the balance prototype's minimum.</summary>
+    [DataField, AutoNetworkedField]
+    public int? MaterialTier;
+
+    /// <summary>Final light attack cost, including any desired material and craftsmanship adjustments.</summary>
     [DataField, AutoNetworkedField]
     public float? StaminaCost;
 
@@ -36,6 +41,7 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [DataField, AutoNetworkedField]
     public bool? ChargeEnabled;
 
+    /// <summary>Final charged attack cost, regardless of charge progress.</summary>
     [DataField, AutoNetworkedField]
     public float? ChargeStaminaCost;
 

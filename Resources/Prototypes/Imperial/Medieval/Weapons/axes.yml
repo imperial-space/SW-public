@@ -1,5 +1,5 @@
 - type: entity
-  name: "iron hatchet"
+  name: iron hatchet
   parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
   id: MedievalHatchet
   description: A very sharp axe blade upon a short fibremetal handle. It has a long history of chopping things, but now it is used for chopping wood.
@@ -8,8 +8,17 @@
     preset: Axe
   - type: PoiseDamage
     poiseDamage: 8
+    heavyPoiseMultiplier: 2.15
   - type: RDWeight
-    value: 1
+    value: 2
+  - type: QuestItem
+    contractName: "любые одноручные мечи"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+        variation: 0.02
+        volume: 1
   - type: Sharp
   - type: Sprite
     sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
@@ -17,67 +26,58 @@
     netsync: false
   - type: MeleeParry
   - type: MeleeWeapon
-    animation: CP14WeaponArcThrust
+    animation: CP14WeaponArcSlash
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: false
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
     swingLeft: false
+    attackRate: 1
+    range: 1.5
+    resetOnHandSelected: false
     damage:
       types:
-        Slash: 9.76
-        Piercing: 0
+        Slash: 25.72
+        Blunt: 5.71
         Structural: 12
-        Blunt: 4.88
-        Heat: 0
-        Shock: 0
-        Cold: 0
-        Caustic: 0
-        Poison: 0
-        Radiation: 0
-        Holy: 0
-        Bloodloss: 0
-    resetOnHandSelected: false
-    attackRate: 0.95
-    range: 1.45
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    soundSwing:
+      path: /Audio/Imperial/Medieval/sword_swing.ogg
   - type: MedievalMeleeResource
     resourceWaste: 0.2
     safeToHitGroup: tree
   - type: Item
     sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
     size: Normal
-  #- type: QualityOfItem
-  #  qualityWeights:
-  #    0: 0
-  #    1: 0
-  #    2: 0
-  #    3: 10
-  #    4: 0
-  #    5: 0
-  #    6: 0
-  #- type: EmbeddableProjectile
-    #offset: 0.1,0.1
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+    equipSound:
+      path: /Audio/Imperial/Medieval/sword_uneqip.ogg
+    unequipSound:
+      path: /Audio/Imperial/Medieval/sword_eqip.ogg
   - type: Tag
     tags:
     - Spear
     - BotanyHatchet
+  - type: DisarmMalus
   - type: DamageOtherOnHit
     damage:
       types:
         Slash: 15
-  - type: Clothing
-    sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
-    slots:
-    - belt
-    quickEquip: false
   - type: MeleeThrowOnHit
     distance: 0
     speed: 5
   - type: StaminaDamageOnHit
-    damage: 1 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+    damage: 4
   - type: Meltable
-    resourceCount: 2
+    resourceCount: 4
   - type: MedievalWeaponSkillCategory
     skill: OneHandedSlashLarge
   - type: APDamageOnHit
@@ -96,54 +96,22 @@
         Bloodloss: 0
 
 - type: entity
-  name: falshion
-  parent: BaseMedievalBattleAxe
-  id: MedievalBattleAxeIronFox
-  description: An ancient war blade.
+  name: steel hatchet
+  parent: MedievalHatchet
+  id: MedievalHatchetSteel
+  abstract: true
   components:
   - type: AdvancedLightAttack
-    preset: Sword
-  - type: Sharp
-  - type: Sprite
-    sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
-    state: icon
-  - type: Clothing
-    sprite: Imperial/Medieval/Melee/iron_battle_axe.rsi
-  - type: MedievalMeleeResource
-    safeToHitGroup: tree
+    materialTier: 2
   - type: MeleeWeapon
-    attackRate: 0.9
-    clickDamageModifier: 1
-    range: 1.5
     damage:
       types:
-        Blunt: 7.5
-        Slash: 10
-        Piercing: 0
-        Heat: 0
-        Shock: 0
-        Cold: 0
-        Caustic: 0
-        Poison: 0
-        Radiation: 0
-        Holy: 0
-        Bloodloss: 0
-        Structural: 8
-  - type: PoiseDamage
-    poiseDamage: 10
-  - type: MedievalWeaponSkillCategory
-    skill: OneHandedSlashLarge
-  - type: APDamageOnHit
+        Slash: 34.29
+        Blunt: 7.14
+        Structural: 12
+  - type: MedievalMeleeResource
+    resourceWaste: 0.15
+  - type: DamageOtherOnHit
     damage:
       types:
-        Blunt: 0
-        Slash: 0
-        Piercing: 0
-        Heat: 0
-        Shock: 0
-        Cold: 0
-        Caustic: 0
-        Poison: 0
-        Radiation: 0
-        Holy: 0
-        Bloodloss: 0
+        Slash: 18

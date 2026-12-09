@@ -133,12 +133,13 @@
   components:
   - type: AdvancedLightAttack
     twoHandedDamagePercent: 0
-    preset: Spear
+    preset: StandardSpear
   - type: PoiseImpact
     poiseDamage: 16
   - type: ThrownWeaponPoiseReset
   - type: PoiseDamage
     poiseDamage: 8
+    heavyPoiseMultiplier: 2.2
   - type: Spear
   - type: RDWeight
     value: 4
@@ -157,7 +158,7 @@
     range: 2.4
     damage:
       types:
-        Piercing: 8.96
+        Piercing: 8.51
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -193,7 +194,7 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Piercing: 8.96
+        Piercing: 8.51
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -270,8 +271,9 @@
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     twoHandedDamagePercent: 0
-    preset: Spear
+    preset: StandardSpear
   - type: PoiseImpact
     poiseDamage: 20
   - type: ThrownWeaponPoiseReset
@@ -293,7 +295,7 @@
     range: 2.4
     damage:
       types:
-        Piercing: 12.8
+        Piercing: 12.16
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -329,7 +331,7 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Piercing: 12.8
+        Piercing: 12.16
         Blunt: 0
         Slash: 0
         Heat: 0
@@ -384,6 +386,7 @@
     resourceCount: 4
   - type: PoiseDamage
     poiseDamage: 10
+    heavyPoiseMultiplier: 2.2
   - type: MedievalWeaponSkillCategory
     skill: Spear
   - type: APDamageOnHit

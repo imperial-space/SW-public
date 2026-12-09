@@ -8,6 +8,7 @@
     preset: WarHammer
   - type: PoiseDamage
     poiseDamage: 22
+    heavyPoiseMultiplier: 3
   - type: RDWeight
     value: 11
   - type: QuestItem
@@ -28,7 +29,7 @@
   - type: MeleeWeapon
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.55
+    attackRate: 0.6
     animation: CP14WeaponArcThrust
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
@@ -37,7 +38,7 @@
     range: 1.75
     damage:
       types:
-        Blunt: 25.2
+        Blunt: 23.94
         Structural: 30
         Slash: 0
         Piercing: 0
@@ -58,7 +59,7 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 18
+        Blunt: 17.1
         Structural: 0
         Slash: 0
         Piercing: 0
@@ -119,9 +120,11 @@
   description: A medieval hammer.
   components:
   - type: AdvancedLightAttack
+    materialTier: 2
     preset: WarHammer
   - type: PoiseDamage
     poiseDamage: 27
+    heavyPoiseMultiplier: 3
   - type: RDWeight
     value: 11
   - type: QuestItem
@@ -147,11 +150,11 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1
     wideAnimationRotation: -140
-    attackRate: 0.6
+    attackRate: 0.66
     range: 1.75
     damage:
       types:
-        Blunt: 28.8
+        Blunt: 27.36
         Structural: 40
         Slash: 0
         Piercing: 0
@@ -172,7 +175,7 @@
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 21.6
+        Blunt: 20.52
         Structural: 0
         Slash: 0
         Piercing: 0
