@@ -1,61 +1,73 @@
 - type: medievalBlockProfile
   id: WeaponBlockLight
-  bruteResistance: 0.10
-  poiseResistance: 0.20
+  bruteResistance: 0.20
+  poiseResistance: 0.30
   movementMultiplier: 0.80
   turningMultiplier: 0.80
   arcDegrees: 45
 
 - type: medievalBlockProfile
   id: WeaponBlockMedium
-  bruteResistance: 0.20
-  poiseResistance: 0.35
-  movementMultiplier: 0.60
-  turningMultiplier: 0.60
+  bruteResistance: 0.25
+  poiseResistance: 0.40
+  movementMultiplier: 0.65
+  turningMultiplier: 0.65
   arcDegrees: 90
 
 - type: medievalBlockProfile
   id: WeaponBlockHeavy
-  bruteResistance: 0.30
-  poiseResistance: 0.50
-  movementMultiplier: 0.40
-  turningMultiplier: 0.40
-  arcDegrees: 90
+  bruteResistance: 0.35
+  poiseResistance: 0.60
+  movementMultiplier: 0.50
+  turningMultiplier: 0.50
+  arcDegrees: 135
+
+- type: medievalBlockProfile
+  id: ShieldBlockbuckler
+  activeResistanceMultiplier: 8
+  resistanceCap: 0.90
+  bruteResistance: 0.10
+  elementalResistance: 0.04
+  explosionResistance: 0.04
+  poiseResistance: 0.10
+  movementMultiplier: 1
+  turningMultiplier: 1
+  arcDegrees: 45
 
 - type: medievalBlockProfile
   id: ShieldBlockLight
-  activeResistanceMultiplier: 2
+  activeResistanceMultiplier: 1.333333
   resistanceCap: 0.90
   bruteResistance: 0.30
-  elementalResistance: 0.10
-  explosionResistance: 0.10
-  poiseResistance: 0.20
+  elementalResistance: 0.30
+  explosionResistance: 0.30
+  poiseResistance: 0.45
   movementMultiplier: 0.80
   turningMultiplier: 0.80
   arcDegrees: 90
 
 - type: medievalBlockProfile
   id: ShieldBlockMedium
-  activeResistanceMultiplier: 2
+  activeResistanceMultiplier: 1.5
   resistanceCap: 0.90
   stanceBlocksMovement: true
-  bruteResistance: 0.45
-  elementalResistance: 0.20
-  explosionResistance: 0.20
-  poiseResistance: 0.40
+  bruteResistance: 0.40
+  elementalResistance: 0.30
+  explosionResistance: 0.30
+  poiseResistance: 0.50
   movementMultiplier: 0.60
   turningMultiplier: 0.60
   arcDegrees: 135
 
 - type: medievalBlockProfile
   id: ShieldBlockHeavy
-  activeResistanceMultiplier: 2
+  activeResistanceMultiplier: 1.6
   resistanceCap: 0.90
   stanceBlocksMovement: true
-  bruteResistance: 0.60
-  elementalResistance: 0.30
-  explosionResistance: 0.30
-  poiseResistance: 0.60
+  bruteResistance: 0.50
+  elementalResistance: 0.35
+  explosionResistance: 0.35
+  poiseResistance: 0.55
   movementMultiplier: 0.40
   turningMultiplier: 0.40
   arcDegrees: 180

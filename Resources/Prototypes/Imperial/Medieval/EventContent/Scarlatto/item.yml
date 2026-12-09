@@ -525,26 +525,6 @@
   - type: MedievalMeleeGrip
     preset: Default
     wieldVerbOnly: true
-  - type: Blocking
-    medievalProfile: ShieldBlockMedium
-    stopsMeleeRayWhileHeld: true
-    stopsMeleeRayWhileEquipped: true
-    passiveBlockModifier:
-      coefficients:
-        Blunt: 0.75
-        Slash: 0.5
-        Piercing: 0.5
-        Heat: 0.6
-    activeBlockModifier:
-      coefficients:
-        Blunt: 0.75
-        Slash: 0.5
-        Piercing: 0.5
-        Heat: 0.6
-      flatReductions:
-        Blunt: 1
-        Slash: 1
-        Piercing: 1
   - type: Destructible
     thresholds:
       - trigger:

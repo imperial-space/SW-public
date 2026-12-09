@@ -233,8 +233,7 @@
     animation: MedievalNpcFighterArc
     wideAnimation: MedievalNpcFighterArc
   - type: NpcMeleeAttack
-    damageBudgetPreset: NormalIII
-    damageBudgetOverride: 37.1875
+    damageBudgetPreset: NormalII
     damageProfile: WeaponSlash
     attackSpeed: Fast
     attackArc: NarrowII

@@ -8,7 +8,7 @@
   magicalResistance: 0.05
   explosionResistance: 0.05
   movementPenalty: 0.1
-  turningPenalty: 0.4
+  turningPenalty: 0.3
 
 - type: npcShieldStanceProfile
   id: Light
@@ -17,7 +17,7 @@
   magicalResistance: 0.1
   explosionResistance: 0.1
   movementPenalty: 0.2
-  turningPenalty: 0.5
+  turningPenalty: 0.4
 
 - type: npcShieldStanceProfile
   id: Medium
@@ -26,7 +26,7 @@
   magicalResistance: 0.15
   explosionResistance: 0.15
   movementPenalty: 0.3
-  turningPenalty: 0.60
+  turningPenalty: 0.5
 
 - type: npcShieldStanceProfile
   id: Heavy
@@ -35,7 +35,7 @@
   magicalResistance: 0.2
   explosionResistance: 0.2
   movementPenalty: 0.4
-  turningPenalty: 0.75
+  turningPenalty: 0.65
 
 - type: npcShieldStanceProfile
   id: VeryHeavy
@@ -44,4 +44,4 @@
   magicalResistance: 0.25
   explosionResistance: 0.25
   movementPenalty: 0.5
-  turningPenalty: 0.85
+  turningPenalty: 0.75
