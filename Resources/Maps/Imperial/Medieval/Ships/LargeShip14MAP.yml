@@ -1544,7 +1544,7 @@ entities:
           showEnts: False
           occludes: True
           ent: null
-- proto: MedievalArrowIronPhysics
+- proto: MedievalNormalArrow
   entities:
   - uid: 276
     components:
@@ -1852,7 +1852,7 @@ entities:
       parent: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
-- proto: MedievalDaggerT3
+- proto: MedievalDaggerIron
   entities:
   - uid: 274
     components:

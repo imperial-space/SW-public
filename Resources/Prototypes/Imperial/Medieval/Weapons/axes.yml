@@ -1,0 +1,117 @@
+- type: entity
+  name: iron hatchet
+  parent: [ BaseItem, BaseOneHandedCharged, BasePoiseSlashLarge ]
+  id: MedievalHatchet
+  description: A very sharp axe blade upon a short fibremetal handle. It has a long history of chopping things, but now it is used for chopping wood.
+  components:
+  - type: AdvancedLightAttack
+    preset: Axe
+  - type: PoiseDamage
+    poiseDamage: 8
+    heavyPoiseMultiplier: 2.15
+  - type: RDWeight
+    value: 2
+  - type: QuestItem
+    contractName: "любые одноручные мечи"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+        variation: 0.02
+        volume: 1
+  - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
+    state: icon
+    netsync: false
+  - type: MeleeParry
+  - type: MeleeWeapon
+    animation: CP14WeaponArcSlash
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: false
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    swingLeft: false
+    attackRate: 1
+    range: 1.5
+    resetOnHandSelected: false
+    damage:
+      types:
+        Slash: 25.72
+        Blunt: 5.71
+        Structural: 12
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    soundSwing:
+      path: /Audio/Imperial/Medieval/sword_swing.ogg
+  - type: MedievalMeleeResource
+    resourceWaste: 0.2
+    safeToHitGroup: tree
+  - type: Item
+    sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
+    size: Normal
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/medieval_hatchet.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+    equipSound:
+      path: /Audio/Imperial/Medieval/sword_uneqip.ogg
+    unequipSound:
+      path: /Audio/Imperial/Medieval/sword_eqip.ogg
+  - type: Tag
+    tags:
+    - Spear
+    - BotanyHatchet
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Slash: 15
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 4
+  - type: Meltable
+    resourceCount: 4
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedSlashLarge
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: steel hatchet
+  parent: MedievalHatchet
+  id: MedievalHatchetSteel
+  abstract: true
+  components:
+  - type: AdvancedLightAttack
+    materialTier: 2
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 34.29
+        Blunt: 7.14
+        Structural: 12
+  - type: MedievalMeleeResource
+    resourceWaste: 0.15
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Slash: 18

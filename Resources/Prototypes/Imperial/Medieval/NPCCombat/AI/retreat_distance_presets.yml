@@ -1,0 +1,33 @@
+# Maximum additional distance beyond preferred maximum engagement range, in tiles.
+
+- type: npcRetreatDistancePreset
+  id: VeryShort
+  distance: 0.25
+
+- type: npcRetreatDistancePreset
+  id: Short
+  distance: 0.5
+
+- type: npcRetreatDistancePreset
+  id: Medium
+  distance: 0.75
+
+- type: npcRetreatDistancePreset
+  id: Long
+  distance: 1
+
+- type: npcRetreatDistancePreset
+  id: VeryLong
+  distance: 1.25
+
+- type: npcRetreatDistancePreset
+  id: Extended
+  distance: 2
+
+- type: npcRetreatDistancePreset
+  id: Far
+  distance: 3
+
+- type: npcRetreatDistancePreset
+  id: VeryFar
+  distance: 4

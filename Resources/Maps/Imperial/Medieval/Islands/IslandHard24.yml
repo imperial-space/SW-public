@@ -2817,7 +2817,7 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'ÐÐµÑ: [color=#7DFF66]Ð»ÐµÐ³ÐºÐ¸Ð¹ (<200Ð³)[/color]'
-- proto: MedievalIronShieldBuckler
+- proto: MedievalBucklerIron
   entities:
   - uid: 432
     components:
@@ -2860,7 +2860,7 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'ÐÐµÑ: [color=#7DFF66]Ð»ÐµÐ³ÐºÐ¸Ð¹ (<200Ð³)[/color]'
-- proto: MedievalSpearT3
+- proto: MedievalSpearIron
   entities:
   - uid: 430
     components:
@@ -3929,7 +3929,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: MedievalWeaponCrossbow
+- proto: MedievalCrossbow
   entities:
   - uid: 218
     components:
@@ -3938,7 +3938,7 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'ÐÐµÑ: [color=#FFD700]ÑÐ²ÐµÑÐ¸ÑÑÑÐ¹ (<15ÐºÐ³)[/color]'
-- proto: MedievalWoodenShieldBuckler
+- proto: MedievalBucklerWooden
   entities:
   - uid: 431
     components:
@@ -3947,7 +3947,7 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'ÐÐµÑ: [color=#FFFF00]ÑÐ¼ÐµÑÐµÐ½Ð½ÑÐ¹ (<4ÐºÐ³)[/color]'
-- proto: MedievalWoodenShieldKnight
+- proto: MedievalShieldWoodenKnight
   entities:
   - uid: 433
     components:
@@ -3956,7 +3956,7 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'ÐÐµÑ: [color=#FFBF00]Ð´Ð¾Ð²Ð¾Ð»ÑÐ½Ð¾ ÑÑÐ¶ÐµÐ»ÑÐ¹ (<20ÐºÐ³)[/color]'
-- proto: MedievalWoodenSword
+- proto: MedievalLongswordWoodenTraining
   entities:
   - uid: 209
     components:

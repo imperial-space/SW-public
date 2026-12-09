@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.DoAfter;
+using Content.Shared.Weapons.Ranged.Systems;
 using Content.Client.UserInterface.Systems;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -109,6 +110,9 @@ public sealed class DoAfterOverlay : Overlay
 
             foreach (var doAfter in comp.DoAfters.Values)
             {
+                if (doAfter.Args.Event is CartridgeReloadDoAfterEvent { UseCrossbowCue: true })
+                    continue;
+
                 // Hide some DoAfters from other players for stealthy actions (ie: thieving gloves)
                 var alpha = 1f;
                 if (doAfter.Args.Hidden || isInContainer)

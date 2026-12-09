@@ -1,0 +1,111 @@
+# Distribution of health damage across physical damage types and share of the weighted budget assigned to poise.
+# Normal and heavy attacks convert the reserved poise share using their own poise damage multipliers.
+
+- type: npcDamageProfile
+  id: WeaponBlunt
+  weaponProfile: true
+  blunt: 0.7
+  slash: 0.0
+  piercing: 0.3
+  poiseShare: 0.35
+
+- type: npcDamageProfile
+  id: WeaponSlash
+  weaponProfile: true
+  blunt: 0.3
+  slash: 0.7
+  piercing: 0.0
+  poiseShare: 0.2
+
+- type: npcDamageProfile
+  id: WeaponPiercing
+  weaponProfile: true
+  blunt: 0.0
+  slash: 0.3
+  piercing: 0.7
+  poiseShare: 0.15
+
+- type: npcDamageProfile
+  id: WeaponBalanced
+  weaponProfile: true
+  blunt: 0.32
+  slash: 0.34
+  piercing: 0.34
+  poiseShare: 0.25
+
+- type: npcDamageProfile
+  id: NaturalBite
+  blunt: 0.25
+  slash: 0.2
+  piercing: 0.55
+  poiseShare: 0.2
+
+- type: npcDamageProfile
+  id: NaturalClaw
+  blunt: 0.3
+  slash: 0.7
+  piercing: 0.0
+  poiseShare: 0.15
+
+- type: npcDamageProfile
+  id: NaturalGore
+  blunt: 0.4
+  slash: 0.0
+  piercing: 0.6
+  poiseShare: 0.25
+
+- type: npcDamageProfile
+  id: NaturalCrush
+  blunt: 1.0
+  slash: 0.0
+  piercing: 0.0
+  poiseShare: 0.4
+
+- type: npcDamageProfile
+  id: NaturalGouge
+  blunt: 0.0
+  slash: 0.3
+  piercing: 0.7
+  poiseShare: 0.15
+
+- type: npcDamageProfile
+  id: NaturalPuncture
+  blunt: 0.0
+  slash: 0.0
+  piercing: 1.0
+  poiseShare: 0.05
+
+- type: npcDamageProfile
+  id: NaturalRend
+  blunt: 0.0
+  slash: 0.6
+  piercing: 0.4
+  poiseShare: 0.15
+
+- type: npcDamageProfile
+  id: NaturalThrash
+  blunt: 0.6
+  slash: 0.4
+  piercing: 0.0
+  poiseShare: 0.25
+
+- type: npcDamageProfile
+  id: NaturalRupture
+  blunt: 0.8
+  slash: 0.0
+  piercing: 0.2
+  poiseShare: 0.3
+
+- type: npcDamageProfile
+  id: NaturalSever
+  blunt: 0.0
+  slash: 1.0
+  piercing: 0.0
+  poiseShare: 0.1
+
+- type: npcDamageProfile
+  id: NaturalMaul
+  blunt: 0.34
+  slash: 0.34
+  piercing: 0.32
+  poiseShare: 0.2

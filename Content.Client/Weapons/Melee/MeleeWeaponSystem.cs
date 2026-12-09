@@ -1,12 +1,16 @@
+// Imperial medieval edit - per-weapon advanced input routing; pending offhand attacks retain aim and timing.
+using Content.Shared.Imperial.Medieval.Poise.LightAttack;
+using Content.Shared.Imperial.Medieval.Blocking; // Imperial medieval edit
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using System.Linq;
 using Content.Client.Gameplay;
 using Content.Shared.CombatMode;
 using Content.Shared.Effects;
 using Content.Shared.Hands.Components;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
-//Imperial medieval start
+using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Imperial.Medieval.Weapons;
-//Imperial medieval stop
 using Content.Shared.Mobs.Components;
 using Content.Shared.StatusEffect;
 using Content.Shared.Weapons.Melee;
@@ -21,6 +25,9 @@ using Robust.Client.State;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
+// imperial medieval start
+using Content.Shared.Imperial.Medieval.Archery;
+// imperial medieval end
 
 namespace Content.Client.Weapons.Melee;
 
@@ -33,8 +40,17 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private readonly AnimationPlayerSystem _animation = default!;
     [Dependency] private readonly InputSystem _inputSystem = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
+    [Dependency] private readonly SharedAudioSystem _impactAudio = default!;
+    [Dependency] private readonly MedievalBlockingSystem _medievalBlocking = default!; // Imperial medieval edit
+    private static readonly SoundSpecifier PredictedImpact = new SoundPathSpecifier("/Audio/Effects/glass_knock.ogg");
     [Dependency] private readonly MapSystem _map = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
+
+    [Dependency] private readonly Content.Shared.Imperial.Medieval.Poise.MeleeLockOn.MeleeLockOnSystem _meleeLockOn = default!;
+    private bool _wasCapturingMeleeTarget; // Prevent a selection click becoming an attack.
+
+    // Hold melee input until the mouse buttons are released after a targeting click.
+    public void SuppressTargetingMousePress() => _wasCapturingMeleeTarget = true;
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -67,6 +83,23 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
 
         var entity = entityNull.Value;
+        // Imperial medieval edit - keep committed-attack release/aim updates running even while
+        // the targeting overlay captures new attack input.
+        var primary = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
+        var secondary = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
+        UpdateAdvancedHeldInput(entity, primary, secondary);
+
+        // The existing overlay captures clicks. A selection press cannot become
+        // an attack until the physical mouse buttons are released.
+        var selecting = _meleeLockOn.IsTargeting(entity);
+        if (selecting)
+            _wasCapturingMeleeTarget = true;
+        if (_wasCapturingMeleeTarget)
+        {
+            if (selecting || primary == BoundKeyState.Down || secondary == BoundKeyState.Down)
+                return;
+            _wasCapturingMeleeTarget = false;
+        }
 
         if (!TryGetWeapon(entity, out var weaponUid, out var weapon))
             return;
@@ -79,6 +112,50 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
+        var gunUsesPrimary = TryComp<GunComponent>(weaponUid, out var gun) && gun.UseKey &&
+            !HasComp<RangedAttackInputComponent>(weaponUid);
+
+        // Imperial medieval start - primary latch is independent of the right-click charge latch.
+        if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advanced) &&
+            useDown == BoundKeyState.Down && altDown != BoundKeyState.Down &&
+            !(TryComp<ChargedAttackComponent>(weaponUid, out var activeCharge) && activeCharge.CurrentAttacking) &&
+            !gunUsesPrimary)
+        {
+            if (!_advanced.IsAttackLocked(entity) && !_advanced.IsPending(weaponUid) &&
+                weapon.NextAttack <= Timing.CurTime && (weapon.AutoAttack || !advanced.PrimaryHeld) &&
+                TryGetAdvancedCursor(out var point, out var location))
+                ClientLightAttack(entity, point, location, weaponUid, weapon);
+            return;
+        }
+        // Imperial medieval end
+
+        // Imperial medieval start - a charged press has its own latch, independent of mouse release/hand selection.
+        var hasCustomSwing = HasComp<MeleeSwingComponent>(weaponUid);
+        var playerNpc = weaponUid == entity ? CompOrNull<NpcPlayerCombatComponent>(entity) : null;
+        if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advancedCharge) &&
+            !hasCustomSwing &&
+            (playerNpc?.HeavyStrike != null ||
+                playerNpc == null && _advanced.TryGetChargedAttack(weaponUid, out _, advancedCharge)) &&
+            !HasComp<MedievalBowChargeComponent>(weaponUid) &&
+            !gunUsesPrimary)
+        {
+            if (altDown == BoundKeyState.Down && !advancedCharge.SecondaryHeld &&
+                !_advanced.IsPending(weaponUid) && !_advanced.IsAttackLocked(entity) &&
+                weapon.NextAttack <= Timing.CurTime && TryGetAdvancedCursor(out _, out var chargeCoordinates))
+            {
+                if (advancedCharge.Attacker == entity)
+                    _nextAdvancedAttackId = Math.Max(_nextAdvancedAttackId, advancedCharge.AttackId);
+                if (++_nextAdvancedAttackId == 0)
+                    ++_nextAdvancedAttackId;
+                RaisePredictiveEvent(new AdvancedChargedAttackStartEvent(GetNetEntity(weaponUid),
+                    _nextAdvancedAttackId, GetNetCoordinates(chargeCoordinates)));
+            }
+            return;
+        }
+
+        if (playerNpc != null && altDown == BoundKeyState.Down)
+            return;
+        // Imperial medieval end
 
         if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down)
         {
@@ -87,6 +164,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(weaponUid)));
             }
         }
+
+        // Imperial medieval edit - preparation is never released by another click or charge.
+        if (_advanced.IsPending(weaponUid) || _advanced.IsAttackLocked(entity))
+            return;
 
         if (weapon.Attacking || weapon.NextAttack > Timing.CurTime)
         {
@@ -113,8 +194,21 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             coordinates = TransformSystem.ToCoordinates(_map.GetMap(mousePos.MapId), mousePos);
         }
 
+        // imperial medieval start
+        if (TryComp<MedievalBowChargeComponent>(weaponUid, out var bowCharge))
+        {
+            if (!bowCharge.IsCharging && useDown == BoundKeyState.Down && altDown != BoundKeyState.Down)
+            {
+                ClientLightAttack(entity, mousePos, coordinates, weaponUid, weapon);
+            }
+
+            return;
+        }
+        // imperial medieval end
+
+
         // If the gun has AltFireComponent, it can be used to attack.
-        if (TryComp<GunComponent>(weaponUid, out var gun) && gun.UseKey)
+        if (gunUsesPrimary)
         {
             if (!TryComp<AltFireMeleeComponent>(weaponUid, out var altFireComponent) || altDown != BoundKeyState.Down)
                 return;
@@ -138,11 +232,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         // imperial medieval charged attack start
-        //Imperial medieval start
-        if (TryComp<ChargedAttackComponent>(weaponUid, out var charged) &&
-            (!HasComp<MeleeSwingComponent>(weaponUid) ||
+        if (_advanced.TryGetChargedAttack(weaponUid, out var charged, advancedCharge) &&
+            (!hasCustomSwing ||
              EntityManager.System<MeleeSwingSystem>().CanCharge(weaponUid, entity)))
-        //Imperial medieval stop
         {
             if (!charged.CurrentAttacking)
             {
@@ -204,11 +296,36 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         return Interaction.InRangeUnobstructed(user, target, targetCoordinates, targetLocalAngle, range, overlapCheck: false);
     }
 
-    protected override void DoDamageEffect(List<EntityUid> targets, EntityUid? user, TransformComponent targetXform)
+    // Imperial medieval start - hit consequences and final impact feedback come from the server.
+    protected override bool TryDeferMeleeHit(EntityUid user, EntityUid weapon, List<EntityUid> targets,
+        MedievalMeleeRaycastContacts? contacts, Action<List<EntityUid>, int?> resolve)
     {
-        // Server never sends the event to us for predictiveeevent.
-        _color.RaiseEffect(Color.Red, targets, Filter.Local());
+        if (user != _player.LocalEntity || !Timing.IsFirstTimePredicted || targets.Count == 0)
+            return true;
+
+        var blockable = !TryComp<MeleeWeaponComponent>(weapon, out var melee) || melee.Blockable;
+        var impact = Timing.CurTime;
+        var unblocked = new List<EntityUid>();
+        foreach (var target in targets.Take(MaxTargets))
+        {
+            var contact = contacts?.Blocks.TryGetValue(target, out var rayBlock) == true
+                ? rayBlock : _medievalBlocking.CaptureMeleeContact(target, user, blockable);
+            if (contact.AtImpact is not { Active: true } || contact.ActiveStart is not { } start || start <= impact)
+                unblocked.Add(target);
+        }
+
+        if (unblocked.Count > 0)
+        {
+            _impactAudio.PlayPredicted(PredictedImpact, unblocked[0], user,
+                AudioParams.Default.WithVolume(-8f));
+            _color.RaiseEffect(Color.LightGray, unblocked, Filter.Local());
+        }
+
+        return true;
     }
+
+    protected override void DoDamageEffect(List<EntityUid> targets, EntityUid? user, TransformComponent targetXform) { }
+    // Imperial medieval end
 
     /// <summary>
     /// Raises a heavy attack event with the relevant attacked entities.
@@ -228,14 +345,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if (targetMap.MapId != userXform.MapID)
             return;
 
-        var userPos = TransformSystem.GetWorldPosition(userXform);
-        var direction = targetMap.Position - userPos;
-        var distance = MathF.Min(component.Range, direction.Length());
-
-        // This should really be improved. GetEntitiesInArc uses pos instead of bounding boxes.
-        // Server will validate it with InRangeUnobstructed.
-        var entities = GetNetEntityList(ArcRayCast(userPos, direction.ToWorldAngle(), component.Angle, distance, userXform.MapID, user).ToList());
-        RaisePredictiveEvent(new HeavyAttackEvent(GetNetEntity(meleeUid), entities.GetRange(0, Math.Min(MaxTargets, entities.Count)), GetNetCoordinates(coordinates)));
+        // Imperial medieval edit - each side resolves the geometry at strike time.
+        RaisePredictiveEvent(new HeavyAttackEvent(GetNetEntity(meleeUid), GetNetCoordinates(coordinates)));
     }
 
     private void ClientDisarm(EntityUid attacker, MapCoordinates mousePos, EntityCoordinates coordinates)
@@ -252,7 +363,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     {
         var attackerPos = TransformSystem.GetMapCoordinates(attacker);
 
-        if (mousePos.MapId != attackerPos.MapId || (attackerPos.Position - mousePos.Position).Length() > meleeComponent.Range)
+        if (mousePos.MapId != attackerPos.MapId ||
+            !HasComp<AdvancedLightAttackComponent>(weaponUid) &&
+            (attackerPos.Position - mousePos.Position).Length() > meleeComponent.Range)
             return;
 
         EntityUid? target = null;
@@ -264,7 +377,13 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if (Interaction.CombatModeCanHandInteract(attacker, target))
             return;
 
-        RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coordinates)));
+        // Imperial medieval edit - stable input identity survives state correction and cue deduplication.
+        if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advanced) && advanced.Attacker == attacker)
+            _nextAdvancedAttackId = Math.Max(_nextAdvancedAttackId, advanced.AttackId);
+        var attackId = HasComp<AdvancedLightAttackComponent>(weaponUid) ? ++_nextAdvancedAttackId : 0;
+        if (HasComp<AdvancedLightAttackComponent>(weaponUid) && attackId == 0)
+            attackId = ++_nextAdvancedAttackId;
+        RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coordinates), attackId));
     }
 
     private void OnMeleeLunge(MeleeLungeEvent ev)

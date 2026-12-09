@@ -1,6 +1,7 @@
 using Content.Server.NPC.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
+using Content.Shared.Imperial.Medieval.NPCCombat; // Imperial Medieval edit
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -38,6 +39,10 @@ public sealed partial class NPCCombatSystem
 
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentStartup>(OnRangedStartup);
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentShutdown>(OnRangedShutdown);
+        // Imperial Medieval start
+        SubscribeLocalEvent<NPCRangedCombatComponent, NpcRangedReleaseEvent>(OnIntrinsicRangedRelease);
+        SubscribeLocalEvent<NPCRangedCombatComponent, RangedWindupFinishedEvent>(OnIntrinsicRangedFinished);
+        // Imperial Medieval stop
     }
 
     private void OnRangedStartup(EntityUid uid, NPCRangedCombatComponent component, ComponentStartup args)
@@ -54,6 +59,14 @@ public sealed partial class NPCCombatSystem
 
     private void OnRangedShutdown(EntityUid uid, NPCRangedCombatComponent component, ComponentShutdown args)
     {
+        // Imperial Medieval start
+        if (HasComp<NpcRangedAttackComponent>(uid))
+        {
+            _advancedAttack.CancelRangedWindup(uid); // Imperial Medieval edit
+            _steering.Unregister(uid);
+        }
+        // Imperial Medieval stop
+
         if (TryComp<CombatModeComponent>(uid, out var combat))
         {
             _combat.SetInCombatMode(uid, false, combat);
@@ -68,6 +81,17 @@ public sealed partial class NPCCombatSystem
         {
             if (comp.Status == CombatStatus.Unspecified)
                 continue;
+
+            // Imperial Medieval start
+            if (TryComp<NpcRangedAttackComponent>(uid, out var intrinsic))
+            {
+                if (comp.IntrinsicHybrid)
+                    UpdateIntrinsicHybrid(uid, comp, xform, intrinsic, frameTime);
+                else
+                    UpdateIntrinsicRanged(uid, comp, xform, intrinsic, frameTime);
+                continue;
+            }
+            // Imperial Medieval stop
 
             if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath)
             {

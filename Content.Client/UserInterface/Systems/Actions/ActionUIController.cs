@@ -11,10 +11,12 @@ using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Actions.Windows;
 using Content.Client.UserInterface.Systems.Gameplay;
+using Content.Client.Weapons.Melee;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Input;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -51,6 +53,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     [UISystemDependency] private readonly InteractionOutlineSystem? _interactionOutline = default;
     [UISystemDependency] private readonly TargetOutlineSystem? _targetOutline = default;
     [UISystemDependency] private readonly SpriteSystem _spriteSystem = default!;
+    [UISystemDependency] private readonly MeleeWeaponSystem? _melee = default;
 
     private ActionButtonContainer? _container;
     private readonly List<EntityUid?> _actions = new();
@@ -146,9 +149,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             return false;
 
         // only do something for actual target-based actions
-        if (SelectingTargetFor == null)
+        if (SelectingTargetFor is not { } action)
             return false;
 
+        SuppressRangedTargetingClick(action);
         StopTargeting();
         return true;
     }
@@ -160,6 +164,8 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     {
         if (!_timing.IsFirstTimePredicted || _actionsSystem == null || SelectingTargetFor is not { } actionId)
             return false;
+
+        SuppressRangedTargetingClick(actionId);
 
         if (_playerManager.LocalEntity is not { } user)
             return false;
@@ -194,6 +200,13 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             StopTargeting();
 
         return true;
+    }
+
+    private void SuppressRangedTargetingClick(EntityUid action)
+    {
+        if (EntityManager.TryGetComponent<WorldTargetActionComponent>(action, out var target) &&
+            target.Event is RangedAttackInputEvent)
+            _melee?.SuppressTargetingMousePress();
     }
 
     public void UnloadButton()

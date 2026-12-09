@@ -66,7 +66,7 @@ public sealed class MeleeThrowOnHitSystem : EntitySystem
         {
             var targetPos = _transform.GetMapCoordinates(target).Position;
             var direction = args.Direction ?? targetPos - userPos;
-            ThrowOnHitHelper(weapon, args.User, target, direction);
+            ThrowOnHitHelper(weapon, args.User, target, direction, args.IsChargedAttack); // Imperial medieval edit
         }
     }
 
@@ -87,12 +87,16 @@ public sealed class MeleeThrowOnHitSystem : EntitySystem
         ThrowOnHitHelper(weapon, args.Component.Thrower, args.Target, weaponPhysics.LinearVelocity);
     }
 
-    private void ThrowOnHitHelper(Entity<MeleeThrowOnHitComponent> ent, EntityUid? user, EntityUid target, Vector2 direction)
+    private void ThrowOnHitHelper(Entity<MeleeThrowOnHitComponent> ent, EntityUid? user, EntityUid target,
+        Vector2 direction, bool isChargedAttack = false) // Imperial medieval edit
     {
-        var attemptEvent = new AttemptMeleeThrowOnHitEvent(target, user);
+        var attemptEvent = new AttemptMeleeThrowOnHitEvent(target, user)
+        {
+            IsChargedAttack = isChargedAttack // Imperial medieval edit
+        };
         RaiseLocalEvent(ent.Owner, ref attemptEvent);
 
-        if (attemptEvent.Cancelled)
+        if (attemptEvent.Cancelled || attemptEvent.DistanceOverride is <= 0f || attemptEvent.SpeedOverride is <= 0f) // Imperial medieval edit
             return;
         // --- IMPERIAL MEDIEVAL START ---
         float distance = ent.Comp.Distance;
@@ -107,7 +111,7 @@ public sealed class MeleeThrowOnHitSystem : EntitySystem
         }
         // --- IMPERIAL MEDIEVAL END ---
 
-        var startEvent = new MeleeThrowOnHitStartEvent(ent.Owner, user, ent.Comp.Distance); // Imperial Medieval - distance added
+        var startEvent = new MeleeThrowOnHitStartEvent(ent.Owner, user, attemptEvent.DistanceOverride ?? ent.Comp.Distance); // Imperial medieval edit
         RaiseLocalEvent(target, ref startEvent);
 
         if (ent.Comp.StunTime != null)
@@ -118,6 +122,7 @@ public sealed class MeleeThrowOnHitSystem : EntitySystem
 
         if (TryComp<MedievalUnthrowableComponent>(target, out var unthrowable)) return; // Imperial Medieval - unthrowable component (for throwing weapons
 
-        _throwing.TryThrow(target, direction.Normalized() * startEvent.Distance, ent.Comp.Speed, user, unanchor: ent.Comp.UnanchorOnHit);   // Imperial Medieval - event distance instead of component
+        _throwing.TryThrow(target, direction.Normalized() * startEvent.Distance,
+            attemptEvent.SpeedOverride ?? ent.Comp.Speed, user, unanchor: ent.Comp.UnanchorOnHit); // Imperial medieval edit
     }
 }

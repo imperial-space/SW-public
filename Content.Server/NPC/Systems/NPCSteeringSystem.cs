@@ -229,6 +229,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         component.ClearingObstacle = false;
         component.BlockedNodes.Clear();
         // Imperial Medieval npc-obstacle-handling End
+        component.Status = SteeringStatus.Moving; // Imperial Medieval edit
+        component.FailedPathCount = 0; // Imperial Medieval edit
         component.Coordinates = coordinates;
         return component;
     }
@@ -500,7 +502,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
-        steering.PathfindToken = new CancellationTokenSource();
+        var pathfindToken = new CancellationTokenSource(); // Imperial Medieval edit
+        steering.PathfindToken = pathfindToken; // Imperial Medieval edit
 
         var flags = _pathfindingSystem.GetFlags(uid);
 
@@ -509,9 +512,14 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             xform.Coordinates,
             steering.Coordinates,
             steering.Range,
-            steering.PathfindToken.Token,
+            pathfindToken.Token, // Imperial Medieval edit
             flags,
             steering.BlockedNodes.Count > 0 ? steering.BlockedNodes.ToArray() : null); // Imperial Medieval npc-obstacle-handling
+
+        // Imperial Medieval start
+        if (steering.PathfindToken != pathfindToken)
+            return;
+        // Imperial Medieval stop
 
         steering.PathfindToken = null;
 

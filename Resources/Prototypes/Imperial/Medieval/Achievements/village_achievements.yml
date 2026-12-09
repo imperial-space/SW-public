@@ -46,7 +46,7 @@
     requiredFactions:
     - Village
     itemPrototypes:
-      MedievalSpearT3: 1
+      MedievalSpearIron: 1
 
 # Крестьянином или ополченцем: убить дракона
 - type: achievement
@@ -295,7 +295,7 @@
     requiredFactions:
     - Village
     itemPrototypes:
-      MedievalSpearT3Steel: 1
+      MedievalSpearSteel: 1
 
 # Ополченцем: железный нагрудник + стальные ботинки + стальные рукавицы
 - type: achievement

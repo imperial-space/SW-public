@@ -2,15 +2,17 @@
   id: MedievalBlacksmithing
   name: medieval-tool-blacksmithing-name
   toolName: medieval-tool-blacksmithing-tool-name
-  spawn: MedievalMaceNecro
+  spawn: MedievalMaceDarkFollower
   icon: { sprite: Objects/Fun/bikehorn.rsi, state: icon }
 
 - type: entity
   name: blacksmith hammer
   parent: [ BaseItem, BaseCrushingCharged ]
-  id: MedievalHammerBlacksmith
+  id: MedievalSmithingHammer
   description: An ancient war blade.
   components:
+  - type: MedievalMeleeGrip
+    preset: Default
   - type: MedievalRepairArmor
     repairType: Smithing
     repairAmount: 30
@@ -91,8 +93,8 @@
         - state: ai
     - type: RandomSpawner
       prototypes:
-      - MedievalFalshionT3
-      - MedievalFalshionT3
+      - MedievalLongswordIron
+      - MedievalLongswordIron
       chance: 1.0
 
 - type: entity
@@ -135,8 +137,8 @@
         - state: ai
     - type: RandomSpawner
       prototypes:
-      - MedievalDaggerT3
-      - MedievalDaggerT3
+      - MedievalDaggerIron
+      - MedievalDaggerIron
       chance: 1.0
 
 - type: entity
@@ -179,8 +181,8 @@
         - state: ai
     - type: RandomSpawner
       prototypes:
-      - MedievalSpearT3
-      - MedievalSpearT3
+      - MedievalSpearIron
+      - MedievalSpearIron
       chance: 1.0
 
 - type: entity
@@ -223,8 +225,8 @@
         - state: ai
     - type: RandomSpawner
       prototypes:
-      - MedievalMaceT3
-      - MedievalMaceT3
+      - MedievalMaceIron
+      - MedievalMaceIron
       chance: 1.0
 
 - type: entity
@@ -267,8 +269,8 @@
         - state: ai
     - type: RandomSpawner
       prototypes:
-      - MedievalIronHalberdT3
-      - MedievalIronHalberdT3
+      - MedievalHalberdIron
+      - MedievalHalberdIron
       chance: 1.0
 
 - type: entity
@@ -298,4 +300,4 @@
             - tool: MedievalBlacksmithing
               doAfter: 20
     - node: medievalblacksmith
-      entity: MedievalIronHammer
+      entity: MedievalWarHammerIron

@@ -33,7 +33,7 @@
   spellType: CraftItem
   requiredMaterial: BloodIron
   requiredMaterialCount: 5
-  spawnProto: MedievalSpearCult
+  spawnProto: MedievalTridentCult
   failureMessage: cult-spell-insufficient-materials
 
 - type: bloodSpell
@@ -45,7 +45,7 @@
   spellType: CraftItem
   requiredMaterial: BloodIron
   requiredMaterialCount: 5
-  spawnProto: MedievalCultYatagan
+  spawnProto: MedievalYataganCult
   failureMessage: cult-spell-insufficient-materials
 
 - type: bloodSpell
@@ -57,7 +57,7 @@
   spellType: CraftItem
   requiredMaterial: BloodIron
   requiredMaterialCount: 5
-  spawnProto: MedievalIronSekirCult
+  spawnProto: MedievalChainScytheCult
   failureMessage: cult-spell-insufficient-materials
 
 - type: bloodSpell

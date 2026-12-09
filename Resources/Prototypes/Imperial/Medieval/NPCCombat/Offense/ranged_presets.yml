@@ -1,0 +1,46 @@
+- type: npcRangedTimingPreset
+  id: Bow
+  fireDelay: 1.3
+  recovery: 2.0
+
+- type: npcRangedDamageProfile
+  id: Arrow
+  healthDamageShares:
+    Piercing: 1.0
+  poiseShare: 0.4
+
+- type: npcProjectileSprite
+  id: Arrow
+  ammo: MedievalArrow
+
+- type: npcProjectileSprite
+  id: Bolt
+  ammo: MedievalBoltWeak
+
+- type: npcRangedExplosionRadius
+  id: Small
+  radius: 2
+
+- type: npcRangedExplosionRadius
+  id: Medium
+  radius: 3
+
+- type: npcRangedExplosionRadius
+  id: Large
+  radius: 5
+
+- type: npcRangedExplosionType
+  id: Default
+  explosion: MedievalDefault
+
+- type: npcRangedExplosionType
+  id: Cryo
+  explosion: Cryo
+
+- type: npcRangedExplosionType
+  id: LightningRune
+  explosion: LightningRune
+
+- type: npcRangedExplosionType
+  id: Radioactive
+  explosion: Radioactive

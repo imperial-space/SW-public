@@ -1,0 +1,1243 @@
+- type: entity
+  name: bee
+  id: MedievalMobBeeWorker
+  parent: MedievalBaseBee
+  description: bee
+  components:
+  - type: PoiseDamage
+    poiseDamage: 2
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: worker
+      sprite: Imperial/Medieval/Bee/npc.rsi
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Poison: 6
+        Slash: 8
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: worker
+      Critical:
+        Base: worker-dead
+      Dead:
+        Base: worker-dead
+
+- type: entity
+  name: killer bee
+  id: MedievalMobBeeKiller
+  parent: MedievalBaseBee
+  description: bee
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: killer
+      sprite: Imperial/Medieval/Bee/npc.rsi
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Poison: 8
+        Slash: 12
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: killer
+      Critical:
+        Base: killer-dead
+      Dead:
+        Base: killer-dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      340: Dead
+
+- type: entity
+  id: MobCarpFlee
+  name: трусливый карп
+  description: Космический карп, который умеет считать до двух, но быстро забывает.
+  parent: [ SimpleSpaceMobBase, FlyingMobBase, MobCombat ]
+  components:
+    - type: InputMover
+    - type: MobMover
+    - type: HTN
+      rootTask:
+        task: FleeCarpCompound
+      blackboard:
+        NavSmash: !type:Bool
+          true
+    - type: NpcFactionMember
+      factions:
+        - SimpleHostile
+    - type: Sprite
+      drawdepth: Mobs
+      sprite: Mobs/Aliens/Carps/space.rsi
+      layers:
+        - map: [ "enum.DamageStateVisualLayers.Base" ]
+          state: alive
+        - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+          state: mouth
+          shader: unshaded
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+          BaseUnshaded: mouth
+        Dead:
+          Base: dead
+          BaseUnshaded: dead_mouth
+    - type: CombatMode
+    - type: Physics
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape:
+            !type:PhysShapeCircle
+            radius: 0.40
+          density: 80
+          mask:
+            - FlyingMobMask
+          layer:
+            - FlyingMobLayer
+    - type: MobState
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        40: Dead
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 3.5
+      baseSprintSpeed: 5.0
+    - type: Stamina
+      baseCritThreshold: 100
+    - type: MeleeWeapon
+      altDisarm: false
+      angle: 0
+      animation: WeaponArcBite
+      soundHit:
+        path: /Audio/Effects/bite.ogg
+      damage:
+        types:
+          Blunt: 5
+          Slash: 7
+    - type: Butcherable
+      spawned:
+        - id: FoodMeatFish
+          amount: 2
+    - type: ReplacementAccent
+      accent: genericAggressive
+    - type: Speech
+      speechVerb: LargeMob
+    - type: Tag
+      tags:
+        - Carp
+        - DoorBumpOpener
+        - CannotSuicide
+
+- type: entity
+  name: fox
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobFox
+  description: They're a fox.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/fox.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: fox
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: fox
+      Dead:
+        Base: fox_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 3
+    - id: MedievalLeather1
+      amount: 2
+  #- type: ReplacementAccent
+  #  accent: xeno
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 5
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      35: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      15: 0.8
+      25: 0.5
+  - type: Bloodstream
+    bloodMaxVolume: 30
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+  - type: LanguageSpeaker
+    languages:
+      Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      Growling: Understand
+      Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Fur
+
+- type: entity
+  name: fox
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobAnt
+  description: They're a fox.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 1
+  - type: MedievalTimedDespawn
+    lifetime: 180
+  - type: Sprite
+    scale: 1.2, 1.2
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/ant.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: ant
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: ant
+      Dead:
+        Base: ant_dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootAnt
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.03
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  #- type: ReplacementAccent
+  #  accent: xeno
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 1.5
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      6: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      25: 0.8
+      35: 0.5
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 1000
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:GibBehavior { }
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 1500
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:SpawnEntitiesBehavior
+        spawnInContainer: true
+        spawn:
+          Ash:
+            min: 1
+            max: 1
+      - !type:BurnBodyBehavior { }
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MeatLaserImpact
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Caustic
+        damage: 1
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MedievalLootAnt:
+            min: 1
+            max: 1
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/lightburn.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  name: fox
+  parent: MedievalMobFox
+  id: MedievalMobFoxGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-fox-name
+    description: ghost-role-information-fox-description
+    rules: Вы - лиса. Охотьтесь на мелкую живность, исследуйте мир.
+
+- type: entity
+  name: wolf
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobWolf
+  description: They're a wolf.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 5
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/wolf.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: wolf
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: wolf
+      Dead:
+        Base: wolf_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 4
+    - id: MedievalLeather1
+      amount: 3
+    - id: MedievalLootWolf
+      amount: 1
+    - id: MedievalLootwolf2
+      amount: 3
+      prob: 0.4
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.08
+  - type: Bloodstream
+    bloodMaxVolume: 40
+  #- type: ReplacementAccent
+  #  accent: dog
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 5.4
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      71: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.0
+    baseSprintSpeed: 3.75
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      25: 0.9
+      35: 0.87
+      45: 0.77
+      60: 0.7
+  #- type: Strap
+  #  buckleOffset: "0, 0"
+  #  maxBuckleDistance: 1
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: MedievalDash
+    force: 750
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: FleeCarpCompound
+    blackboard:
+      NavSmash: !type:Bool
+        true
+  - type: Vocal
+    sounds:
+      Unsexed: MedievalWolf
+  - type: NocturnBadFood
+    timesCanBeBiten: 3
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      Goblin: Understand
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Fur
+  - type: Speech
+  - type: TypingIndicator
+    proto: wolf
+
+- type: typingIndicator
+  id: wolf
+  typingState: wolf0
+  idleState: wolf3
+  # offset: 0, 0.125
+
+- type: entity
+  name: wolf
+  parent: MedievalMobWolf
+  id: MedievalMobWolfGhost
+  description: They're a wolf.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-wolf-name
+    description: ghost-role-information-wolf-description
+    rules: Вы - волк. Охотьтесь на живность, исследуйте мир.
+
+- type: entity
+  name: rabbit
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, MobMouse ]
+  id: MedievalMobRabbit
+  description: They're a rabbit.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 1
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/rabbit.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: rabbit
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.25
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rabbit
+      Dead:
+        Base: rabbit_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 1
+    - id: MedievalLeather1
+      amount: 1
+      prob: 0.5
+    - id: MedievalLootrabbit
+      amount: 1
+    - id: MedievalLootrabbit
+      amount: 1
+      prob: 0.2
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.02
+  - type: Bloodstream
+    bloodMaxVolume: 10
+  #- type: ReplacementAccent
+  #  accent: cat
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 2
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      14: Dead
+  - type: MedievalDash
+    force: 790
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.0
+    baseSprintSpeed: 5.8
+  - type: NocturnBadFood
+    timesCanBeBiten: 1
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      #Ancient: Understand
+      Tribe: Understand
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: AllergySpreader
+    id: Fur
+
+- type: entity
+  name: rabbit
+  parent: MedievalMobRabbit
+  id: MedievalMobRabbitGhost
+  description: They're a rabbit.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-rabbit-name
+    description: ghost-role-information-rabbit-description
+    rules: Вы - заяц. Исследуйте мир. Опасайтесь стать стейком.
+
+- type: entity
+  name: bear
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobBear
+  description: They're a bear.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 12
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/brown_bear.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: bear
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: bear
+      Dead:
+        Base: bear_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 8
+    - id: MedievalLeather1
+      amount: 8
+    - id: MedievalLootBear
+      amount: 1
+    - id: MedievalLootbearskin
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.25
+  - type: Bloodstream
+    bloodMaxVolume: 200
+  #- type: ReplacementAccent
+  #  accent: agressive
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 16
+      types: {}
+    range: 1.6
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      180: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      25: 0.8
+      50: 0.7
+      120: 0.6
+      150: 0.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.4
+    baseSprintSpeed: 3.4
+  #- type: Strap
+  #  buckleOffset: "0, 0"
+  #  maxBuckleDistance: 1
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Vocal
+    sounds:
+      Unsexed: MedievalBear
+  - type: NocturnBadFood
+    timesCanBeBiten: 8
+  - type: MeleeThrowOnHit
+    distance: 4
+    speed: 5
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      Goblin: Understand
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Fur
+  - type: MedievalUnthrowable
+
+- type: entity
+  name: bear
+  parent: MedievalMobBear
+  id: MedievalMobBearGhost
+  description: They're a bear.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-bear-name
+    description: ghost-role-information-bear-description
+    rules: Вы - медведь. Охотьтесь, исследуйте мир.
+
+- type: entity
+  name: hog
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobHog
+  description: They're a hog.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 8
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/hog.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: bear
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: bear
+      Dead:
+        Base: bear_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 3
+    - id: MedievalLeather1
+      amount: 5
+    - id: MedievalLootHog
+      amount: 1
+    - id: MedievalLoothogskin
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+  - type: Bloodstream
+    bloodMaxVolume: 140
+  #- type: ReplacementAccent
+  #  accent: agressive
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 9.5
+      types: {}
+    range: 1.6
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      110: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      25: 0.8
+      40: 0.7
+      80: 0.6
+      110: 0.5
+  #- type: Strap
+  #  buckleOffset: "0, 0"
+  #  maxBuckleDistance: 1
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: NocturnBadFood
+    timesCanBeBiten: 4
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      Goblin: Understand
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.05
+
+- type: entity
+  name: hog
+  parent: MedievalMobHog
+  id: MedievalMobHogGhost
+  description: They're a hog.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-hog-name
+    description: ghost-role-information-hog-description
+    rules: Вы - кабан. Охотьтесь, исследуйте мир.
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+
+- type: entity
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, MobChicken ]
+  id: MedievalMobChicken
+  name: MedievalMobChicken
+  description: MedievalMobChicken
+  components:
+  - type: PoiseDamage
+    poiseDamage: 1
+  - type: Butcherable
+    spawned:
+    - id: MedievalFoodChickenWhole
+      amount: 1
+    - id: MedievalLeather1
+      amount: 1
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+  - type: AllergySpreader
+    id: Pet
+
+- type: entity
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, MobCow ]
+  id: MedievalMobCow
+  name: MedievalMobCow
+  description: MedievalMobCow
+  components:
+  - type: PoiseDamage
+    poiseDamage: 6
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 3
+    - id: MedievalLeather1
+      amount: 4
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+  - type: AllergySpreader
+    id: Pet
+
+- type: entity
+  name: MedievalMobDevilMouse
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobDevilMouse
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/devil_mouse.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.15
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 1.35
+    attackRate: 1
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Airloss: 8
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      10: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 7
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1: 1
+      2: 0.8
+      3: 0.7
+      4: 0.6
+      5: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootDevilMouse
+      amount: 1
+  - type: IgnoreSpiderWeb
+  - type: StaminaDamageOnHit
+    damage: 7
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: NocturnBadFood
+    timesCanBeBiten: 1
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: PointLight
+    netsync: false
+    enabled: false
+  - type: LocalLight
+    energy: 0.25
+    radius: 6
+  - type: MedievalDash
+    force: 150
+
+- type: entity
+  name: fox
+  parent: MedievalMobDevilMouse
+  id: MedievalMobDevilMouseGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-devil-mouse-name
+    description: ghost-role-information-devil-mouse-description
+    rules: Вы - дьявольская мышь. Раздражайте всех своим присутствием, веселитесь. Вы наносите урон удушьем.
+
+- type: entity
+  name: MedievalMobCrab
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobCrab
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 5
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/crab_mdv.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.55
+    attackRate: 0.7
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 2
+        Airloss: 4
+      types: {}
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - MedievalMob
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      23: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.6
+    baseSprintSpeed: 3.6
+  - type: PointLight
+    color: red
+    energy: 0.03
+    radius: 1.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      15: 0.8
+      20: 0.7
+      30: 0.6
+      45: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootCrab
+      amount: 1
+  - type: IgnoreSpiderWeb
+  - type: StaminaDamageOnHit
+    damage: 6.8
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+
+- type: entity
+  name: fox
+  parent: MedievalMobCrab
+  id: MedievalMobCrabGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-crab-name
+    description: ghost-role-information-crab-description
+    rules: Вы - озерный краб. Нападайте на людей, которые хотят занять ваше болото!
+
+- type: entity
+  name: MedievalMobCrabDevil
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobCrabDevil
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 6
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/crab_devil.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.75
+    attackRate: 0.75
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 2.6
+      types:
+        Bloodloss: 4.5
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - MedievalMob
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      42: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.75
+    baseSprintSpeed: 3.75
+  - type: PointLight
+    color: red
+    energy: 0.5
+    radius: 1.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      35: 0.8
+      50: 0.7
+      80: 0.6
+      105: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootCrabDevil
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.10
+  - type: IgnoreSpiderWeb
+  - type: StaminaDamageOnHit
+    damage: 8
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+
+- type: entity
+  name: fox
+  parent: MedievalMobCrabDevil
+  id: MedievalMobCrabDevilGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-crab-devil-name
+    description: ghost-role-information-crab-devil-description
+    rules: Вы - дьявольский озерный краб. Нападайте на людей, которые хотят занять ваше болото!

@@ -213,6 +213,7 @@ binds:
   key: MouseLeft
   canFocus: true
   mod1: Shift
+  allowSubCombs: true
 - function: ActivateItemInWorld
   type: State
   key: E
@@ -671,5 +672,10 @@ binds:
 - function: MeleeParry
   type: State
   key: F
+
+- function: RangedAttack
+  type: State
+  key: R
+  mod1: Alt
 
 # Imperial Options End

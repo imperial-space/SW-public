@@ -1,4 +1,4 @@
-ent-MedievalBaseCannon = cannon
+ent-BaseMedievalCannon = cannon
     .desc = A muzzle-loading artillery cannon.
     .suffix = medieval
 ent-MedievalShipCannon = ship cannon

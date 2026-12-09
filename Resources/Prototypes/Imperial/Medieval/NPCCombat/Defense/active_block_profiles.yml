@@ -1,0 +1,28 @@
+# NPC active block resistance fractions; independent from player block profiles.
+# Only Medium active block turning penalty was specified (65% for Mace). Other active turning penalties are intentionally unspecified; no active movement penalty inferred.
+
+- type: npcActiveBlockProfile
+  id: VeryLight
+  physicalResistance: 0.1
+  poiseResistance: 0.15
+
+- type: npcActiveBlockProfile
+  id: Light
+  physicalResistance: 0.2
+  poiseResistance: 0.3
+
+- type: npcActiveBlockProfile
+  id: Medium
+  physicalResistance: 0.35
+  poiseResistance: 0.45
+  turningPenalty: 0.65
+
+- type: npcActiveBlockProfile
+  id: Heavy
+  physicalResistance: 0.5
+  poiseResistance: 0.6
+
+- type: npcActiveBlockProfile
+  id: VeryHeavy
+  physicalResistance: 0.65
+  poiseResistance: 0.75

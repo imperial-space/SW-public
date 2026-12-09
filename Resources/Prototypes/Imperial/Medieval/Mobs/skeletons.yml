@@ -1,0 +1,15 @@
+# SKELETS
+- type: damageModifierSet
+  id: MedievalMobMimicGoldSkeletResist
+  coefficients:
+    Blunt: 0.3
+    Slash: 0.3
+    Piercing: 0.3
+    Heat: 5.0
+    Shock: 5.0
+    Cold: 5.0
+    Poison: 0.0
+    Radiation: 5.0
+    Asphyxiation: 0.0
+    Bloodloss: 0.0
+    Cellular: 0.0

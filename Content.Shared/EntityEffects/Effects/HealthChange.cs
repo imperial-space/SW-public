@@ -92,9 +92,11 @@ namespace Content.Shared.EntityEffects.Effects
             var scale = FixedPoint2.New(1);
             var damageSpec = new DamageSpecifier(Damage);
 
+            var ignoreArmorDamage = false;
             if (args is EntityEffectReagentArgs reagentArgs)
             {
                 scale = ScaleByQuantity ? reagentArgs.Quantity * reagentArgs.Scale : reagentArgs.Scale;
+                ignoreArmorDamage = reagentArgs.OrganEntity != null;
             }
 
             //Imperial medieval start
@@ -121,9 +123,11 @@ namespace Content.Shared.EntityEffects.Effects
                     args.TargetEntity,
                     damageSpec * scale,
                     IgnoreResistances,
-                    interruptsDoAfters: false, origin: args.EntityManager
+                    interruptsDoAfters: false,
+                    origin: args.EntityManager
                         .System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().IsArena(args.TargetEntity)
-                        ? args.Origin : null);
+                        ? args.Origin : null,
+                    ignoreArmorDamage: ignoreArmorDamage);
             //Imperial medieval stop
         }
     }

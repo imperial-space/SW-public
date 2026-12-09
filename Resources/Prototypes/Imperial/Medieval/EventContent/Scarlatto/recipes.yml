@@ -119,21 +119,21 @@
 - type: CP14Recipe
   id: MedievalCombatKnife
   craftTime: 20
-  iconOverride: MedievalCombatKnife
+  iconOverride: MedievalCombatKnifeScarlatto
   stacks:
     Plastic: 5
     Plasteel: 12
-  result: MedievalCombatKnife
+  result: MedievalCombatKnifeScarlatto
 
 - type: CP14Recipe
   id: MedievalTruncheon
   craftTime: 20
-  iconOverride: MedievalTruncheon
+  iconOverride: MedievalTruncheonScarlatto
   stacks:
     Plastic: 10
     Plasteel: 15
     Durathread: 2
-  result: MedievalTruncheon
+  result: MedievalTruncheonScarlatto
 
 - type: CP14Recipe
   id: MedievalClothingOuterArmorStandard
@@ -184,21 +184,21 @@
 - type: CP14Recipe
   id: MedievalHatchetEvent
   craftTime: 20
-  iconOverride: MedievalHatchetEvent
+  iconOverride: MedievalHatchetScarlatto
   stacks:
     Steel: 12
     Plastic: 5
     WoodPlank: 4
-  result: MedievalHatchetEvent
+  result: MedievalHatchetScarlatto
 
 - type: CP14Recipe
   id: MedievalPickaxeEvent
   craftTime: 20
-  iconOverride: MedievalPickaxe
+  iconOverride: MedievalPickaxeIron
   stacks:
     Steel: 14
     WoodPlank: 8
-  result: MedievalPickaxe
+  result: MedievalPickaxeIron
 
 - type: latheRecipePack
   id: MedievalToolsStatic
@@ -312,7 +312,7 @@
 - type: latheRecipe
   parent: BaseToolRecipe
   id: MedievalWeaponPulseCarbineEvent
-  result: WeaponPulseCarbineEvent
+  result: MedievalPulseCarbineScarlatto
   materials:
     Plasteel: 1000
     Plasma: 500
@@ -527,80 +527,80 @@
 - type: CP14Recipe
   id: WeaponPistolViperEvent
   craftTime: 10
-  iconOverride: WeaponPistolViperEvent
+  iconOverride: MedievalPistolViperScarlatto
   stacks:
     Steel: 7
     Manipulator: 1
     Plastic: 3
-  result: WeaponPistolViperEvent
+  result: MedievalPistolViperScarlatto
 
 - type: CP14Recipe
   id: WeaponPulseCarbineEvent
   craftTime: 10
-  iconOverride: WeaponPulseCarbineEvent
+  iconOverride: MedievalPulseCarbineScarlatto
   stacks:
     Plasteel: 10
     Plasma: 5
     Capacitor: 2
     Manipulator: 2
     BluespaceEssence: 1
-  result: WeaponPulseCarbineEvent
+  result: MedievalPulseCarbineScarlatto
 
 - type: CP14Recipe
   id: WeaponPulsePistolEvent
   craftTime: 10
-  iconOverride: WeaponPulsePistolEvent
+  iconOverride: MedievalPulsePistolScarlatto
   stacks:
     Plasteel: 6
     Plasma: 4
     Capacitor: 1
     Manipulator: 1
     Uranium: 8
-  result: WeaponPulsePistolEvent
+  result: MedievalPulsePistolScarlatto
 
 - type: CP14Recipe
   id: WeaponRifleM90GrenadeLauncherImperialEvent
   craftTime: 10
-  iconOverride: WeaponRifleM90GrenadeLauncherImperialEvent
+  iconOverride: MedievalRifleM90GrenadeLauncherScarlatto
   stacks:
     Plasteel: 14
     Plastic: 12
     MatterBin: 1
     Manipulator: 2
     Glass: 3
-  result: WeaponRifleM90GrenadeLauncherImperialEvent
+  result: MedievalRifleM90GrenadeLauncherScarlatto
 
 - type: CP14Recipe
   id: WeaponAdvancedLaserEvent
   craftTime: 10
-  iconOverride: WeaponAdvancedLaserEvent
+  iconOverride: MedievalAdvancedLaserPistolScarlatto
   stacks:
     Plasteel: 8
     Plasma: 3
     Capacitor: 1
     MatterBin: 1
     Uranium: 10
-  result: WeaponAdvancedLaserEvent
+  result: MedievalAdvancedLaserPistolScarlatto
 
 - type: CP14Recipe
   id: WeaponSniperHristovEvent
   craftTime: 10
-  iconOverride: WeaponSniperHristovEvent
+  iconOverride: MedievalSniperRifleHristovScarlatto
   stacks:
     Plasteel: 20
     Plastic: 15
     Glass: 5
     MatterBin: 1
     Manipulator: 3
-  result: WeaponSniperHristovEvent
+  result: MedievalSniperRifleHristovScarlatto
 
 - type: CP14Recipe
   id: WeaponRevolverDeckardEvent
   craftTime: 10
-  iconOverride: WeaponRevolverDeckardEvent
+  iconOverride: MedievalRevolverDeckardScarlatto
   stacks:
     Plasteel: 10
     Plastic: 8
     MatterBin: 1
     Manipulator: 1
-  result: WeaponRevolverDeckardEvent
+  result: MedievalRevolverDeckardScarlatto

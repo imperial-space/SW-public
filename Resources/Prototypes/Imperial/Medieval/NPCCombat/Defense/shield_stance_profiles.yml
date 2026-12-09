@@ -1,0 +1,47 @@
+# NPC sustained shield stance resistance and movement/turning slowdown fractions.
+# Movement/turning fields represent slowdown, not retained speed. Active resistance replaces stance resistance; restrictions use most restrictive applicable limit.
+
+- type: npcShieldStanceProfile
+  id: VeryLight
+  physicalResistance: 0.1
+  poiseResistance: 0.1
+  magicalResistance: 0.05
+  explosionResistance: 0.05
+  movementPenalty: 0.1
+  turningPenalty: 0.3
+
+- type: npcShieldStanceProfile
+  id: Light
+  physicalResistance: 0.2
+  poiseResistance: 0.2
+  magicalResistance: 0.1
+  explosionResistance: 0.1
+  movementPenalty: 0.2
+  turningPenalty: 0.4
+
+- type: npcShieldStanceProfile
+  id: Medium
+  physicalResistance: 0.3
+  poiseResistance: 0.3
+  magicalResistance: 0.15
+  explosionResistance: 0.15
+  movementPenalty: 0.3
+  turningPenalty: 0.5
+
+- type: npcShieldStanceProfile
+  id: Heavy
+  physicalResistance: 0.4
+  poiseResistance: 0.4
+  magicalResistance: 0.2
+  explosionResistance: 0.2
+  movementPenalty: 0.4
+  turningPenalty: 0.65
+
+- type: npcShieldStanceProfile
+  id: VeryHeavy
+  physicalResistance: 0.5
+  poiseResistance: 0.5
+  magicalResistance: 0.25
+  explosionResistance: 0.25
+  movementPenalty: 0.5
+  turningPenalty: 0.75

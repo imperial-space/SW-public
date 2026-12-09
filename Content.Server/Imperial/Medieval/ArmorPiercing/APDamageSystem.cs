@@ -2,6 +2,7 @@ using Robust.Shared.Player;
 using Content.Shared.Weapons.Melee.Events;
 using System.Linq;
 using Content.Shared.Damage;
+using Content.Shared.Imperial.Medieval.ArmorPiercing;
 using Content.Server.Damage.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;

@@ -1,0 +1,771 @@
+- type: entity
+  name: mace
+  parent: [ BaseItem, BaseCrushingLightCharged ]
+  id: MedievalMaceIron
+  description: An ancient war blade.
+  components:
+  - type: AdvancedLightAttack
+    preset: Mace
+  - type: RDWeight
+    value: 2
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  # - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/iron_mace.rsi
+    state: icon
+  - type: MeleeParry
+  - type: MeleeWeapon
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.77
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    damage:
+      types:
+        Blunt: 19.8
+        Piercing: 7.2
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 0
+    resetOnHandSelected: false
+    range: 1.5
+  - type: Item
+    size: Normal
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/iron_mace.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 3
+  - type: PoiseDamage
+    poiseDamage: 13
+    heavyPoiseMultiplier: 2.7
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBluntLight
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: mace
+  parent: [ BaseItem, BaseCrushingLightCharged ]
+  id: MedievalMaceSteel
+  description: An ancient war blade.
+  components:
+  - type: AdvancedLightAttack
+    materialTier: 2
+    preset: Mace
+  - type: RDWeight
+    value: 2
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  # - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/iron_mace.rsi
+    state: icon
+  - type: MeleeParry
+  - type: MeleeWeapon
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.77
+    damage:
+      types:
+        Blunt: 21.6
+        Piercing: 16.2
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 0
+    resetOnHandSelected: false
+    range: 1.5
+  - type: Item
+    size: Normal
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 7
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/iron_mace.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 2 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 3
+  - type: PoiseDamage
+    poiseDamage: 13
+    heavyPoiseMultiplier: 2.7
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBluntLight
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: mace
+  parent: [ BaseItem, BaseCrushingLightCharged ]
+  id: MedievalMaceIronRusty
+  description: An ancient war blade.
+  components:
+  - type: AdvancedLightAttack
+    preset: Mace
+  - type: PoiseDamage
+    poiseDamage: 7
+  - type: RDWeight
+    value: 2
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  # - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/iron_mace_rusty.rsi
+    state: icon
+  - type: MeleeParry
+  - type: MeleeWeapon
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.7
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    damage:
+      types:
+        Blunt: 8.82
+        Piercing: 3.15
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 0
+    resetOnHandSelected: false
+    range: 1.5
+  - type: Item
+    size: Normal
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/iron_mace_rusty.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: StaminaDamageOnHit
+    damage: 1.5 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 2
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBluntLight
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: mace
+  parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
+  id: MedievalHeavyMaceIron
+  description: An ancient war blade.
+  components:
+  - type: AdvancedLightAttack
+    preset: HeavyMace
+  - type: PoiseDamage
+    poiseDamage: 17
+    heavyPoiseMultiplier: 2.8
+  - type: RDWeight
+    value: 3
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  # - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/heavy_mace.rsi
+    state: icon
+  - type: MeleeParry
+  - type: MeleeWeapon
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.67
+    damage:
+      types:
+        Blunt: 36.1
+        Piercing: 9.03
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 0
+    range: 1.5
+    #resetOnHandSelected: false
+  - type: Item
+    size: Large
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 18
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/heavy_mace.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 4
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBlunt
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: mace
+  parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
+  id: MedievalHeavyMaceSteel
+  description: An ancient war blade.
+  components:
+  - type: AdvancedLightAttack
+    materialTier: 2
+    preset: HeavyMace
+  - type: PoiseDamage
+    poiseDamage: 17
+    heavyPoiseMultiplier: 2.8
+  - type: RDWeight
+    value: 4
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  # - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/heavy_mace.rsi
+    state: icon
+  - type: MeleeParry
+  - type: MeleeWeapon
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.67
+    damage:
+      types:
+        Blunt: 43.31
+        Piercing: 10.83
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 0
+    range: 1.5
+    #resetOnHandSelected: false
+  - type: Item
+    size: Normal
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 21.6
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/heavy_mace.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 4
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBlunt
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: mace
+  parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
+  id: MedievalHeavyMaceBone
+  description: An ancient war blade.
+  components:
+  - type: AdvancedLightAttack
+    preset: Mace
+  - type: RDWeight
+    value: 3
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  # - type: Sharp
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/bone_mace.rsi
+    state: icon
+  - type: MeleeWeapon
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.65
+    damage:
+      types:
+        Blunt: 26.6
+        Piercing: 6.65
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 5
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 0
+    range: 1.5
+    #resetOnHandSelected: false
+  - type: Item
+    size: Normal
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 15
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/bone_mace.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: PoiseDamage
+    poiseDamage: 15
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBlunt
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: dagger
+  parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
+  id: MedievalClubIron
+  description: A deadly knife intended for melee confrontations.
+  components:
+  - type: AdvancedLightAttack
+    preset: Cudgel
+  - type: RDWeight
+    value: 3.5
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/palice.rsi
+    size: Small
+    state: icon
+  - type: Item
+    size: Small
+    sprite: Imperial/Medieval/Melee/palice.rsi
+  - type: MeleeParry
+  - type: MeleeWeapon
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.78
+    damage:
+      types:
+        Blunt: 27.86
+        Piercing: 0
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 2
+    range: 1.5
+    #resetOnHandSelected: false
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 12
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  #- type: EmbeddableProjectile
+    #offset: 0.15,0.15
+  - type: ThrowingAngle
+    angle: 225
+  - type: Tag
+    tags:
+    - Spear
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/palice.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 4
+  - type: PoiseDamage
+    poiseDamage: 12
+    heavyPoiseMultiplier: 2.6
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBlunt
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+
+- type: entity
+  name: dagger
+  parent: [ BaseItem, BaseCrushingCharged, BasePoiseBlunt ]
+  id: MedievalClubSteel
+  description: A deadly knife intended for melee confrontations.
+  components:
+  - type: AdvancedLightAttack
+    materialTier: 2
+    preset: Cudgel
+  - type: PoiseDamage
+    poiseDamage: 14
+    heavyPoiseMultiplier: 2.6
+  - type: RDWeight
+    value: 3.5
+  - type: QuestItem
+    contractName: "любое дробящее одноручное оружие"
+  - type: EmitSoundOnLand
+    sound:
+      collection: MedievalIronDrop
+      params:
+          variation: 0.02
+          volume: 1
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/palice.rsi
+    size: Small
+    state: icon
+  - type: Item
+    size: Small
+    sprite: Imperial/Medieval/Melee/palice.rsi
+  - type: MeleeParry
+  - type: MeleeWeapon
+    animation: CP14WeaponArcThrust
+    wideAnimation: CP14WeaponArcSlash
+    cPSwingBeverage: true
+    cPAnimationOffset: 1
+    clickDamageModifier: 1
+    wideAnimationRotation: -140
+    attackRate: 0.78
+    damage:
+      types:
+        Blunt: 34.2
+        Piercing: 0
+        Slash: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0
+        Structural: 4
+    range: 1.5
+    #resetOnHandSelected: false
+  - type: DisarmMalus
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 14
+  #- type: QualityOfItem
+  #  qualityWeights:
+  #    0: 0
+  #    1: 0
+  #    2: 0
+  #    3: 10
+  #    4: 0
+  #    5: 0
+  #    6: 0
+  #- type: EmbeddableProjectile
+    #offset: 0.15,0.15
+  - type: ThrowingAngle
+    angle: 225
+  - type: Tag
+    tags:
+    - Spear
+  - type: Clothing
+    sprite: Imperial/Medieval/Melee/palice.rsi
+    slots:
+    - back
+    - suitStorage
+    - belt
+    quickEquip: false
+  - type: MeleeThrowOnHit
+    distance: 0
+    speed: 5
+  - type: StaminaDamageOnHit
+    damage: 3 #2 dagger, 5 spear, 4 sword, 5 mace, 8 halberd, 6 sekir, 18 hammer
+  - type: Meltable
+    resourceCount: 4
+  - type: MedievalWeaponSkillCategory
+    skill: OneHandedBlunt
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+        Piercing: 0
+        Heat: 0
+        Shock: 0
+        Cold: 0
+        Caustic: 0
+        Poison: 0
+        Radiation: 0
+        Holy: 0
+        Bloodloss: 0

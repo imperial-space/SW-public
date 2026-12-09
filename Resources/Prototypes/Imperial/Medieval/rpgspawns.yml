@@ -902,7 +902,7 @@
     - state: red
   - type: RandomSpawner
     prototypes:
-    - MedievalWeaponTurretNanoTrasen
+    - MedievalBallistaTurretNanoTrasen
     chance: 1
     offset: 0
 

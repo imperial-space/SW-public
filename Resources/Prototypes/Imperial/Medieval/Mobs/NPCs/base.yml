@@ -1,0 +1,862 @@
+- type: entity
+  name: bee
+  id: MedievalBaseBee
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  suffix: Beekeeping
+  abstract: true
+  components:
+  - type: CombatMode
+    disarm: null
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      2: 1
+      20: 0.85
+      30: 0.7
+      40: 0.6
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 130
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Body
+    prototype: Reptilian
+    requiredLegs: 2
+  - type: Appearance
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Monkey_burning
+  #- type: GhostTakeoverAvailable
+  #- type: WarningOnAttach
+  #  message: medieval-warning-goblin
+  #- type: GhostRole
+  #  makeSentient: true
+  #  name: ghost-role-information-goblin-name
+  #  description: ghost-role-information-goblin-description
+  #  rules: ghost-role-information-goblin-rules
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      120: Dead
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  #- type: Butcherable
+  #  spawned:
+  #  - id: MedievalLootGoblin
+  #    amount: 1
+  #  - id: MedievalLeather1
+  #    amount: 1
+  #  - id: MedievalLootgoblin2
+  #    amount: 2
+  #    prob: 0.7
+  #  - id: MedievalMagicStoneRandom
+  #    amount: 1
+  #    prob: 0.1
+  #- type: Vocal
+  #  sounds:
+  #    Male: Goblins
+  #    Female: Goblins
+  #    Unsexed: Goblins
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - FootstepSound
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1.2
+  - type: MeleeParryAble
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+  - type: MedievalBee
+
+- type: entity
+  name: dragon
+  abstract: true
+  parent: SimpleMobBaseNoFood
+  id: MedievalBossBaseDragon
+  description: big dragon
+  components:
+    - type: PoiseDamage
+      poiseDamage: 35
+    - type: ForcedSleepImmune
+    - type: Hands
+      hands:
+        hand_left:
+          location: left
+      showInHands: false
+      emptyRepresentative: []
+    - type: MedievalSpellCaster
+    - type: Mana
+      maxMana: 100
+      regen: 4
+    - type: AddActionOnSpawn
+      actions:
+        - MedievalActionBlinkDragon
+    - type: Destructible
+      thresholds:
+      - trigger:
+          !type:DamageTypeTrigger
+          damageType: Blunt
+          damage: 100000
+        behaviors:
+        - !type:GoSSDBehavior { }
+        - !type:GibBehavior { }
+    - type: Flammable
+      firestackFade: -1
+      canResistFire: true
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape: !type:PhysShapeCircle
+            radius: 1.2
+          density: 50
+          mask:
+          - MobMask
+          layer:
+          - MobLayer
+    - type: LocalLight
+      energy: 1
+      radius: 5
+    - type: PointLight
+      netsync: false
+      enabled: false
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+        Dead:
+          Base: dead
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        1250: Dead
+    - type: SlowOnDamage
+      speedModifierThresholds:
+        400: 0.9
+        850: 0.8
+        1150: 0.7
+    - type: Tag
+      tags:
+      - FootstepSound
+    - type: Bloodstream
+      bloodMaxVolume: 0
+    - type: Appearance
+    - type: NpcFactionMember
+      factions:
+      - Xeno
+    - type: InputMover
+    - type: MobMover
+    - type: HTN
+      rootTask:
+        task: SimpleHostileCompound
+    - type: LanguageSpeaker
+      languages:
+        Common: Speak
+        Goblin: Speak
+        Ancient: Speak
+        Tribe: Speak
+        Orc: Speak
+        Cursed: Speak
+        Growling: Speak
+        Hissing: Speak
+        Elf: Speak
+    - type: MeleeWeapon
+      hidden: true
+      angle: 0
+      animation: WeaponArcPunch
+      soundHit:
+        path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+      damage:
+        groups:
+          Brute: 80
+          Airloss: 10
+        types:
+          Structural: 600
+          Bloodloss: 10
+      range: 2.5
+      attackRate: 0.5
+    - type: StaminaDamageOnHit
+      damage: 70
+    - type: Stamina
+      critThreshold: 1000
+    - type: MedievalUnthrowable
+    - type: MeleeThrowOnHit
+      distance: 7
+      speed: 12
+    - type: FootstepModifier
+      footstepSoundCollection:
+        path: /Audio/Imperial/Witchers/FootstepWitchersVendigo.ogg
+        params:
+          volume: -4
+    - type: NoSlip
+    - type: Speech
+      speechVerb: LargeMob
+      speechSounds: MedievalDragon
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 3.4
+      baseSprintSpeed: 2.2
+    - type: GhostTakeoverAvailable
+    - type: GhostRole
+      makeSentient: true
+      name: ghost-role-information-dragon-name
+      description: ghost-role-information-dragon-description
+      rules: ghost-role-information-dragon-rules
+      mindRoles:
+      - MindRoleGhostRoleSoloAntagonist
+      raffle:
+        settings: short
+    - type: Devourer
+      foodPreferenceWhitelist:
+        components:
+        - HumanoidAppearance
+      stomachStorageWhitelist:
+        components:
+        - MobState
+      chemical: Ichor
+      healRate: 5
+      whitelist:
+        components:
+        - MobState
+        #- Door
+        #tags:
+        #- Wall
+    - type: AchievementTarget
+
+- type: entity
+  name: dragon
+  abstract: true
+  parent: SimpleMobBaseNoFood
+  id: MedievalBabyBossBaseDragon
+  description: small dragon
+  components:
+    - type: ForcedSleepImmune
+    - type: Hands
+      hands:
+        hand_left:
+          location: left
+      sortedHands:
+        - hand_left
+      showInHands: false
+      emptyRepresentative: []
+    - type: MedievalSpellCaster
+    - type: Mana
+      maxMana: 100
+      regen: 4
+    - type: AddActionOnSpawn
+      actions:
+        - MedievalActionBlinkDragon
+    - type: Destructible
+      thresholds:
+      - trigger:
+          !type:DamageTypeTrigger
+          damageType: Blunt
+          damage: 100000
+        behaviors:
+        - !type:GoSSDBehavior { }
+        - !type:GibBehavior { }
+    - type: Flammable
+      firestackFade: -1
+      canResistFire: true
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape: !type:PhysShapeCircle
+            radius: 0.8
+          density: 50
+          mask:
+          - MobMask
+          layer:
+          - MobLayer
+    - type: LocalLight
+      energy: 1
+      radius: 5
+    - type: PointLight
+      netsync: false
+      enabled: false
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+        Dead:
+          Base: dead
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        380: Dead
+    - type: SlowOnDamage
+      speedModifierThresholds:
+        90: 0.9
+        150: 0.8
+        300: 0.7
+    - type: Tag
+      tags:
+      - FootstepSound
+    - type: Bloodstream
+      bloodMaxVolume: 0
+    - type: Appearance
+    - type: NpcFactionMember
+      factions:
+      - Xeno
+    - type: InputMover
+    - type: MobMover
+    - type: HTN
+      rootTask:
+        task: SimpleHostileCompound
+    - type: LanguageSpeaker
+      languages:
+        Common: Speak
+        Goblin: Speak
+        Ancient: Speak
+        Tribe: Speak
+        Orc: Speak
+        Cursed: Speak
+        Growling: Speak
+        Hissing: Speak
+        Elf: Speak
+    - type: MeleeWeapon
+      hidden: true
+      angle: 0
+      animation: WeaponArcPunch
+      soundHit:
+        path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+      damage:
+        groups:
+          Brute: 48
+        types:
+          Structural: 600
+      range: 2.5
+      attackRate: 0.5
+    - type: StaminaDamageOnHit
+      damage: 70
+    - type: Stamina
+      critThreshold: 1000
+    - type: MedievalUnthrowable
+    - type: MeleeThrowOnHit
+      distance: 7
+      speed: 12
+    - type: FootstepModifier
+      footstepSoundCollection:
+        path: /Audio/Effects/Footsteps/hardbarefoot1.ogg
+    - type: NoSlip
+    - type: Speech
+      speechVerb: LargeMob
+      speechSounds: MedievalSmallDragon
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 4
+      baseSprintSpeed: 2.8
+    - type: GhostTakeoverAvailable
+    - type: GhostRole
+      makeSentient: true
+      name: ghost-role-information-dragon-name
+      description: ghost-role-information-dragon-description
+      rules: ghost-role-information-dragon-rules
+      mindRoles:
+      - MindRoleGhostRoleSoloAntagonist
+      raffle:
+        settings: short
+    - type: Devourer
+      foodPreferenceWhitelist:
+        components:
+        - HumanoidAppearance
+      stomachStorageWhitelist:
+        components:
+        - MobState
+      chemical: Ichor
+      healRate: 5
+      whitelist:
+        components:
+        - MobState
+        #- Door
+        #tags:
+        #- Wall
+
+- type: entity
+  name: dragon
+  abstract: true
+  parent: SimpleMobBaseNoFood
+  id: MedievalMotherBossBaseDragon
+  description: big dragon
+  components:
+    - type: ForcedSleepImmune
+    - type: Hands
+      hands:
+        hand_left:
+          location: left
+      sortedHands:
+        - hand_left
+      showInHands: false
+      emptyRepresentative: []
+    - type: Mana
+      maxMana: 10000
+      regen: 100
+    - type: MedievalSpellCaster
+    - type: Sprite
+      scale: 2.5, 2.5
+    - type: Destructible
+      thresholds:
+      - trigger:
+          !type:DamageTypeTrigger
+          damageType: Blunt
+          damage: 100000
+        behaviors:
+        - !type:GoSSDBehavior { }
+        - !type:GibBehavior { }
+    - type: Flammable
+      firestackFade: -3
+      canResistFire: true
+    - type: ContentEye
+      targetZoom: 1.8, 1.8
+      maxZoom: 1.8, 1.8
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape: !type:PhysShapeCircle
+            radius: 1.45
+          density: 60
+          mask:
+          - MobMask
+          layer:
+          - MobLayer
+    - type: LocalLight
+      energy: 2
+      radius: 12
+    - type: PointLight
+      netsync: false
+      enabled: false
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: alive
+        Dead:
+          Base: dead
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        15000: Dead
+    - type: SlowOnDamage
+      speedModifierThresholds:
+        5500: 0.9
+        9000: 0.8
+        12500: 0.7
+    - type: Tag
+      tags:
+      - FootstepSound
+    - type: Bloodstream
+      bloodMaxVolume: 0
+    - type: Appearance
+    - type: NpcFactionMember
+      factions:
+      - Xeno
+    - type: InputMover
+    - type: MobMover
+    - type: HTN
+      rootTask:
+        task: SimpleHostileCompound
+    - type: LanguageSpeaker
+      languages:
+        Common: Speak
+        Goblin: Speak
+        Ancient: Speak
+        Tribe: Speak
+        Orc: Speak
+        Cursed: Speak
+        Growling: Speak
+        Hissing: Speak
+        Elf: Speak
+    - type: MeleeWeapon
+      hidden: true
+      angle: 0
+      animation: WeaponArcPunch
+      soundHit:
+        path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+      damage:
+        groups:
+          Brute: 148
+        types:
+          Structural: 8600
+      range: 5.5
+      attackRate: 0.5
+    - type: StaminaDamageOnHit
+      damage: 570
+    - type: Stamina
+      critThreshold: 10000
+    - type: MedievalUnthrowable
+    - type: MeleeThrowOnHit
+      distance: 15
+      speed: 15
+    - type: FootstepModifier
+      footstepSoundCollection:
+        path: /Audio/Imperial/Witchers/FootstepWitchersVendigo.ogg
+        params:
+          volume: 30
+    - type: NoSlip
+    - type: Speech
+      speechVerb: LargeMob
+      speechSounds: MedievalDragon
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 3.3
+      baseSprintSpeed: 2.1
+    - type: AnnounceOnSpawn
+      message: dragon-mother-spawn-announcement
+      color: "yellow"
+      sender: ancient-entity
+      sound:
+        path: /Audio/Imperial/Medieval/dragon_summon.ogg
+        volume: 8
+    - type: GhostTakeoverAvailable
+    - type: GhostRole
+      makeSentient: true
+      name: ghost-role-information-dragon-name
+      description: ghost-role-information-dragon-description
+      rules: ghost-role-information-dragon-rules
+      mindRoles:
+      - MindRoleGhostRoleSoloAntagonist
+      raffle:
+        settings: short
+    - type: Devourer
+      foodPreferenceWhitelist:
+        components:
+        - HumanoidAppearance
+      stomachStorageWhitelist:
+        components:
+        - MobState
+      chemical: Ichor
+      healRate: 35
+      whitelist:
+        components:
+        - MobState
+        #- Door
+        #tags:
+        #- Wall
+    - type: MedievalTailSweep
+      range: 3.5
+      throwDistance: 3
+      autoRange: 2.4
+      damage:
+        types:
+          Blunt: 50
+      structureDamage:
+        types:
+          Structural: 200
+
+- type: entity
+  abstract: true
+  parent: SimpleMobBaseNoFood
+  id: MedievalMyrmexBase
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_worker.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MyrmexHunger
+  - type: MyrmexThreshold
+  # imperial medieval - required for TryAddStatusEffect (speed/shield bursts) to work at all;
+  # StatusEffectsSystem resolves this component and silently faild if its missing.
+  - type: StatusEffects
+    allowed:
+    - MedievalMyrmexSpeedBurst
+    - MedievalMyrmexShieldBurst
+  - type: BorgHandsImperial
+    whitelistHandTag: MyrmexCanTake
+  - type: Hands
+    throwRange: 2
+  - type: Body
+    requiredLegs: 0
+    prototype: Myrmex
+  - type: Strippable
+  - type: UserInterface
+    interfaces:
+      enum.StrippingUiKey.Key:
+        type: StrippableBoundUserInterface
+  - type: ComplexInteraction
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootAnt
+      amount: 3
+    - id: MedievalLeather1
+      amount: 3
+    - id: FoodMeat
+      amount: 1
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Critical:
+        Base: crit
+      Dead:
+        Base: dead
+  - type: Tag
+    tags:
+    - MyrmexPoisonImmune
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+  - type: NpcFactionMember
+    factions:
+    - Dragon
+  - type: IgnoreSpiderWeb
+  # imperial medieval - heavy to drag; other myrmex are compensated in SharedMyrmexHungerSystem
+  - type: HeldSpeedModifier
+    walkModifier: 0.5
+    sprintModifier: 0.5
+    mirrorClothingModifier: false
+  - type: Bloodstream
+    bloodReagent: CopperBlood
+    bloodMaxVolume: 200
+    # imperial medieval - myrmex tolerate blood loss better than humanoids
+    bloodlossThreshold: 0.65
+    bloodRefreshAmount: 2.0
+    bleedReductionAmount: 0.6
+    maxBleedAmount: 8.0
+  - type: Puller
+  - type: Appearance
+  - type: Speech
+    speechSounds: Myrmex
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: GhostTakeoverAvailable
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: MyrmexFootsteps
+      params:
+        variation: 0.125
+        volume: -5
+  - type: MobMover
+  - type: LanguageSpeaker
+    languages:
+      #Common: Speak
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Myrmex: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: Access
+    tags:
+    - Service
+  - type: MedievalDash
+    force: 500
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Blunt: 0
+        Slash: 0
+  - type: PointLight
+    netsync: false
+    enabled: false
+  - type: LocalLight
+    energy: 1
+    radius: 6
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 2500
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:GibBehavior { }
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 3200
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:SpawnEntitiesBehavior
+        spawnInContainer: true
+        spawn:
+          Ash:
+            min: 1
+            max: 1
+      - !type:BurnBodyBehavior { }
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MeatLaserImpact
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Caustic
+        damage: 250
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MedievalLootAnt:
+            min: 2
+            max: 4
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/lightburn.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: MedievalMobSkeletArmed
+  parent: MedievalMobSkeletBase
+  abstract: true
+  components:
+  - type: PoiseDamage
+  - type: AdvancedLightAttack
+    chargeEnabled: false
+    staminaCost: 5
+  - type: NpcMeleeStaminaDamage
+  - type: Damageable
+    damageContainer: Biological
+  - type: NpcSurvival
+    magicalResistance: Bone
+    magicalImmunity: true
+    biologicalResistance: Undead
+
+- type: entity
+  abstract: true
+  name: no food
+  parent: SimpleMobBase
+  id: SimpleMobBaseNoFood
+  description: goool
+  components:
+  - type: Thirst
+    baseDecayRate: 0
+  - type: Hunger
+    baseDecayRate: 0
+  - type: NPCRetaliation
+    attackMemoryLength: 100
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
+
+- type: entity
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood, MobCombat ]
+  abstract: true
+  id: MedievalMobSkeletBase
+  components:
+  - type: Temperature
+    heatDamageThreshold: 325
+    coldDamageThreshold: 260
+    currentTemperature: 310.15
+    specificHeat: 42
+    coldDamage:
+      types:
+        Cold: 1 #per second, scales with temperature & other constants
+    heatDamage:
+      types:
+        Heat: 1
+  - type: Sprite
+    drawdepth: Mobs
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Imperial/Medieval/skelet_atack.ogg
+    animation: WeaponArcPunch
+    altDisarm: false
+  - type: PoiseDamage
+  - type: AdvancedLightAttack
+    chargeEnabled: false
+    staminaCost: 5
+  - type: NpcMeleeAttack
+    damageBudgetPreset: WeakIII
+    damageProfile: NaturalClaw
+    attackSpeed: Normal
+    attackRange: Normal
+    attackArc: Normal
+  - type: NpcMeleeWindup
+    turningPreset: Normal
+    movementPreset: Medium
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - MedievalMob
+  - type: PointLight
+    netsync: false
+    enabled: false
+  - type: LocalLight
+    energy: 0.25
+    radius: 6
+  - type: NpcFactionMember
+    factions:
+    - Syndicate
+  - type: InputMover
+  - type: MobMover
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: IgnoreSpiderWeb
+  - type: MedievalDash
+    force: 720
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Speech
+  - type: MedievalSpeechInFight
+    pack: MedievalSkeletAdvertise
+  - type: Damageable
+    damageModifierSet: MedievalRespawn
+  - type: Hunger
+    baseDecayRate: 0
+  - type: Thirst
+    baseDecayRate: 0
+  - type: LanguageSpeaker
+    languages:
+      Common: Understand
+      #Goblin: Speak
+      Ancient: Understand
+      #Tribe: Speak
+      #Orc: Speak
+      Cursed: Speak
+      #Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Skeleton
+    chance: 0.2
+  - type: AllergySpreader
+    id: Skeleton
+

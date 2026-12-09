@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Content.Shared.Imperial.Medieval.Blocking; // Imperial medieval edit
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Examine;
@@ -17,6 +18,7 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Utility;
+using Robust.Shared.Prototypes; // Imperial medieval edit
 using Content.Shared.Imperial.Medieval.Skills;  // --- IMPERIAL MEDIEVAL
 
 namespace Content.Shared.Blocking;
@@ -34,6 +36,7 @@ public sealed partial class BlockingSystem : EntitySystem
     [Dependency] private readonly ExamineSystemShared _examine = default!;
     [Dependency] private readonly IEntitySystemManager _systems = default!; // Imperial Medieval CombatStance
     [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly MedievalBlockingSystem _medievalBlocking = default!; // Imperial medieval edit
 
     public override void Initialize()
     {
@@ -55,7 +58,7 @@ public sealed partial class BlockingSystem : EntitySystem
 
     private void OnMapInit(EntityUid uid, BlockingComponent component, MapInitEvent args)
     {
-        _actionContainer.EnsureAction(uid, ref component.BlockingToggleActionEntity, component.BlockingToggleAction);
+        _actionContainer.EnsureAction(uid, ref component.BlockingToggleActionEntity, GetToggleAction(component));
         Dirty(uid, component);
     }
 
@@ -63,6 +66,9 @@ public sealed partial class BlockingSystem : EntitySystem
     {
         component.User = args.User;
         Dirty(uid, component);
+
+        if (component.MedievalProfile != null) // Imperial medieval edit - the stance uses its own block state.
+            return;
 
         //To make sure that this bodytype doesn't get set as anything but the original
         if (TryComp<PhysicsComponent>(args.User, out var physicsComponent) && physicsComponent.BodyType != BodyType.Static && !HasComp<BlockingUserComponent>(args.User))
@@ -85,8 +91,29 @@ public sealed partial class BlockingSystem : EntitySystem
 
     private void OnGetActions(EntityUid uid, BlockingComponent component, GetItemActionsEvent args)
     {
-        args.AddAction(ref component.BlockingToggleActionEntity, component.BlockingToggleAction);
+        args.AddAction(ref component.BlockingToggleActionEntity, GetToggleAction(component));
     }
+
+    // Imperial medieval start
+    private static EntProtoId GetToggleAction(BlockingComponent component)
+    {
+        return component.MedievalProfile != null && component.BlockingToggleAction == "ActionToggleBlock"
+            ? "ActionMedievalShieldStance"
+            : component.BlockingToggleAction;
+    }
+
+
+    private bool SetMedievalStance(EntityUid item, BlockingComponent component, EntityUid user, bool raised)
+    {
+        if (!_medievalBlocking.SetStance(user, item, raised))
+            return false;
+
+        component.IsBlocking = raised;
+        _actionsSystem.SetToggled(component.BlockingToggleActionEntity, raised);
+        Dirty(item, component);
+        return true;
+    }
+    // Imperial medieval end
 
     private void OnToggleAction(EntityUid uid, BlockingComponent component, ToggleActionEvent args)
     {
@@ -144,6 +171,11 @@ public sealed partial class BlockingSystem : EntitySystem
     {
         if (component.IsBlocking)
             return false;
+
+        // Imperial medieval start
+        if (component.MedievalProfile != null)
+            return SetMedievalStance(item, component, user, true);
+        // Imperial medieval end
 
         var xform = Transform(user);
 
@@ -233,6 +265,11 @@ public sealed partial class BlockingSystem : EntitySystem
         if (!component.IsBlocking)
             return false;
 
+        // Imperial medieval start
+        if (component.MedievalProfile != null)
+            return SetMedievalStance(item, component, user, false);
+        // Imperial medieval end
+
         var xform = Transform(user);
 
         var shieldName = Name(item);
@@ -273,6 +310,16 @@ public sealed partial class BlockingSystem : EntitySystem
         if (component.IsBlocking)
             StopBlocking(uid, component, user);
 
+        // Imperial medieval start
+        if (component.MedievalProfile != null)
+        {
+            _medievalBlocking.ReleaseItem(user, uid);
+            component.User = null;
+            Dirty(uid, component);
+            return;
+        }
+        // Imperial medieval end
+
         var userQuery = GetEntityQuery<BlockingUserComponent>();
         var handQuery = GetEntityQuery<HandsComponent>();
 
@@ -283,7 +330,7 @@ public sealed partial class BlockingSystem : EntitySystem
 
         foreach (var shield in shields)
         {
-            if (HasComp<BlockingComponent>(shield) && userQuery.TryGetComponent(user, out var blockingUserComponent))
+            if (TryComp<BlockingComponent>(shield, out var other) && other.MedievalProfile == null && userQuery.TryGetComponent(user, out var blockingUserComponent))
             {
                 blockingUserComponent.BlockingItem = shield;
                 return;
@@ -292,12 +339,16 @@ public sealed partial class BlockingSystem : EntitySystem
 
         RemComp<BlockingUserComponent>(user);
         component.User = null;
+        Dirty(uid, component); // Imperial medieval edit
     }
 
     private void OnVerbExamine(EntityUid uid, BlockingComponent component, GetVerbsEvent<ExamineVerb> args)
     {
         if (!args.CanInteract || !args.CanAccess)
             return;
+
+        if (component.MedievalProfile != null)
+            return; // Imperial medieval edit - the stance uses the prototype resistances.
 
         var fraction = component.IsBlocking ? component.ActiveBlockFraction : component.PassiveBlockFraction;
         //  IMPERIAL MEDIEVAL Start

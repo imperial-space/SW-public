@@ -24,6 +24,9 @@ public sealed class DelayedSpawnSystem : EntitySystem
             using var source = rules.WithSource(uid);
             var entity = Spawn(comp.Proto, Transform(uid).Coordinates);
             rules.TagSpell(entity, uid);
+
+            var ev = new DelayedSpawnedEvent(entity);
+            RaiseLocalEvent(uid, ref ev);
             //Imperial medieval stop
             if (comp.Attached)
                 _transform.SetParent(entity, uid);

@@ -1,13 +1,17 @@
 using Content.Server.Cult.Components;
 using Content.Shared.Coordinates;
+using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Imperial.DurabilityDisplay.Components;
+using Content.Shared.Imperial.Medieval.Poise.LightAttack;
 using Content.Shared.Imperial.Medieval.MedievalItemRustComponent;
+using Content.Shared.Imperial.Medieval.Wielding;
 using Content.Shared.Interaction;
 using Content.Shared.MedievalMeleeResource.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
+using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
 using Robust.Server.Player;
 using Robust.Shared.Audio.Systems;
@@ -21,6 +25,8 @@ public sealed class MedievalMeleeResourceSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly SharedWieldableSystem _wieldable = default!;
+    [Dependency] private readonly AdvancedAttackSystem _advancedAttack = default!;
 
     public override void Initialize()
     {
@@ -119,90 +125,42 @@ public sealed class MedievalMeleeResourceSystem : EntitySystem
 
         if (component.Resource > 100f)
         {
-            if (TryComp<MeleeWeaponComponent>(uid, out var weapon))
-                weapon.Damage = component.UpDamage;
-
-            if (TryComp<IncreaseDamageOnWieldComponent>(uid, out var wield))
-            {
-#pragma warning disable RA0002
-                wield.BonusDamage = component.UpWieldDamage;
-#pragma warning restore RA0002
-            }
+            SetConditionDamage(uid, component.UpDamage, component.UpWieldDamage);
 
             component.DamageState = "Up";
             newDurability = DurabilityDisplayComponent.Durability.Up;
         }
         else if (component.Resource > 80f)
         {
-            if (TryComp<MeleeWeaponComponent>(uid, out var weapon))
-                weapon.Damage = component.FullDamage;
-
-            if (TryComp<IncreaseDamageOnWieldComponent>(uid, out var wield))
-            {
-#pragma warning disable RA0002
-                wield.BonusDamage = component.FullWieldDamage;
-#pragma warning restore RA0002
-            }
+            SetConditionDamage(uid, component.FullDamage, component.FullWieldDamage);
 
             component.DamageState = "Full";
             newDurability = DurabilityDisplayComponent.Durability.Full;
         }
         else if (component.Resource > 60f)
         {
-            if (TryComp<MeleeWeaponComponent>(uid, out var weapon))
-                weapon.Damage = component.AlmostFullDamage;
-
-            if (TryComp<IncreaseDamageOnWieldComponent>(uid, out var wield))
-            {
-#pragma warning disable RA0002
-                wield.BonusDamage = component.AlmostFullWieldDamage;
-#pragma warning restore RA0002
-            }
+            SetConditionDamage(uid, component.AlmostFullDamage, component.AlmostFullWieldDamage);
 
             component.DamageState = "AlmostFull";
             newDurability = DurabilityDisplayComponent.Durability.AlmostFull;
         }
         else if (component.Resource > 40f)
         {
-            if (TryComp<MeleeWeaponComponent>(uid, out var weapon))
-                weapon.Damage = component.DamagedDamage;
-
-            if (TryComp<IncreaseDamageOnWieldComponent>(uid, out var wield))
-            {
-#pragma warning disable RA0002
-                wield.BonusDamage = component.DamagedWieldDamage;
-#pragma warning restore RA0002
-            }
+            SetConditionDamage(uid, component.DamagedDamage, component.DamagedWieldDamage);
 
             component.DamageState = "Damaged";
             newDurability = DurabilityDisplayComponent.Durability.Damaged;
         }
         else if (component.Resource > 20f)
         {
-            if (TryComp<MeleeWeaponComponent>(uid, out var weapon))
-                weapon.Damage = component.BadlyDamagedDamage;
-
-            if (TryComp<IncreaseDamageOnWieldComponent>(uid, out var wield))
-            {
-#pragma warning disable RA0002
-                wield.BonusDamage = component.BadlyDamagedWieldDamage;
-#pragma warning restore RA0002
-            }
+            SetConditionDamage(uid, component.BadlyDamagedDamage, component.BadlyDamagedWieldDamage);
 
             component.DamageState = "BadlyDamaged";
             newDurability = DurabilityDisplayComponent.Durability.BadlyDamaged;
         }
         else if (component.Resource > 0f)
         {
-            if (TryComp<MeleeWeaponComponent>(uid, out var weapon))
-                weapon.Damage = component.BrokenDamage;
-
-            if (TryComp<IncreaseDamageOnWieldComponent>(uid, out var wield))
-            {
-#pragma warning disable RA0002
-                wield.BonusDamage = component.BrokenWieldDamage;
-#pragma warning restore RA0002
-            }
+            SetConditionDamage(uid, component.BrokenDamage, component.BrokenWieldDamage);
 
             component.DamageState = "Broken";
             newDurability = DurabilityDisplayComponent.Durability.Broken;
@@ -228,8 +186,21 @@ public sealed class MedievalMeleeResourceSystem : EntitySystem
     }
 
 
+    private void SetConditionDamage(EntityUid uid, DamageSpecifier damage, DamageSpecifier wieldBonus)
+    {
+        if (TryComp<MeleeWeaponComponent>(uid, out var weapon) && !weapon.Damage.Equals(damage))
+        {
+            weapon.Damage = damage;
+            DirtyField(uid, weapon, nameof(MeleeWeaponComponent.Damage));
+        }
+
+        _wieldable.SetBonusDamage(uid, wieldBonus);
+    }
+
     private void OnWeaponStart(EntityUid uid, MeleeWeaponComponent component, ComponentStartup args)
     {
+        _advancedAttack.RefreshHeldMelee(uid, removing: false);
+
         if (HasComp<ExaminerComponent>(uid))
             return;
 
@@ -289,13 +260,24 @@ public sealed class MedievalMeleeResourceSystem : EntitySystem
 
         var baseBonus = component.BaseWieldBonus ?? wield.BonusDamage;
         var q = component.QualityMultiplier <= 0f ? 1f : component.QualityMultiplier;
+        var splitBaseDamage = TryComp<MedievalMeleeGripComponent>(uid, out var grip) && grip.DamageSplit
+            ? component.BaseDamage ?? CompOrNull<MeleeWeaponComponent>(uid)?.Damage
+            : null;
 
-        component.UpWieldDamage = baseBonus * (q * component.UpModifier);
-        component.FullWieldDamage = baseBonus * (q * component.FullModifier);
-        component.AlmostFullWieldDamage = baseBonus * (q * component.AlmostFullModifier);
-        component.DamagedWieldDamage = baseBonus * (q * component.DamagedModifier);
-        component.BadlyDamagedWieldDamage = baseBonus * (q * component.BadlyDamagedModifier);
-        component.BrokenWieldDamage = baseBonus * (q * component.BrokenModifier);
+        component.UpWieldDamage = ScaleBonus(component.UpModifier);
+        component.FullWieldDamage = ScaleBonus(component.FullModifier);
+        component.AlmostFullWieldDamage = ScaleBonus(component.AlmostFullModifier);
+        component.DamagedWieldDamage = ScaleBonus(component.DamagedModifier);
+        component.BadlyDamagedWieldDamage = ScaleBonus(component.BadlyDamagedModifier);
+        component.BrokenWieldDamage = ScaleBonus(component.BrokenModifier);
+
+        DamageSpecifier ScaleBonus(float conditionModifier)
+        {
+            var multiplier = q * conditionModifier;
+            return splitBaseDamage == null
+                ? baseBonus * multiplier
+                : MedievalMeleeGripSystem.ScaleSplitWieldBonus(splitBaseDamage, baseBonus, multiplier);
+        }
     }
 
     private void OnMeleeHit(EntityUid uid, MedievalMeleeResourceComponent component, MeleeHitEvent args)

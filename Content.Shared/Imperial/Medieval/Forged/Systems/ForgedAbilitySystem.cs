@@ -98,34 +98,34 @@ public sealed class ForgedAbilitySystem : EntitySystem
                 SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCrossbow");
                 break;
             case "Right_magic_gun_1":
-                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannon1");
+                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannonArrow");
                 break;
             case "Left_magic_gun_1":
-                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannon1");
+                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannonArrow");
                 break;
             case "Right_magic_gun_2":
-                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannon2");
+                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannonTwinArrow");
                 break;
             case "Left_magic_gun_2":
-                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannon2");
+                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannonTwinArrow");
                 break;
             case "Right_magic_gun_3":
-                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannon3");
+                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannonDarkArrow");
                 break;
             case "Left_magic_gun_3":
-                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannon3");
+                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannonDarkArrow");
                 break;
             case "Right_magic_gun_4":
-                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannon4");
+                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannonAntimatterArrow");
                 break;
             case "Left_magic_gun_4":
-                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannon4");
+                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannonAntimatterArrow");
                 break;
             case "Right_magic_gun_5":
-                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannon5");
+                SpawnModuleInHand(forgedUid, "body_part_slot_right_hand", "ForgedArmCannonSiege");
                 break;
             case "Left_magic_gun_5":
-                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannon5");
+                SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannonSiege");
                 break;
             case "Invisibility_Nimbus":
                 _actions.AddAction(forgedUid, "InvisibileNimbusAction");

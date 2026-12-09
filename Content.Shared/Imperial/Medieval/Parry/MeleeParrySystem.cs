@@ -1,3 +1,10 @@
+// parry activation cancels prepared attacks; success preserves the active window.
+using Content.Shared.Imperial.Medieval.Poise.LightAttack;
+using Content.Shared.Imperial.Medieval.Blocking;
+using Content.Shared.Imperial.Medieval.NPCCombat;
+using Content.Shared.Imperial.Medieval.Parry;
+using Content.Shared.Imperial.Medieval.Poise;
+using Content.Shared.Imperial.Medieval.Poise.CombatStamina;
 using Content.Shared.MeleeParry.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Audio.Systems;
@@ -6,13 +13,13 @@ using Content.Shared.Damage;
 using Content.Shared.Timing;
 using Content.Shared.Popups;
 using Content.Shared.Damage.Events;
+using Content.Shared.Effects;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.Input.Binding;
 using Content.Shared.Input;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
-using Content.Shared.Damage.Systems;
 using Content.Shared.Imperial.Medieval.Skills;
 using Robust.Shared.Configuration;
 using Content.Shared.CCVar;
@@ -30,6 +37,8 @@ namespace Content.Shared.MeleeParry
     public sealed class ParryPressedEvent : EntityEventArgs
     {
         public NetEntity Weapon;
+        public uint InputId;
+        public GameTick InputTick;
     }
 
     public readonly struct ParryParameters
@@ -46,6 +55,9 @@ namespace Content.Shared.MeleeParry
 
     public sealed partial class MeleeParrySystem : EntitySystem
     {
+        [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
+        [Dependency] private readonly MeleeDefenseInputSystem _defenseInput = default!;
+        [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
         [Dependency] private readonly IConfigurationManager _cfg = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly ISharedPlayerManager _playerManager = default!;
@@ -56,18 +68,19 @@ namespace Content.Shared.MeleeParry
         [Dependency] private readonly INetManager _netMan = default!;
         [Dependency] private readonly SharedHandsSystem _hands = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
-        [Dependency] private readonly SharedStaminaSystem _stamina = default!;
+        [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
+        [Dependency] private readonly CombatStaminaSystem _combatStamina = default!;
+        [Dependency] private readonly PoiseSystem _poise = default!;
 
-        private float _desyncTolerance;
+        private TimeSpan _desyncTolerance;
         private float _parryReadySound;
         private readonly HashSet<EntityUid> _playedReadySounds = new();
+
 
         public override void Initialize()
         {
             base.Initialize();
-
-            SubscribeLocalEvent<MeleeParryAbleComponent, BeforeDamageChangedEvent>(OnDamage);
-            SubscribeLocalEvent<MeleeParryAbleComponent, BeforeStaminaDamageEvent>(OnStaminaDamage);
+            InitializeConfirmation();
 
             SubscribeAllEvent<ParryPressedEvent>(ExecuteParry);
 
@@ -75,7 +88,8 @@ namespace Content.Shared.MeleeParry
                 .Bind(ContentKeyFunctions.MedievalMeleeParry, InputCmdHandler.FromDelegate(OnParryPressedLocal))
                 .Register<MeleeParrySystem>();
 
-            _cfg.OnValueChanged(CCVars.ParryDesyncTolerance, (value) => _desyncTolerance = value, true);
+            _cfg.OnValueChanged(CCVars.ParryDesyncTolerance, value =>
+                _desyncTolerance = MeleeDefenseInputSystem.ClampTolerance(value), true);
             _cfg.OnValueChanged(CCVars.ParryReadySoundType, (value) => _parryReadySound = value, true);
         }
 
@@ -84,33 +98,38 @@ namespace Content.Shared.MeleeParry
             if (!_netMan.IsClient) return;
             if (session?.AttachedEntity is not { } uid) return;
 
-            if (CheckParryRequirements(uid, out var parryStorage, out var parry, out var item))
-            {
-                _entityManager.RaisePredictiveEvent(new ParryPressedEvent { Weapon = GetNetEntity(item) });
-                return;
-            }
+            var result = CheckParryRequirements(uid, out var parryStorage, out _, out var item);
+            if (result == ParryInputResult.Accepted)
+                result = CheckParryCooldown(uid, parryStorage, _timing.CurTime);
 
-            if (TryComp<MeleeParryStorageComponent>(uid, out var storage))
-            {
-                var timeLeft = (storage.NextParryTime - _timing.CurTime).TotalSeconds;
+            if (result == ParryInputResult.Accepted)
+                RaiseParryInput(uid, item, parryStorage);
+        }
 
-                if (timeLeft > 0 && timeLeft <= 0.15f)
-                {
-                    storage.ParryQueued = true;
-                }
-            }
+        private void RaiseParryInput(EntityUid user, EntityUid weapon, MeleeParryStorageComponent storage)
+        {
+            var inputId = MeleeDefenseInputSystem.NextInputId(storage.LastParryInputId);
+            var netWeapon = GetNetEntity(weapon);
+
+            _entityManager.RaisePredictiveEvent(new ParryPressedEvent
+            {
+                Weapon = netWeapon,
+                InputId = inputId,
+                InputTick = _timing.CurTick,
+            });
         }
 
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
+            PruneConfirmationHistory();
 
             if (!_netMan.IsClient || _playerManager.LocalEntity is not { } localUid)
                 return;
 
             if (TryComp<MeleeParryStorageComponent>(localUid, out var storage))
             {
-                if (_timing.CurTime > storage.NextParryTime)
+                if (_timing.CurTime >= storage.NextParryTime)
                 {
                     if (storage.NextParryTime == TimeSpan.Zero)
                     {
@@ -120,33 +139,20 @@ namespace Content.Shared.MeleeParry
 
                     if (!_playedReadySounds.Contains(localUid) && _timing.IsFirstTimePredicted)
                     {
-                        if (_parryReadySound == 0) return;
-
-                        var soundPath = _parryReadySound switch
+                        if (_parryReadySound != 0)
                         {
-                            1 => "/Audio/Imperial/Medieval/soft_bell_ding.ogg",
-                            2 => "/Audio/Imperial/Medieval/pop.ogg",
-                            3 => "/Audio/Imperial/Medieval/single_tick1.ogg",
-                            4 => "/Audio/Imperial/Medieval/single_tick2.ogg",
-                            _ => "/Audio/Imperial/Medieval/soft_bell_ding.ogg",
-                        };
-
-                        _audio.PlayGlobal(new SoundPathSpecifier(soundPath), Filter.Local(), false);
-                        _playedReadySounds.Add(localUid);
-                    }
-
-                    if (storage.ParryQueued)
-                    {
-                        var item = _hands.GetActiveItem(localUid);
-                        if (item != null && TryComp<MeleeParryComponent>(item.Value, out var parry))
-                        {
-                            storage.ParryQueued = false;
-
-                            if (_timing.IsFirstTimePredicted)
+                            var soundPath = _parryReadySound switch
                             {
-                                _entityManager.RaisePredictiveEvent(new ParryPressedEvent { Weapon = GetNetEntity(item.Value) });
-                            }
+                                1 => "/Audio/Imperial/Medieval/soft_bell_ding.ogg",
+                                2 => "/Audio/Imperial/Medieval/pop.ogg",
+                                3 => "/Audio/Imperial/Medieval/single_tick1.ogg",
+                                4 => "/Audio/Imperial/Medieval/single_tick2.ogg",
+                                _ => "/Audio/Imperial/Medieval/soft_bell_ding.ogg",
+                            };
+
+                            _audio.PlayGlobal(new SoundPathSpecifier(soundPath), Filter.Local(), false);
                         }
+                        _playedReadySounds.Add(localUid);
                     }
                 }
                 else
@@ -159,94 +165,151 @@ namespace Content.Shared.MeleeParry
             }
         }
 
-        private bool CheckParryRequirements(EntityUid uid, out MeleeParryStorageComponent parryStorage, out MeleeParryComponent parry, out EntityUid itemUid)
+        private ParryInputResult CheckParryRequirements(EntityUid uid, out MeleeParryStorageComponent parryStorage, out MeleeParryComponent parry, out EntityUid itemUid)
         {
             parryStorage = null!;
             parry = null!;
             itemUid = EntityUid.Invalid;
 
+            if (_blocking.HasStance(uid))
+                return ParryInputResult.BlockingStance;
+
             if (TryComp<StaminaComponent>(uid, out var stam) && stam.Critical)
-                return false;
+                return ParryInputResult.StaminaCritical;
 
             if (TryComp<MobStateComponent>(uid, out var mobState))
             {
                 if (mobState.CurrentState is MobState.Critical or MobState.Dead)
-                    return false;
+                    return ParryInputResult.Incapacitated;
             }
 
             if (!TryComp<MeleeParryStorageComponent>(uid, out var storageComp))
-                return false;
+                return ParryInputResult.MissingParryStorage;
 
-            if (_netMan.IsServer)
-                if (_timing.CurTime + TimeSpan.FromSeconds(_desyncTolerance) < storageComp.NextParryTime)
-                    return false;
+            if (HasComp<NpcPlayerCombatComponent>(uid) &&
+                (!_npcActionBlocker.CanInteract(uid, null) || CompOrNull<PoiseComponent>(uid)?.HasPoiseBreakPenalties == true))
+                return ParryInputResult.Incapacitated;
 
-            if (_netMan.IsClient)
-                if (_timing.CurTime < storageComp.NextParryTime)
-                    return false;
+            if (!TryFindParryItem(uid, out var item, out var parryComp))
+                return ParryInputResult.NoParryWeapon;
 
-            var item = _hands.GetActiveItem(uid);
-            if (item == null || !TryComp<MeleeParryComponent>(item.Value, out var parryComp))
-                return false;
-
-            if (_useDelay.IsDelayed(item.Value))
-                return false;
+            // A committed attack must remain interruptible. Only that actor's
+            // pending timeline can bypass the item delay; recovery still blocks.
+            var pendingOwnAttack = TryComp<AdvancedLightAttackComponent>(item, out var pending) &&
+                                   pending.Attacker == uid && _advanced.IsPending(item);
+            if (_useDelay.IsDelayed(item) && !pendingOwnAttack)
+                return ParryInputResult.WeaponUseDelay;
 
             parryStorage = storageComp;
             parry = parryComp;
-            itemUid = item.Value;
+            itemUid = item;
 
-            return true;
+            return ParryInputResult.Accepted;
         }
 
+        // Shared prediction and authoritative execution use the engine's event timeline.
         private void ExecuteParry(ParryPressedEvent args, EntitySessionEventArgs sessionArgs)
         {
             if (sessionArgs.SenderSession.AttachedEntity is not { } uid) return;
+            if (TryGetEntity(args.Weapon, out var weapon))
+                StartParry(uid, weapon.Value, args.InputId, sessionArgs.SenderSession, args.InputTick);
+        }
 
-            var expectedItem = GetEntity(args.Weapon);
+        /// <summary>Numbered predictive input, validated and timed like an advanced melee start.</summary>
+        public bool TryStartParry(EntityUid uid, EntityUid expectedItem, uint inputId)
+        {
+            return StartParry(uid, expectedItem, inputId) == ParryInputResult.Accepted;
+        }
 
-            if (!CheckParryRequirements(uid, out var parryStorage, out var parry, out var activeItem))
-            {
-                if (_netMan.IsServer && TryComp<MeleeWeaponComponent>(activeItem, out var wpn))
-                {
-                    Dirty(activeItem, wpn);
-                    Dirty(activeItem, parry);
-                    Dirty(uid, parryStorage);
-                }
-                return;
-            }
+
+        private ParryInputResult StartParry(EntityUid uid, EntityUid expectedItem, uint inputId,
+            ICommonSession? session = null, GameTick inputTick = default)
+        {
+            var result = CheckParryRequirements(uid, out var parryStorage, out var parry, out var activeItem);
+            if (result != ParryInputResult.Accepted)
+                return result;
 
             if (expectedItem != activeItem)
-                return;
+                return ParryInputResult.ActiveWeaponChanged;
+            if (inputId == 0)
+                return ParryInputResult.InvalidInputId;
+            if (!MeleeDefenseInputSystem.IsNewInput(inputId, parryStorage.LastParryInputId))
+                return ParryInputResult.AlreadyProcessed;
 
             if (!TryComp<MeleeWeaponComponent>(activeItem, out var weapon))
-                return;
+                return ParryInputResult.NoMeleeWeapon;
 
-            var useDelay = EnsureComp<UseDelayComponent>(activeItem);
+            var inputTime = _timing.CurTime;
+            if (session != null && !_defenseInput.TryGetPressTime(uid, session, inputTick, out inputTime))
+                return ParryInputResult.InvalidInputTick;
+
+            result = CheckParryCooldown(uid, parryStorage, inputTime);
+            if (result != ParryInputResult.Accepted)
+                return result;
+
+            parryStorage.LastParryInputId = inputId;
+
+            if (activeItem == uid && HasComp<NpcPlayerCombatComponent>(uid) &&
+                TryComp<NpcDefenseComponent>(uid, out var npc) && npc.ParryChance != null)
+            {
+                var window = GetNpcParryDuration(npc);
+                var npcCooldown = TimeSpan.FromSeconds(Math.Max(0f, npc.ParryCooldown));
+                BeginParry(uid, activeItem, parryStorage, parry, weapon, inputTime, npcCooldown,
+                    npc.AllowPerfectParry ? window : TimeSpan.Zero, window);
+                return ParryInputResult.Accepted;
+            }
+
             var cooldown = TimeSpan.FromSeconds(Math.Clamp(parry.ParryCooldown / (GetAgilityMod(uid) / 10f), 2.5f, 7f));
-            var nextTime = _timing.CurTime + cooldown;
+            var (perfect, total) = GetParryWindows(activeItem, parry);
+            BeginParry(uid, activeItem, parryStorage, parry, weapon, inputTime, cooldown, perfect, total);
+            return ParryInputResult.Accepted;
+        }
 
-            parryStorage.NextParryTime = nextTime;
+        private ParryInputResult CheckParryCooldown(EntityUid uid, MeleeParryStorageComponent storage, TimeSpan inputTime)
+        {
+            var nextParryTime = storage.NextParryTime;
+            if (_netMan.IsServer && _confirmationAttempts.TryGetValue(uid, out var attempts))
+            {
+                var latest = attempts[^1];
+                if (inputTime < latest.Starts)
+                    return ParryInputResult.InvalidInputTick;
 
-            var latency = TimeSpan.Zero;
-            if (_netMan.IsServer)
-                latency = TimeSpan.FromMilliseconds(Math.Min(sessionArgs.SenderSession.Ping / 2, 400));
+                // A late input stamped on the reset tick cannot establish ordering within that tick.
+                if (latest.CooldownClearedAt is { } clearedAt &&
+                    inputTime <= clearedAt && inputTime < _timing.CurTime)
+                {
+                    nextParryTime = latest.CooldownEnds;
+                }
+            }
 
-            parry.ParriedTime = _timing.CurTime - latency;
+            var cooldown = _defenseInput.CheckCooldown(inputTime, nextParryTime, _desyncTolerance);
+            return cooldown.IsOnCooldown
+                ? ParryInputResult.Cooldown
+                : ParryInputResult.Accepted;
+        }
+
+        private void BeginParry(EntityUid uid, EntityUid activeItem, MeleeParryStorageComponent parryStorage,
+            MeleeParryComponent parry, MeleeWeaponComponent weapon, TimeSpan inputTime,
+            TimeSpan cooldown, TimeSpan perfect, TimeSpan total)
+        {
+            var useDelay = EnsureComp<UseDelayComponent>(activeItem);
+            parryStorage.NextParryTime = inputTime + cooldown;
+
+            parry.ParriedTime = inputTime;
+            var ends = inputTime + total;
+            RecordConfirmationAttempt(uid, activeItem, parry, inputTime, inputTime + perfect, ends,
+                _timing.CurTime, parryStorage.NextParryTime);
+            parryStorage.VisualWeapon = activeItem;
+            parryStorage.VisualStarts = inputTime;
+            parryStorage.VisualEnds = ends;
             parryStorage.CooldownParry = (float)cooldown.TotalSeconds;
 
             _useDelay.SetLength(activeItem, TimeSpan.FromSeconds(parry.ParryUseDelay));
             _useDelay.TryResetDelay((activeItem, useDelay));
-            weapon.NextAttack = _timing.CurTime + TimeSpan.FromSeconds(parry.ParryUseDelay);
+            // actor-wide parry lockout does not overwrite either weapon's recovery.
+            _advanced.StartParryLockout(uid, _timing.CurTime + TimeSpan.FromSeconds(parry.ParryUseDelay));
 
             var effectCoordinates = Transform(uid).Coordinates;
-            var effectUid = PredictedSpawnAttachedTo(parry.ParryEffectWindow, effectCoordinates);
-            if (TryComp<MeleeParryEffectComponent>(effectUid, out var effect))
-            {
-                effect.AnimationStartTime = parry.ParriedTime;
-                Dirty(effectUid, effect);
-            }
-
             _audio.PlayPredicted(parry.ParryWindowSound, effectCoordinates, uid);
 
             Dirty(activeItem, weapon);
@@ -254,101 +317,81 @@ namespace Content.Shared.MeleeParry
             Dirty(uid, parryStorage);
         }
 
-        private void OnStaminaDamage(EntityUid uid, MeleeParryAbleComponent component, ref BeforeStaminaDamageEvent args)
+        private void ApplySuccessfulParry(EntityUid uid, EntityUid attacker, EntityUid weaponEntity,
+            MeleeWeaponComponent meleeWeapon, EntityUid item, MeleeParryComponent parry,
+            MeleeParryStorageComponent parryStorage, MeleeWeaponComponent weapon, TimeSpan impactTime,
+            MeleeParryResult result, bool latestAttempt)
         {
-            if (args.Cancelled || args.Origin == null)
-                return;
+            // catching a hit no longer consumes or clears the active window.
+            parry.LastParryTime = impactTime;
 
-            if (TryHandleParry(uid, args.Origin.Value))
-                args.Cancelled = true;
-        }
-
-        private void OnDamage(EntityUid uid, MeleeParryAbleComponent component, ref BeforeDamageChangedEvent args)
-        {
-            if (args.Origin == null || !args.Damage.DamageDict.ContainsKey("ParryAble"))
-                return;
-
-            if (TryHandleParry(uid, args.Origin.Value))
-                args.Cancelled = true;
-        }
-
-        private bool TryHandleParry(EntityUid uid, EntityUid attacker)
-        {
-            var attackerItem = _hands.GetActiveItem(attacker);
-            var weaponEntity = attackerItem ?? attacker;
-
-            if (!TryComp<MeleeWeaponComponent>(weaponEntity, out var meleeWeapon))
-                return false;
-
-            if (!meleeWeapon.Damage.DamageDict.TryGetValue("ParryAble", out var baseParryDmg))
-                return false;
-
-            var parryDMG = (float)baseParryDmg;
-
-            if (attackerItem != null && TryComp<MedievalWeaponSkillCategoryComponent>(attackerItem.Value, out var skillComp))
-                parryDMG *= skillComp.Skill.GetParryData().Able;
-
-            if (!CheckParryable(uid, parryDMG, out var item, out var parry, out var parryStorage, out var weapon))
-                return false;
-
-            if (parry.LastParryTime == _timing.CurTime)
-                return true;
-
-            parry.LastParryTime = _timing.CurTime;
-            parry.ParriedTime = TimeSpan.Zero;
-
-            parryStorage.NextParryTime = TimeSpan.Zero;
-            parryStorage.CooldownParry = Math.Clamp(parry.ParryCooldown / (GetAgilityMod(uid) / 10f), 2.5f, 7f);
-            parryStorage.ParryQueued = false;
-
-            var useDelay = EnsureComp<UseDelayComponent>(item);
-            _useDelay.SetLength(item, TimeSpan.Zero);
-            _useDelay.TryResetDelay((item, useDelay));
-            weapon.NextAttack = TimeSpan.Zero;
-
-            var penaltyTime = _timing.CurTime + TimeSpan.FromSeconds(0.5);
+            // A successful parry interrupts both hands and locks the attacker, not only this weapon.
+            var penaltyTime = _timing.CurTime + TimeSpan.FromSeconds(parry.ParriedAttackLockout);
+            _advanced.StartParryLockout(attacker, penaltyTime);
             if (meleeWeapon.NextAttack < penaltyTime)
             {
                 meleeWeapon.NextAttack = penaltyTime;
                 Dirty(weaponEntity, meleeWeapon);
             }
 
-            Dirty(item, weapon);
-            Dirty(uid, parryStorage);
+            if (result == MeleeParryResult.Perfect)
+            {
+                // A late confirmation can penalize the attacker after a newer parry has begun.
+                if (latestAttempt)
+                {
+                    parryStorage.NextParryTime = TimeSpan.Zero;
+                    parryStorage.CooldownParry = Math.Clamp(parry.ParryCooldown / (GetAgilityMod(uid) / 10f), 2.5f, 7f);
+
+                    var useDelay = EnsureComp<UseDelayComponent>(item);
+                    _useDelay.SetLength(item, TimeSpan.Zero);
+                    _useDelay.TryResetDelay((item, useDelay));
+                    // Restore readiness while keeping recovery from any strike already executed.
+                    _advanced.EndParryLockout(uid);
+
+                    Dirty(item, weapon);
+                    Dirty(uid, parryStorage);
+                }
+
+                var staminaDamage = parry.ParryStaminaDamage;
+                if (TryComp<StaminaParryBoosterComponent>(uid, out var booster))
+                    staminaDamage *= booster.StaminaDamageMultiplier;
+
+                // The stamina penalty consumes the pending refund first. Poise damage
+                // happens afterward, so a break refunds half of the surviving pool only.
+                _combatStamina.ApplyParryStaminaDamage(attacker, staminaDamage);
+                if (HasComp<PoiseComponent>(attacker))
+                    _poise.TakePoiseDamage(attacker, parry.ParriedPoiseDamage, source: uid, with: item);
+
+                // Report the confirmed parry even when combat stamina absorbs the entire penalty.
+                _colorFlash.RaiseEffect(Color.Aqua, new List<EntityUid> { attacker },
+                    Filter.Pvs(attacker, entityManager: EntityManager));
+            }
+
             Dirty(item, parry);
-
-            float staminaDMGBoost = 1f;
-            if (TryComp<StaminaParryBoosterComponent>(uid, out var booster))
-                staminaDMGBoost *= booster.StaminaDamageMultiplier;
-
-            var staminaDamage = parry.ParryStaminaDamage * staminaDMGBoost;
-            _stamina.TakeStaminaDamage(attacker, staminaDamage);
-
             Spawn(parry.ParryEffectSuccess, Transform(uid).Coordinates);
-
-            return true;
         }
 
-        public bool CheckParryable(EntityUid uid, float parryDMG, out EntityUid weaponUid, out MeleeParryComponent parry, out MeleeParryStorageComponent parryStorage, out MeleeWeaponComponent weapon)
+        public bool CheckParryable(EntityUid uid, out EntityUid weaponUid, out MeleeParryComponent parry, out MeleeParryStorageComponent parryStorage, out MeleeWeaponComponent weapon)
         {
             weaponUid = EntityUid.Invalid;
             parry = null!;
             parryStorage = null!;
             weapon = null!;
 
-            var item = _hands.GetActiveItem(uid);
-            if (item == null) return false;
+            if (!HasComp<MeleeParryAbleComponent>(uid) || _blocking.HasStance(uid))
+                return false;
 
-            if (TryComp<MeleeParryComponent>(item, out var parryComp) &&
+            if (TryFindParryItem(uid, out var item, out var parryComp) &&
                 TryComp<MeleeParryStorageComponent>(uid, out var parryStorageComp) &&
                 TryComp<MeleeWeaponComponent>(item, out var weaponComp))
             {
-                bool isSameTime = parryComp.LastParryTime == _timing.CurTime && _timing.CurTime != TimeSpan.Zero;
-                bool isWithinWindow = parryComp.ParriedTime != TimeSpan.Zero && CountParryWindowTime((item.Value, parryComp), parryDMG) > _timing.CurTime;
+                var now = _timing.CurTime;
+                var isWithinWindow = parryStorageComp.VisualWeapon == item &&
+                    parryStorageComp.VisualStarts <= now && now < parryStorageComp.VisualEnds;
 
-                if (isSameTime || isWithinWindow)
+                if (isWithinWindow) // every eligible impact in the window is caught.
                 {
-                    weaponUid = item.Value;
+                    weaponUid = item;
                     parry = parryComp;
                     parryStorage = parryStorageComp;
                     weapon = weaponComp;
@@ -359,20 +402,44 @@ namespace Content.Shared.MeleeParry
             return false;
         }
 
-        private TimeSpan CountParryWindowTime(Entity<MeleeParryComponent> ent, float parryDMG)
+        private (TimeSpan Perfect, TimeSpan Total) GetParryWindows(EntityUid weapon, MeleeParryComponent parry)
         {
-            var parryWindow = ent.Comp.ParryWindow;
-            if (TryComp<MedievalWeaponSkillCategoryComponent>(ent, out var skillComp))
-                parryWindow *= skillComp.Skill.GetParryData().Window;
+            var window = parry.ParryWindow;
+            if (TryComp<MedievalWeaponSkillCategoryComponent>(weapon, out var category))
+                window *= category.Skill.GetParryData().Window;
 
-            return ent.Comp.ParriedTime + TimeSpan.FromSeconds(parryWindow * parryDMG);
+            if (!float.IsFinite(window) || window <= 0f)
+                return (TimeSpan.Zero, TimeSpan.Zero);
+
+            var perfect = RoundParryDuration(window);
+            return (perfect, perfect + RoundParryDuration(parry.NormalParryAfterWindow));
         }
+
+        private TimeSpan RoundParryDuration(float seconds) =>
+            AdvancedAttackSystem.TickDuration(seconds, _timing.TickRate, _timing.TickPeriod);
 
         private float GetAgilityMod(EntityUid uid)
         {
             if (TryComp<SkillsComponent>(uid, out var skills) && skills.Levels.TryGetValue("Agility", out var level))
                 return MathF.Max(level, 1f);
             return 1f;
+        }
+
+        private enum ParryInputResult : byte
+        {
+            Accepted,
+            BlockingStance,
+            StaminaCritical,
+            Incapacitated,
+            MissingParryStorage,
+            Cooldown,
+            NoParryWeapon,
+            WeaponUseDelay,
+            ActiveWeaponChanged,
+            InvalidInputId,
+            AlreadyProcessed,
+            NoMeleeWeapon,
+            InvalidInputTick,
         }
     }
 }

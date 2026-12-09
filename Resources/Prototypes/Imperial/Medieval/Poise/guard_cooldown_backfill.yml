@@ -1,0 +1,4 @@
+- type: shader
+  id: MedievalGuardCooldownBackfill
+  kind: source
+  path: "/Textures/Imperial/Medieval/CombatIndicator/guard_cooldown_backfill.swsl"

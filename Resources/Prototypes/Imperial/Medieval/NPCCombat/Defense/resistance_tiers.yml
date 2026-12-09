@@ -1,0 +1,42 @@
+# Physical and magical tiers are selected independently. Both use the same weakness and poise curves.
+# Poise adds a flat amount to the scaled resistance.
+
+- type: npcResistanceTier
+  id: I
+  physicalMultiplier: 1.0
+  magicalMultiplier: 1.0
+  weaknessMultiplier: 1.0
+  intactPoiseResistance: 0.2
+  brokenPoiseResistance: -0.1
+
+- type: npcResistanceTier
+  id: II
+  physicalMultiplier: 1.4
+  magicalMultiplier: 1.2
+  weaknessMultiplier: 1.2
+  intactPoiseResistance: 0.2
+  brokenPoiseResistance: -0.15
+
+- type: npcResistanceTier
+  id: III
+  physicalMultiplier: 1.8
+  magicalMultiplier: 1.4
+  weaknessMultiplier: 1.4
+  intactPoiseResistance: 0.2
+  brokenPoiseResistance: -0.2
+
+- type: npcResistanceTier
+  id: IV
+  physicalMultiplier: 2.2
+  magicalMultiplier: 1.6
+  weaknessMultiplier: 1.6
+  intactPoiseResistance: 0.2
+  brokenPoiseResistance: -0.25
+
+- type: npcResistanceTier
+  id: V
+  physicalMultiplier: 2.6
+  magicalMultiplier: 1.8
+  weaknessMultiplier: 1.8
+  intactPoiseResistance: 0.2
+  brokenPoiseResistance: -0.3

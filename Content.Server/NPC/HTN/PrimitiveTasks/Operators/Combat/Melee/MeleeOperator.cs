@@ -86,6 +86,9 @@ public sealed partial class MeleeOperator : HTNOperator, IHtnConditionalShutdown
     {
         base.Update(blackboard, frameTime);
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        if (ContinueMedievalMelee(blackboard, owner)) // Imperial medieval edit
+            return HTNOperatorStatus.Continuing;
+
         HTNOperatorStatus status;
 
         if (_entManager.TryGetComponent<NPCMeleeCombatComponent>(owner, out var combat) &&

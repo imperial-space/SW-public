@@ -1,6 +1,6 @@
 - type: entity
   parent: BaseWeaponSniper
-  id: MedievalCarabine
+  id: MedievalCarbineFultierMallinhen
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/gun/carabine.rsi
@@ -53,8 +53,8 @@
     maxOffset: 5
 
 - type: entity
-  parent: MedievalCarabine
-  id: MedievalKatriel
+  parent: MedievalCarbineFultierMallinhen
+  id: MedievalMusketKatrielMallinhen
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/gun/musket_katriel.rsi
@@ -88,8 +88,8 @@
       path: /Audio/Weapons/punchmiss.ogg
 
 - type: entity
-  parent: MedievalCarabine
-  id: MedievalLangford
+  parent: MedievalCarbineFultierMallinhen
+  id: MedievalMusketLangfordMallinhen
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/gun/musket_langford.rsi
@@ -123,8 +123,9 @@
       path: /Audio/Weapons/punchmiss.ogg
 
 - type: entity
-  parent: MedievalCarabine
-  id: MedievalStutzen
+  parent: MedievalCarbineFultierMallinhen
+  id: MedievalStutzenNevergreenMallinhen
+  name: "Nevergreen stutzen"
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/gun/stutzen_short.rsi
@@ -148,7 +149,7 @@
 
 - type: entity
   parent: BaseWeaponSniper
-  id: MedievalPistole
+  id: MedievalPistolNevergreenMallinhen
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/gun/officer_pistole.rsi
@@ -287,8 +288,8 @@
 
 - type: entity
   parent: BaseWeaponSniper
-  id: MedievalPistole1
-  name: medieval pistol
+  id: MedievalPistolMallinhenSingleBarrel
+  name: "dueling pistol"
   components:
   - type: RDWeight
     value: 1
@@ -326,8 +327,8 @@
 
 - type: entity
   parent: BaseWeaponSniper
-  id: MedievalPistole2
-  name: medieval pistol
+  id: MedievalPistolMallinhenDoubleBarrel
+  name: "double-barreled pistol"
   components:
   - type: RDWeight
     value: 1

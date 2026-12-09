@@ -1,5 +1,6 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Damage.Components;
+using Content.Server.MeleeBetterExaminable; // Imperial medieval edit
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Camera;
@@ -22,6 +23,7 @@ namespace Content.Server.Damage.Systems
         [Dependency] private readonly GunSystem _guns = default!;
         [Dependency] private readonly DamageableSystem _damageable = default!;
         [Dependency] private readonly DamageExamineSystem _damageExamine = default!;
+        [Dependency] private readonly MeleeBetterExaminableSystem _medievalExamine = default!; // Imperial medieval edit
         [Dependency] private readonly SharedCameraRecoilSystem _sharedCameraRecoil = default!;
         [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
 
@@ -58,7 +60,11 @@ namespace Content.Server.Damage.Systems
 
         private void OnDamageExamine(EntityUid uid, DamageOtherOnHitComponent component, ref DamageExamineEvent args)
         {
-            _damageExamine.AddDamageExamine(args.Message, _damageable.ApplyUniversalAllModifiers(component.Damage * _damageable.UniversalThrownDamageModifier), Loc.GetString("damage-throw"));
+            // Imperial medieval start
+            var damage = _damageable.ApplyUniversalAllModifiers(component.Damage * _damageable.UniversalThrownDamageModifier);
+            if (!_medievalExamine.TryAddThrownDamageExamine(uid, args.Message, damage))
+                _damageExamine.AddDamageExamine(args.Message, damage, Loc.GetString("damage-throw"));
+            // Imperial medieval end
         }
 
         /// <summary>

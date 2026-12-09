@@ -98,7 +98,7 @@
 
 - type: listing
   id: MdvLegionMedievalMaceT3
-  productEntity: MedievalMaceT3
+  productEntity: MedievalMaceIron
   cost:
     MedalLegion: 1
   categories:
@@ -106,7 +106,7 @@
 
 - type: listing
   id: MdvLegionMedievalSpearT3
-  productEntity: MedievalSpearT3
+  productEntity: MedievalSpearIron
   cost:
     MedalLegion: 2
   categories:
@@ -114,7 +114,7 @@
 
 - type: listing
   id: MdvLegionMedievalCavalerySpearT3
-  productEntity: MedievalCavalerySpearT3
+  productEntity: MedievalLance
   cost:
     MedalLegion: 5
   categories:
@@ -122,7 +122,7 @@
 
 - type: listing
   id: MdvLegionMedievalSpearpPilum
-  productEntity: MedievalSpearPilum
+  productEntity: MedievalPilum
   cost:
     MedalLegion: 2
   categories:
@@ -130,7 +130,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronHammer
-  productEntity: MedievalIronHammer
+  productEntity: MedievalWarHammerIron
   cost:
     MedalLegion: 3
   categories:
@@ -138,7 +138,7 @@
 
 - type: listing
   id: MdvLegionMedievalWoodenShieldBuckler
-  productEntity: MedievalWoodenShieldBuckler
+  productEntity: MedievalBucklerWooden
   cost:
     MedalLegion: 1
   categories:
@@ -146,7 +146,7 @@
 
 - type: listing
   id: MdvLegionMedievalWoodenShield
-  productEntity: MedievalWoodenShield
+  productEntity: MedievalShieldWooden
   cost:
     MedalLegion: 2
   categories:
@@ -154,7 +154,7 @@
 
 - type: listing
   id: MdvLegionMedievalWoodenShieldKnight
-  productEntity: MedievalWoodenShieldKnight
+  productEntity: MedievalShieldWoodenKnight
   cost:
     MedalLegion: 3
   categories:
@@ -162,7 +162,7 @@
 
 - type: listing
   id: MdvLegionMedievalMaceT3Steel
-  productEntity: MedievalMaceT3Steel
+  productEntity: MedievalMaceSteel
   cost:
     MedalLegion: 6
   categories:
@@ -170,7 +170,7 @@
 
 - type: listing
   id: MdvLegionMedievalSpearT3Steel
-  productEntity: MedievalSpearT3Steel
+  productEntity: MedievalSpearSteel
   cost:
     MedalLegion: 6
   categories:
@@ -178,7 +178,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronHammerSteel
-  productEntity: MedievalIronHammerSteel
+  productEntity: MedievalWarHammerSteel
   cost:
     MedalLegion: 8
   categories:
@@ -194,7 +194,7 @@
 
 - type: listing
   id: MdvLegionMedievalWeaponCrossbow
-  productEntity: MedievalWeaponCrossbow
+  productEntity: MedievalCrossbow
   cost:
     MedalLegion: 5
   categories:
@@ -202,7 +202,7 @@
 
 - type: listing
   id: MdvLegionMedievalWeaponCrossbowHeavy
-  productEntity: MedievalWeaponCrossbowHeavy
+  productEntity: MedievalHeavyCrossbow
   cost:
     MedalLegion: 13
   categories:
@@ -242,7 +242,7 @@
 
 - type: listing
   id: MdvLegionMedievalSaber
-  productEntity: MedievalSaber
+  productEntity: MedievalSaberIron
   cost:
     MedalLegion: 1
   categories:
@@ -258,7 +258,7 @@
 
 - type: listing
   id: MdvLegionMedievalFalshionT3Legion
-  productEntity: MedievalFalshionT3Legion
+  productEntity: MedievalFalchionIronLegion
   cost:
     MedalLegion: 1
   categories:
@@ -266,7 +266,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronZweihander
-  productEntity: MedievalIronZweihander
+  productEntity: MedievalZweihanderIron
   cost:
     MedalLegion: 4
   categories:
@@ -274,7 +274,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronClaymore
-  productEntity: MedievalIronClaymore
+  productEntity: MedievalClaymoreIron
   cost:
     MedalLegion: 4
   categories:
@@ -290,7 +290,7 @@
 
 - type: listing
   id: MdvLegionMedievalKnut
-  productEntity: MedievalKnut
+  productEntity: MedievalWhip
   cost:
     MedalLegion: 1
   categories:
@@ -298,7 +298,7 @@
 
 - type: listing
   id: MdvLegionMedievalFalshionT3LegionSteel
-  productEntity: MedievalFalshionT3LegionSteel
+  productEntity: MedievalFalchionSteelLegion
   cost:
     MedalLegion: 7
   categories:
@@ -306,7 +306,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronZweihanderSteel
-  productEntity: MedievalIronZweihanderSteel
+  productEntity: MedievalZweihanderSteel
   cost:
     MedalLegion: 10
   categories:
@@ -314,7 +314,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronClaymoreSteel
-  productEntity: MedievalIronClaymoreSteel
+  productEntity: MedievalClaymoreSteel
   cost:
     MedalLegion: 10
   categories:
@@ -322,7 +322,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronHalberdT3
-  productEntity: MedievalIronHalberdT3
+  productEntity: MedievalHalberdIron
   cost:
     MedalLegion: 4
   categories:
@@ -330,7 +330,7 @@
 
 - type: listing
   id: MdvLegionMedievalIronHalberdT3Steel
-  productEntity: MedievalIronHalberdT3Steel
+  productEntity: MedievalHalberdSteel
   cost:
     MedalLegion: 9
   categories:

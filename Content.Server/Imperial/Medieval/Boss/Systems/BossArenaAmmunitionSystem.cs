@@ -35,7 +35,6 @@ public sealed class BossArenaAmmunitionSystem : EntitySystem
         SubscribeLocalEvent<StorageComponent, ComponentStartup>(OnQuiverStartup);
         SubscribeLocalEvent<BossArenaQuiverComponent, StorageItemRemovedEvent>(OnQuiverRemoved);
         SubscribeLocalEvent<GunComponent, TakeAmmoEvent>(OnTakeAmmo, before: new[] { typeof(GunSystem) });
-        SubscribeLocalEvent<GunComponent, AmmoShotEvent>(OnShot);
         SubscribeLocalEvent<BossArenaAmmoComponent, ContainerGettingInsertedAttemptEvent>(OnLoanInsert);
         SubscribeLocalEvent<BossArenaAmmoComponent, PickupAttemptEvent>(OnPickup);
     }
@@ -118,11 +117,11 @@ public sealed class BossArenaAmmunitionSystem : EntitySystem
             _borrowedShots.Add(uid);
     }
 
-    private void OnShot(EntityUid uid, GunComponent gun, AmmoShotEvent args)
+    internal void MarkFiredAmmo(EntityUid uid, IReadOnlyList<EntityUid> firedProjectiles)
     {
         if (!TryArena(uid, out var arena)) return;
         var borrowed = _borrowedShots.Remove(uid);
-        foreach (var projectile in args.FiredProjectiles)
+        foreach (var projectile in firedProjectiles)
         {
             if (!Exists(projectile) || Terminating(projectile)) continue;
             if (!borrowed && !HasComp<BossArenaAmmoComponent>(projectile) && !IsCrossbow(uid)) continue;

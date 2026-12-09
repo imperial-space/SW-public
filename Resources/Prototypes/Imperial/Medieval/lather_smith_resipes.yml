@@ -118,7 +118,7 @@
     MedievalSteelIngot: 1
     Gunpowder: 2
   entities:
-    MedievalGrenade: 1
+    MedievalGrenadeAlchemyT1: 1
   result: WorkpieceMedievalCatapultAmmoBarrelAp
 
 - type: CP14Recipe
@@ -559,7 +559,7 @@
 - type: CP14Recipe
   id: MedievalIronShield
   craftTime: 10
-  iconOverride: MedievalIronShield
+  iconOverride: MedievalShieldIron
   stacks:
     MedievalRivets: 2
     MedievalIronPlate: 3
@@ -568,7 +568,7 @@
 - type: CP14Recipe
   id: MedievalIronShieldBuckler
   craftTime: 10
-  iconOverride: MedievalIronShieldBuckler
+  iconOverride: MedievalBucklerIron
   stacks:
     MedievalRivets: 2
     MedievalIronPlate: 3
@@ -577,7 +577,7 @@
 - type: CP14Recipe
   id: MedievalSpear
   craftTime: 11
-  iconOverride: MedievalSpearT3
+  iconOverride: MedievalSpearIron
   stacks:
     MedievalIronIngot: 14
     WoodPlank: 8
@@ -586,7 +586,7 @@
 - type: CP14Recipe
   id: MedievalSpearT3Steel
   craftTime: 11
-  iconOverride: MedievalSpearT3Steel
+  iconOverride: MedievalSpearSteel
   stacks:
     MedievalSteelIngot: 12
     WoodPlank: 8
@@ -595,7 +595,7 @@
 - type: CP14Recipe
   id: MedievalPalice
   craftTime: 10
-  iconOverride: MedievalPalice
+  iconOverride: MedievalClubIron
   stacks:
     MedievalIronIngot: 23
     WoodPlank: 6
@@ -604,7 +604,7 @@
 - type: CP14Recipe
   id: MedievalPaliceSteel
   craftTime: 10
-  iconOverride: MedievalPaliceSteel
+  iconOverride: MedievalClubSteel
   stacks:
     MedievalSteelIngot: 15
     WoodPlank: 6
@@ -613,7 +613,7 @@
 - type: CP14Recipe
   id: MedievalSpearPilum
   craftTime: 11
-  iconOverride: MedievalSpearPilum
+  iconOverride: MedievalPilum
   stacks:
     MedievalIronIngot: 12
     WoodPlank: 6
@@ -622,7 +622,7 @@
 - type: CP14Recipe
   id: MedievalSpearSulica
   craftTime: 11
-  iconOverride: MedievalSpearSulica
+  iconOverride: MedievalSulica
   stacks:
     MedievalIronIngot: 12
     WoodPlank: 6
@@ -631,7 +631,7 @@
 - type: CP14Recipe
   id: MedievalDagger
   craftTime: 4
-  iconOverride: MedievalDaggerT3
+  iconOverride: MedievalDaggerIron
   stacks:
     MedievalIronIngot: 3
     WoodPlank: 1
@@ -640,7 +640,7 @@
 - type: CP14Recipe
   id: MedievalDaggerT3Steel
   craftTime: 4
-  iconOverride: MedievalDaggerT3Steel
+  iconOverride: MedievalDaggerSteel
   stacks:
     MedievalSteelIngot: 3
     WoodPlank: 1
@@ -649,7 +649,7 @@
 - type: CP14Recipe
   id: MedievalFalshion
   craftTime: 10
-  iconOverride: MedievalFalshionT3
+  iconOverride: MedievalLongswordIron
   stacks:
     MedievalIronIngot: 8
     WoodPlank: 7
@@ -658,7 +658,7 @@
 - type: CP14Recipe
   id: MedievalFalshionT3Steel
   craftTime: 10
-  iconOverride: MedievalFalshionT3Steel
+  iconOverride: MedievalLongswordSteel
   stacks:
     MedievalSteelIngot: 8
     WoodPlank: 7
@@ -667,7 +667,7 @@
 - type: CP14Recipe
   id: MedievalShortSword
   craftTime: 10
-  iconOverride: MedievalShortSword
+  iconOverride: MedievalShortSwordIron
   stacks:
     MedievalIronIngot: 7
     WoodPlank: 7
@@ -685,7 +685,7 @@
 - type: CP14Recipe
   id: MedievalSaber
   craftTime: 10
-  iconOverride: MedievalSaber
+  iconOverride: MedievalSaberIron
   stacks:
     MedievalIronIngot: 8
     WoodPlank: 7
@@ -703,7 +703,7 @@
 - type: CP14Recipe
   id: MedievalMaceT3
   craftTime: 10
-  iconOverride: MedievalMaceT3
+  iconOverride: MedievalMaceIron
   stacks:
     MedievalIronIngot: 18
     WoodPlank: 5
@@ -712,7 +712,7 @@
 - type: CP14Recipe
   id: MedievalMaceT3Steel
   craftTime: 10
-  iconOverride: MedievalMaceT3Steel
+  iconOverride: MedievalMaceSteel
   stacks:
     MedievalSteelIngot: 14
     WoodPlank: 5
@@ -721,7 +721,7 @@
 - type: CP14Recipe
   id: MedievalIronHalberd
   craftTime: 22
-  iconOverride: MedievalIronHalberdT3
+  iconOverride: MedievalHalberdIron
   stacks:
     MedievalIronIngot: 30
     WoodPlank: 12
@@ -730,7 +730,7 @@
 - type: CP14Recipe
   id: MedievalIronHalberdT3Steel
   craftTime: 22
-  iconOverride: MedievalIronHalberdT3Steel
+  iconOverride: MedievalHalberdSteel
   stacks:
     MedievalSteelIngot: 20
     WoodPlank: 12
@@ -739,7 +739,7 @@
 - type: CP14Recipe
   id: MedievalMaceT3Heavy
   craftTime: 10
-  iconOverride: MedievalMaceT3Heavy
+  iconOverride: MedievalHeavyMaceIron
   stacks:
     MedievalIronIngot: 28
     WoodPlank: 7
@@ -748,7 +748,7 @@
 - type: CP14Recipe
   id: MedievalMaceT3SteelHeavy
   craftTime: 10
-  iconOverride: MedievalMaceT3SteelHeavy
+  iconOverride: MedievalHeavyMaceSteel
   stacks:
     MedievalSteelIngot: 15
     WoodPlank: 7
@@ -757,7 +757,7 @@
 - type: CP14Recipe
   id: MedievalIronSekir
   craftTime: 22
-  iconOverride: MedievalIronSekir
+  iconOverride: MedievalGreatAxeIron
   stacks:
     MedievalIronIngot: 27
     WoodPlank: 12
@@ -766,7 +766,7 @@
 - type: CP14Recipe
   id: MedievalIronSekirSteel
   craftTime: 22
-  iconOverride: MedievalIronSekirSteel
+  iconOverride: MedievalGreatAxeSteel
   stacks:
     MedievalSteelIngot: 16
     WoodPlank: 25
@@ -775,7 +775,7 @@
 - type: CP14Recipe
   id: MedievalIronHammer
   craftTime: 22
-  iconOverride: MedievalIronHammer
+  iconOverride: MedievalWarHammerIron
   stacks:
     MedievalIronIngot: 29
     WoodPlank: 17
@@ -784,7 +784,7 @@
 - type: CP14Recipe
   id: MedievalIronHammerSteel
   craftTime: 22
-  iconOverride: MedievalIronHammerSteel
+  iconOverride: MedievalWarHammerSteel
   stacks:
     MedievalSteelIngot: 18
     WoodPlank: 17
@@ -821,7 +821,7 @@
 - type: CP14Recipe
   id: MedievalPickaxe
   craftTime: 5
-  iconOverride: MedievalPickaxe
+  iconOverride: MedievalPickaxeIron
   stacks:
     MedievalIronIngot: 6
     WoodPlank: 3
@@ -839,7 +839,7 @@
 - type: CP14Recipe
   id: MedievalPickaxeEbonit
   craftTime: 5
-  iconOverride: MedievalPickaxeEbonit
+  iconOverride: MedievalPickaxeEbonite
   stacks:
     MedievalSteelIngot: 8
     MedievalEbonitIngot: 5
@@ -848,7 +848,7 @@
 - type: CP14Recipe
   id: MedievalPickaxeForStone
   craftTime: 5
-  iconOverride: MedievalPickaxeForStone
+  iconOverride: MedievalPickaxeForstone
   stacks:
     MedievalGold: 8
     MedievalForstoneIngot: 5
@@ -892,7 +892,7 @@
 - type: CP14Recipe
   id: MedievalClippers
   craftTime: 7
-  iconOverride: MedievalClippers
+  iconOverride: MedievalPlantClippers
   stacks:
     MedievalIronIngot: 2
     WoodPlank: 1
@@ -936,7 +936,7 @@
 - type: CP14Recipe
   id: MedievalGrenade
   craftTime: 13
-  iconOverride: MedievalGrenade
+  iconOverride: MedievalGrenadeAlchemyT1
   stacks:
     MedievalSteelIngot: 2
     MedievalRivets: 1
@@ -947,11 +947,11 @@
 - type: CP14Recipe
   id: MedievalManaBurnGrenade
   craftTime: 5
-  iconOverride: MedievalManaBurnGrenade
+  iconOverride: MedievalGrenadeManaBurn
   stacks:
     MedievalAdam: 1
     MedievalGold: 1
-  result: MedievalManaBurnGrenade
+  result: MedievalGrenadeManaBurn
 
 - type: CP14Recipe
   id: MedievalKeyStorage
@@ -1125,7 +1125,7 @@
 - type: CP14Recipe
   id: MedievalFalshionSilver
   craftTime: 10
-  iconOverride: MedievalFalshionT3Silver
+  iconOverride: MedievalLongswordSilver
   stacks:
     MedievalGold: 1
     MedievalSilver: 4
@@ -1136,7 +1136,7 @@
 - type: CP14Recipe
   id: MedievalDaggerSilver
   craftTime: 4
-  iconOverride: MedievalDaggerT3Silver
+  iconOverride: MedievalDaggerSilver
   stacks:
     MedievalGold: 1
     MedievalSilver: 2
@@ -1146,7 +1146,7 @@
 - type: CP14Recipe
   id: MedievalSpearSilver
   craftTime: 11
-  iconOverride: MedievalSpearT3Silver
+  iconOverride: MedievalTridentSilver
   stacks:
     MedievalGold: 1
     MedievalSilver: 6
@@ -1168,39 +1168,39 @@
 - type: CP14Recipe
   id: MedievalAlchemyGrenadeT1
   craftTime: 1
-  iconOverride: MedievalGrenade
+  iconOverride: MedievalGrenadeAlchemyT1
   stacks:
     MedievalIronIngot: 2
   entities:
     MedievalExplosiveMixtureT1: 1
-  result: MedievalGrenade
+  result: MedievalGrenadeAlchemyT1
 
 - type: CP14Recipe
   id: MedievalCryoGrenade
   craftTime: 1
-  iconOverride: MedievalCryoGrenade
+  iconOverride: MedievalGrenadeCryo
   stacks:
     MedievalIronIngot: 2
   entities:
     MedievalCryoMixture: 1
-  result: MedievalCryoGrenade
+  result: MedievalGrenadeCryo
 
 - type: CP14Recipe
   id: MedievalAlchemyGrenadeT2
   craftTime: 2
-  iconOverride: MedievalAlchemyGrenadeT2
+  iconOverride: MedievalGrenadeAlchemyT2
   stacks:
     MedievalIronIngot: 4
   entities:
     MedievalExplosiveMixtureT2: 1
-  result: MedievalAlchemyGrenadeT2
+  result: MedievalGrenadeAlchemyT2
 
 - type: CP14Recipe
   id: MedievalAlchemyGrenadeT3
   craftTime: 4
-  iconOverride: MedievalAlchemyGrenadeT3
+  iconOverride: MedievalGrenadeAlchemyT3
   stacks:
     MedievalIronIngot: 6
   entities:
     MedievalExplosiveMixtureT3: 1
-  result: MedievalAlchemyGrenadeT3
+  result: MedievalGrenadeAlchemyT3

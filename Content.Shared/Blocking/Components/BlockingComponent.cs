@@ -1,4 +1,5 @@
 using Content.Shared.Damage;
+using Content.Shared.Imperial.Medieval.Blocking; // Imperial medieval edit
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics.Collision.Shapes;
@@ -29,6 +30,12 @@ public sealed partial class BlockingComponent : Component
     /// The ID for the fixture that's dynamically created when blocking
     /// </summary>
     public const string BlockFixtureID = "blocking-active";
+
+    // Imperial medieval start
+    [DataField] public ProtoId<MedievalBlockProfilePrototype>? MedievalProfile;
+    [DataField] public bool StopsMeleeRayWhileHeld;
+    [DataField] public bool StopsMeleeRayWhileEquipped;
+    // Imperial medieval end
 
     /// <summary>
     /// The shape of the blocking fixture that will be dynamically spawned

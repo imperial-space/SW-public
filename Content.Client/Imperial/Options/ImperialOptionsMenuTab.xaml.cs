@@ -175,6 +175,9 @@ public sealed partial class ImperialOptionsMenuTab : Control
         AddButton(ContentKeyFunctions.MedievalDash);
 
         AddButton(ContentKeyFunctions.MedievalMeleeParry);
+        AddButton(ContentKeyFunctions.MedievalBlock);
+        AddButton(ContentKeyFunctions.MedievalMeleeQuickTarget);
+        AddButton(ContentKeyFunctions.RangedAttack);
         AddOptionButton(
             "ui-options-medieval-parry-sound-label",
             _cfg.GetCVar(CCVars.ParryReadySoundType),
@@ -190,6 +193,21 @@ public sealed partial class ImperialOptionsMenuTab : Control
                 opt.AddItem(Loc.GetString("ui-options-parry-sound-pop"), 2);
                 opt.AddItem(Loc.GetString("ui-options-parry-sound-tick1"), 3);
                 opt.AddItem(Loc.GetString("ui-options-parry-sound-tick2"), 4);
+            }
+        );
+
+        AddOptionButton(
+            "ui-options-medieval-melee-artwork",
+            _cfg.GetCVar(ICCVars.MeleeIndicatorCharacterArtwork) ? 1 : 0,
+            id =>
+            {
+                _cfg.SetCVar(ICCVars.MeleeIndicatorCharacterArtwork, id == 1);
+                _cfg.SaveToFile();
+            },
+            opt =>
+            {
+                opt.AddItem(Loc.GetString("ui-options-medieval-melee-artwork-weapon"), 0);
+                opt.AddItem(Loc.GetString("ui-options-medieval-melee-artwork-character"), 1);
             }
         );
 

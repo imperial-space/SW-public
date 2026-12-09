@@ -1,0 +1,16 @@
+# Preferred minimum and maximum engagement distance as fractions of attack reach.
+
+- type: npcEngagementPreset
+  id: Close
+  minimumRangeMultiplier: 0.5
+  maximumRangeMultiplier: 0.8
+
+- type: npcEngagementPreset
+  id: Standard
+  minimumRangeMultiplier: 0.65
+  maximumRangeMultiplier: 0.9
+
+- type: npcEngagementPreset
+  id: Extended
+  minimumRangeMultiplier: 0.8
+  maximumRangeMultiplier: 0.95

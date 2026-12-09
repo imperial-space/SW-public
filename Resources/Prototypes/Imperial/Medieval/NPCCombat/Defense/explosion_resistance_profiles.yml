@@ -1,0 +1,26 @@
+# Independent explosion resistance fractions before and during poise break.
+
+- type: npcExplosionResistanceProfile
+  id: None
+  resistance: 0.0
+  brokenResistance: 0.0
+
+- type: npcExplosionResistanceProfile
+  id: Low
+  resistance: 0.15
+  brokenResistance: 0.075
+
+- type: npcExplosionResistanceProfile
+  id: Medium
+  resistance: 0.3
+  brokenResistance: 0.15
+
+- type: npcExplosionResistanceProfile
+  id: High
+  resistance: 0.5
+  brokenResistance: 0.25
+
+- type: npcExplosionResistanceProfile
+  id: Immune
+  resistance: 1.0
+  brokenResistance: 1.0

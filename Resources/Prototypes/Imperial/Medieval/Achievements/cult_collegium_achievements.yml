@@ -133,9 +133,9 @@
     requiredFactions:
     - Collegium
     itemPrototypes: # ледяной кинжал (любой тир)
-    - IceDaggerBeginner
-    - IceDaggerMiddle
-    - IceDaggerSenior
+    - MedievalIceDaggerBeginner
+    - MedievalIceDaggerMiddle
+    - MedievalIceDaggerSenior
 
 # Ветка (СЕКРЕТНАЯ): надеть броню + иметь щит + амулет маны
 - type: achievement
@@ -167,11 +167,11 @@
     - Collegium
     itemPrototypes:
     # любой щит
-    - MedievalWoodenShield
-    - MedievalWoodenShieldKnight
-    - MedievalWoodenShieldBuckler
-    - MedievalIronShield
-    - MedievalIronShieldBuckler
+    - MedievalShieldWooden
+    - MedievalShieldWoodenKnight
+    - MedievalBucklerWooden
+    - MedievalShieldIron
+    - MedievalBucklerIron
 
 # Появиться за роль мага коллегии
 - type: achievement
@@ -398,8 +398,8 @@
     requiredFactions:
     - Collegium
     itemPrototypes:
-    - MedievalFalshionT3Gold
-    - MedievalFalshionT3SteelGold
+    - MedievalLongswordIronGilded
+    - MedievalLongswordSteelGilded
 
 # ==========================================
 # Ветка Культа (вся ветка требует фракцию Cult)
@@ -456,9 +456,9 @@
     # любое оружие культа
     - MedievalDaggerCult
     - MedievalDaggerCultLeader
-    - MedievalSpearCult
-    - MedievalIronSekirCult
-    - MedievalCultYatagan
+    - MedievalTridentCult
+    - MedievalChainScytheCult
+    - MedievalYataganCult
 
 # Получить броню культа
 - type: achievement
@@ -781,9 +781,9 @@
     itemPrototypes:
     - MedievalDaggerCult
     - MedievalDaggerCultLeader
-    - MedievalSpearCult
-    - MedievalIronSekirCult
-    - MedievalCultYatagan
+    - MedievalTridentCult
+    - MedievalChainScytheCult
+    - MedievalYataganCult
   # эбонитовые или форстоуновые перчатки
   - !type:CollectAnyItemsCondition
     progressKey: cultPreacherSwagGlovesProgression

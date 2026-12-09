@@ -21,6 +21,15 @@ public sealed partial class MeleeWeaponComponent : Component
     [DataField, AutoNetworkedField]
     public bool AltDisarm = true;
 
+    // Imperial medieval start- applies to every melee strike from this weapon.
+    [DataField, AutoNetworkedField]
+    public bool ParryAble = true;
+
+    /// <summary>Whether a timed active block can catch a strike from this weapon.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Blockable = true;
+    // Imperial medieval end
+
     /// <summary>
     /// Should the melee weapon's damage stats be examinable.
     /// </summary>

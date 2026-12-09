@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Imperial.Medieval.Poise.CombatAim; // Imperial medieval edit
 using Content.Shared.Buckle.Components;
 using Content.Shared.Rotatable;
 using JetBrains.Annotations;
@@ -15,6 +16,7 @@ namespace Content.Shared.Interaction
     [UsedImplicitly]
     public sealed class RotateToFaceSystem : EntitySystem
     {
+        [Dependency] private readonly MedievalCombatAimSystem _combatAim = default!; // Imperial medieval edit
         [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
         [Dependency] private readonly SharedTransformSystem _transform = default!;
 
@@ -30,6 +32,9 @@ namespace Content.Shared.Interaction
         {
             if (!Resolve(uid, ref xform))
                 return true;
+
+            if (_combatAim.ControlsFacing(uid)) // Imperial medieval edit
+                return Math.Abs(Angle.ShortestDistance(_transform.GetWorldRotation(xform), goalRotation).Theta) <= tolerance;
 
             // If we have a max rotation speed then do that.
             // We'll rotate even if we can't shoot, looks better.
@@ -78,6 +83,12 @@ namespace Content.Shared.Interaction
         }
 
         public bool TryFaceAngle(EntityUid user, Angle diffAngle, TransformComponent? xform = null)
+        {
+            return !_combatAim.ControlsFacing(user) && ApplyFacingAngle(user, diffAngle, xform); // Imperial medieval edit
+        }
+
+
+        internal bool ApplyFacingAngle(EntityUid user, Angle diffAngle, TransformComponent? xform) // Imperial medieval edit
         {
             if (!_actionBlockerSystem.CanChangeDirection(user))
                 return false;

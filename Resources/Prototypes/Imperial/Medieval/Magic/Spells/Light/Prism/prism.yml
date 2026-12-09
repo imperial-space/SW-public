@@ -14,7 +14,8 @@
     state: impact_laser
 
 - type: entity
-  id: MedievalMagicWeaponPrism
+  id: MedievalPrismWeapon
+  name: "otherworldly prism"
   parent: BaseItem
   categories: [ HideSpawnMenu ]
   components:
@@ -87,7 +88,7 @@
       state: base
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: MedievalMagicWeaponPrism
+      spawnedEntityPrototype: MedievalPrismWeapon
       spellCastDoAfter:
         delay: 3.5
         breakOnDropItem: false

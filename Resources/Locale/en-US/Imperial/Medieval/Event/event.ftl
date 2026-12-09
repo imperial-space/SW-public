@@ -10,7 +10,7 @@ ent-MedievalHatSapperMallinhen = papakha
     .desc = A massive fur cap made from bear hide, standard headwear for sappers.
     .suffix = { "Medieval, event" }
 
-ent-MedievalSabreOfficer = officer's saber
+ent-MedievalSaberOfficerMallinhen = officer's saber
     .desc = Regulation sidearm for officer ranks.
     .suffix = { "Medieval, event" }
 
@@ -46,7 +46,7 @@ ent-MedievalBagSheath = cartridge pouch and sheath
     .desc = Standard equipment.
     .suffix = { "Medieval, event" }
 
-ent-MedievalKatriel = Katriel musket
+ent-MedievalMusketKatrielMallinhen = Katriel musket
     .desc = A 1755 pattern musket produced by the Katriel factory. A standard smoothbore flintlock musket of the army of the Great Empire of Therion.
     .suffix = { "Medieval, event" }
 
@@ -78,7 +78,7 @@ ent-MedievalOfficerMallinhen = officer uniform
     .desc = Standard field uniform for senior officers. It looks well kept.
     .suffix = { "Medieval, event" }
 
-ent-MedievalSapperAxe = sapper axe
+ent-MedievalSapperAxeMallinhen = sapper axe
     .desc = A heavy, massive axe for chopping trees, splitting firewood, and destroying enemy barricades.
     .suffix = { "Medieval, event" }
 
@@ -98,7 +98,7 @@ ent-MedievalFlagImperial = Empire flag
     .desc = A floor flagpole bearing the national flag of the Great Empire of Therion. It depicts the crest of the Therion dynasty as an eagle with a shield.
     .suffix = { "Medieval, event" }
 
-ent-MedievalCarabine = Fultier carbine
+ent-MedievalCarbineFultierMallinhen = Fultier carbine
     .desc = An 1801 pattern carbine. Light and compact, though its accuracy leaves much to be desired.
     .suffix = { "Medieval, event" }
 
@@ -134,7 +134,7 @@ ent-MedievalSapperMallinhen = sapper uniform
     .desc = Standard field uniform for sappers. It looks worn.
     .suffix = { "Medieval, event" }
 
-ent-MedievalPistole = Nevergreen pistol
+ent-MedievalPistolNevergreenMallinhen = Nevergreen pistol
     .desc = An expensively decorated foreign flintlock pistol by the Nevergreen company.
     .suffix = { "Medieval, event" }
 
@@ -146,7 +146,7 @@ ent-MedievalMallinhenBoots = leather boots
     .desc = Standard footwear for a soldier of the royal army.
     .suffix = { "Medieval, event" }
 
-ent-MedievalSabreCavalry = cavalry broadsword
+ent-MedievalBroadswordCavalryMallinhen = cavalry broadsword
     .desc = A massive straight saber for thrusting and cutting strikes.
     .suffix = { "Medieval, event" }
 
@@ -198,7 +198,7 @@ ent-MedievalHatOfficerImperial = officer's shako
     .desc = Standard headwear for an officer.
     .suffix = { "Medieval, event" }
 
-ent-MedievalLangford = Langford musket
+ent-MedievalMusketLangfordMallinhen = Langford musket
     .desc = A 1722 pattern musket created by the Langford company. A standard smoothbore flintlock musket of the army of the Kingdom of Mallinhen.
     .suffix = { "Medieval, event" }
 
@@ -214,7 +214,7 @@ ent-MedievalPowderCartridge = paper cartridge
     .desc = A round lead bullet wrapped in a paper cylinder with powder. This one is for long-barreled weapons.
     .suffix = { "Medieval, event" }
 
-ent-MedievalStutzen = Nevergreen rifle
+ent-MedievalStutzenNevergreenMallinhen = Nevergreen stutzen
     .desc = An expensively decorated foreign flintlock rifle by the Nevergreen company.
     .suffix = { "Medieval, event" }
 
@@ -222,7 +222,7 @@ ent-MedievalTent = tent
     .desc = A small tent made of dense cloth.
     .suffix = { "Medieval, event" }
 
-ent-MedievalSabreInfantry = infantry hanger
+ent-MedievalHangerInfantryMallinhen = infantry hanger
     .desc = A massive utility knife that can be used as a melee weapon in extreme circumstances.
     .suffix = { "Medieval, event" }
 

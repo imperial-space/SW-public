@@ -1,0 +1,1091 @@
+- type: entity
+  name: skeleton
+  parent: MedievalMobSkeletonNecro
+  id: MedievalKaravanSkeleton
+  components:
+    - type: WarningOnAttach
+      message: medieval-warning-cardef
+    - type: NpcFactionMember
+      factions:
+        - Syndicate
+    - type: Loadout
+      prototypes:
+        - SkeletonKaravanDefenderGear
+    - type: InputMover
+    - type: MobMover
+    - type: HTN
+      rootTask:
+        task: SimpleHumanoidHostileCompound
+    - type: GhostTakeoverAvailable
+    - type: GhostRole
+      makeSentient: true
+      name: Скелет защитник
+      description: Защитите корован
+      rules: Вы - скелет защитник, приставленный к этому каравану в качестве охраны. Если у телеги нет никого более 10-15 минут - вы можете отправляться на защиту некрополя. ВАЖНО!! [color=red]Вы не имеете право на РДМ кого-либо ВНЕ каравана и некрополя [/color]
+    - type: Damageable
+      damageContainer: Biological
+      damageModifierSet: Skeleton
+
+- type: localizedDataset
+  id: MedievalSkeletAdvertise
+  values:
+    prefix: skelet-medieval-
+    count: 80
+
+- type: entity
+  name: weak skeleton
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletWeak
+  description: Practically no threat, you can kick back even with your fists
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: MedievalTimedDespawn
+    lifetime: 240
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_weak.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    damage:
+      types:
+        Radiation: 0.2
+        Blunt: 4
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      35: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.6
+    baseSprintSpeed: 3.6
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      14: 0.8
+      22: 0.7
+      30: 0.6
+      44: 0.5
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootWeak
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.08
+
+- type: entity
+  name: weak skeleton
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletWeakSpell
+  description: Practically no threat, you can kick back even with your fists
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: MedievalTimedDespawn
+    lifetime: 240
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_weak.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    damage:
+      types:
+        Radiation: 0.2
+        Blunt: 4
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      35: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.6
+    baseSprintSpeed: 3.6
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      14: 0.8
+      22: 0.7
+      30: 0.6
+      44: 0.5
+
+- type: entity
+  name: weak skeleton
+  parent: MedievalMobSkeletWeak
+  id: MedievalMobSkeletWeakGhost
+  description: You are a skeleton. Death to the weak.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-weak-name
+    description: ghost-role-information-skelet-weak-description
+    rules: ghost-role-information-skelet-rules
+
+- type: entity
+  name: meat skeleton
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletMeat
+  description: Slightly stronger than its previous counterpart, but still squishy.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 5
+  - type: MedievalTimedDespawn
+    lifetime: 240
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_meat.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    damage:
+      types:
+        Radiation: 1
+        Blunt: 7
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      50: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.7
+    baseSprintSpeed: 3.7
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      20: 0.8
+      30: 0.7
+      40: 0.6
+      55: 0.5
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootMeat
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.10
+
+- type: entity
+  name: meat skeleton
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletMeatSpell
+  description: Slightly stronger than its previous counterpart, but still squishy.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 5
+  - type: MedievalTimedDespawn
+    lifetime: 240
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_meat.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    damage:
+      types:
+        Radiation: 1
+        Blunt: 7
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      50: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.7
+    baseSprintSpeed: 3.7
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      20: 0.8
+      30: 0.7
+      40: 0.6
+      55: 0.5
+
+- type: entity
+  name: meat skeleton
+  parent: MedievalMobSkeletMeat
+  id: MedievalMobSkeletMeatGhost
+  description: Slightly stronger than its previous counterpart, but still squishy.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-meat-name
+    description: ghost-role-information-skelet-meat-description
+    rules: ghost-role-information-skelet-rules
+
+- type: entity
+  name: fighter skeleton
+  id: MedievalMobSkeletFighterBase
+  parent: MedievalMobSkeletArmed
+  components:
+  - type: MedievalTimedDespawn
+    lifetime: 540
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_fighter.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    animation: MedievalNpcFighterArc
+    wideAnimation: MedievalNpcFighterArc
+  - type: NpcMeleeAttack
+    damageBudgetPreset: NormalII
+    damageProfile: WeaponSlash
+    attackSpeed: Fast
+    attackArc: NarrowII
+  - type: NpcHeavyAttack
+    heavyAttackProbability: Medium
+  - type: NpcMeleeWindup
+    turningPreset: Fast
+    movementPreset: Light
+  - type: NpcHealth
+    healthPreset: NormalII
+  - type: NpcSurvival
+    physicalResistance: Brittle
+    physicalTier: II
+    explosionResistance: Low
+  - type: NpcTactics
+    retreat: Low
+    retreatDistance: Short
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.9
+    baseSprintSpeed: 3.9
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      45: 0.8
+      60: 0.7
+      85: 0.6
+      100: 0.5
+
+- type: entity
+  name: fighter skeleton
+  parent: MedievalMobSkeletFighterBase
+  id: MedievalMobSkeletFighter
+  description: This one's already looking serious. But 1 on 1, he can still be beaten.
+  components:
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootFighter
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: Hands
+  - type: ComplexInteraction
+
+- type: entity
+  name: fighter skeleton
+  parent: MedievalMobSkeletFighterBase
+  id: MedievalMobSkeletFighterSpell
+  description: This one's already looking serious. But 1 on 1, he can still be beaten.
+
+- type: entity
+  name: fighter skeleton
+  parent: MedievalMobSkeletFighter
+  id: MedievalMobSkeletFighterGhost
+  description: Slightly stronger than its previous counterpart, but still squishy.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-fighter-name
+    description: ghost-role-information-skelet-fighter-description
+    rules: ghost-role-information-skelet-hightier-rules
+
+- type: entity
+  name: legion skeleton
+  id: MedievalMobSkeletLegionBase
+  parent: MedievalMobSkeletArmed
+  components:
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_legion.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    animation: MedievalNpcLegionArc
+    wideAnimation: MedievalNpcLegionArcHeavy
+  - type: NpcMeleeAttack
+    damageBudgetPreset: NormalIII
+    damageBudgetOverride: 42
+    damageProfile: WeaponSlash
+    attackSpeed: Fast
+    attackRangeOverride: 1.55
+    attackArc: NarrowIII
+    specialDamageShares:
+      Radiation: 0.1
+  - type: NpcHeavyAttack
+    heavyDamageProfile: WeaponPiercing
+    heavyAttackProbability: Medium
+    heavyAttackArcOverride: 25
+    heavyAttackPenetrates: true
+  - type: NpcMeleeWindup
+    turningPreset: Fast
+    movementPreset: Light
+  - type: NpcHealth
+    healthPreset: StrongI
+  - type: NpcSurvival
+    poisePreset: StrongI
+    physicalResistance: Hardened
+    physicalTier: III
+    magicalTier: II
+    explosionResistance: Low
+  - type: NpcTactics
+    retreat: VeryLow
+    retreatDistance: VeryShort
+    flanking: Medium
+  - type: NpcDefense
+    parryChance: Low
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.1
+    baseSprintSpeed: 4.1
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      65: 0.8
+      110: 0.7
+      135: 0.6
+      160: 0.5
+  - type: Hands
+  - type: ComplexInteraction
+  - type: AchievementTarget
+
+- type: entity
+  name: legion skeleton
+  id: MedievalMobSkeletLegion
+  description: You should not approach him if you are not confident in your abilities.
+  parent: MedievalMobSkeletLegionBase
+  components:
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootLegion
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+
+- type: entity
+  name: legion skeleton
+  parent: MedievalMobSkeletLegion
+  id: MedievalMobSkeletLegionGhost
+  description: You should not approach him if you are not confident in your abilities.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-legion-name
+    description: ghost-role-information-skelet-legion-description
+    rules: ghost-role-information-skelet-hightier-rules
+
+- type: entity
+  name: archer skeleton
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletArcher
+  description: A fairly weak ranged skeleton that doesn't pose much of a threat.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 2
+  - type: NpcRangedAttack
+    projectileSprite: Arrow
+    projectileSpeed: 8
+    damageBudgetPreset: NormalII
+    damageProfile: Arrow
+    timingPreset: Bow
+    windupMovementMultiplier: 0.0
+    windupSound:
+      path: /Audio/Imperial/Medieval/ES_Bow_Pull_String_3_-_SFX_Producer.ogg
+    ammoCapacity: 1
+    rechargeCooldown: 2.0
+    ai:
+      priority: Ranged
+      maintainDistance: 7.0
+      minimumShootDistance: 3.0
+      saturationThreshold: 2
+  - type: RangedAttackWindup
+    cueArc: 120
+  - type: MedievalTimedDespawn
+    lifetime: 180
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/skelet_bow.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      30: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.6
+    baseSprintSpeed: 2.6
+  - type: NpcTactics
+    retreat: VeryHigh
+    retreatDistance: Extended
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1: 1
+      10: 0.8
+      15: 0.7
+      20: 0.6
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 2
+    rechargeSound:
+      path: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
+  - type: BasicEntityAmmoProvider
+    proto: MedievalArrow
+    capacity: 1
+    count: 1
+  - type: Gun
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Items/bow_pull.ogg
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootWeak
+      amount: 1
+    - id: MedievalRevent5
+      amount: 1
+    - id: MedievalLootskeletonjaw
+      amount: 1
+      prob: 0.2
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.10
+  - type: HTN
+    rootTask:
+      task: NpcRangedHostileCompound
+
+- type: entity
+  name: crossbow skelet
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletCrossbow
+  description: A pretty serious ranged opponent. It is best to avoid skirmishes with him.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 2
+    rangedPoiseDamage: 15
+  - type: MedievalTimedDespawn
+    lifetime: 210
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/skelet_crossbow.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      55: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 2.25
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      13: 0.8
+      28: 0.7
+      41: 0.6
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 4.2
+    rechargeSound:
+      path: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
+  - type: BasicEntityAmmoProvider
+    proto: MedievalBoltWeak
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 14.2
+    fireRate: 0.12
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot: /Audio/Items/bow_pull.ogg
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootFighter
+      amount: 1
+    - id: MedievalRevent10
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+
+- type: entity
+  name: dark skeleton
+  parent: MedievalMobSkeletBase
+  id: MedievalMobSkeletDark
+  description: Your death.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 12
+  - type: MedievalTimedDespawn
+    lifetime: 780
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/skelet_dark.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Imperial/Medieval/skelet_atack.ogg
+    animation: WeaponArcFist
+    range: 1.65
+    attackRate: 1
+    hidden: true
+    angle: 0
+    damage:
+      groups:
+        Brute: 23
+      types:
+        Radiation: 4
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      355: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.5
+    baseSprintSpeed: 4.5
+  - type: PointLight
+    color: red
+    energy: 6
+    radius: 6
+    castShadows: false
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      200: 0.7
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootLegion
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+
+- type: entity
+  name: skeleton with a mace
+  parent: MedievalMobSkeletArmed
+  id: MedievalMobSkeletMace
+  description: This skeleton has a mace and a shield.
+  components:
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_mace.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    animation: MedievalNpcMaceArc
+    wideAnimation: MedievalNpcMaceArc
+  - type: NpcMeleeAttack
+    damageBudgetPreset: StrongI
+    damageProfile: WeaponBlunt
+  - type: NpcHeavyAttack
+    heavyAttackProbability: High
+  - type: NpcMeleeWindup
+    turningPreset: Slow
+    movementPreset: Medium
+  - type: NpcHealth
+    healthPreset: StrongI
+  - type: NpcSurvival
+    physicalResistance: Segmented
+    physicalTier: III
+    disablePhysicalWeakStat: true
+    explosionResistance: Medium
+  - type: NpcTactics
+  - type: NpcDefense
+    blockProfile: Medium
+    stanceProfile: Medium
+    intrinsicShield: true
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.7
+    baseSprintSpeed: 3.7
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      65: 0.8
+      110: 0.7
+      135: 0.6
+      160: 0.5
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootLegion
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+  - type: MedievalUnthrowable
+  - type: Hands
+  - type: ComplexInteraction
+
+- type: entity
+  name: skeleton with a mace
+  parent: MedievalMobSkeletMace
+  id: MedievalMobSkeletMaceGhost
+  description: This skeleton has a mace and a shield.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-mace-name
+    description: ghost-role-information-skelet-mace-description
+    rules: ghost-role-information-skelet-hightier-rules
+
+- type: entity
+  name: skeleton with a spear
+  id: MedievalMobSkeletSpearBase
+  parent: MedievalMobSkeletArmed
+  components:
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_spear.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    animation: MedievalNpcSpearArc
+    wideAnimation: MedievalNpcSpearArc
+  - type: NpcMeleeAttack
+    damageBudgetPreset: NormalII
+    damageProfile: WeaponPiercing
+    attackRangeOverride: 2.4
+    attackArcOverride: 25
+  - type: NpcHeavyAttack
+    heavyAttackArcOverride: 35
+    heavyAttackPenetrates: true
+  - type: NpcMeleeWindup
+    turningPreset: Normal
+    movementPreset: Medium
+  - type: NpcHealth
+    healthPreset: NormalIII
+  - type: NpcSurvival
+    physicalResistance: Brittle
+    physicalTier: II
+    explosionResistance: Low
+  - type: NpcTactics
+    engagement: Extended
+    retreat: High
+    retreatDistance: Long
+    maintainDistance: true
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.7
+    baseSprintSpeed: 3.8
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      65: 0.8
+      110: 0.7
+      135: 0.6
+      140: 0.5
+  - type: Hands
+  - type: ComplexInteraction
+
+- type: entity
+  name: skeleton with a spear
+  id: MedievalMobSkeletSpear
+  description: This skeleton has a spear.
+  parent: MedievalMobSkeletSpearBase
+  components:
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootLegion
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+
+- type: entity
+  name: skeleton with a spear
+  parent: MedievalMobSkeletSpear
+  id: MedievalMobSkeletSpearGhost
+  description: This skeleton has a spear.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-spear-name
+    description: ghost-role-information-skelet-spear-description
+    rules: ghost-role-information-skelet-hightier-rules
+
+- type: entity
+  name: skeleton with a halberd
+  id: MedievalMobSkeletHalberdBase
+  parent: MedievalMobSkeletArmed
+  components:
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_halberd.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    animation: MedievalNpcHalberdArc
+    wideAnimation: MedievalNpcHalberdArc
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: NpcMeleeAttack
+    damageBudgetPreset: StrongIII
+    damageProfile: WeaponBalanced
+    attackSpeed: Slow
+    attackRangeOverride: 2.1
+    attackArc: WideI
+  - type: NpcHeavyAttack
+    heavyDamageMultiplier: Minor
+    heavyAttackArcOverride: 160
+    heavyAttackPenetrates: true
+  - type: NpcMeleeWindup
+    turningPreset: Slow
+    movementPreset: Heavy
+  - type: NpcHealth
+    healthPreset: NormalIII
+  - type: NpcSurvival
+    poisePreset: NormalII
+    physicalResistance: Brittle
+    physicalTier: II
+    explosionResistance: Low
+  - type: NpcTactics
+    engagement: Extended
+    maintainDistance: true
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.7
+    baseSprintSpeed: 3.8
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      65: 0.8
+      110: 0.7
+      135: 0.6
+      140: 0.5
+  - type: Hands
+  - type: ComplexInteraction
+
+- type: entity
+  name: skeleton with a halberd
+  id: MedievalMobSkeletHalberd
+  description: This skeleton has a halberd.
+  parent: MedievalMobSkeletHalberdBase
+  components:
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootLegion
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+
+- type: entity
+  name: skeleton with a halberd
+  parent: MedievalMobSkeletHalberd
+  id: MedievalMobSkeletHalberdGhost
+  description: This skeleton has a halberd.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-halberd-name
+    description: ghost-role-information-skelet-halberd-description
+    rules: ghost-role-information-skelet-hightier-rules
+
+- type: entity
+  name: skeleton with a dagger
+  id: MedievalMobSkeletDaggerBase
+  parent: MedievalMobSkeletArmed
+  components:
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_dagger.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: MeleeWeapon
+    animation: MedievalNpcDaggerArc
+    wideAnimation: MedievalNpcDaggerArc
+    soundHit:
+      path: /Audio/Imperial/Medieval/ES_Knife_Stab_2_-_SFX_Producer.ogg
+  - type: NpcMeleeAttack
+    damageBudgetPreset: NormalI
+    damageProfile: WeaponPiercing
+    attackSpeed: VeryFast
+    attackRange: VeryShort
+    attackArc: NarrowII
+  - type: NpcHeavyAttack
+    heavyDamageMultiplier: Major
+    heavyAttackProbability: Low
+    heavyAttackArc: NarrowIII
+  - type: NpcMeleeWindup
+    turningPreset: VeryFast
+    movementPreset: VeryLight
+  - type: NpcHealth
+    healthPreset: NormalII
+  - type: NpcSurvival
+    poisePreset: WeakII
+    physicalResistance: Brittle
+    physicalTier: I
+  - type: NpcTactics
+    engagement: Close
+    flanking: High
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.6
+    baseSprintSpeed: 4.7
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      65: 0.8
+      110: 0.7
+  - type: Hands
+  - type: ComplexInteraction
+
+- type: entity
+  name: skeleton with a dagger
+  id: MedievalMobSkeletDagger
+  description: This skeleton has a daggers.
+  parent: MedievalMobSkeletDaggerBase
+  components:
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootLegion
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.20
+
+- type: entity
+  name: skeleton with a dagger
+  parent: MedievalMobSkeletDagger
+  id: MedievalMobSkeletDaggerGhost
+  description: This skeleton has a dagger.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-skelet-dagger-name
+    description: ghost-role-information-skelet-dagger-description
+    rules: ghost-role-information-skelet-hightier-rules
+
+# Idk zone
+
+- type: entity
+  name: fox
+  parent: MedievalMobSkeletWeak
+  id: MedievalMobSkeletWeakGhostResp
+  description: They're a fox.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 10
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: Перерождение
+    description: Путь к респавну
+    rules: Перетащите себя на люк, чтобы начать путь. Как дойдете до конца - подойдите к святой гранате. Вас возродит автоматически.
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.65
+    baseSprintSpeed: 1.65
+  - type: HellRespawnAble
+  - type: MedievalTimedDespawn
+    lifetime: 78000
+  - type: TDMNaming
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Imperial/Medieval/skelet_atack.ogg
+    animation: WeaponArcFist
+    range: 1.55
+    attackRate: 1
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Radiation: 0.1
+  - type: StaminaDamageOnHit
+    damage: 45
+
+- type: entity
+  name: magical halberd skeleton
+  parent: MedievalMobSkeletHalberdBase
+  id: MedievalMobSkeletHalberdSpell
+  description: A revenant that sweeps its long halberd in heavy, measured arcs.
+
+- type: entity
+  name: magical dagger skeleton
+  parent: MedievalMobSkeletDaggerBase
+  id: MedievalMobSkeletDaggerSpell
+  description: A quick-footed revenant that closes the distance and strikes with both daggers.
+
+- type: entity
+  name: magical legionary skeleton
+  parent: MedievalMobSkeletLegionBase
+  id: MedievalMobSkeletLegionSpell
+  description: A veteran legionary risen by sorcery, advancing in step and refusing to yield ground.
+
+- type: entity
+  name: magical spear skeleton
+  parent: MedievalMobSkeletSpearBase
+  id: MedievalMobSkeletSpearSpell
+  description: A tireless sentry that keeps its spear between itself and anyone who comes near.
+
+- type: entity
+  save: false
+  name: Urist McSkelly
+  parent: MobSkeletonPerson
+  id: MedievalMobSkeletonNecro
+  noSpawn: false
+  description: A dummy skeleton meant to be used in character setup.
+  components:
+  - type: HumanoidAppearance
+    species: Skeleton
+  - type: NpcFactionMember
+    factions:
+      - Syndicate
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: RadiationBlocker
+  - type: Damageable
+    damageContainer: SkeletonNecro
+    damageModifierSet: SkeletonNecro
+  - type: MedievalSpikeTarget # imperial medieval
+    enabled: false
+  - type: Mana
+    maxMana: 150
+    regen: 1
+    maxManaRaceModifier: 1.5
+    regenRaceModifier: 1.5
+  - type: PointLight
+    color: red
+    energy: 1.8
+    radius: 2.5
+    netsync: true
+    enabled: true
+  - type: HealCurse
+  - type: LanguageSpeaker
+    languages:
+      Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      Cursed: Speak
+      #Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+  - type: AffectRoundStats
+
+- type: entity
+  noSpawn: false
+  parent: MedievalMobSkeletonNecro
+  id: MedievalMobSkeletonNecroSender
+  name: CBURN Agent
+  components:
+    - type: Loadout
+      prototypes: [ MedievalNecroSender ]
+    - type: LanguageSpeaker
+      languages:
+        Common: Speak
+        #Goblin: Speak
+        #Ancient: Speak
+        #Tribe: Speak
+        #Orc: Speak
+        Cursed: Speak
+        #Growling: Speak
+        #Hissing: Speak
+        #Elf: Speak
+    - type: IgnoreBossStart
+
+- type: entity
+  noSpawn: false
+  parent: MedievalMobSkeletonNecro
+  id: MedievalMobSkeletonNecroFighter
+  name: CBURN Agent
+  components:
+    - type: Loadout
+      prototypes: [ MedievalNecroFighter ]
+    - type: LanguageSpeaker
+      languages:
+        Common: Speak
+        #Goblin: Speak
+        #Ancient: Speak
+        #Tribe: Speak
+        #Orc: Speak
+        Cursed: Speak
+        #Growling: Speak
+        #Hissing: Speak
+        # Elf: Speak
+    - type: IgnoreBossStart
+
+- type: entity
+  noSpawn: false
+  parent: MedievalMobSkeletonNecro
+  id: MedievalMobSkeletonNecroLeader
+  name: CBURN Agent
+  components:
+  - type: Loadout
+    prototypes: [ MedievalNecroLeader ]
+  - type: Mana
+    maxMana: 280
+    regen: 2
+    maxManaRaceModifier: 3.9
+    regenRaceModifier: 3.9
+  - type: IgnoreBossStart
+
+- type: entity
+  name: MobSkeletonPersonAngry
+  parent: [ MedievalNpcPoise, MobSkeletonPerson ]
+  id: MobSkeletonPersonAngry
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: NpcFactionMember
+    factions:
+      - Syndicate
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHumanoidHostileCompound
+  - type: MovementSpeedModifier
+    baseWalkSpeed : 2
+    baseSprintSpeed : 2.7
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      30: Critical
+      31: Dead
+  - type: TransferMindOnGib
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:GibBehavior { }
+  - type: SSDFree
+    enabled: false
+  - type: MeleeWeapon
+    range: 1.25
+    attackRate: 0.65
+  - type: MedievalSpikeTarget # imperial medieval
+    enabled: false
+  - type: AffectRoundStats
+
+###################################################################
+#skeleton
