@@ -2,6 +2,7 @@
 
 - type: entity
   id: MedievalProjectileFireballBeginner
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -12,6 +13,8 @@
     layers:
     - state: fly_t1
       shader: unshaded
+  - type: Projectile
+    angle: 180
   - type: PointLight
     radius: 3
     energy: 1.5
@@ -59,6 +62,7 @@
 
 - type: entity
   id: MedievalProjectileFireballMiddle
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -69,6 +73,8 @@
     layers:
     - state: fly_t2
       shader: unshaded
+  - type: Projectile
+    angle: 180
   - type: PointLight
     radius: 4
     energy: 2
@@ -116,6 +122,7 @@
 
 - type: entity
   id: MedievalProjectileFireballSenior
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -126,6 +133,8 @@
     layers:
     - state: fly_t3
       shader: unshaded
+  - type: Projectile
+    angle: 180
   - type: PointLight
     radius: 5
     energy: 3

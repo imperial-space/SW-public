@@ -1,5 +1,6 @@
 - type: entity
   id: FireballShockWaveEffect
+  categories: [ HideSpawnMenu ]
   components:
   - type: ShockWave
     speed: 2
@@ -21,6 +22,7 @@
 
 - type: entity
   id: FireballSpellCastEffectBeginner
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/SpellCastEffects/fire/fireball.rsi
@@ -34,12 +36,13 @@
     energy: 1
     color: "#ff9c24"
   - type: TimedDespawn
-    lifetime: 3.0
+    lifetime: 2.5
 
 #Middle
 
 - type: entity
   id: FireballSpellCastEffectMiddle
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/SpellCastEffects/fire/fireball.rsi
@@ -53,12 +56,13 @@
     energy: 2
     color: "#FF7300"
   - type: TimedDespawn
-    lifetime: 2.5
+    lifetime: 3.0
 
 #Senior
 
 - type: entity
   id: FireballSpellCastEffectSenior
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/SpellCastEffects/fire/fireball.rsi
@@ -90,7 +94,7 @@
     energy: 1.2
     color: "#ff9c24"
   - type: TimedDespawn
-    lifetime: 4.0
+    lifetime: 3.5
 
 - type: entity
   id: FireballChargeEffectMiddle
@@ -108,7 +112,7 @@
     energy: 2
     color: "#ff6a10"
   - type: TimedDespawn
-    lifetime: 3.5
+    lifetime: 4.0
 
 - type: entity
   id: FireballChargeEffectSenior
