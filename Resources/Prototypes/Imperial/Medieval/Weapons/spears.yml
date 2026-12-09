@@ -133,7 +133,7 @@
   components:
   - type: AdvancedLightAttack
     twoHandedDamagePercent: 0
-    preset: StandardSpear
+    preset: Spear
   - type: PoiseImpact
     poiseDamage: 16
   - type: ThrownWeaponPoiseReset
@@ -273,7 +273,7 @@
   - type: AdvancedLightAttack
     materialTier: 2
     twoHandedDamagePercent: 0
-    preset: StandardSpear
+    preset: Spear
   - type: PoiseImpact
     poiseDamage: 20
   - type: ThrownWeaponPoiseReset
