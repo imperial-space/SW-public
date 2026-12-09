@@ -5,13 +5,13 @@
   id: BaseMedievalChargeBow
   components:
   - type: MedievalBowCharge
-    baseBowDamage: 16
+    baseBowDamage: 33
     baseBluntImpact: 5
-    basePoiseDamage: 15
+    basePoiseDamage: 12
     minChargeTime: 0.75
     maxChargeTime: 3
-    minChargeMultiplier: 0.20
-    maxChargeMultiplier: 1.1
+    minChargeMultiplier: 0.2
+    maxChargeMultiplier: 2
     staminaDrainPerSecond: 4
     staminaDrainInterval: 0.25
     chargingMoveSpeedMultiplier: 0.8
@@ -126,18 +126,18 @@
   - type: Clothing
     sprite: Imperial/Medieval/Gun/bow.rsi
   - type: Gun
-    projectileSpeed: 25
+    projectileSpeed: 23
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Bow_Release_Arrow_-_SFX_Producer.ogg
   - type: MedievalBowCharge
-    baseBowDamage: 21
+    baseBowDamage: 31
     baseBluntImpact: 5
-    basePoiseDamage: 25
+    basePoiseDamage: 20
     minChargeTime: 1.5
-    maxChargeTime: 5
+    maxChargeTime: 6
     minChargeMultiplier: 0.5
-    maxChargeMultiplier: 2
-    staminaDrainPerSecond: 6
+    maxChargeMultiplier: 3
+    staminaDrainPerSecond: 5
     staminaDrainInterval: 0.25
     chargingMoveSpeedMultiplier: 0.7
     meleeKnockback: 0
@@ -181,8 +181,9 @@
     soundGunshot:
       path: /Audio/Imperial/Medieval/ES_Bow_Release_Arrow_-_SFX_Producer.ogg
   - type: MedievalBowCharge
+    baseBowDamage: 25
     baseBluntImpact: 1
-    basePoiseDamage: 10
+    basePoiseDamage: 12
     minChargeTime: 0.25
     maxChargeTime: 1.5
     minChargeMultiplier: 0.2
