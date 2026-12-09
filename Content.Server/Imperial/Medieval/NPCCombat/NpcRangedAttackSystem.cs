@@ -1,5 +1,5 @@
 using System.Linq;
-using Content.Server.Imperial.Medieval.APDamage;
+using Content.Shared.Imperial.Medieval.ArmorPiercing;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Imperial.Medieval.NPCCombat;
@@ -109,7 +109,11 @@ public sealed partial class NpcRangedAttackSystem : EntitySystem
 
             shot.Damage = new DamageSpecifier(attack.Damage);
             if (attack.ArmorPiercing is { } armorPiercing)
-                EnsureComp<APDamageOnHitComponent>(projectile).Damage = new DamageSpecifier(armorPiercing);
+            {
+                var piercingDamage = EnsureComp<APDamageOnHitComponent>(projectile);
+                piercingDamage.Damage = new DamageSpecifier(armorPiercing);
+                Dirty(projectile, piercingDamage);
+            }
             else
                 RemComp<APDamageOnHitComponent>(projectile);
 

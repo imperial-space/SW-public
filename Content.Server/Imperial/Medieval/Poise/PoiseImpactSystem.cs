@@ -1,6 +1,6 @@
 using Content.Server.Spawners.EntitySystems;
 using Content.Server.Imperial.Medieval.Boss;
-using Content.Server.Imperial.Medieval.APDamage;
+using Content.Shared.Imperial.Medieval.ArmorPiercing;
 using Content.Shared.Damage.Components;
 using Content.Shared.Imperial.Medieval.Archery;
 using Content.Shared.Imperial.Medieval.Poise;
@@ -60,7 +60,10 @@ public sealed class PoiseImpactSystem : EntitySystem
 
                 // Armor-piercing damage is separate from Projectile.Damage, so scale it too.
                 if (TryComp<APDamageOnHitComponent>(projectile, out var armorPiercing))
+                {
                     armorPiercing.Damage = armorPiercing.Damage * damageMultiplier;
+                    Dirty(projectile, armorPiercing);
+                }
             }
 
             // Preserve NPC per-gun overrides. Otherwise use the base poise carried by the bolt.

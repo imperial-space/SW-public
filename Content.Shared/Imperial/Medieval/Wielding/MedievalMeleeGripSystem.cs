@@ -58,6 +58,7 @@ public sealed class MedievalMeleeGripSystem : EntitySystem
                 : GetPhysicalWieldShare(baseDamage, settings.DamagePercent);
             condition.BaseDamage = baseDamage - baseBonus;
             condition.BaseWieldBonus = baseBonus;
+            Dirty(uid, condition);
         }
 
         weapon.Damage -= wieldBonus;

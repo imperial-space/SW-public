@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Content.Shared.Damage;
 // show bow potential damage for the most recently loaded arrow.
-using Content.Server.Imperial.Medieval.APDamage;
+using Content.Shared.Imperial.Medieval.ArmorPiercing;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Systems;
 using Robust.Shared.Containers;
