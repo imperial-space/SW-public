@@ -1,0 +1,273 @@
+# ── HTN для лютоволков (игнорирует вервульфов, Прародителей, наградных волков и ликанов с ShareLycanIcon) ──
+
+- type: htnCompound
+  id: DirewolfCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: DirewolfCombatCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+- type: htnCompound
+  id: DirewolfCombatCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:PickDirewolfTargetOperator
+        - !type:HTNCompoundTask
+          task: DirewolfBeforeMeleeAttackTargetCompound
+
+- type: htnCompound
+  id: DirewolfBeforeMeleeAttackTargetCompound
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnbuckleOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:PulledPrecondition
+          isPulled: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UnPullOperator
+            shutdownState: TaskFinished
+
+    - preconditions:
+        - !type:InContainerPrecondition
+          isInContainer: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: EscapeCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: DirewolfAttackTargetCompound
+
+- type: htnCompound
+  id: DirewolfAttackTargetCompound
+  branches:
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: Target
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: true
+            removeKeyOnFinish: false
+            targetKey: TargetCoordinates
+            pathfindKey: TargetPathfind
+            rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:JukeOperator
+            jukeType: Away
+        - !type:HTNPrimitiveTask
+          operator: !type:DirewolfMeleeOperator
+            targetKey: Target
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+            - !type:TargetInRangePrecondition
+              targetKey: Target
+              rangeKey: MeleeRange
+
+- type: htnCompound
+  id: WolfFleeCompound
+  branches:
+    - preconditions:
+        - !type:SelfHealthFractionGreaterPrecondition
+          value: 0.5
+          invert: true
+          cooldownDuration: 15
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:PickDirewolfTargetOperator
+            key: Target
+            keyCoordinates: TargetCoordinates
+        - !type:HTNPrimitiveTask
+          operator: !type:FleeOperator
+            targetKey: Target
+            fleeDistance: 18
+    - preconditions:
+        - !type:SelfHealthFractionGreaterPrecondition
+          value: 0.5
+          cooldownDuration: 30
+      tasks:
+        - !type:HTNCompoundTask
+          task: DirewolfCombatCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+# ── Моб: Лютоволк ───────────────────────────────────────────────────────────────
+
+- type: ghostRoleRaffleSettings
+  id: MedievalLycantropyDirewolfRaffle
+  settings:
+    initialDuration: 6
+    joinExtendsDurationBy: 2
+    maxDuration: 12
+
+- type: entity
+  name: direwolf
+  description: A huge ferocious wolf twisted by cursed blood.
+  parent: SimpleMobBaseNoFood
+  id: MedievalMobDirewolfBase
+  abstract: true
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/wolf.rsi
+    scale: 1.5, 1.5
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: wolf
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 70
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: wolf
+      Dead:
+        Base: wolf_dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 6
+    - id: MedievalLeather1
+      amount: 5
+    - id: MedievalLootWolf
+      amount: 1
+    - id: MedievalLootwolf2
+      amount: 4
+      prob: 0.6
+  - type: Bloodstream
+    bloodMaxVolume: 90
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 13
+      types:
+        ParryAble: 1
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      155: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.6
+    baseSprintSpeed: 3.3
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      35: 1
+      65: 0.9
+      95: 0.85
+      125: 0.75
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: MedievalDash
+    force: 850
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: DirewolfCompound
+    blackboard:
+      NavSmash: !type:Bool
+        true
+  - type: Vocal
+    sounds:
+      Unsexed: MedievalWolf
+  - type: NocturnBadFood
+    timesCanBeBiten: 3
+  - type: LanguageSpeaker
+    languages:
+      Goblin: Understand
+      Growling: Speak
+  - type: AllergySpreader
+    id: Fur
+  - type: Speech
+  - type: TypingIndicator
+    proto: wolf
+
+- type: entity
+  parent: MedievalMobDirewolfBase
+  id: MedievalMobDirewolf
+  components:
+  - type: LycantropyDirewolf
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: ghost-role-information-lycantropy-direwolf-name
+    description: ghost-role-information-lycantropy-direwolf-description
+    rules: ghost-role-information-lycantropy-direwolf-rules
+    raffle:
+      settings: MedievalLycantropyDirewolfRaffle
+
+# ── Логово лютоволков ───────────────────────────────────────────────────────────
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalLycantropyDirewolfLair
+  name: direwolf lair
+  description: A cursed lair grown atop a ruined hunter trading pit. Spawns direwolves until destroyed.
+  components:
+  - type: Sprite
+    sprite: Imperial/Other/HallowenContentTrees/HalloweenTreesLarge.rsi
+    state: HorrorTreeLarge
+    color: "#8c3b3b"
+    drawdepth: Mobs
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 1000
+        layer:
+        - WallLayer
+  - type: LycantropyDirewolfLair
+    direwolfPrototype: MedievalMobDirewolf
+    initialSpawnMin: 3
+    initialSpawnMax: 4
+    maxDefenders: 15
+    detectionRadius: 35
+    spawnInterval: 15

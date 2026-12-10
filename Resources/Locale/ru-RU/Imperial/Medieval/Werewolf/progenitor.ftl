@@ -13,22 +13,25 @@ ghost-role-information-lycantropy-progenitor-description = Вы — древни
 ghost-role-information-lycantropy-progenitor-rules = Следуйте за зовом логова, избегайте гибели и проведите ритуал у цели.
 
 ent-MedievalMobLycantropyProgenitor = Прародитель ликантропов
-ent-MedievalMobLycantropyProgenitor.desc = Огромный древний оборотень, чья кровь несёт первозданное проклятие Зайго.
+    .desc = Огромный древний оборотень, чья кровь несёт первозданное проклятие Зайго.
 
 ent-MedievalLycantropyProgenitorHead = голова Прародителя
-ent-MedievalLycantropyProgenitorHead.desc = Отрубленная голова древнего ликантропа. За такой трофей заплатят немалые деньги.
+    .desc = Отрубленная голова древнего ликантропа. За такой трофей заплатят немалые деньги.
 
 ent-MedievalLycantropyProgenitorLair = логово Прародителя
-ent-MedievalLycantropyProgenitorLair.desc = Проклятое место силы, к которому тянется Прародитель.
+    .desc = Проклятое место силы, к которому тянется Прародитель.
 
 ent-MedievalLycantropyProgenitorLairBroken = разрушенное логово Прародителя
-ent-MedievalLycantropyProgenitorLairBroken.desc = Разгромленное логово, всё ещё хранящее остатки тёмной силы.
+    .desc = Разгромленное логово, всё ещё хранящее остатки тёмной силы.
 
 ent-LycantropyProgenitorPortMarker = маркер спавна Прародителя
 ent-LycantropyProgenitorLairMarker = маркер спавна логова Прародителя
 
 ent-MedievalProgenitorTearingWeapon = Когти Прародителя
-ent-MedievalProgenitorTearingWeapon.desc = Сокрушительный разрывающий удар Прародителя.
+    .desc = Сокрушительный разрывающий удар Прародителя.
+
+ent-MedievalMobLycantropyProgenitorWolf = { ent-MedievalMobDirewolf }
+    .desc = { ent-MedievalMobDirewolf.desc }
 
 action-progenitor-voluntary-roar-name = Боевой рёв Прародителя
 action-progenitor-voluntary-roar-desc = Издать мощный рёв, ускоряющий и исцеляющий ближайших ликантропов, но выдающий ваше местоположение.
@@ -36,8 +39,8 @@ action-progenitor-voluntary-roar-desc = Издать мощный рёв, уск
 action-progenitor-stun-roar-name = Оглушающий рёв
 action-progenitor-stun-roar-desc = Издаёт ужасающий рёв, сбивая с ног всех вокруг, кто не находится в облике вервульфа.
 
-action-lycantropy-wolf-morph-name = Облик волка
-action-lycantropy-wolf-morph-desc = Обратиться в быстрого и живучего волка в любое время суток.
+action-lycantropy-wolf-morph-name = Облик лютоволка
+action-lycantropy-wolf-morph-desc = Обратиться в быстрого и живучего лютоволка в любое время суток.
 
 alerts-medieval-lycantropy-roar-speed-name = Рёв Прародителя: Ускорение
 alerts-medieval-lycantropy-roar-speed-desc = Вы двигаетесь быстрее обычного.

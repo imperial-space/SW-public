@@ -72,6 +72,13 @@ public sealed partial class CalendarEventPrototype : IPrototype
     [DataField("maxPlayers")]
     public int MaxPlayers { get; private set; } = int.MaxValue;
 
+    /// <summary>
+    /// Optional condition ID checked before spawning entities for this event.
+    /// When rejected by a condition handler, the calendar event still triggers without spawning entities.
+    /// </summary>
+    [DataField("spawnConditionId")]
+    public string? SpawnConditionId { get; private set; }
+
     [DataField("spawns")]
     public Dictionary<EntProtoId, List<CalendarSpawnEntry>>? Spawns { get; private set; }
 

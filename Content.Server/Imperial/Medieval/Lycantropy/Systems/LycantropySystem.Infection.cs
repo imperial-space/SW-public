@@ -19,6 +19,9 @@ public sealed partial class LycantropySystem
         SubscribeLocalEvent<WerewolfComponent, ToggleLycantropyInfectActionEvent>(OnWerewolfInfect);
         SubscribeLocalEvent<WerewolfComponent, MeleeHitEvent>(OnWerewolfHit);
         SubscribeLocalEvent<WerewolfComponent, MeleeDamageDealtEvent>(OnWerewolfDamageDealt);
+
+        SubscribeLocalEvent<LycantropyProgenitorComponent, ToggleLycantropyInfectActionEvent>(OnProgenitorInfect);
+        SubscribeLocalEvent<LycantropyProgenitorComponent, MeleeHitEvent>(OnProgenitorHit);
     }
 
     private void OnWerewolfInfect(EntityUid uid, WerewolfComponent comp, ToggleLycantropyInfectActionEvent args)
@@ -32,12 +35,37 @@ public sealed partial class LycantropySystem
         _actions.SetToggled(comp.InfectAction, comp.InfectOn);
     }
 
+    private void OnProgenitorInfect(EntityUid uid, LycantropyProgenitorComponent comp, ToggleLycantropyInfectActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        _audio.PlayGlobal(args.Sound, uid);
+        comp.InfectOn = !comp.InfectOn;
+        comp.InfectAction = args.Action.Owner;
+        _actions.SetToggled(comp.InfectAction, comp.InfectOn);
+    }
+
     private void OnWerewolfHit(EntityUid uid, WerewolfComponent comp, MeleeHitEvent args)
     {
         if (!comp.InfectOn)
             return;
 
-        foreach (var item in args.HitEntities)
+        InfectCriticalHitEntities(uid, args.HitEntities);
+    }
+
+    private void OnProgenitorHit(EntityUid uid, LycantropyProgenitorComponent comp, MeleeHitEvent args)
+    {
+        if (!comp.InfectOn)
+            return;
+
+        InfectCriticalHitEntities(uid, args.HitEntities);
+    }
+
+    private void InfectCriticalHitEntities(EntityUid attacker, IReadOnlyList<EntityUid> hitEntities)
+    {
+        foreach (var item in hitEntities)
         {
             if (!HasComp<HumanoidAppearanceComponent>(item) || !_mobState.IsCritical(item))
                 continue;
@@ -49,7 +77,7 @@ public sealed partial class LycantropySystem
             EnsureComp<LycantropyComponent>(item);
 
             var infect = EnsureComp<LycantropyInfectedComponent>(item);
-            infect.Werewolf = uid;
+            infect.Werewolf = attacker;
         }
     }
 
@@ -98,7 +126,9 @@ public sealed partial class LycantropySystem
 
             RemComp(uid, comp);
 
-            if (MedievalLycantropyRuleSystem.IsBloodMoon)
+            if (MedievalLycantropyRuleSystem.IsBloodMoon &&
+                !IsProtectedFromBloodMoonByCure(uid) &&
+                !HasEquippedCrossProtection(uid))
             {
                 RaiseLocalEvent(uid, new RejuvenateEvent());
                 Morph(uid, EnsureComp<LycantropyComponent>(uid));

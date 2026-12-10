@@ -3,6 +3,8 @@ using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Imperial.Dash;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Nutrition;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Verbs;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Serialization;
@@ -35,6 +37,14 @@ public abstract partial class SharedLycantropySystem : EntitySystem
         SubscribeLocalEvent<WerewolfShadowDashComponent, DashEndedEvent>(OnSDashEnded);
 
         SubscribeLocalEvent<LycantropyComponent, GetVerbsEvent<Verb>>(AddLycanVerb);
+        SubscribeLocalEvent<LycantropySingleSipBottleComponent, IngestedEvent>(
+            OnCureBottleIngested,
+            after: [typeof(IngestionSystem)]);
+    }
+
+    private void OnCureBottleIngested(EntityUid uid, LycantropySingleSipBottleComponent comp, ref IngestedEvent args)
+    {
+        args.Repeat = false;
     }
 
     private void RefreshMoveSpeed(EntityUid uid, Component comp, EntityEventArgs args)

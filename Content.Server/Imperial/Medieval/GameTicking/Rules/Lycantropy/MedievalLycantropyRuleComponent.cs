@@ -37,6 +37,9 @@ public sealed partial class MedievalLycantropyRuleComponent : Component
     public string CalendarModeTag = "werewolves";
 
     [DataField]
+    public string SpawnConditionId = "werewolves";
+
+    [DataField]
     public TimeSpan NoLycanGracePeriod = TimeSpan.FromSeconds(30);
 
     public int RemainingBlockedNights;

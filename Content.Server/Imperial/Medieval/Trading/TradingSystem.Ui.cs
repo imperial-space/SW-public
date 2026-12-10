@@ -72,7 +72,7 @@ public sealed partial class TradingSystem
 
     public void UpdateUserInterface(EntityUid user, EntityUid store, TradingComponent? component = null)
     {
-        if (!Resolve(store, ref component) || !TryGetMarket(out var market))
+        if (!Resolve(store, ref component) || !TryGetMarket(component.MarketConfig, out var market))
             return;
 
         var isPublic = HasComp<PublicTradingPitComponent>(store);
@@ -283,7 +283,7 @@ public sealed partial class TradingSystem
         TradingComponent component,
         TradingExamineCommodityMessage args)
     {
-        if (!TryGetMarket(out var market) ||
+        if (!TryGetMarket(component.MarketConfig, out var market) ||
             !market.Comp.Commodities.TryGetValue(args.CommodityId, out var commodity) ||
             !CanViewCommodity(uid, component, args.Actor, market, commodity))
         {
@@ -393,6 +393,9 @@ public sealed partial class TradingSystem
         var query = EntityQueryEnumerator<TradingComponent>();
         while (query.MoveNext(out var pit, out var component))
         {
+            if (component.MarketConfig != market.Comp.Config)
+                continue;
+
             foreach (var user in _ui.GetActors(pit, TradingUiKey.Key))
             {
                 UpdateUserInterface(user, pit, component);
@@ -408,7 +411,7 @@ public sealed partial class TradingSystem
     private void OnSelectCommodity(EntityUid uid, TradingComponent component, TradingSelectCommodityMessage args)
     {
         var isPublic = HasComp<PublicTradingPitComponent>(uid);
-        if (!TryGetMarket(out var market) ||
+        if (!TryGetMarket(component.MarketConfig, out var market) ||
             !market.Comp.Commodities.TryGetValue(args.CommodityId, out var commodity) ||
             isPublic && GetLowestPublicSellOffer(market.Comp.Offers.Values, commodity.Id) == null ||
             !isPublic && !IsTradingPitOwner(args.Actor, component) &&
@@ -426,7 +429,7 @@ public sealed partial class TradingSystem
 
     private void OnSelectOffer(EntityUid uid, TradingComponent component, TradingSelectOfferMessage args)
     {
-        if (!TryGetMarket(out var market))
+        if (!TryGetMarket(component.MarketConfig, out var market))
             return;
 
         var isPublic = HasComp<PublicTradingPitComponent>(uid);
@@ -484,7 +487,7 @@ public sealed partial class TradingSystem
             return;
         }
 
-        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(out var market))
+        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(component.MarketConfig, out var market))
             return;
 
         var ask = GetLowestSellOffer(market.Comp.Offers.Values, msg.CommodityId, uid);
@@ -511,7 +514,7 @@ public sealed partial class TradingSystem
 
     private void OnSellRequest(EntityUid uid, TradingComponent component, TradingSellMessage msg)
     {
-        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(out var market))
+        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(component.MarketConfig, out var market))
             return;
 
         var bid = market.Comp.Offers.Values
@@ -558,7 +561,7 @@ public sealed partial class TradingSystem
         }
 
         if (!IsTradingPitOwner(msg.Actor, component) ||
-            !TryGetMarket(out var market) ||
+            !TryGetMarket(component.MarketConfig, out var market) ||
             !market.Comp.Offers.TryGetValue(msg.OfferId, out var ask) ||
             ask.Side != TradingOfferSide.Sell ||
             ask.Pit == uid ||
@@ -584,7 +587,7 @@ public sealed partial class TradingSystem
     private void OnSellOfferRequest(EntityUid uid, TradingComponent component, TradingSellOfferMessage msg)
     {
         if (!IsTradingPitOwner(msg.Actor, component) ||
-            !TryGetMarket(out var market) ||
+            !TryGetMarket(component.MarketConfig, out var market) ||
             !market.Comp.Offers.TryGetValue(msg.OfferId, out var bid) ||
             bid.Side != TradingOfferSide.Buy ||
             bid.ParticipantKind != TradingParticipantKind.Trader ||
@@ -679,7 +682,7 @@ public sealed partial class TradingSystem
 
     private void OnCreateSellOffer(EntityUid uid, TradingComponent component, TradingCreateSellOfferMessage msg)
     {
-        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(out var market))
+        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(component.MarketConfig, out var market))
             return;
 
         if (!_hands.TryGetActiveItem(msg.Actor, out var held) ||
@@ -697,7 +700,7 @@ public sealed partial class TradingSystem
         TradingComponent component,
         TradingPrepareUnitSellOfferMessage msg)
     {
-        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(out var market))
+        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(component.MarketConfig, out var market))
             return;
 
         if (msg.Price < 0 ||
@@ -757,7 +760,7 @@ public sealed partial class TradingSystem
         TradingCreateUnitSellOffersMessage msg)
     {
         if (!IsTradingPitOwner(msg.Actor, component) ||
-            !TryGetMarket(out var market) ||
+            !TryGetMarket(component.MarketConfig, out var market) ||
             !TryComp<TradingUnitSellRequestComponent>(msg.Actor, out var request) ||
             request.Pit != uid ||
             request.RequestId != msg.RequestId)
@@ -960,7 +963,7 @@ public sealed partial class TradingSystem
     private void OnCreateBuyOffer(EntityUid uid, TradingComponent component, TradingCreateBuyOfferMessage msg)
     {
         if (!IsTradingPitOwner(msg.Actor, component) ||
-            !TryGetMarket(out var market) ||
+            !TryGetMarket(component.MarketConfig, out var market) ||
             !market.Comp.Commodities.TryGetValue(msg.CommodityId, out var commodity))
         {
             return;
@@ -992,7 +995,7 @@ public sealed partial class TradingSystem
         TradingComponent component,
         TradingCreateBuyOfferFromHeldMessage msg)
     {
-        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(out var market))
+        if (!IsTradingPitOwner(msg.Actor, component) || !TryGetMarket(component.MarketConfig, out var market))
             return;
 
         var config = _prototypeManager.Index(market.Comp.Config);
@@ -1034,7 +1037,7 @@ public sealed partial class TradingSystem
     private void OnCancelOffer(EntityUid uid, TradingComponent component, TradingCancelOfferMessage msg)
     {
         if (!IsTradingPitOwner(msg.Actor, component) ||
-            !TryGetMarket(out var market) ||
+            !TryGetMarket(component.MarketConfig, out var market) ||
             !market.Comp.Offers.TryGetValue(msg.OfferId, out var offer) ||
             offer.Pit != uid)
         {

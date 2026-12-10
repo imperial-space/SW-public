@@ -5,6 +5,7 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Imperial.DayTime;
 using Content.Server.Imperial.Medieval.Lycantropy;
+using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
 using Content.Server.Popups;
 using Content.Server.Roles;
@@ -38,6 +39,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     [Dependency] private readonly PopupSystem _popup = default!;
 
     private static readonly ProtoId<AlertPrototype> AlertMoon = "MedievalWerewolfTransformation";
+    private static readonly ProtoId<LycantropyAbilityPrototype> ForceMorphAbilityId = "ForceMorph";
 
     public const int NightStartStage = 5;
     public const int NightEndStage = 10;
@@ -83,31 +85,21 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
 
         SubscribeLocalEvent<LycantropyBriefingRoleComponent, GetBriefingEvent>(OnGetBriefing);
         SubscribeLocalEvent<LycantropyInfectionProgressEvent>(OnInfectionProgress);
-        SubscribeLocalEvent<CalendarEventAttemptEvent>(OnCalendarEventAttempt);
+        SubscribeLocalEvent<CalendarSpawnAttemptEvent>(OnCalendarSpawnAttempt);
     }
 
-    private void OnCalendarEventAttempt(ref CalendarEventAttemptEvent args)
+    private void OnCalendarSpawnAttempt(ref CalendarSpawnAttemptEvent args)
     {
         if (args.Cancelled)
             return;
 
         if (!TryGetActiveRule(out _, out var rule) ||
-            string.IsNullOrWhiteSpace(rule.CalendarModeTag))
+            string.IsNullOrWhiteSpace(rule.SpawnConditionId))
         {
             return;
         }
 
-        var hasLycanTag = false;
-        foreach (var tag in args.Prototype.Tags)
-        {
-            if (string.Equals(tag, rule.CalendarModeTag, StringComparison.OrdinalIgnoreCase))
-            {
-                hasLycanTag = true;
-                break;
-            }
-        }
-
-        if (!hasLycanTag)
+        if (!string.Equals(args.ConditionId, rule.SpawnConditionId, StringComparison.OrdinalIgnoreCase))
             return;
 
         if (_lycantropy.GetLivingLycanthropeCount() <= 0)
@@ -229,7 +221,23 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
         if (IsCurseBlockedForNormalTransforms())
             return false;
 
-        return IsNight;
+        return IsNight || HasForceMorphAbility(uid);
+    }
+
+    private bool HasForceMorphAbility(EntityUid uid)
+    {
+        if (TryComp<LycantropyComponent>(uid, out var lycan) && lycan.Abilities.Contains(ForceMorphAbilityId))
+            return true;
+
+        if (TryComp<PolymorphedEntityComponent>(uid, out var polymorphed) &&
+            polymorphed.Parent is { } parent &&
+            TryComp<LycantropyComponent>(parent, out var parentLycan) &&
+            parentLycan.Abilities.Contains(ForceMorphAbilityId))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public void ApplyProgenitorDeathCursePenalty(int? nightsOverride = null)
@@ -497,7 +505,15 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
         if (args.Handled || !CanHumanTransformNormally(uid))
             return;
 
+        if (_lycantropy.HasEquippedCrossProtection(uid))
+        {
+            args.Handled = true;
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-cross-protected"), uid, uid);
+            return;
+        }
+
         args.Handled = true;
+        _lycantropy.CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
         _lycantropy.Morph(uid, component);
     }
 
@@ -526,7 +542,8 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     private void OnWolfAlertClicked(EntityUid uid, WerewolfComponent component, WerewolfTransformAlertEvent args)
     {
         var inTransformAura = HasTransformAura(uid);
-        if (args.Handled || IsBloodMoon || (!inTransformAura && IsNight) || !_mobState.IsAlive(uid))
+        var hasForceMorph = HasForceMorphAbility(uid);
+        if (args.Handled || IsBloodMoon || (!inTransformAura && !hasForceMorph && IsNight) || !_mobState.IsAlive(uid))
             return;
 
         args.Handled = true;
@@ -711,7 +728,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
 
     private void UpdateWolfAlert(EntityUid uid)
     {
-        var canRevert = !IsBloodMoon && (!IsNight || HasTransformAura(uid));
+        var canRevert = !IsBloodMoon && (!IsNight || HasTransformAura(uid) || HasForceMorphAbility(uid));
         var severity = IsNight ? AlertSeverityNight : AlertSeverityDay;
 
         if (canRevert)

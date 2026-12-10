@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.Imperial.Medieval.Trading.Prototypes;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -47,7 +48,8 @@ public sealed class Guild
             var candidates = prototype.Parts
                 .Where(part => partIndex >= part.Min && partIndex <= part.Max)
                 .ToArray();
-            parts.Add(random.Pick(candidates).Text);
+            var rawText = random.Pick(candidates).Text;
+            parts.Add(Loc.TryGetString(rawText, out var localized) ? localized : rawText);
         }
 
         return string.Join(prototype.Split, parts);

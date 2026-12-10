@@ -7,6 +7,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.GameTicking;
+using Content.Server.Imperial.Medieval.Boss;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Server.Imperial.Medieval.Telepathy;
 using Content.Server.Imperial.Medieval.Tracker;
@@ -49,6 +50,7 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 {
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
+    [Dependency] private readonly BossHealthBarServerSystem _bossBar = default!;
     [Dependency] private readonly IChatManager _chatManager = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
@@ -217,6 +219,8 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
             _actions.AddAction(uid, actionId);
         }
 
+        _actions.AddAction(uid, ref comp.InfectAction, comp.InfectActionId);
+
         _unlockedTelepathyChannel = comp.RewardTelepathyChannel;
         EnableTelepathyForAll();
     }
@@ -384,6 +388,8 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
                 }
             }
         }
+
+        _bossBar.SyncNonBossHealth(uid);
     }
 
     private void OnLairInteractHand(EntityUid uid, LycantropyProgenitorLairComponent comp, InteractHandEvent args)
@@ -938,12 +944,15 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
         args.Handled = true;
 
         _chat.TryEmoteWithChat(uid, "Howl", ChatTransmitRange.Normal, true);
-        _audio.PlayPvs(args.Sound ?? comp.RoarSound, uid);
+        _audio.PlayGlobal(args.Sound ?? comp.RoarSound, Filter.Pvs(uid), true);
+
+        var casterXform = Transform(uid);
+        if (comp.StunRoarShockWavePrototype is { } waveProto)
+            Spawn(waveProto, casterXform.Coordinates);
 
         if (args.Radius <= 0f || args.StunDuration <= TimeSpan.Zero)
             return;
 
-        var casterXform = Transform(uid);
         var casterPos = _transform.GetWorldPosition(casterXform);
         var radiusSq = args.Radius * args.Radius;
 

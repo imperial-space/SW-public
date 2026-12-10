@@ -131,16 +131,16 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1250: Dead
+      1000: Dead
   - type: MovementSpeedModifier
     baseWalkSpeed: 5.2
-    baseSprintSpeed: 2.6
+    baseSprintSpeed: 1.7
   - type: SlowOnDamage
     speedModifierThresholds:
       10: 1
       200: 0.95
-      700: 0.90
-      1000: 0.85
+      500: 0.90
+      800: 0.85
   - type: NpcFactionMember
     factions:
     - SimpleHostile
@@ -205,6 +205,9 @@
   - type: MedievalUnthrowable
   - type: MedievalSpecialDamageReceiver
     targetType: Werewolf
+  - type: BossHealthBar
+    color: "#C83E4D"
+    showRange: 18
   - type: Butcherable
     spawned:
     - id: MedievalLycantropyProgenitorHead
@@ -319,7 +322,7 @@
     markerId: LycantropyProgenitorLair
 
 - type: entity
-  parent: MedievalMobWolf
+  parent: MedievalMobDirewolfBase
   id: MedievalMobLycantropyProgenitorWolf
   components:
   - type: MobThresholds
@@ -377,3 +380,17 @@
     distance: 4
   - type: MedievalMeleeResource
     resourceWaste: 0
+
+- type: entity
+  id: ProgenitorStunRoarShockWaveEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShockWaveDistortion
+    speed: 2
+    thikness: 0.14
+    distortion: 0.12
+    maxDistance: 0.8
+    disappearDistancePercentage: 0.15
+    color: "#c83e4d"
+  - type: TimedDespawn
+    lifetime: 1.1

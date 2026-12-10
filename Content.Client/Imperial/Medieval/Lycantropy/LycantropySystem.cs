@@ -77,12 +77,15 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         if (_player.LocalEntity is not { } viewer)
             return;
 
+        var isWerewolf = HasComp<WerewolfComponent>(viewer);
+        var isProgenitor = HasComp<LycantropyProgenitorComponent>(viewer);
         var hasPotionSight = HasComp<LycantropyRevealSightComponent>(viewer)
                              && !HasComp<LycantropyComponent>(viewer)
-                             && !HasComp<WerewolfComponent>(viewer)
-                             && !HasComp<LycantropyProgenitorComponent>(viewer);
+                             && !isWerewolf
+                             && !isProgenitor;
 
-        if (!comp.ShareLycanIcon && !HasComp<WerewolfComponent>(viewer) && !hasPotionSight)
+        var canAlwaysSee = isWerewolf || isProgenitor || hasPotionSight;
+        if (!canAlwaysSee && !comp.ShareLycanIcon)
             return;
 
         var proto = _proto.Index<FactionIconPrototype>("MedievalLycantropy");

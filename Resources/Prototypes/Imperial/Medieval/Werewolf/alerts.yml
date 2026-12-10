@@ -74,3 +74,11 @@
     state: howl
   name: alerts-lycantropy-progenitor-aura-name
   description: alerts-lycantropy-progenitor-aura-desc
+
+- type: alert
+  id: MedievalLycantropyCureActive
+  icons:
+  - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+    state: heal
+  name: alerts-medieval-lycantropy-cure-active-name
+  description: alerts-medieval-lycantropy-cure-active-desc

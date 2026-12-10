@@ -18,7 +18,7 @@ public sealed partial class LycantropyBriefingRoleComponent : Component
 {
 }
 
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class LycantropyProgenitorComponent : Component
 {
     [DataField]
@@ -108,10 +108,18 @@ public sealed partial class LycantropyProgenitorComponent : Component
     public EntProtoId LycanRewardWolfAction = "LycantropyWolfMorphAction";
 
     [DataField]
+    public EntProtoId InfectActionId = "WerewolfInfectAction";
+
+    [DataField]
+    public EntProtoId? StunRoarShockWavePrototype = "ProgenitorStunRoarShockWaveEffect";
+
+    [DataField]
     public ProtoId<MedievalTelepathyChannelPrototype> RewardTelepathyChannel = "LycantropyTelepathy";
 
     public EntityUid? TargetLair;
     public EntityUid? TearingAction;
+    public EntityUid? InfectAction;
+    public bool InfectOn;
     public TimeSpan ArrivalDeadline;
     public TimeSpan NextAutoRoar;
     public TimeSpan NextOverdueTick;
@@ -184,7 +192,7 @@ public sealed partial class ProgenitorBloodFeastDoAfterEvent : SimpleDoAfterEven
 {
 }
 
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class LycantropyProgenitorWolfComponent : Component
 {
 }

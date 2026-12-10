@@ -10,6 +10,7 @@ using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Server.Imperial.Medieval.Sectors;
+using Content.Server.Imperial.Medieval.Telepathy;
 using Content.Server.Imperial.Medieval.Tracker;
 using Content.Server.Jittering;
 using Content.Server.Mind;
@@ -26,6 +27,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Imperial.Medieval.Weapons;
+using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Polymorph;
@@ -58,6 +60,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly InnerWeaponSystem _inner = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly JitteringSystem _jitter = default!;
     [Dependency] private readonly MindSystem _mind = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
@@ -70,6 +73,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
     [Dependency] private readonly StunSystem _stun = default!;
     [Dependency] private readonly TargetTrackerSystem _targetTracker = default!;
     [Dependency] private readonly MedievalSectorSystem _sectors = default!;
+    [Dependency] private readonly MedievalTelepathySystem _telepathy = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IConsoleHost _console = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
@@ -120,6 +124,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         InitializeAbilities();
         InitializeInfection();
         InitializeBloom();
+        InitializeCure();
 
         _console.RegisterCommand("setlycantropynight",
             Loc.GetString("cmd-weather-desc"),
@@ -137,6 +142,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         _progenitorAuraToRemove.Clear();
         _livingProgenitorsCache.Clear();
         _nextProgenitorAuraCheck = TimeSpan.Zero;
+        _curePopupCooldowns.Clear();
     }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
@@ -379,7 +385,9 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
             if (TerminatingOrDeleted(uid) ||
                 MetaData(uid).EntityPaused ||
                 !_mobState.IsAlive(uid) ||
-                _morphingEntities.Contains(uid))
+                _morphingEntities.Contains(uid) ||
+                IsProtectedFromBloodMoonByCure(uid) ||
+                HasEquippedCrossProtection(uid))
             {
                 continue;
             }
@@ -506,6 +514,12 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         if (HasComp<LycantropyProgenitorWolfComponent>(uid) || _morphingEntities.Contains(uid))
             return;
 
+        if (HasEquippedCrossProtection(uid))
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-cross-protected"), uid, uid);
+            return;
+        }
+
         if (args.BlockedByCurse &&
             !HasTransformAura(uid) &&
             _rule.IsCurseBlockedForNormalTransforms())
@@ -515,6 +529,8 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         }
 
         args.Handled = true;
+
+        CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
 
         if (args.Sound != null)
             _audio.PlayGlobal(args.Sound, uid);
@@ -536,10 +552,15 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         {
             _morphingEntities.Remove(uid);
 
-            if (TerminatingOrDeleted(uid) || MetaData(uid).EntityPaused || !_mobState.IsAlive(uid))
+            if (TerminatingOrDeleted(uid) ||
+                MetaData(uid).EntityPaused ||
+                !_mobState.IsAlive(uid) ||
+                HasEquippedCrossProtection(uid))
+            {
                 return;
+            }
 
-            if (HasComp<LycantropyProgenitorWolfComponent>(uid))
+            if (HasComp<LycantropyProgenitorWolfComponent>(uid) || HasEquippedCrossProtection(uid))
                 return;
 
             if (blockedByCurse &&
@@ -588,11 +609,19 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
 
     private void OnWerewolfPolymorph(EntityUid uid, LycantropyComponent comp, PolymorphWerewolfActionEvent args)
     {
+        if (HasEquippedCrossProtection(uid))
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-cross-protected"), uid, uid);
+            return;
+        }
+
         if (!HasTransformAura(uid) && _rule.IsCurseBlockedForNormalTransforms())
         {
             _popup.PopupEntity(Loc.GetString("popup-lycantropy-curse-blocked"), uid, uid);
             return;
         }
+
+        CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
 
         Morph(uid, comp);
     }
@@ -609,6 +638,9 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         for (var i = 0; i < ents.Count(); i++)
         {
             var entity = ents[i];
+
+            if (IsProtectedByCureTreatment(entity.Owner) || HasEquippedCrossProtection(entity.Owner))
+                continue;
 
             if (i >= count && entity.Comp.NightsSpent < 2)
             {
@@ -634,8 +666,23 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         }
     }
 
+    public bool HasEquippedCrossProtection(EntityUid uid)
+    {
+        var enumerator = _inventory.GetSlotEnumerator(uid);
+        while (enumerator.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is { } item && HasComp<LycantropyCrossProtectionComponent>(item))
+                return true;
+        }
+
+        return false;
+    }
+
     public void Morph(EntityUid uid, LycantropyComponent comp)
     {
+        if (HasEquippedCrossProtection(uid))
+            return;
+
         if (!_morphingEntities.Add(uid))
             return;
 
@@ -650,8 +697,13 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         {
             _morphingEntities.Remove(uid);
 
-            if (TerminatingOrDeleted(uid) || MetaData(uid).EntityPaused || !_mobState.IsAlive(uid))
+            if (TerminatingOrDeleted(uid) ||
+                MetaData(uid).EntityPaused ||
+                !_mobState.IsAlive(uid) ||
+                HasEquippedCrossProtection(uid))
+            {
                 return;
+            }
 
             if (requiresAura &&
                 !_rule.IsNight &&
@@ -660,6 +712,8 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
             {
                 return;
             }
+
+            CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
 
             var mob = _polymorph.PolymorphEntity(uid, comp.SelectedForm ?? comp.AllowedPolymorphs.First().Value);
 
@@ -755,6 +809,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         UpdateWerewolves();
         UpdateInfected();
         UpdateBloom();
+        UpdateCure(curTime);
     }
 
     private void UpdateProgenitorAuraAlerts(TimeSpan curTime)

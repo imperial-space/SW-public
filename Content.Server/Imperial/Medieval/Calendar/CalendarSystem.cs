@@ -23,6 +23,16 @@ public record struct CalendarEventAttemptEvent(
     ProtoId<CalendarEventPrototype> EventId,
     CalendarEventPrototype Prototype,
     bool? IsNight,
+    bool Cancelled = false,
+    bool CancelSpawns = false);
+
+[ByRefEvent]
+public record struct CalendarSpawnAttemptEvent(
+    int Cycle,
+    ProtoId<CalendarEventPrototype> EventId,
+    CalendarEventPrototype Prototype,
+    string ConditionId,
+    bool? IsNight,
     bool Cancelled = false);
 
 public sealed class CalendarSystem : EntitySystem
@@ -902,7 +912,22 @@ public sealed class CalendarSystem : EntitySystem
                 plan = planned;
         }
 
-        var spawned = SpawnFromPlan(proto, plan);
+        var cancelSpawns = attemptEv.CancelSpawns;
+        if (!cancelSpawns && !string.IsNullOrWhiteSpace(proto.SpawnConditionId))
+        {
+            var spawnAttemptEv = new CalendarSpawnAttemptEvent(
+                _curCycle,
+                id,
+                proto,
+                proto.SpawnConditionId,
+                isNight);
+            RaiseLocalEvent(ref spawnAttemptEv);
+            cancelSpawns = spawnAttemptEv.Cancelled;
+        }
+
+        var spawned = cancelSpawns
+            ? new List<CalendarSpawnedEntityInfo>()
+            : SpawnFromPlan(proto, plan);
 
         RaiseNetworkEvent(new CalendarBroadcastNotificationEvent(id), Filter.Broadcast());
         RaiseLocalEvent(new CalendarEventStartedEvent(_curCycle, id, proto, spawned));

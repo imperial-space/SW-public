@@ -273,5 +273,7 @@ public sealed partial class LycantropySystem
 
         foreach (var item in proto.HumanActions)
             _actions.AddAction(uid, item);
+
+        _rule.UpdateAllAlerts();
     }
 }

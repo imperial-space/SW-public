@@ -16,4 +16,7 @@ public sealed partial class BossHealthBarComponent : Component
 
     [DataField, AutoNetworkedField]
     public Color Color = Color.Red;
+
+    [DataField, AutoNetworkedField]
+    public float ShowRange = 18f;
 }

@@ -1,0 +1,606 @@
+# ── Конфиг рынка и гильдия Охотника на монстров ─────────────────────────────────
+
+- type: tradingMarketConfig
+  id: MonsterHunterMarket
+  guildTypes:
+  - MonsterHunterWeaponsGuild
+  - MonsterHunterArmorGuild
+  - MonsterHunterMiscGuild
+  blockedTraderItemTags:
+  - MedievalRevent
+  stepInterval: 30
+  reputationScarcityMinutesPerPoint: 3
+  liquidityReferencePrice: 300
+  liquidityReferenceOfferCount: 20
+  minimumGuildOfferCount: 8
+  maximumGuildOfferCount: 30
+  initialGuildPriceSpread: 0.10
+  initialGuildPriceDepth: 0.15
+  maximumGuildSellOfferCount: 200
+  maximumGuildBuyOrderCount: 100
+  interventionChanceScale: 0.4
+  interventionCorrectionStrength: 0.25
+  guildOfferRemovalChanceScale: 0.01
+
+- type: guildName
+  id: MonsterHunterWeaponsGuild
+  partCount: 2
+  split: " "
+  parts:
+  - text: guild-name-monster-hunter-p1-1
+    max: 1
+  - text: guild-name-monster-hunter-p1-2
+    max: 1
+  - text: guild-name-monster-hunter-p1-3
+    max: 1
+  - text: guild-name-monster-hunter-p2-1
+    min: 2
+    max: 2
+  - text: guild-name-monster-hunter-p2-2
+    min: 2
+    max: 2
+  - text: guild-name-monster-hunter-p2-3
+    min: 2
+    max: 2
+
+- type: guildName
+  id: MonsterHunterArmorGuild
+  partCount: 2
+  split: " "
+  parts:
+  - text: guild-name-monster-hunter-p1-1
+    max: 1
+  - text: guild-name-monster-hunter-p1-2
+    max: 1
+  - text: guild-name-monster-hunter-p1-3
+    max: 1
+  - text: guild-name-monster-hunter-p2-1
+    min: 2
+    max: 2
+  - text: guild-name-monster-hunter-p2-2
+    min: 2
+    max: 2
+  - text: guild-name-monster-hunter-p2-3
+    min: 2
+    max: 2
+
+- type: guildName
+  id: MonsterHunterMiscGuild
+  partCount: 2
+  split: " "
+  parts:
+  - text: guild-name-monster-hunter-p1-1
+    max: 1
+  - text: guild-name-monster-hunter-p1-2
+    max: 1
+  - text: guild-name-monster-hunter-p1-3
+    max: 1
+  - text: guild-name-monster-hunter-p2-1
+    min: 2
+    max: 2
+  - text: guild-name-monster-hunter-p2-2
+    min: 2
+    max: 2
+  - text: guild-name-monster-hunter-p2-3
+    min: 2
+    max: 2
+
+- type: guildType
+  id: MonsterHunterWeaponsGuild
+  displayName: trading-guild-type-MonsterHunterWeaponsGuild
+  name: MonsterHunterWeaponsGuild
+  icons:
+  - WeaponGuild1
+  - WeaponGuild2
+  - WeaponGuild3
+  - WeaponGuild4
+  - WeaponGuild5
+  - WeaponGuild6
+  maximumGuilds: 3
+  currency: Revent
+  items:
+  # Серебряное оружие (x4 от прежней цены)
+  - productEntity: MedievalDaggerT3Silver
+    cost: 300
+    reputationForBuying: 3
+  - productEntity: MedievalFalshionT3Silver
+    cost: 580
+    reputationForBuying: 5
+  - productEntity: MedievalSaberSilver
+    cost: 720
+    reputationForBuying: 6
+  - productEntity: MedievalSpearT3Silver
+    cost: 1080
+    reputationForBuying: 9
+  - productEntity: MedievalIronClaymoreSilver
+    cost: 1320
+    reputationForBuying: 11
+
+  # Обычное охотничье оружие и боеприпасы (сниженная цена)
+  - productEntity: MedievalDaggerT3
+    cost: 10
+    reputationForBuying: 0.2
+  - productEntity: MedievalHatchet
+    cost: 8
+    reputationForBuying: 0.2
+  - productEntity: MedievalShortSword
+    cost: 20
+    reputationForBuying: 0.4
+  - productEntity: MedievalSpearT3
+    cost: 50
+    reputationForBuying: 1
+  - productEntity: BowImprovised
+    cost: 50
+    reputationForBuying: 1
+  - productEntity: MedievalArrowIronPhysics
+    cost: 1
+    reputationForBuying: 0.1
+  - productEntity: MedievalWeaponCrossbow
+    cost: 110
+    reputationForBuying: 2
+  - productEntity: MedievalBolt
+    cost: 2
+    reputationForBuying: 0.1
+
+  # Всё остальное оружие и щиты оружейной гильдии
+  - productEntity: MedievalWoodenShield
+    cost: 15
+    reputationForBuying: 0.5
+  - productEntity: MedievalWoodenShieldKnight
+    cost: 27
+    reputationForBuying: 1
+  - productEntity: MedievalWoodenShieldBuckler
+    cost: 12
+    reputationForBuying: 0.4
+  - productEntity: MedievalIronShieldBuckler
+    cost: 60
+    reputationForBuying: 2
+  - productEntity: MedievalMaceT3
+    cost: 35
+    reputationForBuying: 1.15
+  - productEntity: MedievalPalice
+    cost: 50
+    reputationForBuying: 1.7
+  - productEntity: MedievalMaceT3Heavy
+    cost: 85
+    reputationForBuying: 3
+  - productEntity: MedievalFalshionT3
+    cost: 35
+    reputationForBuying: 1.15
+  - productEntity: MedievalIronClaymore
+    cost: 155
+    reputationForBuying: 7.5
+  - productEntity: MedievalIronZweihander
+    cost: 155
+    reputationForBuying: 7.5
+  - productEntity: MedievalSaber
+    cost: 40
+    reputationForBuying: 1.3
+  - productEntity: MedievalPickaxe
+    cost: 40
+    reputationForBuying: 1.3
+  - productEntity: MedievalPickaxeSteel
+    cost: 265
+    reputationForBuying: 9
+  - productEntity: MedievalIronHammer
+    cost: 110
+    reputationForBuying: 3.7
+  - productEntity: MedievalGrenade
+    cost: 60
+    reputationForBuying: 2
+  - productEntity: MedievalIronSekir
+    cost: 245
+    reputationForBuying: 8.15
+  - productEntity: MedievalIronHalberdT3
+    cost: 195
+    reputationForBuying: 6.5
+  - productEntity: MedievalCavalerySpearT3
+    cost: 220
+    reputationForBuying: 7.3
+  - productEntity: MedievalDaggerT3Steel
+    cost: 75
+    reputationForBuying: 2.5
+  - productEntity: MedievalMaceT3Steel
+    cost: 140
+    reputationForBuying: 4.7
+  - productEntity: MedievalPaliceSteel
+    cost: 175
+    reputationForBuying: 6
+  - productEntity: MedievalMaceT3SteelHeavy
+    cost: 205
+    reputationForBuying: 7
+  - productEntity: MedievalIronHammerSteel
+    cost: 240
+    reputationForBuying: 8
+  - productEntity: MedievalSpearT3Steel
+    cost: 270
+    reputationForBuying: 9
+  - productEntity: MedievalIronSekirSteel
+    cost: 415
+    reputationForBuying: 14
+  - productEntity: MedievalIronHalberdT3Steel
+    cost: 455
+    reputationForBuying: 15.15
+  - productEntity: MedievalFalshionT3Steel
+    cost: 145
+    reputationForBuying: 5
+  - productEntity: MedievalIronClaymoreSteel
+    cost: 330
+    reputationForBuying: 5
+  - productEntity: MedievalIronZweihanderSteel
+    cost: 330
+    reputationForBuying: 5
+  - productEntity: MedievalShortSwordSteel
+    cost: 130
+    reputationForBuying: 4.3
+  - productEntity: MedievalSaberSteel
+    cost: 180
+    reputationForBuying: 5.3
+
+- type: guildType
+  id: MonsterHunterArmorGuild
+  displayName: trading-guild-type-MonsterHunterArmorGuild
+  name: MonsterHunterArmorGuild
+  icons:
+  - ArmorGuild1
+  - ArmorGuild2
+  - ArmorGuild3
+  - ArmorGuild4
+  - ArmorGuild5
+  - ArmorGuild6
+  maximumGuilds: 3
+  currency: Revent
+  items:
+  # Базовая охотничья броня (сниженная цена)
+  - productEntity: MedievalClothingOuterArmorStudded
+    cost: 12
+    reputationForBuying: 0.3
+  - productEntity: MedievalClothingOuterArmorLeather
+    cost: 25
+    reputationForBuying: 0.5
+  - productEntity: MedievalClothingOuterArmorLeatherLight
+    cost: 35
+    reputationForBuying: 0.7
+  - productEntity: MedievalClothingHeadArcherHat
+    cost: 10
+    reputationForBuying: 0.2
+
+  # Вся броня доспешной гильдии
+  - productEntity: MedievalIronGloves
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalIronGlovesBrig
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalIronGlovesChain
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalIronGlovesBear
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingFeetSteel
+    cost: 35
+    reputationForBuying: 1.15
+  - productEntity: MedievalClothingFeetChain
+    cost: 35
+    reputationForBuying: 1.15
+  - productEntity: MedievalClothingOuterArmorChainMailLight
+    cost: 65
+    reputationForBuying: 2.15
+  - productEntity: MedievalClothingOuterArmorChainMail
+    cost: 155
+    reputationForBuying: 5.15
+  - productEntity: MedievalClothingOuterArmorIronCuirassLight
+    cost: 200
+    reputationForBuying: 6.7
+  - productEntity: MedievalClothingHeadHelmetShapel
+    cost: 20
+    reputationForBuying: 0.7
+  - productEntity: MedievalClothingHeadHelmetCrusader
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetNormand
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetNormandFree
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetSalad
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetSaladLight
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetBacinet
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetBacinetVisorless
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetCervelliere
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetChainmail
+    cost: 30
+    reputationForBuying: 1
+  - productEntity: MedievalClothingHeadHelmetNazal
+    cost: 150
+    reputationForBuying: 5
+  - productEntity: MedievalClothingOuterArmorIronCuirass
+    cost: 290
+    reputationForBuying: 9.7
+  - productEntity: MedievalClothingOuterArmorBrigantin
+    cost: 380
+    reputationForBuying: 12.7
+  - productEntity: ClothingOuterArmorPodWars
+    cost: 475
+    reputationForBuying: 16
+  - productEntity: MedievalClothingOuterArmorIron
+    cost: 750
+    reputationForBuying: 25
+  - productEntity: MedievalClothingOuterArmorUpIron
+    cost: 1000
+    reputationForBuying: 33.3
+
+- type: guildType
+  id: MonsterHunterMiscGuild
+  displayName: trading-guild-type-MonsterHunterMiscGuild
+  name: MonsterHunterMiscGuild
+  icons:
+  - WeaponGuild1
+  - WeaponGuild2
+  - WeaponGuild3
+  maximumGuilds: 3
+  currency: Revent
+  items:
+  # Серебряный слиток (только слиток, без руды)
+  - productEntity: MedievalIngotSilver
+    cost: 150
+    reputationForBuying: 1.5
+
+  # Лекарство от ликантропии (готовая бутылка 15u)
+  - productEntity: MedievalLycantropyCureBottle
+    cost: 250
+    reputationForBuying: 2.5
+
+  # Инструменты и расходники охоты
+  - productEntity: MedievalBloodlettingNeedle
+    cost: 6
+    reputationForBuying: 0.2
+  - productEntity: Gauze
+    cost: 3
+    reputationForBuying: 0.1
+  - productEntity: Ointment
+    cost: 3
+    reputationForBuying: 0.1
+  - productEntity: MedievalBrutepack
+    cost: 3
+    reputationForBuying: 0.1
+  - productEntity: Torch
+    cost: 1
+    reputationForBuying: 0.1
+
+  # Простые зелья лечения
+  - productEntity: MedievalHealthChemistryBottle
+    cost: 45
+    reputationForBuying: 0.5
+  - productEntity: MedievalBloodChemistryBottle
+    cost: 35
+    reputationForBuying: 0.4
+
+  # Кресты
+  - productEntity: ChaplainWoodCross
+    cost: 10
+    reputationForBuying: 0.3
+  - productEntity: ChaplainGoldCross
+    cost: 35
+    reputationForBuying: 1
+
+  # Пояса, сумки, инструменты и прочее снаряжение
+  - productEntity: MedievalAlchemicBelt
+    cost: 22
+    reputationForBuying: 0.4
+  - productEntity: MedievalClothingBackpackSatchelTraveller
+    cost: 140
+    reputationForBuying: 1.5
+  - productEntity: MedievalRepairStone
+    cost: 18
+    reputationForBuying: 0.6
+  - productEntity: MedievalShieldRepairKit
+    cost: 18
+    reputationForBuying: 0.6
+  - productEntity: MedievalLockpick
+    cost: 16
+    reputationForBuying: 0.5
+  - productEntity: MedievalHammerBlacksmith
+    cost: 20
+    reputationForBuying: 0.7
+  - productEntity: MedievalBoardingHook
+    cost: 25
+    reputationForBuying: 1
+  - productEntity: MedievalMopItem
+    cost: 15
+    reputationForBuying: 0.5
+  - productEntity: MedievalCatapultAmmoBarrelStone
+    cost: 12
+    reputationForBuying: 0.4
+  - productEntity: MedievalCatapultAmmoBarrelGunpowder
+    cost: 60
+    reputationForBuying: 2
+  - productEntity: MedievalCatapultAmmoBarrelAp
+    cost: 80
+    reputationForBuying: 2.7
+
+# ── Торговая дыра Охотника на монстров ──────────────────────────────────────────
+
+- type: entity
+  id: MedievalHunterShopHole
+  name: hunter trading pit
+  description: A covert supply channel of the monster hunters.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_shop.rsi
+    color: "#d4b483"
+    layers:
+    - state: shop
+    netsync: false
+  - type: UserInterface
+    interfaces:
+      enum.TradingUiKey.Key:
+        type: TradingBoundUserInterface
+  - type: ActivatableUI
+    singleUser: false
+    key: enum.TradingUiKey.Key
+  - type: Trading
+    marketConfig: MonsterHunterMarket
+    guildTypes:
+    - MonsterHunterWeaponsGuild
+    - MonsterHunterArmorGuild
+    - MonsterHunterMiscGuild
+    currency: Revent
+    balance: 0
+  - type: LycantropyHunterShop
+    direwolfLairPrototype: MedievalLycantropyDirewolfLair
+  - type: AntiRottingContainer
+  - type: TradingPitCollect
+  - type: TrashDefendArea
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Tag
+    tags:
+      - Structure
+  - type: PointLight
+
+# ── Одноразовый предмет установки торговой дыры охотника ────────────────────────
+
+- type: entity
+  parent: BaseItem
+  id: MedievalHunterShopPlacer
+  name: hunter trading scroll
+  description: A single-use mark that opens a hunter trading pit at the chosen location.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_shop.rsi
+    scale: 0.6, 0.6
+    layers:
+    - state: shop
+    netsync: false
+  - type: Item
+    size: Small
+  - type: LycantropyHunterShopPlacer
+    shopPrototype: MedievalHunterShopHole
+
+# ── Роль, снаряжение и спавнер Охотника на монстров ────────────────────────────
+
+- type: antag
+  id: MonsterHunter
+  name: roles-antag-monster-hunter-name
+  antagonist: false
+  setPreference: false
+  objective: roles-antag-monster-hunter-objective
+
+- type: entity
+  parent: BaseMindRole
+  id: MindRoleMonsterHunter
+  name: Monster Hunter Role
+  components:
+  - type: MindRole
+    antag: false
+    antagPrototype: MonsterHunter
+
+- type: startingGear
+  id: MedievalMonsterHunterGear
+  equipment:
+    shoes: MedievalShoesSapogi
+    head: MedievalClothingHeadArcherHat
+    gloves: MedievalClothingHandsGlovesColorBrown
+    outerClothing: MedievalClothingOuterArmorLeatherLight
+    jumpsuit: MedievalClothingUniformJumpsuitShitCloth33
+    back: MedievalClothingBackpackSatchelLeather
+    belt: MedievalAlchemicBelt
+    pocket1: MedievalRevent100
+    pocket2: MedievalHunterShopPlacer
+  storage:
+    back:
+    - MedievalShortSword
+    - MedievalBloodlettingNeedle
+    - Gauze
+    - Ointment
+    - Torch
+    - BarberScissors
+
+- type: entity
+  parent: MobHuman
+  id: MedievalMobMonsterHunter
+  name: monster hunter
+  description: A battle-hardened mercenary hunting creatures of the night.
+  components:
+  - type: LycantropyMonsterHunter
+  - type: Loadout
+    prototypes: [ MedievalMonsterHunterGear ]
+
+- type: ghostRoleRaffleSettings
+  id: MedievalLycantropyMonsterHunterRaffle
+  settings:
+    initialDuration: 30
+    joinExtendsDurationBy: 0
+    maxDuration: 30
+
+- type: entity
+  parent: MarkerBase
+  id: MedievalLycantropyMonsterHunterGhostRoleSpawner
+  name: monster hunter ghost role spawner
+  description: Spawns a ghost role for the monster hunter.
+  components:
+  - type: LycantropyMonsterHunterSpawner
+  - type: GhostRole
+    name: ghost-role-information-lycantropy-monster-hunter-name
+    description: ghost-role-information-lycantropy-monster-hunter-description
+    rules: ghost-role-information-lycantropy-monster-hunter-rules
+    mindRoles:
+    - MindRoleMonsterHunter
+    raffle:
+      settings: MedievalLycantropyMonsterHunterRaffle
+  - type: GhostRoleMobSpawner
+    prototype: MedievalMobMonsterHunter
+  - type: Sprite
+    sprite: Imperial/Other/ErtCall/imperial_jobs.rsi
+    layers:
+    - state: green
+    - state: cburn
+
+- type: entity
+  parent: SimpleMarker
+  id: LycantropyMonsterHunterSpawnMarker
+  name: monster hunter spawn marker
+  components:
+  - type: CalendarSpawnMarker
+    markerId: LycantropyMonsterHunterSpawn

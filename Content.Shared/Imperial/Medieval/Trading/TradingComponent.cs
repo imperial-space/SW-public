@@ -24,6 +24,9 @@ public sealed partial class TradingComponent : Component
     [DataField]
     public HashSet<ProtoId<GuildTypePrototype>> GuildTypes;
 
+    [DataField]
+    public ProtoId<TradingMarketConfigPrototype> MarketConfig = "MedievalMarket";
+
     public HashSet<Guid> MarketOffers = new();
 
     public List<EntityUid> StoredMarketItems = new();

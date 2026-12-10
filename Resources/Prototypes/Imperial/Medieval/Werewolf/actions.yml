@@ -253,7 +253,7 @@
     useDelay: 120
   - type: InstantAction
     event: !type:ProgenitorStunRoarActionEvent
-      radius: 7
+      radius: 9
       stunDuration: 3
 
 - type: entity
