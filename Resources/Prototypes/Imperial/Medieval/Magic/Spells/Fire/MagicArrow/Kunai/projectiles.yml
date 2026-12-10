@@ -2,6 +2,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowKunaiBeginner
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -20,6 +21,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: MagicArrowImpactEffect
     damage:
       types:
@@ -29,6 +31,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowKunaiMiddle
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -47,6 +50,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: MagicArrowImpactEffect
     damage:
       types:
@@ -56,6 +60,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowKunaiSenior
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -74,6 +79,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: MagicArrowImpactEffectBig
     damage:
       types:
