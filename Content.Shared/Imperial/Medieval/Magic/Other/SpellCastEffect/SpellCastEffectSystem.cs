@@ -30,10 +30,12 @@ public sealed partial class EffectSystem : EntitySystem
         }
 
 
-        if ((component.EffectProto != "") && CanSpawn && _net.IsServer)
+        // state lives on the action, so other casters are not affected
+        if (component.EffectProto != "" && !EffectActive(component) && _net.IsServer)
         {
-            var Effect = Spawn(component.EffectProto, Transform(args.Performer).Coordinates);
-            _transform.SetParent(Effect, args.Performer);
+            var effect = Spawn(component.EffectProto, Transform(args.Performer).Coordinates);
+            _transform.SetParent(effect, args.Performer);
+            component.Effect = effect;
 
             if (component.ForwardEffectProto is { } forwardProto)
             {
@@ -42,22 +44,25 @@ public sealed partial class EffectSystem : EntitySystem
                 _transform.SetLocalPosition(forward, new Vector2(0f, -component.ForwardEffectOffset));
                 component.ForwardEffect = forward;
             }
-
-            CanSpawn = false;
         }
-        return;
     }
 
     private void OnAfterCast(EntityUid uid, SpellCastEffectComponent component, ref MedievalAfterCastSpellEvent args)
     {
-        CanSpawn = true;
+        component.Effect = null;
         RemoveForwardEffect(component);
     }
 
     private void OnFailCast(EntityUid uid, SpellCastEffectComponent component, MedievalFailCastSpellEvent args)
     {
-        CanSpawn = true;
+        component.Effect = null;
         RemoveForwardEffect(component);
+    }
+
+    // the main effect despawns by itself, so a lost cast cannot block it forever
+    private bool EffectActive(SpellCastEffectComponent component)
+    {
+        return component.Effect is { } effect && !TerminatingOrDeleted(effect);
     }
 
     private void RemoveForwardEffect(SpellCastEffectComponent component)
@@ -70,8 +75,4 @@ public sealed partial class EffectSystem : EntitySystem
         if (_net.IsServer && !TerminatingOrDeleted(effect))
             QueueDel(effect);
     }
-
-    #region Helpers
-    private bool CanSpawn = true;
-    #endregion
 }

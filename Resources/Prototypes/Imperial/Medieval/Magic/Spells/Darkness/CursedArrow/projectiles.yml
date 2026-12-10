@@ -1,5 +1,6 @@
 - type: entity
   id: MedievalProjectileCursedArrow
+  categories: [ HideSpawnMenu ]
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
@@ -18,6 +19,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: CursedArrowImpactEffect
     damage:
       types:
