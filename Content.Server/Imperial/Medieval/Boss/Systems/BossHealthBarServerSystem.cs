@@ -29,6 +29,7 @@ public sealed class BossHealthBarServerSystem : EntitySystem
         bar.CurrentHp = boss.Health;
         bar.Active = boss.Active;
         Dirty(uid, bar);
+        EntityManager.System<BossSystem>().InitializeBossHealth(uid, boss);
     }
 
     private void OnBarStartup(EntityUid uid, BossHealthBarComponent bar, ComponentStartup args)
@@ -87,8 +88,10 @@ public sealed class BossHealthBarServerSystem : EntitySystem
         if (!Resolve(uid, ref bar, false))
             return;
 
-        bar.CurrentHp = Math.Max(0f, boss.Health);
-        bar.Active = boss.Active;
+        bar.MaxHp = Math.Max(0f, boss.MaxHealth);
+        bar.CurrentHp = Math.Clamp(boss.Health, 0f, bar.MaxHp);
+        bar.Active = boss.Active && !boss.Finished;
+        bar.Visible = !boss.Finished && boss.Health > 0f;
         Dirty(uid, bar);
     }
 }

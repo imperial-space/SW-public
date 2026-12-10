@@ -601,36 +601,153 @@
     radius: 2
 
 - type: entity
+  parent: BaseStructure
   id: MedievalCampfire
-  parent: [ BaseMachinePowered, ConstructibleMachine ]
   name: campfire
-  description: A campfire with a pot hung over it. Cook a stew or a dish from a recipe.
+  description: A campfire with a pot hung over it. Feed it wood, put food and water in the pot and wait.
   components:
-  - type: ApcPowerReceiver
-    needsPower: false
-  - type: Microwave
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Sprite
+    netsync: false
+    sprite: Imperial/Medieval/Lathe/campfire.rsi
+    drawdepth: SmallObjects
+    snapCardinals: true
+    layers:
+    - state: stones
+    - state: ash
+    - state: log1-fresh
+      visible: false
+      map: [ "log1" ]
+    - state: log2-fresh
+      visible: false
+      map: [ "log2" ]
+    - state: log3-fresh
+      visible: false
+      map: [ "log3" ]
+    - state: log4-fresh
+      visible: false
+      map: [ "log4" ]
+    - state: embers
+      shader: unshaded
+      visible: false
+      map: [ "embers" ]
+    - state: mw_running_unlit
+      shader: unshaded
+      offset: 0, -0.09375
+      visible: false
+      map: [ "fire" ]
+    - state: frame
+    - state: pot-steam
+      visible: false
+      map: [ "pot" ]
   - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.PowerDeviceVisuals.VisualState:
-        enum.MicrowaveVisualizerLayers.Base:
-          Idle: { state: "mw" }
-          Broken: { state: "mwb" }
-          Cooking: { state: "mw" }
-        enum.MicrowaveVisualizerLayers.BaseUnlit:
-          Idle: { state: "mw_unlit" }
-          Broken: { state: "mw_unlit" }
-          Cooking: { state: "mw_running_unlit" }
-      enum.PowerDeviceVisuals.Powered:
-        enum.MicrowaveVisualizerLayers.BaseUnlit:
-          True: { visible: true }
-          False: { visible: false }
-  - type: ActivatableUI
-    key: enum.MicrowaveUiKey.Key
-  - type: UserInterface
-    interfaces:
-      enum.MicrowaveUiKey.Key:
-        type: MedievalCampfireBoundUserInterface # imperial medieval - medieval-styled microwave menu
+      enum.MedievalHearthVisuals.State:
+        embers:
+          Out: { visible: false }
+          Dying: { visible: true }
+          Low: { visible: false }
+          Burning: { visible: false }
+        fire:
+          Out: { visible: false }
+          Dying: { visible: false }
+          Low: { visible: true, state: fire-low }
+          Burning: { visible: true, state: mw_running_unlit }
+      enum.MedievalHearthVisuals.Logs:
+        log1:
+          0: { visible: false }
+          1: { visible: true }
+          2: { visible: true }
+          3: { visible: true }
+          4: { visible: true }
+        log2:
+          0: { visible: false }
+          1: { visible: false }
+          2: { visible: true }
+          3: { visible: true }
+          4: { visible: true }
+        log3:
+          0: { visible: false }
+          1: { visible: false }
+          2: { visible: false }
+          3: { visible: true }
+          4: { visible: true }
+        log4:
+          0: { visible: false }
+          1: { visible: false }
+          2: { visible: false }
+          3: { visible: false }
+          4: { visible: true }
+      enum.MedievalPotVisuals.State:
+        pot:
+          Empty: { visible: false }
+          Idle: { visible: false }
+          Cooking: { visible: true, state: pot-steam }
+          Ready: { visible: true, state: pot-ready }
+          Burnt: { visible: true, state: pot-burnt }
+  - type: PointLight
+    enabled: false
+    radius: 4
+    energy: 2.5
+    color: "#FFC90C"
+  - type: AmbientSound
+    enabled: false
+    volume: -5
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: MedievalHearth
+    fuelSound:
+      path: /Audio/Effects/fire.ogg
+    fuels:
+      Log: 360
+    stackFuels:
+      WoodPlank: 180
+  - type: MedievalCookingPot
+    ingredientWhitelist:
+      components:
+      - Edible
+      - Produce
+    ingredientBlacklist:
+      components:
+      - SolutionTransfer
+      - Log
+      tags:
+      - Soup
+    bowlWhitelist:
+      tags:
+      - MedievalBowl
+    readySound:
+      path: /Audio/Effects/Chemistry/bubbles.ogg
+    warnSound:
+      path: /Audio/Effects/sizzle.ogg
+    serveSound:
+      collection: MedievalLadlePour
+    addSound:
+      path: /Audio/Effects/Fluids/splash.ogg
+      params:
+        volume: -12
+    simmerSound:
+      path: /Audio/Imperial/Medieval/Cooking/pot_brewing.ogg
+      params:
+        volume: -4
+  - type: ContainerContainer
+    containers:
+      pot_ingredients: !type:Container
+  - type: SolutionContainerManager
+    solutions:
+      pot:
+        maxVol: 120
+  - type: RefillableSolution
+    solution: pot
   - type: Physics
   - type: Fixtures
     fixtures:
@@ -642,17 +759,6 @@
         - MachineMask
         layer:
         - MachineLayer
-  - type: Sprite
-    netsync: false
-    sprite: Imperial/Medieval/Lathe/campfire.rsi
-    drawdepth: SmallObjects
-    snapCardinals: true
-    layers:
-    - state: mw0
-      map: [ "enum.MicrowaveVisualizerLayers.Base" ]
-    - state: mw_unlit
-      shader: unshaded
-      map: [ "enum.MicrowaveVisualizerLayers.BaseUnlit" ]
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
@@ -660,18 +766,507 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-  #- type: UpgradePowerDraw
-  #  powerDrawMultiplier: 0.75
-  #  scaling: Exponential
-  - type: Machine
-    board: MicrowaveMachineCircuitboard
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalStove
+  name: stove
+  description: An iron stove with a pan, a pot and a firebox for baking. Feed it wood.
+  components:
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: MedievalCookHighlight
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/stove.rsi
+    drawdepth: SmallObjects
+    snapCardinals: true
+    layers:
+    - state: base
+    - state: pan
+    - sprite: Imperial/Medieval/Lathe/stove_pan.rsi
+      state: pan-steak-raw
+      visible: false
+      map: [ "panItem" ]
+    - state: pot
+    - state: pot-water-3
+      visible: false
+      map: [ "potWater" ]
+    - state: pot-cooking-3
+      visible: false
+      map: [ "potCooking" ]
+    - state: door-open
+      visible: false
+      map: [ "door" ]
+    - state: fire
+      shader: unshaded
+      visible: false
+      map: [ "fire" ]
+    - state: oven-loaf-dough
+      visible: false
+      map: [ "item" ]
+    - state: door-seam
+      shader: unshaded
+      visible: false
+      map: [ "seam" ]
+    - state: highlight-pan
+      shader: unshaded
+      visible: false
+      map: [ "highlightPan" ]
+    - state: highlight-pot
+      shader: unshaded
+      visible: false
+      map: [ "highlightPot" ]
+    - state: highlight-oven
+      shader: unshaded
+      visible: false
+      map: [ "highlightOven" ]
+    - sprite: Imperial/Medieval/Lathe/campfire.rsi
+      state: pot-steam
+      offset: 0.21875, 0.1875
+      visible: false
+      map: [ "pot" ]
+    - sprite: Imperial/Medieval/Lathe/campfire.rsi
+      state: pot-ready
+      offset: 0, -0.1875
+      visible: false
+      map: [ "ovenReady" ]
+    - sprite: Imperial/Medieval/Lathe/campfire.rsi
+      state: pot-steam
+      offset: -0.28125, 0.125
+      visible: false
+      map: [ "panSteam" ]
+    - sprite: Imperial/Medieval/Lathe/campfire.rsi
+      state: pot-ready
+      offset: -0.28125, 0.125
+      visible: false
+      map: [ "panReady" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalOvenVisuals.Door:
+        door:
+          True: { visible: true }
+          False: { visible: false }
+      enum.MedievalOvenVisuals.Fire:
+        fire:
+          None: { visible: false }
+          Open: { visible: true, state: fire }
+          OpenLow: { visible: true, state: fire-low }
+          Seam: { visible: false }
+        seam:
+          None: { visible: false }
+          Open: { visible: false }
+          OpenLow: { visible: false }
+          Seam: { visible: true }
+      enum.MedievalOvenVisuals.Item:
+        item:
+          none: { visible: false }
+          oven-chicken: { visible: true, state: oven-chicken }
+          oven-chicken-burnt: { visible: true, state: oven-chicken-burnt }
+          oven-chicken-fried: { visible: true, state: oven-chicken-fried }
+          oven-loaf-bread: { visible: true, state: oven-loaf-bread }
+          oven-loaf-burnt: { visible: true, state: oven-loaf-burnt }
+          oven-loaf-dough: { visible: true, state: oven-loaf-dough }
+          oven-tin-berry: { visible: true, state: oven-tin-berry }
+          oven-tin-bread: { visible: true, state: oven-tin-bread }
+          oven-tin-burnt: { visible: true, state: oven-tin-burnt }
+          oven-tin-dough: { visible: true, state: oven-tin-dough }
+      enum.MedievalPanVisuals.Item:
+        panItem:
+          none: { visible: false }
+          pan-steak-raw: { visible: true, state: pan-steak-raw }
+          pan-steak: { visible: true, state: pan-steak }
+          pan-steak-burnt: { visible: true, state: pan-steak-burnt }
+          pan-cutlet-raw: { visible: true, state: pan-cutlet-raw }
+          pan-cutlet: { visible: true, state: pan-cutlet }
+          pan-cutlet-burnt: { visible: true, state: pan-cutlet-burnt }
+          pan-spidercutlet-raw: { visible: true, state: pan-spidercutlet-raw }
+          pan-spidercutlet: { visible: true, state: pan-spidercutlet }
+          pan-spidercutlet-burnt: { visible: true, state: pan-spidercutlet-burnt }
+          pan-sausage-raw: { visible: true, state: pan-sausage-raw }
+          pan-sausage: { visible: true, state: pan-sausage }
+          pan-sausage-burnt: { visible: true, state: pan-sausage-burnt }
+          pan-mollusk-raw: { visible: true, state: pan-mollusk-raw }
+          pan-mollusk: { visible: true, state: pan-mollusk }
+          pan-mollusk-burnt: { visible: true, state: pan-mollusk-burnt }
+          pan-chicken-leg-raw: { visible: true, state: pan-chicken-leg-raw }
+          pan-chicken-leg: { visible: true, state: pan-chicken-leg }
+          pan-chicken-leg-burnt: { visible: true, state: pan-chicken-leg-burnt }
+          pan-chicken-wing-raw: { visible: true, state: pan-chicken-wing-raw }
+          pan-chicken-wing: { visible: true, state: pan-chicken-wing }
+          pan-chicken-wing-burnt: { visible: true, state: pan-chicken-wing-burnt }
+          pan-fish-plotva-raw: { visible: true, state: pan-fish-plotva-raw }
+          pan-fish-plotva: { visible: true, state: pan-fish-plotva }
+          pan-fish-plotva-burnt: { visible: true, state: pan-fish-plotva-burnt }
+          pan-fish-lin-raw: { visible: true, state: pan-fish-lin-raw }
+          pan-fish-lin: { visible: true, state: pan-fish-lin }
+          pan-fish-lin-burnt: { visible: true, state: pan-fish-lin-burnt }
+          pan-fish-sterlyad-raw: { visible: true, state: pan-fish-sterlyad-raw }
+          pan-fish-sterlyad: { visible: true, state: pan-fish-sterlyad }
+          pan-fish-sterlyad-burnt: { visible: true, state: pan-fish-sterlyad-burnt }
+          pan-fish-okun-raw: { visible: true, state: pan-fish-okun-raw }
+          pan-fish-okun: { visible: true, state: pan-fish-okun }
+          pan-fish-okun-burnt: { visible: true, state: pan-fish-okun-burnt }
+          pan-fish-zherekh-raw: { visible: true, state: pan-fish-zherekh-raw }
+          pan-fish-zherekh: { visible: true, state: pan-fish-zherekh }
+          pan-fish-zherekh-burnt: { visible: true, state: pan-fish-zherekh-burnt }
+          pan-fish-som-raw: { visible: true, state: pan-fish-som-raw }
+          pan-fish-som: { visible: true, state: pan-fish-som }
+          pan-fish-som-burnt: { visible: true, state: pan-fish-som-burnt }
+          pan-fish-kefal-raw: { visible: true, state: pan-fish-kefal-raw }
+          pan-fish-kefal: { visible: true, state: pan-fish-kefal }
+          pan-fish-kefal-burnt: { visible: true, state: pan-fish-kefal-burnt }
+          pan-fish-kambala-turbo-raw: { visible: true, state: pan-fish-kambala-turbo-raw }
+          pan-fish-kambala-turbo: { visible: true, state: pan-fish-kambala-turbo }
+          pan-fish-kambala-turbo-burnt: { visible: true, state: pan-fish-kambala-turbo-burnt }
+          pan-fish-gold-spar-raw: { visible: true, state: pan-fish-gold-spar-raw }
+          pan-fish-gold-spar: { visible: true, state: pan-fish-gold-spar }
+          pan-fish-gold-spar-burnt: { visible: true, state: pan-fish-gold-spar-burnt }
+          pan-fish-stavrida-raw: { visible: true, state: pan-fish-stavrida-raw }
+          pan-fish-stavrida: { visible: true, state: pan-fish-stavrida }
+          pan-fish-stavrida-burnt: { visible: true, state: pan-fish-stavrida-burnt }
+          pan-fish-zubatka-raw: { visible: true, state: pan-fish-zubatka-raw }
+          pan-fish-zubatka: { visible: true, state: pan-fish-zubatka }
+          pan-fish-zubatka-burnt: { visible: true, state: pan-fish-zubatka-burnt }
+          pan-fish-tuna-raw: { visible: true, state: pan-fish-tuna-raw }
+          pan-fish-tuna: { visible: true, state: pan-fish-tuna }
+          pan-fish-tuna-burnt: { visible: true, state: pan-fish-tuna-burnt }
+      enum.MedievalPanVisuals.Cooking:
+        panSteam:
+          True: { visible: true }
+          False: { visible: false }
+      enum.MedievalPanVisuals.Ready:
+        panReady:
+          None: { visible: false }
+          Ready: { visible: true, state: pot-ready }
+          Burnt: { visible: true, state: pot-burnt }
+      enum.MedievalOvenVisuals.Ready:
+        ovenReady:
+          None: { visible: false }
+          Ready: { visible: true, state: pot-ready }
+          Burnt: { visible: true, state: pot-burnt }
+      enum.MedievalPotVisuals.Water:
+        potWater:
+          0: { visible: false }
+          1: { visible: true, state: pot-water-1 }
+          2: { visible: true, state: pot-water-1 }
+          3: { visible: true, state: pot-water-2 }
+          4: { visible: true, state: pot-water-2 }
+          5: { visible: true, state: pot-water-3 }
+          6: { visible: true, state: pot-water-3 }
+        potCooking:
+          0: { state: pot-cooking-1 }
+          1: { state: pot-cooking-1 }
+          2: { state: pot-cooking-1 }
+          3: { state: pot-cooking-2 }
+          4: { state: pot-cooking-2 }
+          5: { state: pot-cooking-3 }
+          6: { state: pot-cooking-3 }
+      enum.MedievalPotVisuals.State:
+        potCooking:
+          Empty: { visible: false }
+          Idle: { visible: false }
+          Cooking: { visible: true }
+          Ready: { visible: true }
+          Burnt: { visible: false }
+        pot:
+          Empty: { visible: false }
+          Idle: { visible: false }
+          Cooking: { visible: true, state: pot-steam }
+          Ready: { visible: true, state: pot-ready }
+          Burnt: { visible: true, state: pot-burnt }
+  - type: PointLight
+    enabled: false
+    radius: 3
+    energy: 1.5
+    color: "#FFC90C"
+  - type: AmbientSound
+    enabled: false
+    volume: -7
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: MedievalHearth
+    logSlots: 6
+    fuelSound:
+      path: /Audio/Effects/fire.ogg
+    fuels:
+      Log: 360
+    stackFuels:
+      WoodPlank: 180
+  - type: MedievalCookingPot
+    cookSpeed: 1.5
+    iconsOffset: 0, 0.125
+    waterColor: "#78a9e6"
+    burntColor: "#62533f"
+    tintLayers:
+    - potWater
+    - potCooking
+    zone: -0.06,0,0.5,0.5
+    ingredientWhitelist:
+      components:
+      - Edible
+      - Produce
+    ingredientBlacklist:
+      components:
+      - SolutionTransfer
+      - Log
+      tags:
+      - Soup
+    bowlWhitelist:
+      tags:
+      - MedievalBowl
+    readySound:
+      path: /Audio/Effects/Chemistry/bubbles.ogg
+    warnSound:
+      path: /Audio/Effects/sizzle.ogg
+    serveSound:
+      collection: MedievalLadlePour
+    addSound:
+      path: /Audio/Effects/Fluids/splash.ogg
+      params:
+        volume: -12
+    simmerSound:
+      path: /Audio/Imperial/Medieval/Cooking/pot_brewing.ogg
+      params:
+        volume: -4
+  - type: MedievalOven
+    openLightEnergy: 1.5
+    closedLightEnergy: 0.5
+    doorCooldown: 1.5
+    doorSound:
+      path: /Audio/Effects/metal_thud1.ogg
+      params:
+        volume: -6
+    chamber:
+      containerId: oven_slot
+      burnAfter: 40
+      zone: -0.5,-0.5,0.5,0
+      readySound:
+        path: /Audio/Effects/sizzle.ogg
+        params:
+          volume: -4
+      recipes:
+      - input: FoodDough
+        result: FoodBreadPlain
+        burnt: MedievalFoodBreadBurnt
+        time: 70
+      - input: MedievalBreadTinDough
+        result: MedievalBreadTinBread
+        burnt: MedievalBreadTinBurnt
+        time: 100
+      - input: MedievalBreadTinBerryDough
+        result: MedievalBreadTinBerryBread
+        burnt: MedievalBreadTinBurnt
+        time: 100
+      - input: MedievalFoodChickenWhole
+        result: MedievalFoodChickenWholeFried
+        burnt: MedievalFoodChickenWholeBurnt
+        time: 140
+      itemStates:
+        FoodDough: oven-loaf-dough
+        FoodBreadPlain: oven-loaf-bread
+        MedievalFoodBreadBurnt: oven-loaf-burnt
+        MedievalBreadTinDough: oven-tin-dough
+        MedievalBreadTinBerryDough: oven-tin-berry
+        MedievalBreadTinBread: oven-tin-bread
+        MedievalBreadTinBerryBread: oven-tin-bread
+        MedievalBreadTinBurnt: oven-tin-burnt
+        MedievalFoodChickenWhole: oven-chicken
+        MedievalFoodChickenWholeFried: oven-chicken-fried
+        MedievalFoodChickenWholeBurnt: oven-chicken-burnt
+  - type: MedievalPan
+    frySound:
+      path: /Audio/Imperial/Medieval/Cooking/pan_frying.ogg
+      params:
+        volume: -6
+    chamber:
+      containerId: pan_slot
+      putMessage: medieval-pan-put
+      fullMessage: medieval-pan-full
+      zone: -0.5,0,-0.06,0.5
+      burnAfter: 20
+      readySound:
+        path: /Audio/Effects/sizzle.ogg
+        params:
+          volume: -4
+      recipes:
+      - input: FoodMeat
+        result: FoodMeatCooked
+        burnt: MedievalFoodBurntSteak
+        time: 20
+      - input: FoodMeatCutlet
+        result: FoodMeatCutletCooked
+        burnt: MedievalFoodBurntCutlet
+        time: 20
+      - input: FoodMeatSpiderCutlet
+        result: FoodMeatSpiderCutletCooked
+        burnt: MedievalFoodBurntSpidercutlet
+        time: 20
+      - input: MedievalFoodSausage
+        result: MedievalFoodSausageCooked
+        burnt: MedievalFoodBurntSausage
+        time: 20
+      - input: MedievalFoodMollusk
+        result: MedievalFoodMolluskFried
+        burnt: MedievalFoodBurntMollusk
+        time: 20
+      - input: MedievalFoodChickenLeg
+        result: MedievalFoodChickenLegFried
+        burnt: MedievalFoodBurntChickenLeg
+        time: 20
+      - input: MedievalFoodChickenWing
+        result: MedievalFoodChickenWingFried
+        burnt: MedievalFoodBurntChickenWing
+        time: 20
+      - input: FoodMeatChicken
+        result: FoodMeatChickenFried
+        burnt: MedievalFoodBurntChickenLeg
+        time: 20
+      - input: FishPlotva
+        result: FishPlotvaCooked
+        burnt: MedievalFoodBurntFishPlotva
+        time: 20
+      - input: FishLin
+        result: FishLinCooked
+        burnt: MedievalFoodBurntFishLin
+        time: 20
+      - input: FishSterlyad
+        result: FishSterlyadCooked
+        burnt: MedievalFoodBurntFishSterlyad
+        time: 20
+      - input: FishOkun
+        result: FishOkunCooked
+        burnt: MedievalFoodBurntFishOkun
+        time: 20
+      - input: FishZherekh
+        result: FishZherekhCooked
+        burnt: MedievalFoodBurntFishZherekh
+        time: 20
+      - input: FishSom
+        result: FishSomCooked
+        burnt: MedievalFoodBurntFishSom
+        time: 20
+      - input: FishKefal
+        result: FishKefalCooked
+        burnt: MedievalFoodBurntFishKefal
+        time: 20
+      - input: FishKambalaTurbo
+        result: FishKambalaTurboCooked
+        burnt: MedievalFoodBurntFishKambalaTurbo
+        time: 20
+      - input: FishGoldSpar
+        result: FishGoldSparCooked
+        burnt: MedievalFoodBurntFishGoldSpar
+        time: 20
+      - input: FishStavrida
+        result: FishStavridaCooked
+        burnt: MedievalFoodBurntFishStavrida
+        time: 20
+      - input: FishZubatka
+        result: FishZubatkaCooked
+        burnt: MedievalFoodBurntFishZubatka
+        time: 20
+      - input: FishTuna
+        result: FishTunaCooked
+        burnt: MedievalFoodBurntFishTuna
+        time: 20
+      itemStates:
+        FoodMeat: pan-steak-raw
+        FoodMeatCooked: pan-steak
+        MedievalFoodBurntSteak: pan-steak-burnt
+        FoodMeatCutlet: pan-cutlet-raw
+        FoodMeatCutletCooked: pan-cutlet
+        MedievalFoodBurntCutlet: pan-cutlet-burnt
+        FoodMeatSpiderCutlet: pan-spidercutlet-raw
+        FoodMeatSpiderCutletCooked: pan-spidercutlet
+        MedievalFoodBurntSpidercutlet: pan-spidercutlet-burnt
+        MedievalFoodSausage: pan-sausage-raw
+        MedievalFoodSausageCooked: pan-sausage
+        MedievalFoodBurntSausage: pan-sausage-burnt
+        MedievalFoodMollusk: pan-mollusk-raw
+        MedievalFoodMolluskFried: pan-mollusk
+        MedievalFoodBurntMollusk: pan-mollusk-burnt
+        MedievalFoodChickenLeg: pan-chicken-leg-raw
+        MedievalFoodChickenLegFried: pan-chicken-leg
+        MedievalFoodBurntChickenLeg: pan-chicken-leg-burnt
+        MedievalFoodChickenWing: pan-chicken-wing-raw
+        MedievalFoodChickenWingFried: pan-chicken-wing
+        MedievalFoodBurntChickenWing: pan-chicken-wing-burnt
+        FoodMeatChicken: pan-chicken-leg-raw
+        FoodMeatChickenFried: pan-chicken-leg
+        FishPlotva: pan-fish-plotva-raw
+        FishPlotvaCooked: pan-fish-plotva
+        MedievalFoodBurntFishPlotva: pan-fish-plotva-burnt
+        FishLin: pan-fish-lin-raw
+        FishLinCooked: pan-fish-lin
+        MedievalFoodBurntFishLin: pan-fish-lin-burnt
+        FishSterlyad: pan-fish-sterlyad-raw
+        FishSterlyadCooked: pan-fish-sterlyad
+        MedievalFoodBurntFishSterlyad: pan-fish-sterlyad-burnt
+        FishOkun: pan-fish-okun-raw
+        FishOkunCooked: pan-fish-okun
+        MedievalFoodBurntFishOkun: pan-fish-okun-burnt
+        FishZherekh: pan-fish-zherekh-raw
+        FishZherekhCooked: pan-fish-zherekh
+        MedievalFoodBurntFishZherekh: pan-fish-zherekh-burnt
+        FishSom: pan-fish-som-raw
+        FishSomCooked: pan-fish-som
+        MedievalFoodBurntFishSom: pan-fish-som-burnt
+        FishKefal: pan-fish-kefal-raw
+        FishKefalCooked: pan-fish-kefal
+        MedievalFoodBurntFishKefal: pan-fish-kefal-burnt
+        FishKambalaTurbo: pan-fish-kambala-turbo-raw
+        FishKambalaTurboCooked: pan-fish-kambala-turbo
+        MedievalFoodBurntFishKambalaTurbo: pan-fish-kambala-turbo-burnt
+        FishGoldSpar: pan-fish-gold-spar-raw
+        FishGoldSparCooked: pan-fish-gold-spar
+        MedievalFoodBurntFishGoldSpar: pan-fish-gold-spar-burnt
+        FishStavrida: pan-fish-stavrida-raw
+        FishStavridaCooked: pan-fish-stavrida
+        MedievalFoodBurntFishStavrida: pan-fish-stavrida-burnt
+        FishZubatka: pan-fish-zubatka-raw
+        FishZubatkaCooked: pan-fish-zubatka
+        MedievalFoodBurntFishZubatka: pan-fish-zubatka-burnt
+        FishTuna: pan-fish-tuna-raw
+        FishTunaCooked: pan-fish-tuna
+        MedievalFoodBurntFishTuna: pan-fish-tuna-burnt
   - type: ContainerContainer
     containers:
-      microwave_entity_container: !type:Container ""
-      machine_board: !type:Container ""
-      machine_parts:
+      pot_ingredients: !type:Container
+      oven_slot: !type:ContainerSlot
+      pan_slot: !type:ContainerSlot
+  - type: SolutionContainerManager
+    solutions:
+      pot:
+        maxVol: 120
+  - type: RefillableSolution
+    solution: pot
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
-        !type:Container ""
 - type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalAlcPlace
@@ -968,6 +1563,9 @@
     - MedievalOarCraft
     - SmokingPipeCraft
     - RollingPinCraft
+    - MedievalBowlWoodCraft
+    - MedievalPlateWoodCraft
+    - MedievalPlateSmallWoodCraft
     - MedievalWoodenFloorRoofItem
     - MedievalCartRecipe
     - MedievalDecorBoxEmptyRecipe
@@ -1056,6 +1654,13 @@
     - MaterialGunpowder10
     - MedievalCoal
     - MedievalCoal10
+    - MedievalBowlGlinaCraft
+    - MedievalPlateGlinaCraft
+    - MedievalPlateSmallGlinaCraft
+    - FoodPlateCraft
+    - FoodPlateSmallCraft
+    - MedievalJugCraft
+    - MedievalJugGlinaCraft
 
 - type: entity
   parent: CP14BaseWorkbench
@@ -1409,6 +2014,22 @@
     - FoodPlateTinCraft
     - FoodPlateMuffinTinCraft
     - FoodKebabSkewerCraft
+    - MedievalBowlIronCraft
+    - MedievalPlateIronCraft
+    - MedievalPlateSmallIronCraft
+    - MedievalJugIronCraft
+    - MedievalBowlSteelCraft
+    - MedievalPlateSteelCraft
+    - MedievalPlateSmallSteelCraft
+    - MedievalJugSteelCraft
+    - MedievalBowlEbonitCraft
+    - MedievalPlateEbonitCraft
+    - MedievalPlateSmallEbonitCraft
+    - MedievalBowlGoldCraft
+    - MedievalPlateGoldCraft
+    - MedievalPlateSmallGoldCraft
+    - MedievalJugGoldCraft
+    - MedievalBreadTinCraft
     - MedievalDaggerSilver
     - MedievalFalshionSilver
     - MedievalSpearSilver

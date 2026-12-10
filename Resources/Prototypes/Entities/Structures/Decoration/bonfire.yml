@@ -59,7 +59,7 @@
       - Item
       - Temperature
   - type: MedievalFireGrill
-    heatPerSecond: 650 # a raw steak cooks in about 10 s
+    heatPerSecond: 96 # a raw steak cooks in about 40 s, air cools it once a second
     whitelist:
       requireAll: true
       components:
