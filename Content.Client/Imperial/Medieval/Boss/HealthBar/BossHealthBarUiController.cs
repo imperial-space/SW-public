@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Client.Imperial.Medieval.UserInterface.Elements;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
 using Robust.Client.GameObjects;
@@ -120,13 +121,8 @@ public sealed partial class BossHealthBarUiController : UIController
             return;
         }
 
-        if (!EntityManager.TryGetComponent<FightingBossComponent>(localPlayer, out var fightingComp))
-        {
-            _bossBar.Visible = false;
-            return;
-        }
-
-        if (fightingComp.UseEncounterHud)
+        var hasFighting = EntityManager.TryGetComponent<FightingBossComponent>(localPlayer, out var fightingComp);
+        if (hasFighting && fightingComp!.UseEncounterHud)
         {
             _bossBar.Visible = false;
             UpdateEncounter(fightingComp, playerXform.MapID, args);
@@ -141,7 +137,7 @@ public sealed partial class BossHealthBarUiController : UIController
 
         Color? barColor = null;
 
-        if (!EntityManager.TryGetComponent<FightingBossComponent>(localPlayer, out var fightingComp))
+        if (!hasFighting)
         {
             var xformSys = EntityManager.System<SharedTransformSystem>();
             var playerPos = xformSys.GetWorldPosition(playerXform);
@@ -165,7 +161,7 @@ public sealed partial class BossHealthBarUiController : UIController
                 barColor = bar.Color;
             }
         }
-        else if (fightingComp.Boss != null)
+        else if (fightingComp!.Boss != null)
         {
             if (EntityManager.TryGetEntity(fightingComp.Boss.Value, out var bossUid) &&
                 EntityManager.TryGetComponent<BossHealthBarComponent>(bossUid, out var bar) &&

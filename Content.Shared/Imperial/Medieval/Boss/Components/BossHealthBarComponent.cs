@@ -21,6 +21,8 @@ public sealed partial class BossHealthBarComponent : Component
 
     [DataField, AutoNetworkedField]
     public float ShowRange = 18f;
+
+    [DataField, AutoNetworkedField]
     public bool ShowOverhead;
 
     [ViewVariables, AutoNetworkedField]

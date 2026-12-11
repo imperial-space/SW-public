@@ -113,8 +113,8 @@
 - type: entity
   id: MedievalLycantropyBloomFlower
   parent: BaseItem
-  name: редкий лунный цветок
-  description: Таинственный цветок, распускающийся в глухих подземельях. Содержит 5 унций редкого нектара.
+  name: rare moon flower
+  description: A mysterious flower blooming in deep dungeons. Contains 5u of rare nectar.
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Chem/Garden/black.rsi

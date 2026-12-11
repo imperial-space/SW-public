@@ -1,0 +1,62 @@
+<ui:FoliantWindow
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Content.Client.Imperial.Medieval.ItemChoiceKit.ItemChoiceKitWindow"
+    xmlns:ui="clr-namespace:Content.Client.Imperial.ImperialStore.Ui.Foliant">
+    <Control SetSize="796 520">
+        <PanelContainer Name="Cover" Margin="0 0 0 22">
+            <BoxContainer Orientation="Horizontal" SeparationOverride="0">
+                <PanelContainer Name="LeftPage" SetWidth="360">
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+                        <Label Name="KitTitleLabel" Margin="0 4 0 4" />
+                        <BoxContainer Name="DividerTop" Orientation="Horizontal" Margin="0 2 0 10" />
+
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="12" Margin="0 4 0 8">
+                            <Control SetSize="100 100" VerticalAlignment="Center">
+                                <TextureRect Name="PreviewSocket" Stretch="Keep" />
+                                <EntityPrototypeView Name="PreviewEntityView"
+                                                     SetSize="56 56"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"
+                                                     Stretch="Fit" />
+                            </Control>
+                            <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True" SeparationOverride="4">
+                                <Label Name="SelectedNameLabel" />
+                                <RichTextLabel Name="SelectedHintLabel" HorizontalExpand="True" />
+                            </BoxContainer>
+                        </BoxContainer>
+
+                        <BoxContainer Name="DividerMiddle" Orientation="Horizontal" Margin="0 4 0 8" />
+
+                        <RichTextLabel Name="SelectedDescLabel" HorizontalExpand="True" Margin="0 0 0 8" />
+
+                        <ScrollContainer Name="ContentsScroll" HScrollEnabled="False" VerticalExpand="True">
+                            <BoxContainer Name="SelectedContentsBox" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4" />
+                        </ScrollContainer>
+
+                        <BoxContainer Name="DividerBottom" Orientation="Horizontal" Margin="0 8 0 10" />
+
+                        <BoxContainer Name="ConfirmHost" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 0 0 2" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <PanelContainer Name="Gutter" SetWidth="40" />
+
+                <PanelContainer Name="RightPage" SetWidth="360">
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+                        <RichTextLabel Name="RightHintLabel" HorizontalExpand="True" Margin="0 4 0 8" />
+                        <PanelContainer Name="RightTopDots" MinHeight="1" Margin="0 0 0 8" />
+                        <ScrollContainer Name="OptionsScroll" HScrollEnabled="False" VerticalExpand="True">
+                            <BoxContainer Name="OptionsContainer" Orientation="Vertical" HorizontalExpand="True" Margin="0 0 8 0" />
+                        </ScrollContainer>
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+        </PanelContainer>
+
+        <TextureRect Name="BookmarkTail" Stretch="Keep" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="392 0 0 0" />
+
+        <TextureButton Name="CloseButton" StyleClasses="windowCloseButton"
+                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 6 8 0" />
+    </Control>
+</ui:FoliantWindow>

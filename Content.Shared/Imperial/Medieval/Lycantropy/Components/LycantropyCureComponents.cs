@@ -16,6 +16,11 @@ public sealed partial class LycantropyCrossProtectionComponent : Component
 {
 }
 
+[RegisterComponent]
+public sealed partial class LycantropyInfectionProtectionComponent : Component
+{
+}
+
 [RegisterComponent, NetworkedComponent]
 public sealed partial class LycantropySingleSipBottleComponent : Component
 {
@@ -45,6 +50,7 @@ public sealed partial class LycantropyCureTreatmentComponent : Component
     public bool MidpointNotified;
     public bool FinalWindowNotified;
     public bool ProtectionDisabledByCrit;
+    public bool UsesTimerFallback;
 }
 
 public sealed class LycantropyCureMetabolizeEvent : EntityEventArgs

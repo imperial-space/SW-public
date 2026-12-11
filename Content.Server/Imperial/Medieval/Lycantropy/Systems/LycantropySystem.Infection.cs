@@ -70,6 +70,15 @@ public sealed partial class LycantropySystem
             if (!HasComp<HumanoidAppearanceComponent>(item) || !_mobState.IsCritical(item))
                 continue;
 
+            if (!HasComp<LycantropyComponent>(item) && !HasComp<LycantropyInfectedComponent>(item))
+                RaiseLocalEvent(new LycantropyInfectionAttemptEvent(attacker, item));
+
+            if (HasEquippedInfectionProtection(item))
+            {
+                _popup.PopupEntity(Loc.GetString("popup-lycantropy-infection-blocked-medallion"), item, attacker);
+                continue;
+            }
+
             _blood.TryModifyBleedAmount(item, -10);
             _jitter.DoJitter(item, TimeSpan.FromSeconds(3), true);
 

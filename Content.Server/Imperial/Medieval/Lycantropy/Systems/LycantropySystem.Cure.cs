@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using Content.Server.Administration;
 using Content.Server.Imperial.DayTime;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
+using Content.Shared.Administration;
 using Content.Shared.Alert;
 using Content.Shared.DayTime;
 using Content.Shared.FixedPoint;
@@ -11,6 +14,7 @@ using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Mobs;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
+using Robust.Shared.Console;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -28,6 +32,7 @@ public sealed partial class LycantropySystem
     private static readonly TimeSpan CureMetabolizeMaxWait = TimeSpan.FromSeconds(14);
 
     private readonly Dictionary<EntityUid, TimeSpan> _curePopupCooldowns = new();
+    private TimeSpan? _cureTestDurationOverride;
 
     private void InitializeCure()
     {
@@ -36,6 +41,16 @@ public sealed partial class LycantropySystem
         SubscribeLocalEvent<LycantropyCureTreatmentComponent, ComponentShutdown>(OnCureTreatmentShutdown);
         SubscribeLocalEvent<LycantropyCureTreatmentComponent, MobStateChangedEvent>(OnCureTreatmentMobStateChanged);
         SubscribeLocalEvent<DayCycleStageChangedEvent>(OnCureDayStageChanged);
+
+        _console.RegisterCommand("lycancure_duration",
+            Loc.GetString("cmd-lycancure-duration-desc"),
+            Loc.GetString("cmd-lycancure-duration-help"),
+            CureDurationCommand);
+
+        _console.RegisterCommand("lycancure_step",
+            Loc.GetString("cmd-lycancure-step-desc"),
+            Loc.GetString("cmd-lycancure-step-help"),
+            CureStepCommand);
     }
 
     public bool IsProtectedByCureTreatment(EntityUid uid)
@@ -80,6 +95,48 @@ public sealed partial class LycantropySystem
                 Loc.GetString("popup-lycantropy-cure-need-more", ("amount", $"{needed:0.#}")),
                 uid,
                 uid);
+        }
+
+        UpdateTimerFallbackTreatments(curTime);
+    }
+
+    private void UpdateTimerFallbackTreatments(TimeSpan curTime)
+    {
+        var active = new List<(EntityUid Uid, LycantropyCureTreatmentComponent Comp)>();
+        var treatmentQuery = EntityQueryEnumerator<LycantropyCureTreatmentComponent>();
+        while (treatmentQuery.MoveNext(out var uid, out var comp))
+        {
+            if (comp.UsesTimerFallback)
+                active.Add((uid, comp));
+        }
+
+        foreach (var (uid, comp) in active)
+        {
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
+            {
+                CancelCureTreatment(uid);
+                continue;
+            }
+
+            if (curTime >= comp.ExpectedEndTime)
+            {
+                CompleteCureTreatmentCheck(uid, comp);
+                continue;
+            }
+
+            if (!comp.MidpointNotified && IsDose2Unlocked(comp, curTime))
+            {
+                comp.MidpointNotified = true;
+                if (comp.DosesCompleted < 2)
+                    _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose2-ready"), uid, uid);
+            }
+
+            if (!comp.FinalWindowNotified && IsDose3Unlocked(comp, curTime))
+            {
+                comp.FinalWindowNotified = true;
+                if (comp.DosesCompleted < 3)
+                    _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose3-ready"), uid, uid);
+            }
         }
     }
 
@@ -180,12 +237,10 @@ public sealed partial class LycantropySystem
             return;
         }
 
-        var midpointStage = treatment.TotalStagesInCycle;
-        var finalWindowStage = treatment.TotalStagesInCycle + Math.Max(1, treatment.TotalStagesInCycle / 2);
-
+        var curTime = _timing.CurTime;
         if (treatment.DosesCompleted == 1)
         {
-            if (treatment.StagesElapsed < midpointStage)
+            if (!IsDose2Unlocked(treatment, curTime))
             {
                 ShowTreatmentEarlyPopup(uid, treatment, "popup-lycantropy-cure-too-early-dose2");
                 return;
@@ -204,7 +259,7 @@ public sealed partial class LycantropySystem
 
         if (treatment.DosesCompleted == 2)
         {
-            if (treatment.StagesElapsed < finalWindowStage)
+            if (!IsDose3Unlocked(treatment, curTime))
             {
                 ShowTreatmentEarlyPopup(uid, treatment, "popup-lycantropy-cure-too-early-dose3");
                 return;
@@ -220,10 +275,37 @@ public sealed partial class LycantropySystem
         }
     }
 
+    private bool IsDose2Unlocked(LycantropyCureTreatmentComponent treatment, TimeSpan curTime)
+    {
+        if (treatment.UsesTimerFallback)
+        {
+            var halfDuration = TimeSpan.FromTicks((treatment.ExpectedEndTime - treatment.StartTime).Ticks / 2);
+            return curTime >= treatment.StartTime + halfDuration;
+        }
+
+        return treatment.StagesElapsed >= treatment.TotalStagesInCycle;
+    }
+
+    private bool IsDose3Unlocked(LycantropyCureTreatmentComponent treatment, TimeSpan curTime)
+    {
+        if (treatment.UsesTimerFallback)
+        {
+            var threeQuarters = TimeSpan.FromTicks((treatment.ExpectedEndTime - treatment.StartTime).Ticks * 3 / 4);
+            return curTime >= treatment.StartTime + threeQuarters;
+        }
+
+        var finalWindowStage = treatment.TotalStagesInCycle + Math.Max(1, treatment.TotalStagesInCycle / 2);
+        return treatment.StagesElapsed >= finalWindowStage;
+    }
+
     private void StartCureTreatment(EntityUid uid)
     {
-        var (currentStage, stageCount, expectedEnd) = GetCureStageScheduleInfo(null, 2);
+        var (currentStage, stageCount, expectedEnd, hasDayTime) = GetCureStageScheduleInfo(null, 2);
         var now = _timing.CurTime;
+        var useTimerFallback = !hasDayTime || _cureTestDurationOverride is { } over && over > TimeSpan.Zero;
+
+        if (_cureTestDurationOverride is { } overrideDuration && overrideDuration > TimeSpan.Zero)
+            expectedEnd = now + overrideDuration;
 
         var treatment = EnsureComp<LycantropyCureTreatmentComponent>(uid);
         treatment.TargetStage = currentStage;
@@ -236,6 +318,7 @@ public sealed partial class LycantropySystem
         treatment.ExpectedEndTime = expectedEnd;
         treatment.MidpointNotified = false;
         treatment.FinalWindowNotified = false;
+        treatment.UsesTimerFallback = useTimerFallback;
 
         _alerts.ShowAlert(uid, AlertCureActive, cooldown: (treatment.StartTime, treatment.ExpectedEndTime));
         _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-started"), uid, uid);
@@ -247,7 +330,8 @@ public sealed partial class LycantropySystem
         var query = EntityQueryEnumerator<LycantropyCureTreatmentComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            active.Add((uid, comp));
+            if (!comp.UsesTimerFallback)
+                active.Add((uid, comp));
         }
 
         foreach (var (uid, comp) in active)
@@ -268,7 +352,7 @@ public sealed partial class LycantropySystem
                 continue;
             }
 
-            var (_, _, expectedEnd) = GetCureStageScheduleInfo(comp.TargetStage, comp.RemainingStageOccurrences);
+            var (_, _, expectedEnd, _) = GetCureStageScheduleInfo(comp.TargetStage, comp.RemainingStageOccurrences);
             comp.ExpectedEndTime = expectedEnd;
             _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
 
@@ -385,7 +469,7 @@ public sealed partial class LycantropySystem
         _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-success"), uid, uid);
     }
 
-    private (int CurrentStage, int StageCount, TimeSpan ExpectedEnd) GetCureStageScheduleInfo(
+    private (int CurrentStage, int StageCount, TimeSpan ExpectedEnd, bool HasDayTime) GetCureStageScheduleInfo(
         int? targetStageOverride,
         int remainingOccurrences)
     {
@@ -402,11 +486,11 @@ public sealed partial class LycantropySystem
         }
 
         if (targetDayTime == null)
-            return (0, 10, curTime + TimeSpan.FromMinutes(10 * Math.Max(1, remainingOccurrences)));
+            return (0, 10, curTime + TimeSpan.FromMinutes(10 * Math.Max(1, remainingOccurrences)), false);
 
         var durations = GetDayTimeStageDurations(targetDayTime);
         if (durations.Count == 0)
-            return (targetDayTime.CurrentStage, 10, curTime + TimeSpan.FromMinutes(10 * Math.Max(1, remainingOccurrences)));
+            return (targetDayTime.CurrentStage, 10, curTime + TimeSpan.FromMinutes(10 * Math.Max(1, remainingOccurrences)), false);
 
         var stageCount = durations.Count;
         var currentStage = Math.Clamp(targetDayTime.CurrentStage, 0, stageCount - 1);
@@ -435,7 +519,110 @@ public sealed partial class LycantropySystem
             safety++;
         }
 
-        return (currentStage, stageCount, curTime + remainingTime);
+        return (currentStage, stageCount, curTime + remainingTime, true);
+    }
+
+    [AdminCommand(AdminFlags.Fun)]
+    private void CureDurationCommand(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length != 1 ||
+            !double.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) ||
+            seconds < 0)
+        {
+            shell.WriteError(Loc.GetString("cmd-lycancure-duration-help"));
+            return;
+        }
+
+        if (seconds <= 0)
+        {
+            _cureTestDurationOverride = null;
+            shell.WriteLine(Loc.GetString("cmd-lycancure-duration-reset"));
+            return;
+        }
+
+        var duration = TimeSpan.FromSeconds(seconds);
+        _cureTestDurationOverride = duration;
+
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<LycantropyCureTreatmentComponent>();
+        var updated = 0;
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            comp.UsesTimerFallback = true;
+            comp.StartTime = now;
+            comp.ExpectedEndTime = now + duration;
+            _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+            updated++;
+        }
+
+        shell.WriteLine(Loc.GetString("cmd-lycancure-duration-set", ("seconds", seconds), ("count", updated)));
+    }
+
+    [AdminCommand(AdminFlags.Fun)]
+    private void CureStepCommand(IConsoleShell shell, string argStr, string[] args)
+    {
+        var now = _timing.CurTime;
+        var active = new List<(EntityUid Uid, LycantropyCureTreatmentComponent Comp)>();
+        var query = EntityQueryEnumerator<LycantropyCureTreatmentComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            active.Add((uid, comp));
+        }
+
+        var stepped = 0;
+        foreach (var (uid, comp) in active)
+        {
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
+            {
+                CancelCureTreatment(uid);
+                continue;
+            }
+
+            if (!comp.MidpointNotified)
+            {
+                var total = comp.ExpectedEndTime > comp.StartTime
+                    ? comp.ExpectedEndTime - comp.StartTime
+                    : TimeSpan.FromSeconds(1200);
+                var half = TimeSpan.FromTicks(total.Ticks / 2);
+
+                comp.UsesTimerFallback = true;
+                comp.StartTime = now - half;
+                comp.ExpectedEndTime = comp.StartTime + total;
+                comp.MidpointNotified = true;
+                _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+
+                if (comp.DosesCompleted < 2)
+                    _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose2-ready"), uid, uid);
+
+                stepped++;
+                continue;
+            }
+
+            if (!comp.FinalWindowNotified)
+            {
+                var total = comp.ExpectedEndTime > comp.StartTime
+                    ? comp.ExpectedEndTime - comp.StartTime
+                    : TimeSpan.FromSeconds(1200);
+                var threeQuarters = TimeSpan.FromTicks(total.Ticks * 3 / 4);
+
+                comp.UsesTimerFallback = true;
+                comp.StartTime = now - threeQuarters;
+                comp.ExpectedEndTime = comp.StartTime + total;
+                comp.FinalWindowNotified = true;
+                _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+
+                if (comp.DosesCompleted < 3)
+                    _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose3-ready"), uid, uid);
+
+                stepped++;
+                continue;
+            }
+
+            CompleteCureTreatmentCheck(uid, comp);
+            stepped++;
+        }
+
+        shell.WriteLine(Loc.GetString("cmd-lycancure-step-done", ("count", stepped)));
     }
 
     private List<TimeSpan> GetDayTimeStageDurations(DayTimeComponent comp)

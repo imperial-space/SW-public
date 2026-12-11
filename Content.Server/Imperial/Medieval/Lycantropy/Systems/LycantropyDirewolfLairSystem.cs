@@ -2,6 +2,8 @@ using System;
 using Content.Shared.Humanoid;
 using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Mobs.Systems;
+using Robust.Server.Audio;
+using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -11,6 +13,7 @@ namespace Content.Server.Imperial.Medieval.Lycantropy;
 
 public sealed class LycantropyDirewolfLairSystem : EntitySystem
 {
+    [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -48,7 +51,7 @@ public sealed class LycantropyDirewolfLairSystem : EntitySystem
             comp.NextSpawnCheck = curTime + comp.SpawnInterval;
             PruneDeadDefenders(comp);
 
-            if (comp.Defenders.Count >= comp.MaxDefenders)
+            if (comp.Defenders.Count + comp.PendingSpawns >= comp.MaxDefenders)
                 continue;
 
             if (HasUninfectedPlayerNearby(uid, comp.DetectionRadius))
@@ -97,7 +100,29 @@ public sealed class LycantropyDirewolfLairSystem : EntitySystem
             _random.NextFloat(-0.8f, 0.8f));
         var spawnCoords = new EntityCoordinates(baseCoords.EntityId, baseCoords.Position + offset);
 
-        var wolf = Spawn(comp.DirewolfPrototype, spawnCoords);
-        comp.Defenders.Add(wolf);
+        var effect = Spawn(comp.SpawnEffectPrototype, spawnCoords);
+        _audio.PlayPvs(comp.SpawnSound, effect, AudioParams.Default.WithVariation(0.15f));
+        comp.PendingSpawns++;
+
+        Timer.Spawn(comp.SpawnEffectDelay, () =>
+        {
+            if (!TerminatingOrDeleted(effect))
+                QueueDel(effect);
+
+            if (TerminatingOrDeleted(lairUid) ||
+                !TryComp<LycantropyDirewolfLairComponent>(lairUid, out var lairComp))
+            {
+                return;
+            }
+
+            lairComp.PendingSpawns = Math.Max(0, lairComp.PendingSpawns - 1);
+            PruneDeadDefenders(lairComp);
+
+            if (lairComp.Defenders.Count >= lairComp.MaxDefenders)
+                return;
+
+            var wolf = Spawn(lairComp.DirewolfPrototype, spawnCoords);
+            lairComp.Defenders.Add(wolf);
+        });
     }
 }

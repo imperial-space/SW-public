@@ -80,6 +80,7 @@ public sealed class BossHealthBarServerSystem : EntitySystem
         var isDead = _mobState.IsDead(uid);
         bar.CurrentHp = isDead ? 0f : MathF.Max(0f, bar.MaxHp - totalDamage);
         bar.Active = !isDead;
+        bar.Visible = !isDead && bar.CurrentHp > 0f;
         Dirty(uid, bar);
     }
 

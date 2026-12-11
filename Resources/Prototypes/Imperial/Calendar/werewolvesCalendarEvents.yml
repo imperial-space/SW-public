@@ -89,7 +89,7 @@
   minOffset: 2
   spawnConditionId: werewolves
   spawns:
-    MedievalLycantropyMonsterHunterGhostRoleSpawner:
+    MedievalMonsterHunterWerewolfGhostRoleSpawner:
       - marker: LycantropyMonsterHunterSpawn
         amount: 1
         maxMarkers: 1

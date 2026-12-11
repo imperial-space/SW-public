@@ -9,3 +9,10 @@ reagent-name-medieval-lycan-reveal = зелье истинного взора
 reagent-desc-medieval-lycan-reveal = Позволяет необращённому человеку видеть звериную сущность ликантропов.
 reagent-effect-guidebook-lycantropy-reveal-sight = Позволяет необращённому видеть иконку ликантропов
 reagent-effect-guidebook-lycantropy-points = Дарует ликантропу {$points} очк. за каждую унцию
+
+ent-MedievalLycantropyBloomFlower = редкий лунный цветок
+    .desc = Таинственный цветок, распускающийся в глухих подземельях. Содержит 5 унций редкого нектара.
+    .suffix = { "Средневековье, Ликантропы" }
+
+ent-BloomFlowerSpawnMarker = маркер спавна сумеречного цветка
+    .suffix = { "Средневековье, Ликантропы" }

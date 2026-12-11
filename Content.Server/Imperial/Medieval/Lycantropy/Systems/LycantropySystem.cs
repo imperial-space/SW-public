@@ -125,6 +125,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         InitializeInfection();
         InitializeBloom();
         InitializeCure();
+        InitializeHostile();
 
         _console.RegisterCommand("setlycantropynight",
             Loc.GetString("cmd-weather-desc"),
@@ -143,6 +144,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         _livingProgenitorsCache.Clear();
         _nextProgenitorAuraCheck = TimeSpan.Zero;
         _curePopupCooldowns.Clear();
+        CleanupHostile();
     }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
@@ -667,11 +669,17 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
     }
 
     public bool HasEquippedCrossProtection(EntityUid uid)
+        => HasEquippedProtection<LycantropyCrossProtectionComponent>(uid);
+
+    public bool HasEquippedInfectionProtection(EntityUid uid)
+        => HasEquippedProtection<LycantropyInfectionProtectionComponent>(uid);
+
+    private bool HasEquippedProtection<TComp>(EntityUid uid) where TComp : IComponent
     {
         var enumerator = _inventory.GetSlotEnumerator(uid);
         while (enumerator.MoveNext(out var slot))
         {
-            if (slot.ContainedEntity is { } item && HasComp<LycantropyCrossProtectionComponent>(item))
+            if (slot.ContainedEntity is { } item && HasComp<TComp>(item))
                 return true;
         }
 
@@ -810,6 +818,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         UpdateInfected();
         UpdateBloom();
         UpdateCure(curTime);
+        UpdateHostile(curTime);
     }
 
     private void UpdateProgenitorAuraAlerts(TimeSpan curTime)

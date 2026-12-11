@@ -84,6 +84,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
         SubscribeLocalEvent<WerewolfComponent, WerewolfTransformAlertEvent>(OnWolfAlertClicked);
 
         SubscribeLocalEvent<LycantropyBriefingRoleComponent, GetBriefingEvent>(OnGetBriefing);
+        SubscribeLocalEvent<LycantropyHunterBriefingRoleComponent, GetBriefingEvent>(OnGetHunterBriefing);
         SubscribeLocalEvent<LycantropyInfectionProgressEvent>(OnInfectionProgress);
         SubscribeLocalEvent<CalendarSpawnAttemptEvent>(OnCalendarSpawnAttempt);
     }
@@ -113,6 +114,13 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     }
 
     private void OnGetBriefing(EntityUid uid, LycantropyBriefingRoleComponent comp, ref GetBriefingEvent args)
+    {
+        var briefing = BuildLycantropyBriefing();
+        if (!string.IsNullOrWhiteSpace(briefing))
+            args.Append(briefing);
+    }
+
+    private void OnGetHunterBriefing(EntityUid uid, LycantropyHunterBriefingRoleComponent comp, ref GetBriefingEvent args)
     {
         var briefing = BuildLycantropyBriefing();
         if (!string.IsNullOrWhiteSpace(briefing))

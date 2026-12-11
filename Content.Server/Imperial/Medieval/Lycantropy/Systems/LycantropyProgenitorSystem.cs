@@ -479,6 +479,9 @@ public sealed class LycantropyProgenitorSystem : EntitySystem
 
     private void OnProgenitorDamageChanged(EntityUid uid, LycantropyProgenitorComponent comp, DamageChangedEvent args)
     {
+        if (!comp.ApplyingOverdueDamage)
+            _lycantropy.RecordHostileDamage(uid, args);
+
         if (!args.DamageIncreased || comp.ApplyingOverdueDamage || comp.ActiveLairDoAfter == null)
             return;
 

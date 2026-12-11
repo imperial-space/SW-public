@@ -105,6 +105,15 @@ public sealed partial class TradingSystem
                 .FirstOrDefault(commodity => (commodity.Sections & TradingMarketSection.Unique) != 0)?.Id;
             viewer.SelectedOffer = null;
         }
+        else if (isOwner &&
+            (viewer.SelectedCommodity is not { } ownerSelected ||
+             !market.Comp.Commodities.ContainsKey(ownerSelected)))
+        {
+            viewer.SelectedCommodity = market.Comp.Commodities.Values
+                .OrderBy(commodity => commodity.DisplayName)
+                .FirstOrDefault()?.Id;
+            viewer.SelectedOffer = null;
+        }
 
         if (isPublic &&
             viewer.SelectedOffer is { } selectedOffer &&
@@ -1493,6 +1502,7 @@ public sealed partial class TradingSystem
         }
 
         component.Balance -= msg.Amount;
+        Dirty(uid, component);
         UpdateUserInterface(msg.Actor, uid, component);
     }
 

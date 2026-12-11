@@ -18,6 +18,11 @@ public sealed partial class LycantropyBriefingRoleComponent : Component
 {
 }
 
+[RegisterComponent]
+public sealed partial class LycantropyHunterBriefingRoleComponent : Component
+{
+}
+
 [RegisterComponent, NetworkedComponent]
 public sealed partial class LycantropyProgenitorComponent : Component
 {

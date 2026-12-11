@@ -14,24 +14,32 @@ ghost-role-information-lycantropy-progenitor-rules = Следуйте за зо�
 
 ent-MedievalMobLycantropyProgenitor = Прародитель ликантропов
     .desc = Огромный древний оборотень, чья кровь несёт первозданное проклятие Зайго.
+    .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalLycantropyProgenitorHead = голова Прародителя
     .desc = Отрубленная голова древнего ликантропа. За такой трофей заплатят немалые деньги.
+    .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalLycantropyProgenitorLair = логово Прародителя
     .desc = Проклятое место силы, к которому тянется Прародитель.
+    .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalLycantropyProgenitorLairBroken = разрушенное логово Прародителя
     .desc = Разгромленное логово, всё ещё хранящее остатки тёмной силы.
+    .suffix = { "Средневековье, Ликантропы" }
 
 ent-LycantropyProgenitorPortMarker = маркер спавна Прародителя
+    .suffix = { "Средневековье, Ликантропы" }
 ent-LycantropyProgenitorLairMarker = маркер спавна логова Прародителя
+    .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalProgenitorTearingWeapon = Когти Прародителя
     .desc = Сокрушительный разрывающий удар Прародителя.
+    .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalMobLycantropyProgenitorWolf = { ent-MedievalMobDirewolf }
     .desc = { ent-MedievalMobDirewolf.desc }
+    .suffix = { "Средневековье, Ликантропы" }
 
 action-progenitor-voluntary-roar-name = Боевой рёв Прародителя
 action-progenitor-voluntary-roar-desc = Издать мощный рёв, ускоряющий и исцеляющий ближайших ликантропов, но выдающий ваше местоположение.

@@ -133,8 +133,8 @@
       0: Alive
       1000: Dead
   - type: MovementSpeedModifier
-    baseWalkSpeed: 5.2
-    baseSprintSpeed: 1.7
+    baseWalkSpeed: 4.2
+    baseSprintSpeed: 2.1
   - type: SlowOnDamage
     speedModifierThresholds:
       10: 1

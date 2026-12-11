@@ -15,17 +15,6 @@ trading-guild-type-ArmorGuild = бронная
 trading-guild-type-FoodGuild = фермерство
 trading-guild-type-ClothGuild = кожевня
 trading-guild-type-BuilderGuild = строительная
-trading-guild-type-MonsterHunterGuild = охотничья
-trading-guild-type-MonsterHunterWeaponsGuild = Оружие
-trading-guild-type-MonsterHunterArmorGuild = Броня
-trading-guild-type-MonsterHunterMiscGuild = Прочее
-
-guild-name-monster-hunter-p1-1 = Орден
-guild-name-monster-hunter-p1-2 = Братство
-guild-name-monster-hunter-p1-3 = Гильдия
-guild-name-monster-hunter-p2-1 = Зверобоев
-guild-name-monster-hunter-p2-2 = Следопытов
-guild-name-monster-hunter-p2-3 = Ловчих
 
 trading-ui-stats-title = Рейтинг
 trading-ui-stats-entry = {$name}: {$reputation}
