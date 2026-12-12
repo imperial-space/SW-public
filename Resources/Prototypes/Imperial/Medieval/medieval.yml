@@ -1595,6 +1595,7 @@
   #    6: 0
   - type: StealTarget # imperial medieval
     stealGroup: MedievalGetMedaljonDark # imperial medieval
+  - type: LycantropyInfectionProtection
 
 - type: entity
   parent: MedaljonDark

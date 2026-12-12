@@ -1,4 +1,5 @@
 using Content.Shared.Imperial.Medieval.Lycantropy;
+using Content.Shared.Imperial.Medieval.Perfume;
 using Robust.Client.UserInterface;
 using Robust.Shared.Timing;
 using Content.Client.Imperial.Medieval.Lycantropy.UI;
@@ -19,6 +20,8 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IOverlayManager _overlayMan = default!;
 
+    private static readonly ProtoId<FactionIconPrototype> HostileIconId = "MedievalLycantropyHostile";
+
     private WerewolfBloodFeelOverlay _overlay = default!;
 
     public override void Initialize()
@@ -29,6 +32,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         SubscribeLocalEvent<LycantropyComponent, SelectWerewolfFormActionEvent>(OnOpenFormMenu);
         SubscribeLocalEvent<LycantropyComponent, AfterAutoHandleStateEvent>(OnAfterAutoHandleState);
         SubscribeLocalEvent<LycantropyComponent, GetStatusIconsEvent>(OnGetLycantropyIcon);
+        SubscribeLocalEvent<LycantropyHostileComponent, GetStatusIconsEvent>(OnGetHostileIcon);
 
         SubscribeLocalEvent<WerewolfBloodFeelComponent, ComponentInit>(OnBloodFeelInit);
         SubscribeLocalEvent<WerewolfBloodFeelComponent, ComponentShutdown>(OnBloodFeelShutdown);
@@ -74,9 +78,41 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
 
     private void OnGetLycantropyIcon(EntityUid uid, LycantropyComponent comp, ref GetStatusIconsEvent args)
     {
+        if (_player.LocalEntity is not { } viewer)
+            return;
+
+        var isWerewolf = HasComp<WerewolfComponent>(viewer);
+        var isProgenitor = HasComp<LycantropyProgenitorComponent>(viewer);
+        var hasPotionSight = HasComp<LycantropyRevealSightComponent>(viewer)
+                             && !HasComp<LycantropyComponent>(viewer)
+                             && !isWerewolf
+                             && !isProgenitor;
+
+        var canAlwaysSee = isWerewolf || isProgenitor || hasPotionSight;
+        if (!canAlwaysSee && !comp.ShareLycanIcon)
+            return;
+
         var proto = _proto.Index<FactionIconPrototype>("MedievalLycantropy");
 
         args.StatusIcons.Add(proto);
+    }
+
+    private void OnGetHostileIcon(EntityUid uid, LycantropyHostileComponent comp, ref GetStatusIconsEvent args)
+    {
+        if (_player.LocalEntity is not { } viewer)
+            return;
+
+        if (!HasComp<LycantropyComponent>(viewer) &&
+            !HasComp<WerewolfComponent>(viewer) &&
+            !HasComp<LycantropyProgenitorComponent>(viewer))
+        {
+            return;
+        }
+
+        if (HasComp<PerfumeTargetComponent>(uid))
+            return;
+
+        args.StatusIcons.Add(_proto.Index(HostileIconId));
     }
 
     private void OnBloodFeelInit(EntityUid uid, WerewolfBloodFeelComponent component, ComponentInit args)

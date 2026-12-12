@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Client.Imperial.Medieval.UserInterface.Elements;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
 using Robust.Client.GameObjects;
@@ -120,13 +121,8 @@ public sealed partial class BossHealthBarUiController : UIController
             return;
         }
 
-        if (!EntityManager.TryGetComponent<FightingBossComponent>(localPlayer, out var fightingComp))
-        {
-            _bossBar.Visible = false;
-            return;
-        }
-
-        if (fightingComp.UseEncounterHud)
+        var hasFighting = EntityManager.TryGetComponent<FightingBossComponent>(localPlayer, out var fightingComp);
+        if (hasFighting && fightingComp!.UseEncounterHud)
         {
             _bossBar.Visible = false;
             UpdateEncounter(fightingComp, playerXform.MapID, args);
@@ -141,7 +137,31 @@ public sealed partial class BossHealthBarUiController : UIController
 
         Color? barColor = null;
 
-        if (fightingComp.Boss != null)
+        if (!hasFighting)
+        {
+            var xformSys = EntityManager.System<SharedTransformSystem>();
+            var playerPos = xformSys.GetWorldPosition(playerXform);
+            var bestDistSq = float.MaxValue;
+
+            var query = EntityManager.EntityQueryEnumerator<BossHealthBarComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out var bar, out var bossXform))
+            {
+                if (bossXform.MapID != playerMapId || !bar.Active || bar.MaxHp <= 0f || bar.ShowRange <= 0f)
+                    continue;
+
+                var distSq = Vector2.DistanceSquared(playerPos, xformSys.GetWorldPosition(bossXform));
+                if (distSq > bar.ShowRange * bar.ShowRange || distSq >= bestDistSq)
+                    continue;
+
+                bestDistSq = distSq;
+                totalCurrentHp = bar.CurrentHp;
+                totalMaxHp = bar.MaxHp;
+                count = 1;
+                singleBoss = uid;
+                barColor = bar.Color;
+            }
+        }
+        else if (fightingComp!.Boss != null)
         {
             if (EntityManager.TryGetEntity(fightingComp.Boss.Value, out var bossUid) &&
                 EntityManager.TryGetComponent<BossHealthBarComponent>(bossUid, out var bar) &&

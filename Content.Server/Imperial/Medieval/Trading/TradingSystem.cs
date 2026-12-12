@@ -9,6 +9,7 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Imperial.Medieval.Trading;
+using Content.Shared.Imperial.Medieval.Trading.Prototypes;
 using Content.Shared.Interaction;
 using Content.Shared.Mind;
 using Content.Shared.Stacks;
@@ -33,7 +34,7 @@ public sealed partial class TradingSystem : EntitySystem
     [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private readonly MetaDataSystem _metadata = default!;
 
-    private EntityUid? _market;
+    private readonly Dictionary<ProtoId<TradingMarketConfigPrototype>, EntityUid> _markets = new();
     private CancellationTokenSource? _marketUpdateCancellation;
 
     public override void Initialize()
@@ -68,7 +69,7 @@ public sealed partial class TradingSystem : EntitySystem
         if (HasComp<PublicTradingPitComponent>(pit.Owner))
             RemovePublicTradingSessions(pit.Owner);
 
-        if (TryGetMarket(out var market))
+        if (TryGetMarket(pit.Comp.MarketConfig, out var market))
         {
             var offers = market.Comp.Offers.Values
                 .Where(offer => offer.Pit == pit.Owner)
@@ -91,11 +92,14 @@ public sealed partial class TradingSystem : EntitySystem
     private void OnRoundStart(RoundStartedEvent args)
     {
         StopMarketUpdates();
-        if (!CreateMarket())
+        if (!CreateMarkets())
             return;
 
         _marketUpdateCancellation = new CancellationTokenSource();
-        _ = RunMarketUpdatesAsync(_marketUpdateCancellation.Token);
+        foreach (var configId in _markets.Keys)
+        {
+            _ = RunMarketUpdatesAsync(configId, _marketUpdateCancellation.Token);
+        }
     }
 
     private void OnRoundEnd(RoundEndedEvent args)
@@ -110,13 +114,15 @@ public sealed partial class TradingSystem : EntitySystem
         DeleteMarket();
     }
 
-    private async Task RunMarketUpdatesAsync(CancellationToken cancellationToken)
+    private async Task RunMarketUpdatesAsync(
+        ProtoId<TradingMarketConfigPrototype> configId,
+        CancellationToken cancellationToken)
     {
         try
         {
             while (!cancellationToken.IsCancellationRequested)
             {
-                if (!TryGetMarket(out var market))
+                if (!TryGetMarket(configId, out var market))
                     return;
 
                 var config = _prototypeManager.Index(market.Comp.Config);
@@ -124,7 +130,7 @@ public sealed partial class TradingSystem : EntitySystem
                 await Timer.Delay(interval, cancellationToken).WaitAsync(cancellationToken);
 
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!TryGetMarket(out market))
+                if (!TryGetMarket(configId, out market))
                     return;
 
                 config = _prototypeManager.Index(market.Comp.Config);
@@ -246,10 +252,18 @@ public sealed partial class TradingSystem : EntitySystem
 
     private bool TryGetMarket(out Entity<TradingMarketComponent> market)
     {
-        if (_market is { } marketUid &&
+        return TryGetMarket("MedievalMarket", out market);
+    }
+
+    private bool TryGetMarket(
+        ProtoId<TradingMarketConfigPrototype> configId,
+        out Entity<TradingMarketComponent> market)
+    {
+        if (_markets.TryGetValue(configId, out var marketUid) &&
             !TerminatingOrDeleted(marketUid) &&
             !EntityManager.IsQueuedForDeletion(marketUid) &&
-            TryComp<TradingMarketComponent>(marketUid, out var component))
+            TryComp<TradingMarketComponent>(marketUid, out var component) &&
+            component.Config == configId)
         {
             market = (marketUid, component);
             return true;
@@ -258,10 +272,12 @@ public sealed partial class TradingSystem : EntitySystem
         var query = EntityQueryEnumerator<TradingMarketComponent>();
         while (query.MoveNext(out marketUid, out component))
         {
-            if (TerminatingOrDeleted(marketUid) || EntityManager.IsQueuedForDeletion(marketUid))
+            if (TerminatingOrDeleted(marketUid) ||
+                EntityManager.IsQueuedForDeletion(marketUid) ||
+                component.Config != configId)
                 continue;
 
-            _market = marketUid;
+            _markets[configId] = marketUid;
             market = (marketUid, component);
             return true;
         }

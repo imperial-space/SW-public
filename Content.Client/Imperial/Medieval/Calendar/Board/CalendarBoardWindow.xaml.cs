@@ -18,6 +18,7 @@ namespace Content.Client.Imperial.Medieval.Calendar.Board;
 public sealed partial class CalendarBoardWindow : DefaultWindow
 {
     [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private readonly IComponentFactory _compFactory = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IClientAdminManager _adminManager = default!;
 
@@ -59,6 +60,11 @@ public sealed partial class CalendarBoardWindow : DefaultWindow
 
     public void Populate(CalendarBoardBoundUserInterfaceState state)
     {
+        var localEntity = _playerManager.LocalSession?.AttachedEntity;
+        var localNetEntity = localEntity != null ? _entMan.GetNetEntity(localEntity.Value) : (NetEntity?)null;
+        var localUserId = _playerManager.LocalSession?.UserId;
+        var isAdmin = _adminManager.CanAdminMenu();
+
         WantedGrid.RemoveAllChildren();
         foreach (var item in state.Wanted)
         {
@@ -73,8 +79,15 @@ public sealed partial class CalendarBoardWindow : DefaultWindow
             for (var i = 0; i < daysCount; i++)
             {
                 var isCurrent = i == (state.CurrentCycle % daysCount);
+                string? predictionText = null;
+                if (state.DayPredictions != null &&
+                    state.DayPredictions.TryGetValue(i, out var prediction) &&
+                    CanViewPrediction(prediction, localEntity, isAdmin))
+                {
+                    predictionText = prediction.Text;
+                }
 
-                var entry = new CalendarDayEntry(i + 1, state.DayDeck[i], isCurrent, "calendar-board-day");
+                var entry = new CalendarDayEntry(i + 1, state.DayDeck[i], isCurrent, "calendar-board-day", predictionText);
                 DayCalendarGrid.AddChild(entry);
             }
         }
@@ -86,16 +99,18 @@ public sealed partial class CalendarBoardWindow : DefaultWindow
             for (var i = 0; i < nightsCount; i++)
             {
                 var isCurrent = i == (state.CurrentCycle % nightsCount);
+                string? predictionText = null;
+                if (state.NightPredictions != null &&
+                    state.NightPredictions.TryGetValue(i, out var prediction) &&
+                    CanViewPrediction(prediction, localEntity, isAdmin))
+                {
+                    predictionText = prediction.Text;
+                }
 
-                var entry = new CalendarDayEntry(i + 1, state.NightDeck[i], isCurrent, "calendar-board-night");
+                var entry = new CalendarDayEntry(i + 1, state.NightDeck[i], isCurrent, "calendar-board-night", predictionText);
                 NightCalendarGrid.AddChild(entry);
             }
         }
-
-        var localEntity = _playerManager.LocalSession?.AttachedEntity;
-        var localNetEntity = localEntity != null ? _entMan.GetNetEntity(localEntity.Value) : (NetEntity?)null;
-        var localUserId = _playerManager.LocalSession?.UserId;
-        var isAdmin = _adminManager.CanAdminMenu();
 
         var userAnnouncementsCount = 0;
 
@@ -116,6 +131,29 @@ public sealed partial class CalendarBoardWindow : DefaultWindow
         }
 
         CreateAnnouncementButton.Disabled = userAnnouncementsCount >= 3;
+    }
+
+    private bool CanViewPrediction(CalendarSlotPredictionData prediction, EntityUid? localEntity, bool isAdmin)
+    {
+        if (string.IsNullOrWhiteSpace(prediction.Text))
+            return false;
+
+        if (prediction.ViewerComponents.Count == 0 || isAdmin)
+            return true;
+
+        if (localEntity is not { Valid: true } ent)
+            return false;
+
+        foreach (var compName in prediction.ViewerComponents)
+        {
+            if (_compFactory.TryGetRegistration(compName, out var reg) &&
+                _entMan.HasComponent(ent, reg.Type))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public override void Close()

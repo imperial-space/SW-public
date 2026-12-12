@@ -323,7 +323,7 @@ public sealed partial class TradingSystem
         EntityUid buyer,
         Guid commodityId)
     {
-        if (!TryGetMarket(out var market))
+        if (!TryGetMarket(trading.MarketConfig, out var market))
             return;
 
         var ask = GetLowestPublicSellOffer(market.Comp.Offers.Values, commodityId);
@@ -337,7 +337,7 @@ public sealed partial class TradingSystem
         EntityUid buyer,
         Guid offerId)
     {
-        if (!TryGetMarket(out var market) || !market.Comp.Offers.TryGetValue(offerId, out var ask))
+        if (!TryGetMarket(trading.MarketConfig, out var market) || !market.Comp.Offers.TryGetValue(offerId, out var ask))
             return;
 
         BuyPublicOffer(pit, trading, buyer, market, ask);

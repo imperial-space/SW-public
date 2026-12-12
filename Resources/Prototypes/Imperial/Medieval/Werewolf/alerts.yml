@@ -29,3 +29,56 @@
       state: moon
   name: Лунная ярость
   description: Вы игнорируете весь входящий стамина-урон.
+
+- type: alert
+  id: MedievalWerewolfTransformation
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: moon # 0 - Дневная стадия. Надо заменить на что-то подходящее??
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: moon # 1 - Ночная стадия. Надо заменить на что-то подходящее??
+  minSeverity: 0
+  maxSeverity: 1
+  name: alerts-medieval-werewolf-transformation-name
+  description: alerts-medieval-werewolf-transformation-desc
+  clickEvent: !type:WerewolfTransformAlertEvent
+
+- type: alert
+  id: MedievalLycantropyRevealSight
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: moon # Заменить на что-то подходящее
+  name: alerts-medieval-lycantropy-reveal-sight-name
+  description: alerts-medieval-lycantropy-reveal-sight-desc
+
+- type: alert
+  id: MedievalLycantropyRoarSpeed
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: hotblood
+  name: alerts-medieval-lycantropy-roar-speed-name
+  description: alerts-medieval-lycantropy-roar-speed-desc
+
+- type: alert
+  id: MedievalLycantropyRoarRegen
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+      state: heal
+  name: alerts-medieval-lycantropy-roar-regen-name
+  description: alerts-medieval-lycantropy-roar-regen-desc
+
+- type: alert
+  id: MedievalLycantropyProgenitorAura
+  icons:
+  - sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: howl
+  name: alerts-lycantropy-progenitor-aura-name
+  description: alerts-lycantropy-progenitor-aura-desc
+
+- type: alert
+  id: MedievalLycantropyCureActive
+  icons:
+  - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+    state: heal
+  name: alerts-medieval-lycantropy-cure-active-name
+  description: alerts-medieval-lycantropy-cure-active-desc

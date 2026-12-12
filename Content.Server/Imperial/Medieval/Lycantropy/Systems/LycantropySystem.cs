@@ -1,13 +1,17 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.Server.Actions;
 using Content.Server.Administration;
-using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
-using Content.Server.Imperial.DayTime;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
+using Content.Server.Imperial.Medieval.Sectors;
+using Content.Server.Imperial.Medieval.Telepathy;
+using Content.Server.Imperial.Medieval.Tracker;
 using Content.Server.Jittering;
 using Content.Server.Mind;
 using Content.Server.Polymorph.Components;
@@ -15,77 +19,91 @@ using Content.Server.Polymorph.Systems;
 using Content.Server.Popups;
 using Content.Server.Roles;
 using Content.Server.Stunnable;
-using Content.Shared.Actions.Components;
 using Content.Shared.Administration;
+using Content.Shared.Alert;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
-using Content.Shared.Humanoid;
-using Content.Shared.IdentityManagement;
-using Content.Shared.Imperial.Dash;
-using Content.Shared.Imperial.Medieval.CCVar;
 using Content.Shared.Imperial.Medieval.Lycantropy;
-using Content.Shared.Imperial.Medieval.Plague;
 using Content.Shared.Imperial.Medieval.Weapons;
-using Content.Shared.Mobs;
+using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Rejuvenate;
+using Content.Shared.Movement.Systems;
+using Content.Shared.Polymorph;
 using Content.Shared.StatusEffect;
-using Content.Shared.Weapons.Melee;
-using Content.Shared.Weapons.Melee.Events;
-using Microsoft.EntityFrameworkCore.Storage;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
-using Robust.Shared.Configuration;
 using Robust.Shared.Console;
-using Robust.Shared.Network;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Imperial.Medieval.Lycantropy;
 
 public sealed partial class LycantropySystem : SharedLycantropySystem
 {
     [Dependency] private readonly ActionsSystem _actions = default!;
+    [Dependency] private readonly AlertsSystem _alerts = default!;
+    [Dependency] private readonly AppearanceSystem _appearance = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly PolymorphSystem _polymorph = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly BloodstreamSystem _blood = default!;
-    [Dependency] private readonly JitteringSystem _jitter = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly InnerWeaponSystem _inner = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly InnerWeaponSystem _inner = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly JitteringSystem _jitter = default!;
+    [Dependency] private readonly MindSystem _mind = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private readonly PolymorphSystem _polymorph = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly RoleSystem _role = default!;
+    [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private readonly StunSystem _stun = default!;
+    [Dependency] private readonly TargetTrackerSystem _targetTracker = default!;
+    [Dependency] private readonly MedievalSectorSystem _sectors = default!;
+    [Dependency] private readonly MedievalTelepathySystem _telepathy = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IConsoleHost _console = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly AppearanceSystem _appearance = default!;
-    [Dependency] private readonly StunSystem _stun = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly RoleSystem _role = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly MedievalLycantropyRuleSystem _rule = default!;
 
-    private const int PointsPerNight = 3;
+    private static readonly ProtoId<AlertPrototype> AlertRoarSpeed = "MedievalLycantropyRoarSpeed";
+    private static readonly ProtoId<AlertPrototype> AlertRoarRegen = "MedievalLycantropyRoarRegen";
+    private static readonly ProtoId<AlertPrototype> AlertProgenitorAura = "MedievalLycantropyProgenitorAura";
+    private static readonly ProtoId<PolymorphPrototype> ProgenitorGiftWolfPolymorph = "LycantropyProgenitorWolf";
+
+    private static readonly EntProtoId SelectWerewolfFormActionId = "SelectWerewolfFormAction";
+    private static readonly EntProtoId LycantropyProgressMenuActionId = "LycantropyProgressMenuAction";
+
+    private static readonly TimeSpan ProgenitorAuraCheckInterval = TimeSpan.FromSeconds(0.5);
+
+    private const int PointsPerNight = 0;
     private const int PointsPerInfect = 4;
     private const int PointsPerCrit = 1;
+    private const float PointsRewardRadius = 15f;
 
-    private DamageSpecifier _regenAmount = new()
-    {
-        DamageDict = new()
-        {
-            { "Brute", -1.5f },
-            { "Slash", -1.5f },
-            { "Piercing", -1.5f },
-            { "Burn", -1.5f },
-        }
-    };
+    private readonly FixedPoint2 _regenAmount = 3f;
+    private readonly HashSet<EntityUid> _roleJoinedLivingPlayers = new();
+    private readonly HashSet<EntityUid> _morphingEntities = new();
+    private readonly HashSet<EntityUid> _inProgenitorAura = new();
+    private readonly HashSet<EntityUid> _currentInProgenitorAura = new();
+    private readonly List<EntityUid> _progenitorAuraToRemove = new();
+    private readonly List<(MapId MapId, Vector2 Pos, float RadiusSq)> _livingProgenitorsCache = new();
+    private TimeSpan _nextProgenitorAuraCheck = TimeSpan.Zero;
 
     public override void Initialize()
     {
@@ -94,28 +112,20 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         SubscribeLocalEvent<LycantropyComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<LycantropyComponent, PolymorphWerewolfActionEvent>(OnWerewolfPolymorph);
 
-        SubscribeLocalEvent<LycantropyInfectedComponent, MobStateChangedEvent>(OnInfectedMobStateChanged);
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
 
-        SubscribeLocalEvent<WerewolfComponent, MapInitEvent>(OnWerewolfMapInit);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfHowlActionEvent>(OnWerewolfHowl);
-        SubscribeLocalEvent<WerewolfComponent, ToggleLycantropyInfectActionEvent>(OnWerewolfInfect);
-        SubscribeLocalEvent<WerewolfComponent, MeleeHitEvent>(OnWerewolfHit);
-        SubscribeLocalEvent<WerewolfComponent, MeleeAttackEvent>(OnWerewolfAttack);
-        SubscribeLocalEvent<WerewolfComponent, MeleeDamageDealtEvent>(OnWerewolfDamageDealt);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfHealAlliesActionEvent>(OnHealAllies);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfRegenActionEvent>(OnRegen);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfStatusEffectActionEvent>(OnStatusEffect);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfTearingActionEvent>(OnTearing);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfShadowDashActionEvent>(OnShadowDash);
-        SubscribeLocalEvent<WerewolfComponent, WerewolfBloodFeelActionEvent>(OnBloodFeel);
+        SubscribeLocalEvent<LycantropyRoarSpeedBuffComponent, ComponentShutdown>(OnRoarSpeedShutdown);
+        SubscribeLocalEvent<LycantropyRoarSpeedBuffComponent, RefreshMovementSpeedModifiersEvent>(OnRoarSpeedRefresh);
+        SubscribeLocalEvent<LycantropyRoarRegenBuffComponent, ComponentShutdown>(OnRoarRegenShutdown);
 
-        SubscribeLocalEvent<WerewolfComponent, SetWerewolfDamageEvent>(OnSetDamage);
-        SubscribeLocalEvent<WerewolfComponent, SetWerewolfDashStrengthEvent>(OnSetDashStrength);
-        SubscribeLocalEvent<WerewolfComponent, SetWerewolfMobThresholdsEvent>(OnSetThresholds);
+        SubscribeLocalEvent<LycantropyComponent, LycantropyWolfMorphActionEvent>(OnWolfMorphAction);
 
-
-        SubscribeNetworkEvent<SelectWerewolfFormEvent>(OnSelectForm);
-        SubscribeNetworkEvent<BuyLycantropyAbilityEvent>(OnBuyAbility);
+        InitializeAbilities();
+        InitializeInfection();
+        InitializeBloom();
+        InitializeCure();
+        InitializeHostile();
 
         _console.RegisterCommand("setlycantropynight",
             Loc.GetString("cmd-weather-desc"),
@@ -124,333 +134,505 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
             CommandCompletion);
     }
 
-    [AdminCommand(AdminFlags.Fun)]
-    private void SetNightCommand(IConsoleShell shell, string argStr, string[] args)
+    private void OnRoundCleanup(RoundRestartCleanupEvent args)
     {
-        if (args.Length < 1)
-        {
-            shell.WriteError(Loc.GetString("cmd-weather-error-no-arguments"));
-            return;
-        }
-
-        if (!bool.TryParse(args[0], out var night))
-            return;
-
-        if (night)
-            OnNightStarted();
-        else
-            OnNightEnded();
+        _roleJoinedLivingPlayers.Clear();
+        _morphingEntities.Clear();
+        _inProgenitorAura.Clear();
+        _currentInProgenitorAura.Clear();
+        _progenitorAuraToRemove.Clear();
+        _livingProgenitorsCache.Clear();
+        _nextProgenitorAuraCheck = TimeSpan.Zero;
+        _curePopupCooldowns.Clear();
+        CleanupHostile();
     }
 
-    private CompletionResult CommandCompletion(IConsoleShell shell, string[] args)
+    private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
+        if (args.JobId == null)
+            return;
 
-        return CompletionResult.FromHintOptions(new List<string>() { "true", "false" }, Loc.GetString("night state"));
+        if (!TerminatingOrDeleted(args.Mob) && !_mobState.IsDead(args.Mob))
+            _roleJoinedLivingPlayers.Add(args.Mob);
     }
 
     private void OnMapInit(EntityUid uid, LycantropyComponent comp, MapInitEvent args)
     {
+        RemComp<LycantropyRevealSightComponent>(uid);
+
         EntityUid? formEntity = null;
-        if (_actions.AddAction(uid, ref formEntity, "SelectWerewolfFormAction"))
+        if (_actions.AddAction(uid, ref formEntity, SelectWerewolfFormActionId))
             comp.Actions.Add("Form", formEntity.Value);
 
         EntityUid? shopEntity = null;
-        if (_actions.AddAction(uid, ref shopEntity, "LycantropyProgressMenuAction"))
+        if (_actions.AddAction(uid, ref shopEntity, LycantropyProgressMenuActionId))
             comp.Actions.Add("Menu", shopEntity.Value);
+    }
+
+    public bool HasTransformAura(EntityUid uid)
+    {
+        return HasComp<LycantropyCrimsonTreeAuraComponent>(uid) ||
+               HasComp<LycantropyProgenitorAuraComponent>(uid);
+    }
+
+    public bool IsNearLivingProgenitor(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid) || !TryComp<TransformComponent>(uid, out var targetXform))
+            return false;
+
+        var targetPos = _transform.GetWorldPosition(targetXform);
+        var query = EntityQueryEnumerator<LycantropyProgenitorComponent, TransformComponent>();
+
+        while (query.MoveNext(out var progenitorUid, out var comp, out var xform))
+        {
+            if (progenitorUid == uid ||
+                TerminatingOrDeleted(progenitorUid) ||
+                !_mobState.IsAlive(progenitorUid) ||
+                comp.VoluntaryRoarBuffRadius <= 0f)
+            {
+                continue;
+            }
+
+            if (xform.MapID != targetXform.MapID)
+                continue;
+
+            var radiusSq = comp.VoluntaryRoarBuffRadius * comp.VoluntaryRoarBuffRadius;
+            if (Vector2.DistanceSquared(targetPos, _transform.GetWorldPosition(xform)) <= radiusSq)
+                return true;
+        }
+
+        return false;
+    }
+
+    public void SyncProgenitorAura(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid) ||
+            MetaData(uid).EntityPaused ||
+            !_mobState.IsAlive(uid) ||
+            HasComp<LycantropyProgenitorComponent>(uid))
+        {
+            return;
+        }
+
+        if (!HasComp<LycantropyComponent>(uid) &&
+            !HasComp<WerewolfComponent>(uid) &&
+            !HasComp<LycantropyProgenitorWolfComponent>(uid))
+        {
+            return;
+        }
+
+        if (IsNearLivingProgenitor(uid))
+        {
+            EnsureComp<LycantropyProgenitorAuraComponent>(uid);
+            if (_inProgenitorAura.Add(uid))
+                _alerts.ShowAlert(uid, AlertProgenitorAura);
+        }
+        else if (_inProgenitorAura.Remove(uid))
+        {
+            RemComp<LycantropyProgenitorAuraComponent>(uid);
+            _alerts.ClearAlert(uid, AlertProgenitorAura);
+        }
+    }
+
+    public (int Infected, int Uninfected, int Total, float Ratio) GetInfectionStats()
+    {
+        _roleJoinedLivingPlayers.RemoveWhere(ent => TerminatingOrDeleted(ent) || _mobState.IsDead(ent));
+
+        var infectedCount = 0;
+        var uninfectedCount = 0;
+
+        foreach (var candidate in _roleJoinedLivingPlayers)
+        {
+            if (HasComp<LycantropyProgenitorComponent>(candidate))
+                continue;
+
+            if (HasComp<LycantropyComponent>(candidate) ||
+                HasComp<WerewolfComponent>(candidate) ||
+                HasComp<LycantropyInfectedComponent>(candidate))
+            {
+                infectedCount++;
+            }
+            else
+            {
+                uninfectedCount++;
+            }
+        }
+
+        var total = infectedCount + uninfectedCount;
+        var ratio = total > 0 ? (float) infectedCount / total : 0f;
+
+        return (infectedCount, uninfectedCount, total, ratio);
+    }
+
+    public int GetLivingLycanthropeCount()
+    {
+        var unique = new HashSet<EntityUid>();
+
+        var humanQuery = EntityQueryEnumerator<LycantropyComponent>();
+        while (humanQuery.MoveNext(out var uid, out _))
+        {
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid) || HasComp<LycantropyProgenitorComponent>(uid))
+                continue;
+
+            unique.Add(uid);
+        }
+
+        var wolfQuery = EntityQueryEnumerator<WerewolfComponent>();
+        while (wolfQuery.MoveNext(out var uid, out _))
+        {
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid) || HasComp<LycantropyProgenitorComponent>(uid))
+                continue;
+
+            if (TryComp<PolymorphedEntityComponent>(uid, out var poly) && poly.Parent is { } parent)
+                unique.Add(parent);
+            else
+                unique.Add(uid);
+        }
+
+        var infectedQuery = EntityQueryEnumerator<LycantropyInfectedComponent>();
+        while (infectedQuery.MoveNext(out var uid, out _))
+        {
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid) || HasComp<LycantropyProgenitorComponent>(uid))
+                continue;
+
+            unique.Add(uid);
+        }
+
+        return unique.Count;
+    }
+
+    public void RaiseInfectionProgressEvent(EntityUid infectedEntity)
+    {
+        var stats = GetInfectionStats();
+        var ev = new LycantropyInfectionProgressEvent(
+            infectedEntity,
+            stats.Infected,
+            stats.Uninfected,
+            stats.Total,
+            stats.Ratio);
+        RaiseLocalEvent(ref ev);
+    }
+
+    public float GetPointsMultiplier(EntityUid positionUid)
+    {
+        var mult = _rule.GetPointsMultiplier();
+
+        if (TerminatingOrDeleted(positionUid) || !TryComp<TransformComponent>(positionUid, out var targetXform))
+            return mult;
+
+        var targetPos = _transform.GetWorldPosition(targetXform);
+        var progenitorMult = 1f;
+
+        var query = EntityQueryEnumerator<LycantropyProgenitorComponent, TransformComponent>();
+        while (query.MoveNext(out var progenitorUid, out var comp, out var xform))
+        {
+            if (TerminatingOrDeleted(progenitorUid) ||
+                !_mobState.IsAlive(progenitorUid) ||
+                comp.VoluntaryRoarBuffRadius <= 0f ||
+                comp.PointsAuraMultiplier <= 1f)
+            {
+                continue;
+            }
+
+            if (xform.MapID != targetXform.MapID)
+                continue;
+
+            var radiusSq = comp.VoluntaryRoarBuffRadius * comp.VoluntaryRoarBuffRadius;
+            if (Vector2.DistanceSquared(targetPos, _transform.GetWorldPosition(xform)) <= radiusSq)
+            {
+                progenitorMult = Math.Max(progenitorMult, comp.PointsAuraMultiplier);
+            }
+        }
+
+        return mult * progenitorMult;
+    }
+
+    public int AddPoints(EntityUid uid, int basePoints)
+    {
+        if (basePoints <= 0)
+            return 0;
+
+        EntityUid targetUid;
+        LycantropyComponent? lycan;
+
+        if (TryComp(uid, out lycan))
+        {
+            targetUid = uid;
+        }
+        else if (TryComp<PolymorphedEntityComponent>(uid, out var polymorphed) &&
+                 polymorphed.Parent is { } parent &&
+                 TryComp(parent, out lycan))
+        {
+            targetUid = parent;
+        }
+        else
+        {
+            return 0;
+        }
+
+        var scaled = Math.Max(1, (int) Math.Round(basePoints * GetPointsMultiplier(uid)));
+        lycan.Points += scaled;
+        Dirty(targetUid, lycan);
+        return scaled;
+    }
+
+    public void ForceMorphAllForBloodMoon()
+    {
+        if (!MedievalLycantropyRuleSystem.IsBloodMoon)
+            return;
+
+        var query = EntityQueryEnumerator<LycantropyComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (TerminatingOrDeleted(uid) ||
+                MetaData(uid).EntityPaused ||
+                !_mobState.IsAlive(uid) ||
+                _morphingEntities.Contains(uid) ||
+                IsProtectedFromBloodMoonByCure(uid) ||
+                HasEquippedCrossProtection(uid))
+            {
+                continue;
+            }
+
+            Morph(uid, comp);
+        }
+    }
+
+    public void ApplyVoluntaryRoarBuffs(
+        EntityUid caster,
+        float radius,
+        float speedMultiplier,
+        TimeSpan speedDuration,
+        float healPerSecond,
+        TimeSpan regenDuration)
+    {
+        var now = _timing.CurTime;
+        var casterXform = Transform(caster);
+        var casterPos = _transform.GetWorldPosition(casterXform);
+        var radiusSq = radius * radius;
+
+        ApplySpeedBuff(caster, speedMultiplier, now + speedDuration);
+        ApplyRegenBuff(caster, healPerSecond, now + regenDuration);
+
+        var humanQuery = EntityQueryEnumerator<LycantropyComponent, TransformComponent>();
+        while (humanQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (uid == caster || TerminatingOrDeleted(uid) || MetaData(uid).EntityPaused || !_mobState.IsAlive(uid))
+                continue;
+
+            if (xform.MapID != casterXform.MapID)
+                continue;
+
+            if (Vector2.DistanceSquared(casterPos, _transform.GetWorldPosition(xform)) > radiusSq)
+                continue;
+
+            ApplySpeedBuff(uid, speedMultiplier, now + speedDuration);
+            ApplyRegenBuff(uid, healPerSecond, now + regenDuration);
+        }
+
+        var wolfQuery = EntityQueryEnumerator<WerewolfComponent, TransformComponent>();
+        while (wolfQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (uid == caster || TerminatingOrDeleted(uid) || !_mobState.IsAlive(uid))
+                continue;
+
+            if (xform.MapID != casterXform.MapID)
+                continue;
+
+            if (Vector2.DistanceSquared(casterPos, _transform.GetWorldPosition(xform)) > radiusSq)
+                continue;
+
+            ApplySpeedBuff(uid, speedMultiplier, now + speedDuration);
+            ApplyRegenBuff(uid, healPerSecond, now + regenDuration);
+        }
+
+        var giftWolfQuery = EntityQueryEnumerator<LycantropyProgenitorWolfComponent, TransformComponent>();
+        while (giftWolfQuery.MoveNext(out var uid, out _, out var xform))
+        {
+            if (uid == caster || TerminatingOrDeleted(uid) || !_mobState.IsAlive(uid))
+                continue;
+
+            if (xform.MapID != casterXform.MapID)
+                continue;
+
+            if (Vector2.DistanceSquared(casterPos, _transform.GetWorldPosition(xform)) > radiusSq)
+                continue;
+
+            ApplySpeedBuff(uid, speedMultiplier, now + speedDuration);
+            ApplyRegenBuff(uid, healPerSecond, now + regenDuration);
+        }
+    }
+
+    private void ApplySpeedBuff(EntityUid uid, float multiplier, TimeSpan endTime)
+    {
+        var comp = EnsureComp<LycantropyRoarSpeedBuffComponent>(uid);
+        comp.SpeedMultiplier = Math.Max(comp.SpeedMultiplier, multiplier);
+        comp.EndTime = endTime > comp.EndTime ? endTime : comp.EndTime;
+        Dirty(uid, comp);
+
+        _movementSpeed.RefreshMovementSpeedModifiers(uid);
+        _alerts.ShowAlert(uid, AlertRoarSpeed, cooldown: (_timing.CurTime, comp.EndTime));
+    }
+
+    private void ApplyRegenBuff(EntityUid uid, float healPerSecond, TimeSpan endTime)
+    {
+        var comp = EnsureComp<LycantropyRoarRegenBuffComponent>(uid);
+        comp.HealPerSecond = Math.Max(comp.HealPerSecond, healPerSecond);
+        comp.EndTime = endTime > comp.EndTime ? endTime : comp.EndTime;
+        if (comp.NextTick <= _timing.CurTime)
+            comp.NextTick = _timing.CurTime + TimeSpan.FromSeconds(1);
+        Dirty(uid, comp);
+
+        _alerts.ShowAlert(uid, AlertRoarRegen, cooldown: (_timing.CurTime, comp.EndTime));
+    }
+
+    private void OnRoarSpeedShutdown(Entity<LycantropyRoarSpeedBuffComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent.Owner))
+            _movementSpeed.RefreshMovementSpeedModifiers(ent.Owner);
+
+        _alerts.ClearAlert(ent.Owner, AlertRoarSpeed);
+    }
+
+    private void OnRoarSpeedRefresh(Entity<LycantropyRoarSpeedBuffComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        if (_timing.CurTime < ent.Comp.EndTime)
+            args.ModifySpeed(ent.Comp.SpeedMultiplier);
+    }
+
+    private void OnRoarRegenShutdown(Entity<LycantropyRoarRegenBuffComponent> ent, ref ComponentShutdown args)
+    {
+        _alerts.ClearAlert(ent.Owner, AlertRoarRegen);
+    }
+
+    private void OnWolfMorphAction(EntityUid uid, LycantropyComponent comp, LycantropyWolfMorphActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (TerminatingOrDeleted(uid) || MetaData(uid).EntityPaused || !_mobState.IsAlive(uid))
+            return;
+
+        if (HasComp<LycantropyProgenitorWolfComponent>(uid) || _morphingEntities.Contains(uid))
+            return;
+
+        if (HasEquippedCrossProtection(uid))
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-cross-protected"), uid, uid);
+            return;
+        }
+
+        if (args.BlockedByCurse &&
+            !HasTransformAura(uid) &&
+            _rule.IsCurseBlockedForNormalTransforms())
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-curse-blocked"), uid, uid);
+            return;
+        }
+
+        args.Handled = true;
+
+        CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
+
+        if (args.Sound != null)
+            _audio.PlayGlobal(args.Sound, uid);
+
+        var duration = args.TransformDuration;
+        if (duration <= TimeSpan.Zero)
+        {
+            _polymorph.PolymorphEntity(uid, ProgenitorGiftWolfPolymorph);
+            return;
+        }
+
+        var blockedByCurse = args.BlockedByCurse;
+
+        _morphingEntities.Add(uid);
+        _stun.TryAddParalyzeDuration(uid, duration);
+        _jitter.DoJitter(uid, duration, true);
+
+        Timer.Spawn(duration, () =>
+        {
+            _morphingEntities.Remove(uid);
+
+            if (TerminatingOrDeleted(uid) ||
+                MetaData(uid).EntityPaused ||
+                !_mobState.IsAlive(uid) ||
+                HasEquippedCrossProtection(uid))
+            {
+                return;
+            }
+
+            if (HasComp<LycantropyProgenitorWolfComponent>(uid) || HasEquippedCrossProtection(uid))
+                return;
+
+            if (blockedByCurse &&
+                !HasComp<LycantropyCrimsonTreeAuraComponent>(uid) &&
+                !IsNearLivingProgenitor(uid) &&
+                _rule.IsCurseBlockedForNormalTransforms())
+            {
+                _popup.PopupEntity(Loc.GetString("popup-lycantropy-curse-blocked"), uid, uid);
+                return;
+            }
+
+            _polymorph.PolymorphEntity(uid, ProgenitorGiftWolfPolymorph);
+        });
+    }
+
+    public void BroadcastRoarAcrossSectors(EntityUid roarer, TimeSpan trackDuration, Color arrowColor, string trackId)
+    {
+        var roarerXform = Transform(roarer);
+        var sectorName = _sectors.GetLocalizedSectorName(roarer);
+        var message = Loc.GetString("chat-lycantropy-roar-other-sector", ("sector", sectorName));
+        var wrappedMessage = $"[color={arrowColor.ToHex()}]{FormattedMessage.EscapeText(message)}[/color]";
+
+        var playerQuery = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (playerQuery.MoveNext(out var uid, out var actor, out var xform))
+        {
+            if (uid == roarer || TerminatingOrDeleted(uid))
+                continue;
+
+            if (xform.MapID == roarerXform.MapID && xform.GridUid == roarerXform.GridUid)
+            {
+                _targetTracker.StartTrackingEntity(uid, roarer, trackDuration, arrowColor, trackId, crossSector: false);
+            }
+            else
+            {
+                _chatManager.ChatMessageToOne(
+                    ChatChannel.Local,
+                    message,
+                    wrappedMessage,
+                    roarer,
+                    false,
+                    actor.PlayerSession.Channel,
+                    arrowColor);
+            }
+        }
     }
 
     private void OnWerewolfPolymorph(EntityUid uid, LycantropyComponent comp, PolymorphWerewolfActionEvent args)
     {
-        if (comp.Points < 2)
+        if (HasEquippedCrossProtection(uid))
         {
-            _popup.PopupEntity(Loc.GetString("popup-werewolf-polymorph-fail-cost"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-cross-protected"), uid, uid);
             return;
         }
+
+        if (!HasTransformAura(uid) && _rule.IsCurseBlockedForNormalTransforms())
+        {
+            _popup.PopupEntity(Loc.GetString("popup-lycantropy-curse-blocked"), uid, uid);
+            return;
+        }
+
+        CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
 
         Morph(uid, comp);
     }
 
-    private void OnInfectedMobStateChanged(EntityUid uid, LycantropyInfectedComponent comp, MobStateChangedEvent args)
-    {
-        if (args.NewMobState == MobState.Alive)
-        {
-            if (TryComp<PolymorphedEntityComponent>(comp.Werewolf, out var polymorphed) && TryComp<LycantropyComponent>(polymorphed.Parent, out var lycantropy))
-            {
-                lycantropy.Points += PointsPerInfect;
-                Dirty(polymorphed.Parent.Value, lycantropy);
-            }
-
-            if (_mind.TryGetMind(uid, out var mindId, out var mind))
-                _role.MindAddRole(mindId, "MindRoleWerewolf");
-
-            RemComp(uid, comp);
-
-            if (MedievalLycantropyRuleSystem.IsBloodMoon)
-            {
-                var ev = new RejuvenateEvent();
-                RaiseLocalEvent(uid, ev);
-                Morph(uid, EnsureComp<LycantropyComponent>(uid));
-            }
-        }
-        else if (args.NewMobState == MobState.Dead)
-        {
-            RemComp(uid, comp);
-            RemComp<LycantropyComponent>(uid);
-        }
-    }
-
-    private void OnWerewolfMapInit(EntityUid uid, WerewolfComponent comp, MapInitEvent args)
-    {
-        _actions.AddAction(uid, ref comp.InfectAction, "WerewolfInfectAction");
-        _actions.AddAction(uid, "LycantropyHowlAction");
-    }
-
-    private void OnWerewolfHowl(EntityUid uid, WerewolfComponent comp, WerewolfHowlActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-
-        _status.TryAddStatusEffect<WerewolfRegenComponent>(uid, "MedievalWerewolfRegen", TimeSpan.FromSeconds(20), true);
-
-        _chat.TryEmoteWithChat(uid, "Howl", ChatTransmitRange.Normal, true);
-        var xform = Transform(uid);
-        var filter = Filter.BroadcastMap(xform.MapID).RemoveInRange(xform.MapPosition, 16f, EntityManager);
-        _audio.PlayGlobal(_audio.ResolveSound(new SoundPathSpecifier("/Audio/Imperial/Medieval/Werewolf/howl-far.ogg")), filter, false);
-    }
-
-    private void OnWerewolfInfect(EntityUid uid, WerewolfComponent comp, ToggleLycantropyInfectActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-        _audio.PlayGlobal(args.Sound, uid);
-        comp.InfectOn = !comp.InfectOn;
-        _actions.SetToggled(comp.InfectAction, comp.InfectOn);
-    }
-
-    private void OnWerewolfAttack(EntityUid uid, WerewolfComponent comp, MeleeAttackEvent args)
-    {
-        if (_inner.TryGetInnerWeapon(uid, out var _, out var id) && id == "tearing_weapon")
-        {
-            _inner.SetWeapon(uid, "");
-            _actions.SetToggled(comp.Actions["WerewolfTearingAction"], false);
-        }
-    }
-
-    private void OnWerewolfHit(EntityUid uid, WerewolfComponent comp, MeleeHitEvent args)
-    {
-        if (comp.InfectOn)
-        {
-            foreach (var item in args.HitEntities)
-            {
-                if (!HasComp<HumanoidAppearanceComponent>(item))
-                    continue;
-
-                if (!_mobState.IsCritical(item))
-                    continue;
-
-                _blood.TryModifyBleedAmount(item, -10);
-                _jitter.DoJitter(item, TimeSpan.FromSeconds(3), true);
-                EnsureComp<LycantropyComponent>(item);
-                var infect = EnsureComp<LycantropyInfectedComponent>(item);
-                infect.Werewolf = uid;
-            }
-        }
-    }
-
-    private void OnWerewolfDamageDealt(EntityUid uid, WerewolfComponent comp, MeleeDamageDealtEvent args)
-    {
-        if (!_mobState.IsCritical(args.Target))
-            return;
-
-        if (comp.Critted.ContainsKey(args.Target))
-            return;
-
-        comp.Critted.Add(args.Target, _timing.CurTime + TimeSpan.FromSeconds(60));
-        if (TryComp<PolymorphedEntityComponent>(uid, out var polymorphed) && TryComp<LycantropyComponent>(polymorphed.Parent, out var lycantropy))
-        {
-            lycantropy.Points += PointsPerCrit;
-            Dirty(polymorphed.Parent.Value, lycantropy);
-        }
-    }
-
-    private void OnHealAllies(EntityUid uid, WerewolfComponent comp, WerewolfHealAlliesActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-
-        _audio.PlayPvs(args.Sound, uid);
-
-        foreach (var item in _lookup.GetEntitiesInRange<WerewolfComponent>(Transform(uid).Coordinates, 5.5f))
-        {
-            if (item.Owner == uid)
-                continue;
-
-            _status.TryAddStatusEffect<WerewolfRegenComponent>(item.Owner, "MedievalWerewolfRegen", TimeSpan.FromSeconds(20), true);
-        }
-    }
-
-    private void OnRegen(EntityUid uid, WerewolfComponent comp, WerewolfRegenActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-
-        var damage = new DamageSpecifier()
-        {
-            DamageDict = new()
-            {
-            { "Brute", -20f },
-            { "Slash", -20f },
-            { "Piercing", -20f },
-            { "Burn", -15f },
-            }
-        };
-
-        _audio.PlayPvs(args.Sound, uid);
-        _damage.TryChangeDamage(uid, damage, true);
-        _jitter.DoJitter(uid, TimeSpan.FromSeconds(3), true);
-    }
-
-    private void OnStatusEffect(EntityUid uid, WerewolfComponent comp, WerewolfStatusEffectActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-
-        _status.TryAddStatusEffect(uid, args.Key, TimeSpan.FromSeconds(args.Time), args.Refresh, args.Component);
-
-        if (args.Global)
-            _audio.PlayGlobal(args.Sound, uid);
-        else
-            _audio.PlayPvs(args.Sound, uid);
-    }
-
-    private void OnTearing(EntityUid uid, WerewolfComponent comp, WerewolfTearingActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-
-        if (_inner.TryGetInnerWeapon(uid, out var _, out var id) && id == "tearing_weapon")
-        {
-            _inner.SetWeapon(uid, "");
-            _actions.SetToggled(args.Action.Owner, false);
-        }
-        else if (_inner.TryGetInnerWeapon(uid, out _, out _))
-            return;
-        else
-        {
-            _audio.PlayGlobal(args.Sound, uid);
-            _inner.SetWeapon(uid, "tearing_weapon");
-            _actions.SetToggled(args.Action.Owner, true);
-        }
-    }
-
-    private void OnShadowDash(EntityUid uid, WerewolfComponent comp, WerewolfShadowDashActionEvent args)
-    {
-        if (args.Handled || !TryComp<MedievalDashComponent>(uid, out var dash))
-            return;
-
-        args.Handled = true;
-
-        EnsureComp<WerewolfShadowDashComponent>(uid);
-    }
-
-    private void OnBloodFeel(EntityUid uid, WerewolfComponent comp, WerewolfBloodFeelActionEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.Handled = true;
-
-        _appearance.SetData(uid, WerewolfBloodFeelVisuals.Active, !HasComp<WerewolfBloodFeelComponent>(uid));
-
-        if (HasComp<WerewolfBloodFeelComponent>(uid))
-            RemComp<WerewolfBloodFeelComponent>(uid);
-        else
-            EnsureComp<WerewolfBloodFeelComponent>(uid);
-    }
-
-    private void OnSetDamage(EntityUid uid, WerewolfComponent comp, SetWerewolfDamageEvent args)
-    {
-        if (!TryComp<MeleeWeaponComponent>(uid, out var weapon))
-            return;
-
-        foreach (var item in args.Replacements)
-        {
-            if (weapon.Damage.DamageDict.ContainsKey(item.Key))
-                weapon.Damage.DamageDict[item.Key] = item.Value;
-            else
-                weapon.Damage.DamageDict.Add(item.Key, item.Value);
-        }
-
-        Dirty(uid, weapon);
-    }
-
-    private void OnSetDashStrength(EntityUid uid, WerewolfComponent comp, SetWerewolfDashStrengthEvent args)
-    {
-        if (!TryComp<MedievalDashComponent>(uid, out var dash))
-            return;
-
-        dash.Force *= args.Modifier;
-        Dirty(uid, dash);
-    }
-
-    private void OnSetThresholds(EntityUid uid, WerewolfComponent comp, SetWerewolfMobThresholdsEvent args)
-    {
-        _mobThreshold.SetMobStateThreshold(uid, args.Death, Shared.Mobs.MobState.Dead);
-        _mobThreshold.SetMobStateThreshold(uid, args.Crit, Shared.Mobs.MobState.Critical);
-    }
-
-    private void OnSelectForm(SelectWerewolfFormEvent args, EntitySessionEventArgs session)
-    {
-        if (session.SenderSession.AttachedEntity is not { } uid || GetEntity(args.Ent) != uid)
-            return;
-
-        if (!TryComp<LycantropyComponent>(uid, out var comp)
-            || comp.SelectedForm != null
-            || !comp.AllowedPolymorphs.ContainsValue(args.Proto))
-            return;
-
-        comp.SelectedForm = args.Proto;
-
-        if (comp.Actions.TryGetValue("Form", out var ent))
-            _actions.RemoveAction(uid, ent);
-    }
-
-    private void OnBuyAbility(BuyLycantropyAbilityEvent args)
-    {
-        var uid = GetEntity(args.Ent);
-        if (!TryComp<LycantropyComponent>(uid, out var comp))
-            return;
-
-        var proto = _proto.Index(args.Proto);
-
-        if (comp.Points < proto.Cost)
-            return;
-
-        _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Imperial/Medieval/Werewolf/skill.ogg"), uid);
-
-        comp.Points -= proto.Cost;
-        comp.Abilities.Add(args.Proto);
-        Dirty(uid, comp);
-
-        foreach (var item in proto.HumanActions)
-            _actions.AddAction(uid, item);
-    }
-
-
     public void OnNightStarted()
     {
+        if (_rule.IsCurseBlockedForNormalTransforms())
+            return;
+
         var ents = EntityManager.AllEntities<LycantropyComponent>();
         _random.Shuffle(ents);
 
@@ -458,6 +640,9 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         for (var i = 0; i < ents.Count(); i++)
         {
             var entity = ents[i];
+
+            if (IsProtectedByCureTreatment(entity.Owner) || HasEquippedCrossProtection(entity.Owner))
+                continue;
 
             if (i >= count && entity.Comp.NightsSpent < 2)
             {
@@ -474,21 +659,70 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         var ents = EntityManager.AllEntities<WerewolfComponent>();
         foreach (var item in ents)
         {
+            if (HasTransformAura(item.Owner))
+                continue;
+
             item.Comp.RevertTime = _timing.CurTime + TimeSpan.FromSeconds(30);
             item.Comp.NextRevertPopup = _timing.CurTime;
             _jitter.DoJitter(item.Owner, TimeSpan.FromSeconds(30), true);
         }
     }
 
-    private void Morph(EntityUid uid, LycantropyComponent comp)
+    public bool HasEquippedCrossProtection(EntityUid uid)
+        => HasEquippedProtection<LycantropyCrossProtectionComponent>(uid);
+
+    public bool HasEquippedInfectionProtection(EntityUid uid)
+        => HasEquippedProtection<LycantropyInfectionProtectionComponent>(uid);
+
+    private bool HasEquippedProtection<TComp>(EntityUid uid) where TComp : IComponent
     {
+        var enumerator = _inventory.GetSlotEnumerator(uid);
+        while (enumerator.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is { } item && HasComp<TComp>(item))
+                return true;
+        }
+
+        return false;
+    }
+
+    public void Morph(EntityUid uid, LycantropyComponent comp)
+    {
+        if (HasEquippedCrossProtection(uid))
+            return;
+
+        if (!_morphingEntities.Add(uid))
+            return;
+
         var abilities = comp.Abilities;
+        var requiresAura = !_rule.IsNight && HasTransformAura(uid);
+
         _audio.PlayGlobal(new SoundCollectionSpecifier("WerewolfTransform"), uid);
         _stun.TryAddParalyzeDuration(uid, TimeSpan.FromSeconds(3));
         _jitter.DoJitter(uid, TimeSpan.FromSeconds(3), true);
 
         Timer.Spawn(TimeSpan.FromSeconds(3), () =>
         {
+            _morphingEntities.Remove(uid);
+
+            if (TerminatingOrDeleted(uid) ||
+                MetaData(uid).EntityPaused ||
+                !_mobState.IsAlive(uid) ||
+                HasEquippedCrossProtection(uid))
+            {
+                return;
+            }
+
+            if (requiresAura &&
+                !_rule.IsNight &&
+                !HasComp<LycantropyCrimsonTreeAuraComponent>(uid) &&
+                !IsNearLivingProgenitor(uid))
+            {
+                return;
+            }
+
+            CancelCureTreatment(uid, "popup-lycantropy-cure-interrupted-morph");
+
             var mob = _polymorph.PolymorphEntity(uid, comp.SelectedForm ?? comp.AllowedPolymorphs.First().Value);
 
             if (!mob.HasValue)
@@ -525,10 +759,221 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         return count / 2;
     }
 
+    public void HealTotalDamage(EntityUid uid, FixedPoint2 healAmount, DamageableComponent? damageable = null)
+    {
+        if (healAmount <= FixedPoint2.Zero || !Resolve(uid, ref damageable))
+            return;
+
+        var currentDamage = damageable.Damage;
+        var totalCurrentDamage = currentDamage.GetTotal();
+
+        if (totalCurrentDamage <= FixedPoint2.Zero)
+            return;
+
+        var healSpec = new DamageSpecifier();
+
+        if (healAmount >= totalCurrentDamage)
+        {
+            foreach (var (type, amount) in currentDamage.DamageDict)
+            {
+                if (amount > FixedPoint2.Zero)
+                    healSpec.DamageDict.Add(type, -amount);
+            }
+        }
+        else
+        {
+            var remainingHeal = healAmount;
+            var remainingDamage = totalCurrentDamage;
+
+            foreach (var (type, amount) in currentDamage.DamageDict)
+            {
+                if (amount <= FixedPoint2.Zero)
+                    continue;
+
+                var healForType = FixedPoint2.Min(amount, remainingHeal * amount / remainingDamage);
+
+                if (healForType > FixedPoint2.Zero)
+                {
+                    healSpec.DamageDict.Add(type, -healForType);
+                    remainingHeal -= healForType;
+                    remainingDamage -= amount;
+                }
+            }
+        }
+
+        if (healSpec.DamageDict.Count > 0)
+            _damage.TryChangeDamage(uid, healSpec);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
+        var curTime = _timing.CurTime;
+
+        UpdateRegen();
+        UpdateRoarBuffs(curTime);
+        UpdateProgenitorAuraAlerts(curTime);
+        UpdateWerewolves();
+        UpdateInfected();
+        UpdateBloom();
+        UpdateCure(curTime);
+        UpdateHostile(curTime);
+    }
+
+    private void UpdateProgenitorAuraAlerts(TimeSpan curTime)
+    {
+        if (curTime < _nextProgenitorAuraCheck)
+            return;
+
+        _nextProgenitorAuraCheck = curTime + ProgenitorAuraCheckInterval;
+
+        if (Count<LycantropyProgenitorComponent>() == 0 && _inProgenitorAura.Count == 0)
+            return;
+
+        _livingProgenitorsCache.Clear();
+        var progenitorQuery = EntityQueryEnumerator<LycantropyProgenitorComponent, TransformComponent>();
+        while (progenitorQuery.MoveNext(out var progenitorUid, out var comp, out var xform))
+        {
+            if (TerminatingOrDeleted(progenitorUid) ||
+                !_mobState.IsAlive(progenitorUid) ||
+                comp.VoluntaryRoarBuffRadius <= 0f)
+            {
+                continue;
+            }
+
+            _livingProgenitorsCache.Add((
+                xform.MapID,
+                _transform.GetWorldPosition(xform),
+                comp.VoluntaryRoarBuffRadius * comp.VoluntaryRoarBuffRadius));
+        }
+
+        _currentInProgenitorAura.Clear();
+
+        if (_livingProgenitorsCache.Count > 0)
+        {
+            CollectEntitiesInProgenitorAura<LycantropyComponent>();
+            CollectEntitiesInProgenitorAura<WerewolfComponent>();
+            CollectEntitiesInProgenitorAura<LycantropyProgenitorWolfComponent>();
+        }
+
+        var auraChanged = false;
+
+        foreach (var uid in _currentInProgenitorAura)
+        {
+            if (_inProgenitorAura.Add(uid))
+            {
+                EnsureComp<LycantropyProgenitorAuraComponent>(uid);
+                _alerts.ShowAlert(uid, AlertProgenitorAura);
+                auraChanged = true;
+            }
+        }
+
+        _progenitorAuraToRemove.Clear();
+        foreach (var uid in _inProgenitorAura)
+        {
+            if (!_currentInProgenitorAura.Contains(uid))
+                _progenitorAuraToRemove.Add(uid);
+        }
+
+        foreach (var uid in _progenitorAuraToRemove)
+        {
+            _inProgenitorAura.Remove(uid);
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            RemComp<LycantropyProgenitorAuraComponent>(uid);
+            _alerts.ClearAlert(uid, AlertProgenitorAura);
+            auraChanged = true;
+
+            if (!MetaData(uid).EntityPaused &&
+                HasComp<WerewolfComponent>(uid) &&
+                !_rule.IsNight &&
+                !_mobState.IsDead(uid) &&
+                !HasComp<LycantropyCrimsonTreeAuraComponent>(uid))
+            {
+                _polymorph.Revert(uid);
+            }
+        }
+
+        if (auraChanged)
+            _rule.UpdateAllAlerts();
+    }
+
+    private void CollectEntitiesInProgenitorAura<TComp>() where TComp : IComponent
+    {
+        var query = EntityQueryEnumerator<TComp, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (TerminatingOrDeleted(uid) ||
+                MetaData(uid).EntityPaused ||
+                !_mobState.IsAlive(uid) ||
+                HasComp<LycantropyProgenitorComponent>(uid))
+            {
+                continue;
+            }
+
+            if (IsInLivingProgenitorAura(xform))
+                _currentInProgenitorAura.Add(uid);
+        }
+    }
+
+    private bool IsInLivingProgenitorAura(TransformComponent xform)
+    {
+        var pos = _transform.GetWorldPosition(xform);
+
+        foreach (var progenitor in _livingProgenitorsCache)
+        {
+            if (xform.MapID != progenitor.MapId)
+                continue;
+
+            if (Vector2.DistanceSquared(pos, progenitor.Pos) <= progenitor.RadiusSq)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void UpdateRoarBuffs(TimeSpan curTime)
+    {
+        var speedQuery = EntityQueryEnumerator<LycantropyRoarSpeedBuffComponent>();
+        var toRemoveSpeed = new List<EntityUid>();
+        while (speedQuery.MoveNext(out var uid, out var comp))
+        {
+            if (curTime >= comp.EndTime || TerminatingOrDeleted(uid))
+                toRemoveSpeed.Add(uid);
+        }
+
+        foreach (var uid in toRemoveSpeed)
+        {
+            RemComp<LycantropyRoarSpeedBuffComponent>(uid);
+        }
+
+        var regenQuery = EntityQueryEnumerator<LycantropyRoarRegenBuffComponent>();
+        var toRemoveRegen = new List<EntityUid>();
+        while (regenQuery.MoveNext(out var uid, out var comp))
+        {
+            if (curTime >= comp.EndTime || TerminatingOrDeleted(uid))
+            {
+                toRemoveRegen.Add(uid);
+                continue;
+            }
+
+            if (curTime >= comp.NextTick && _mobState.IsAlive(uid))
+            {
+                comp.NextTick = curTime + TimeSpan.FromSeconds(1);
+                HealTotalDamage(uid, FixedPoint2.New(comp.HealPerSecond));
+            }
+        }
+
+        foreach (var uid in toRemoveRegen)
+        {
+            RemComp<LycantropyRoarRegenBuffComponent>(uid);
+        }
+    }
+
+    private void UpdateRegen()
+    {
         var query = EntityQueryEnumerator<WerewolfRegenComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
@@ -536,9 +981,12 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
                 continue;
 
             comp.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(1);
-            _damage.TryChangeDamage(uid, _regenAmount, true);
+            HealTotalDamage(uid, _regenAmount);
         }
+    }
 
+    private void UpdateWerewolves()
+    {
         var wolfQuery = EntityQueryEnumerator<WerewolfComponent>();
         while (wolfQuery.MoveNext(out var uid, out var comp))
         {
@@ -548,15 +996,19 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
                     comp.Critted.Remove(item.Key);
             }
 
+            if (HasTransformAura(uid))
+            {
+                comp.RevertTime = null;
+                comp.NextRevertPopup = null;
+                continue;
+            }
+
             if (comp.RevertTime.HasValue && comp.RevertTime <= _timing.CurTime)
             {
                 comp.RevertTime = null;
                 var ent = _polymorph.Revert(uid);
-                if (TryComp<LycantropyComponent>(ent, out var lycantropy) && _mobState.IsAlive(ent.Value))
-                {
-                    lycantropy.Points += PointsPerNight;
-                    Dirty(ent.Value, lycantropy);
-                }
+                if (ent.HasValue && _mobState.IsAlive(ent.Value))
+                    AddPoints(ent.Value, PointsPerNight);
 
                 continue;
             }
@@ -567,12 +1019,28 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
                 _popup.PopupEntity(Loc.GetString("popup-werewolf-revert-soon"), uid, uid);
             }
         }
+    }
 
-        var infectedQuery = EntityQueryEnumerator<LycantropyInfectedComponent>();
-        while (infectedQuery.MoveNext(out var uid, out var comp))
+    [AdminCommand(AdminFlags.Fun)]
+    private void SetNightCommand(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length < 1)
         {
-            _damage.TryChangeDamage(uid, _regenAmount);
-            _blood.TryModifyBleedAmount(uid, -1);
+            shell.WriteError(Loc.GetString("cmd-weather-error-no-arguments"));
+            return;
         }
+
+        if (!bool.TryParse(args[0], out var night))
+            return;
+
+        if (night)
+            OnNightStarted();
+        else
+            OnNightEnded();
+    }
+
+    private CompletionResult CommandCompletion(IConsoleShell shell, string[] args)
+    {
+        return CompletionResult.FromHintOptions(new List<string> { "true", "false" }, Loc.GetString("night state"));
     }
 }

@@ -238,3 +238,87 @@
       state: termalon
   - type: InstantAction
     event: !type:WerewolfBloodFeelActionEvent
+
+- type: entity
+  id: ProgenitorStunRoarAction
+  name: action-progenitor-stun-roar-name
+  description: action-progenitor-stun-roar-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: howl
+    useDelay: 120
+  - type: InstantAction
+    event: !type:ProgenitorStunRoarActionEvent
+      radius: 9
+      stunDuration: 3
+
+- type: entity
+  id: ProgenitorVoluntaryRoarAction
+  name: action-progenitor-voluntary-roar-name
+  description: action-progenitor-voluntary-roar-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: howl
+    useDelay: 60
+  - type: InstantAction
+    event: !type:ProgenitorVoluntaryRoarActionEvent
+
+- type: entity
+  id: LycantropyWolfMorphAction
+  name: action-lycantropy-wolf-morph-name
+  description: action-lycantropy-wolf-morph-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: turn
+    useDelay: 120
+  - type: InstantAction
+    event: !type:LycantropyWolfMorphActionEvent
+      blockedByCurse: true
+      transformDuration: 3
+      sound:
+        collection: WerewolfTransform
+
+- type: entity
+  id: ProgenitorBloodFeastAction
+  name: action-progenitor-blood-feast-name
+  description: action-progenitor-blood-feast-desc
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: tearingon
+    useDelay: 30
+  - type: TargetAction
+    checkCanAccess: true
+    interactOnMiss: false
+    range: 2.5
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - Bloodstream
+    event: !type:ProgenitorBloodFeastActionEvent
+      minBloodFraction: 0.1
+      drainFractionPerTick: 0.2
+      tickInterval: 1
+      fullSlashDamage: 175
+      fullBluntDamage: 100
+      rottenBluntDamage: 1000
+      healPerBloodUnit: 0.5
+      humanoidHealMultiplier: 2
+      tickSound:
+        collection: AlienClaw

@@ -1,0 +1,138 @@
+# Жидкость цветка: 1 унция = 1 очко ликантропу
+- type: reagent
+  id: MedievalFlowerLycanBloom
+  name: reagent-name-medieval-flower-lycan-bloom
+  desc: reagent-desc-medieval-flower-lycan-bloom
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#7b2cbf"
+  metabolisms:
+    Food:
+      metabolismRate: 1.0
+      effects:
+      - !type:GrantLycantropyPoints
+        pointsPerUnit: 1
+
+# Готовое зелье обнаружения ликантропов
+- type: reagent
+  id: medievallycanreveal
+  name: reagent-name-medieval-lycan-reveal
+  desc: reagent-desc-medieval-lycan-reveal
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#c77dff"
+  metabolisms:
+    Drink:
+      effects:
+      - !type:GrantLycantropyRevealSight
+
+# Лекарство от ликантропии
+- type: reagent
+  id: medievallycancure
+  name: reagent-name-medieval-lycan-cure
+  desc: reagent-desc-medieval-lycan-cure
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#72efdd"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.5
+      effects:
+      - !type:ApplyLycantropyCure
+    Poison:
+      metabolismRate: 0.5
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: 0.75
+    Narcotic:
+      metabolismRate: 0.5
+      effects:
+      - !type:Drunk
+        boozePower: 5
+      - !type:Jitter
+        time: 5
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 6
+        type: Add
+        refresh: false
+
+# Рецепт зелья обнаружения (не конфликтует с лекарством)
+- type: alchemyRecipe
+  id: Alchemymedievallycanreveal
+  parent: BaseAlchemyRecipeT1
+  ingredients:
+  - reagent: MedievalFlowerLycanBloom
+    amount: 5
+  - reagent: AlchemyWater
+    amount: 2
+  - reagent: AlchemyFire
+    amount: 2
+  steps:
+  - operation: Heat
+  - operation: Stir
+  products:
+    medievallycanreveal: 9
+
+# Рецепт лекарства от ликантропии (1 цветок = 15u = полный курс из 3 приёмов по 5u)
+- type: alchemyRecipe
+  id: Alchemymedievallycancure
+  parent: BaseAlchemyRecipeT1
+  ingredients:
+  - reagent: MedievalFlowerLycanBloom
+    amount: 5
+  - reagent: AlchemyLight
+    amount: 10
+  steps:
+  - operation: Heat
+  - operation: Stir
+  - operation: Filter
+  products:
+    medievallycancure: 15
+
+# Готовая бутылка с лекарством от ликантропии (3 дозы по 5u)
+- type: entity
+  id: MedievalLycantropyCureBottle
+  parent: BaseChemistryBottleFilled
+  name: lycantropy cure potion
+  description: A flask containing 15u of lycantropy cure elixir.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: medievallycancure
+          Quantity: 15
+  - type: Edible
+    edible: Drink
+    solution: drink
+    transferAmount: 5
+  - type: LycantropySingleSipBottle
+
+# Сам цветок (содержит 5 унций жидкости MedievalFlowerLycanBloom)
+- type: entity
+  id: MedievalLycantropyBloomFlower
+  parent: BaseItem
+  name: rare moon flower
+  description: A mysterious flower blooming in deep dungeons. Contains 5u of rare nectar.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/black.rsi
+    state: produce
+  - type: Food
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: MedievalFlowerLycanBloom
+          Quantity: 5
+  - type: Extractable
+    grindableSolutionName: food
+
+- type: entity
+  id: BloomFlowerSpawnMarker
+  parent: SimpleMarker
+  components:
+  - type: CalendarSpawnMarker
+    markerId: LycantropyBloomFlower

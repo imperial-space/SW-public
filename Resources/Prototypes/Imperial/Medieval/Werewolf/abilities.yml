@@ -160,5 +160,3 @@
   cost: 8
   position: 180,-60
   required: [ShadowDash, BloodFeel]
-  humanActions: [PolymorphWerewolfAction]
-  werewolfActions: [RevertPolymorphWerewolfAction]

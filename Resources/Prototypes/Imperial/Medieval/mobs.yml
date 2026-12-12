@@ -414,7 +414,7 @@
   - type: MobMover
   - type: HTN
     rootTask:
-      task: FleeCarpCompound
+      task: WolfFleeCompound
     blackboard:
       NavSmash: !type:Bool
         true

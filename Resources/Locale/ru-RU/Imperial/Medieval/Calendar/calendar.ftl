@@ -20,3 +20,7 @@ calendar-board-day = День {$day}
 calendar-board-night = Ночь {$day}
 
 calendar-board-announcement-admin-info = [{ $ckey } ({ $character })]
+
+cmd-rebuild-calendar-deck-desc = Пересобирает колоды календаря и предсказания точек спавна.
+cmd-rebuild-calendar-deck-help = Использование: {$command} [remainingOnly: true/false]
+cmd-rebuild-calendar-deck-success = Колода календаря пересобрана (только оставшиеся циклы: {$remainingOnly}).

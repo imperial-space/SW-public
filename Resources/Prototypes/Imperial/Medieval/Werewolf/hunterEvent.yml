@@ -1,0 +1,660 @@
+# ── Каталог магазина Охотника на монстров (EventShop) ───────────────────────────
+
+- type: eventShopCatalog
+  id: MonsterHunterShopCatalog
+  currencyNameLocId: store-currency-display-hunt-point
+  categories:
+  - id: weapons
+    name: event-shop-category-monster-hunter-weapons
+    items:
+    # Серебряное оружие
+    - productEntity: MedievalDaggerT3Silver
+      cost: 30
+    - productEntity: MedievalFalshionT3Silver
+      cost: 58
+    - productEntity: MedievalSaberSilver
+      cost: 72
+    - productEntity: MedievalSpearT3Silver
+      cost: 108
+    - productEntity: MedievalIronClaymoreSilver
+      cost: 132
+
+    # Обычное охотничье оружие и боеприпасы
+    - productEntity: MedievalDaggerT3
+      cost: 1
+    - productEntity: MedievalHatchet
+      cost: 1
+    - productEntity: MedievalShortSword
+      cost: 2
+    - productEntity: MedievalSpearT3
+      cost: 5
+    - productEntity: BowImprovised
+      cost: 5
+    - productEntity: MedievalArrowBundle5
+      cost: 1
+    - productEntity: MedievalWeaponCrossbow
+      cost: 11
+    - productEntity: MedievalBoltBundle5
+      cost: 2
+
+    # Всё остальное оружие и щиты оружейной гильдии
+    - productEntity: MedievalWoodenShield
+      cost: 1
+    - productEntity: MedievalWoodenShieldKnight
+      cost: 2
+    - productEntity: MedievalWoodenShieldBuckler
+      cost: 1
+    - productEntity: MedievalIronShieldBuckler
+      cost: 5
+    - productEntity: MedievalMaceT3
+      cost: 3
+    - productEntity: MedievalPalice
+      cost: 4
+    - productEntity: MedievalMaceT3Heavy
+      cost: 7
+    - productEntity: MedievalFalshionT3
+      cost: 3
+    - productEntity: MedievalIronClaymore
+      cost: 12
+    - productEntity: MedievalIronZweihander
+      cost: 12
+    - productEntity: MedievalSaber
+      cost: 3
+    - productEntity: MedievalPickaxe
+      cost: 3
+    - productEntity: MedievalPickaxeSteel
+      cost: 21
+    - productEntity: MedievalIronHammer
+      cost: 9
+    - productEntity: MedievalGrenade
+      cost: 5
+    - productEntity: MedievalIronSekir
+      cost: 20
+    - productEntity: MedievalIronHalberdT3
+      cost: 16
+    - productEntity: MedievalCavalerySpearT3
+      cost: 18
+    - productEntity: MedievalDaggerT3Steel
+      cost: 6
+    - productEntity: MedievalMaceT3Steel
+      cost: 11
+    - productEntity: MedievalPaliceSteel
+      cost: 14
+    - productEntity: MedievalMaceT3SteelHeavy
+      cost: 16
+    - productEntity: MedievalIronHammerSteel
+      cost: 19
+    - productEntity: MedievalSpearT3Steel
+      cost: 22
+    - productEntity: MedievalIronSekirSteel
+      cost: 33
+    - productEntity: MedievalIronHalberdT3Steel
+      cost: 36
+    - productEntity: MedievalFalshionT3Steel
+      cost: 12
+    - productEntity: MedievalIronClaymoreSteel
+      cost: 26
+    - productEntity: MedievalIronZweihanderSteel
+      cost: 26
+    - productEntity: MedievalShortSwordSteel
+      cost: 10
+    - productEntity: MedievalSaberSteel
+      cost: 14
+
+  - id: armor
+    name: event-shop-category-monster-hunter-armor
+    items:
+    # Базовая охотничья броня
+    - productEntity: MedievalClothingOuterArmorStudded
+      cost: 1
+    - productEntity: MedievalClothingOuterArmorLeather
+      cost: 3
+    - productEntity: MedievalClothingOuterArmorLeatherLight
+      cost: 4
+
+    # Вся броня доспешной гильдии
+    - productEntity: MedievalIronGloves
+      cost: 2
+    - productEntity: MedievalIronGlovesBrig
+      cost: 2
+    - productEntity: MedievalIronGlovesChain
+      cost: 2
+    - productEntity: MedievalIronGlovesBear
+      cost: 2
+    - productEntity: MedievalClothingFeetSteel
+      cost: 3
+    - productEntity: MedievalClothingFeetChain
+      cost: 3
+    - productEntity: MedievalClothingOuterArmorChainMailLight
+      cost: 5
+    - productEntity: MedievalClothingOuterArmorChainMail
+      cost: 12
+    - productEntity: MedievalClothingOuterArmorIronCuirassLight
+      cost: 16
+    - productEntity: MedievalClothingHeadHelmetShapel
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetCrusader
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetNormand
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetNormandFree
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetSalad
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetSaladLight
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetBacinet
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetBacinetVisorless
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetCervelliere
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetChainmail
+      cost: 2
+    - productEntity: MedievalClothingHeadHelmetNazal
+      cost: 12
+    - productEntity: MedievalClothingOuterArmorIronCuirass
+      cost: 23
+    - productEntity: MedievalClothingOuterArmorBrigantin
+      cost: 30
+    - productEntity: ClothingOuterArmorPodWars
+      cost: 38
+    - productEntity: MedievalClothingOuterArmorIron
+      cost: 60
+    - productEntity: MedievalClothingOuterArmorUpIron
+      cost: 80
+
+  - id: misc
+    name: event-shop-category-monster-hunter-misc
+    items:
+    # Серебряный слиток (только слиток, без руды)
+    - productEntity: MedievalIngotSilver
+      cost: 15
+
+    # Лекарство от ликантропии (готовая бутылка 15u)
+    - productEntity: MedievalLycantropyCureBottle
+      cost: 10
+
+    # Обмен очков в ревенты
+    - productEntity: MedievalRevent10
+      cost: 1
+
+    # Инструменты и расходники охоты
+    - productEntity: MedievalBloodlettingNeedle
+      cost: 1
+    - productEntity: Gauze
+      cost: 1
+    - productEntity: Ointment
+      cost: 1
+    - productEntity: MedievalBrutepack
+      cost: 1
+    - productEntity: MedievalTorch
+      cost: 1
+    - productEntity: MedievalSewingNeedle
+      cost: 1
+
+    # Лечащие зелья (от порезов и ушибов)
+    - productEntity: MedievalHealSlashPotionBottle
+      cost: 14
+    - productEntity: MedievalHealBluntPotionBottle
+      cost: 11
+
+    # Кресты и обереги
+    - productEntity: ChaplainWoodCross
+      cost: 1
+    - productEntity: ChaplainGoldCross
+      cost: 7
+    - productEntity: MedaljonDark
+      cost: 20
+
+    # Пояса и инструменты
+    - productEntity: MedievalAlchemicBelt
+      cost: 2
+    - productEntity: MedievalRepairStone
+      cost: 2
+    - productEntity: MedievalShieldRepairKit
+      cost: 2
+    - productEntity: MedievalHammerBlacksmith
+      cost: 2
+    - productEntity: MedievalHunterReinforcementParchment
+      cost: 100
+
+# ── Зелья лечения охотника ──────────────────────────────────────────────────────
+
+- type: entity
+  id: MedievalHealSlashPotionBottle
+  parent: BaseChemistryEmptyBottle
+  name: slash healing potion
+  description: A flask filled with 15u of slash-healing elixir.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 20
+        reagents:
+        - ReagentId: medievalhealslash
+          Quantity: 15
+  - type: Tag
+    tags:
+    - Bottle
+
+- type: entity
+  id: MedievalHealBluntPotionBottle
+  parent: BaseChemistryEmptyBottle
+  name: blunt healing potion
+  description: A flask filled with 15u of blunt-healing elixir.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 20
+        reagents:
+        - ReagentId: medievalhealblunt
+          Quantity: 15
+  - type: Tag
+    tags:
+    - Bottle
+
+# ── Боеприпасы-связки и колчан охотника ────────────────────────────────────────
+
+- type: entity
+  parent: BaseItem
+  id: MedievalArrowBundle5
+  name: bundle of arrows
+  description: A bound sheaf of 5 iron-tipped arrows. Use in hand to untie them.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
+    rotation: -135
+    layers:
+    - state: tail
+      color: red
+    - state: rod
+      color: brown
+    - state: tip
+  - type: Item
+    size: Small
+  - type: SpawnItemsOnUse
+    items:
+    - id: MedievalArrowIronPhysics
+      amount: 5
+
+- type: entity
+  parent: BaseItem
+  id: MedievalBoltBundle5
+  name: bundle of crossbow bolts
+  description: A bound pack of 5 iron crossbow bolts. Use in hand to untie them.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Gun/bolt.rsi
+    rotation: -135
+    layers:
+    - state: base
+  - type: Item
+    size: Small
+  - type: SpawnItemsOnUse
+    items:
+    - id: MedievalBolt
+      amount: 5
+
+- type: entity
+  parent: MedievalQuiver
+  id: MedievalQuiverHunterBolt6
+  suffix: Hunter, 6 Bolts
+  components:
+  - type: StorageFill
+    contents:
+    - id: MedievalBolt
+      amount: 6
+
+# ── Торговая дыра Охотника на монстров ──────────────────────────────────────────
+
+- type: entity
+  id: MedievalHunterShopHole
+  name: hunter trading pit
+  description: A covert supply channel of the monster hunters.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_shop.rsi
+    color: "#d4b483"
+    layers:
+    - state: shop
+    netsync: false
+  - type: UserInterface
+    interfaces:
+      enum.EventShopUiKey.Key:
+        type: EventShopBoundUserInterface
+  - type: ActivatableUI
+    singleUser: false
+    key: enum.EventShopUiKey.Key
+  - type: EventShop
+    catalog: MonsterHunterShopCatalog
+    balance: 20
+    ownerOnly: true
+    userWhitelist:
+      components:
+      - MonsterHunter
+    accessDeniedLocId: popup-lycantropy-hunter-shop-access-denied
+    titleLocId: event-shop-monster-hunter-title
+    currencyExchanges:
+    - currency: Revent
+      stackType: MedievalRevent
+      ratePerPoint: 20
+    sellEntries:
+    - prototype: MedievalLycantropyProgenitorHead
+      reward: 100
+      consumeItem: true
+  - type: LycantropyHunterShop
+    ruinedPrototype: MedievalHunterShopHoleRuined
+    direwolfLairPrototype: MedievalLycantropyDirewolfLair
+    placerPrototype: MedievalHunterShopPlacer
+    maxDamagePerHit: 65
+    regenPerSecond: 1
+    maxHealth: 300
+  - type: HealthExaminable
+    examinableTypes:
+    - Blunt
+    - Slash
+    - Piercing
+    - Heat
+    - Structural
+    locPrefix: hunter-pit
+  - type: DamageExaminable
+  - type: TrashDefendArea
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Tag
+    tags:
+      - Structure
+  - type: PointLight
+
+- type: entity
+  id: MedievalHunterShopHoleRuined
+  name: ruined hunter trading pit
+  description: A shattered supply channel of the monster hunters. If a lycanthrope strikes it, a direwolf lair will burst forth.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_shop.rsi
+    color: "#6e5a49"
+    layers:
+    - state: shop
+    netsync: false
+  - type: LycantropyHunterShopRuined
+    direwolfLairPrototype: MedievalLycantropyDirewolfLair
+    maxHealth: 150
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: HealthExaminable
+    examinableTypes:
+    - Blunt
+    - Slash
+    - Piercing
+    - Heat
+    - Structural
+    locPrefix: hunter-pit
+  - type: DamageExaminable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Tag
+    tags:
+      - Structure
+
+# ── Одноразовый предмет установки торговой дыры охотника ────────────────────────
+
+- type: entity
+  parent: BaseItem
+  id: MedievalHunterShopPlacer
+  name: hunter trading scroll
+  description: A single-use mark that opens a hunter trading pit at the chosen location.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_shop.rsi
+    scale: 0.6, 0.6
+    layers:
+    - state: shop
+    netsync: false
+  - type: Item
+    size: Small
+  - type: LycantropyHunterShopPlacer
+    shopPrototype: MedievalHunterShopHole
+
+# ── Набор выбора оружия, книга-гайд и крафт креста ────────────────────────────
+
+- type: entity
+  parent: BaseItem
+  id: MedievalHunterWeaponKit
+  name: hunter weapon contract
+  description: Choose between a bow with arrows, a crossbow with 6 bolts, or a steel falshion with healing potions.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/secretbox.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: Imperial/Medieval/Misc/secretbox.rsi
+  - type: UserInterface
+    interfaces:
+      enum.ItemChoiceKitUiKey.Key:
+        type: ItemChoiceKitBoundUserInterface
+  - type: ActivatableUI
+    key: enum.ItemChoiceKitUiKey.Key
+  - type: ItemChoiceKit
+    titleLocId: hunter-kit-weapon-title
+    hintLocId: hunter-kit-weapon-hint
+    foliantTheme: wanderer
+    options:
+    - id: bow
+      nameLocId: hunter-kit-ranged-bow-name
+      descriptionLocId: hunter-kit-ranged-bow-desc
+      previewPrototype: BowImprovised
+      items: [ BowImprovised, MedievalQuiverFullArrowIronPhysics ]
+    - id: crossbow
+      nameLocId: hunter-kit-ranged-crossbow-name
+      descriptionLocId: hunter-kit-ranged-crossbow-desc
+      previewPrototype: MedievalWeaponCrossbow
+      items: [ MedievalWeaponCrossbow, MedievalQuiverHunterBolt6 ]
+    - id: falshion
+      descriptionLocId: hunter-kit-weapon-falshion-desc
+      previewPrototype: MedievalFalshionT3Steel
+      items: [ MedievalFalshionT3Steel, MedievalHealSlashPotionBottle, MedievalHealSlashPotionBottle ]
+
+- type: entity
+  parent: BaseItem
+  id: MedievalHunterReinforcementParchment
+  name: reinforcement request parchment
+  description: An official order parchment summoning another monster hunter to the island.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/medieval_paper.rsi
+    layers:
+    - state: paper
+    - state: stamp-chaplain
+  - type: Item
+    size: Small
+  - type: LycantropyHunterReinforcement
+    spawnerPrototype: MedievalMonsterHunterWerewolfGhostRoleSpawner
+    markerId: LycantropyMonsterHunterSpawn
+
+- type: entity
+  parent: BaseItem
+  id: MedievalHunterGuidebook
+  name: monster hunter manual
+  description: A field manual detailing monster hunter duties, hunt points, and survival tactics.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#4a3525"
+  - type: Item
+    size: Small
+  - type: GuideHelp
+    guides:
+    - MedievalMonsterHunterGuide
+    openOnActivation: true
+
+- type: guideEntry
+  id: MedievalMonsterHunterGuide
+  name: guide-entry-medieval-monster-hunter-name
+  text: "/ServerInfo/Imperial/Medieval/Werewolf/MonsterHunterGuide.xml"
+
+- type: construction
+  id: ChaplainWoodCrossConstruction
+  name: construction-recipe-chaplain-wood-cross
+  description: construction-recipe-chaplain-wood-cross-desc
+  graph: ChaplainWoodCrossConstruction
+  startNode: start
+  targetNode: cross
+  category: construction-category-misc
+  icon: { sprite: Imperial/Crook/Chaplain/wood_cross.rsi, state: icon }
+  objectType: Item
+
+- type: constructionGraph
+  id: ChaplainWoodCrossConstruction
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: cross
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+  - node: cross
+    entity: ChaplainWoodCross
+
+# ── Дочерняя роль, снаряжение и спавнер Охотника на монстров (ликантропия) ────
+
+- type: antag
+  id: MedievalMonsterHunterWerewolf
+  name: roles-antag-medieval-monster-hunter-name
+  antagonist: false
+  setPreference: false
+  objective: roles-antag-lycantropy-monster-hunter-objective
+
+- type: entity
+  parent: MindRoleMedievalMonsterHunter
+  id: MindRoleMedievalMonsterHunterWerewolf
+  name: Monster Hunter Role
+  components:
+  - type: LycantropyHunterBriefingRole
+  - type: MindRole
+    antag: false
+    antagPrototype: MedievalMonsterHunterWerewolf
+
+- type: startingGear
+  id: MedievalMonsterHunterWerewolfGear
+  parent: MedievalMonsterHunterBaseGear
+  equipment:
+    shoes: MedievalHunterShoes
+    head: MedievalHunterHat
+    gloves: MedievalHunterGloves
+    outerClothing: MedievalHunterArmorBrigantin
+    jumpsuit: MedievalHunterUniform
+    back: MedievalHunterBackpack
+    neck: MedievalHunterCloak
+    ears: ChaplainWoodCross
+    pocket1: MedievalRevent100
+    pocket2: MedievalHunterShopPlacer
+  storage:
+    back:
+    - MedievalShortSword
+    - MedievalBloodlettingNeedle
+    - Gauze
+    - Ointment
+    - Torch
+    - BarberScissors
+    - MedievalHealSlashPotionBottle
+    - MedievalHealBluntPotionBottle
+    - MedievalLycantropyCureBottle
+    - MedievalHunterWeaponKit
+    - MedievalHunterGuidebook
+    - MedievalReliefStoneStrong
+    - MedievalReliefStoneStrong
+
+- type: entity
+  parent: MedievalMobMonsterHunterBase
+  id: MedievalMobMonsterHunterWerewolf
+  name: monster hunter
+  description: A battle-hardened mercenary hunting creatures of the night.
+  components:
+  - type: Loadout
+    prototypes: [ MedievalMonsterHunterWerewolfGear ]
+
+- type: entity
+  parent: MedievalMonsterHunterGhostRoleSpawner
+  id: MedievalMonsterHunterWerewolfGhostRoleSpawner
+  name: monster hunter ghost role spawner
+  description: Spawns a ghost role for the monster hunter.
+  components:
+  - type: GhostRole
+    name: ghost-role-information-medieval-monster-hunter-name
+    description: ghost-role-information-lycantropy-monster-hunter-description
+    rules: ghost-role-information-lycantropy-monster-hunter-rules
+    mindRoles:
+    - MindRoleMedievalMonsterHunterWerewolf
+  - type: GhostRoleMobSpawner
+    prototype: MedievalMobMonsterHunterWerewolf
+
+- type: entity
+  parent: SimpleMarker
+  id: LycantropyMonsterHunterSpawnMarker
+  name: monster hunter spawn marker
+  components:
+  - type: CalendarSpawnMarker
+    markerId: LycantropyMonsterHunterSpawn
