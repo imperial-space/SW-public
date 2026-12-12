@@ -15,6 +15,7 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Imperial.Medieval.Calendar;
 using Content.Shared.Imperial.Medieval.EventShop;
 using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Imperial.Medieval.MonsterHunter;
@@ -34,6 +35,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server.Imperial.Medieval.Lycantropy;
@@ -58,6 +60,7 @@ public sealed class LycantropyHunterSystem : EntitySystem
     [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
@@ -90,6 +93,7 @@ public sealed class LycantropyHunterSystem : EntitySystem
         SubscribeLocalEvent<LycantropyCrossHuntComponent, UseInHandEvent>(OnCrossUseInHand);
         SubscribeLocalEvent<LycantropyCrossHuntComponent, GetVerbsEvent<AlternativeVerb>>(OnCrossGetVerbs);
         SubscribeLocalEvent<LycantropyCrossHuntComponent, ExaminedEvent>(OnCrossExamined);
+        SubscribeLocalEvent<LycantropyHunterReinforcementComponent, UseInHandEvent>(OnReinforcementUseInHand);
     }
 
     private void OnRoundCleanup(RoundRestartCleanupEvent args)
@@ -547,6 +551,50 @@ public sealed class LycantropyHunterSystem : EntitySystem
             crossUid,
             user);
         return true;
+    }
+
+    private void OnReinforcementUseInHand(
+        EntityUid uid,
+        LycantropyHunterReinforcementComponent comp,
+        UseInHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        if (_lycantropy.GetLivingLycanthropeCount() <= 0)
+        {
+            _popup.PopupEntity(
+                Loc.GetString("popup-lycantropy-hunter-reinforcement-no-targets"),
+                args.User,
+                args.User);
+            return;
+        }
+
+        var markers = new List<EntityUid>();
+        var markerQuery = EntityQueryEnumerator<CalendarSpawnMarkerComponent>();
+        while (markerQuery.MoveNext(out var markerUid, out var marker))
+        {
+            if (TerminatingOrDeleted(markerUid) ||
+                !string.Equals(marker.MarkerId, comp.MarkerId, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            markers.Add(markerUid);
+        }
+
+        var spawnCoords = markers.Count > 0
+            ? Transform(_random.Pick(markers)).Coordinates
+            : Transform(args.User).Coordinates;
+
+        Spawn(comp.SpawnerPrototype, spawnCoords);
+        _popup.PopupEntity(
+            Loc.GetString("popup-lycantropy-hunter-reinforcement-sent"),
+            args.User,
+            args.User);
+        QueueDel(uid);
     }
 
     private void PlayCrossStrikeAnimation(EntityUid user, EntityUid crossUid, EntityUid target)

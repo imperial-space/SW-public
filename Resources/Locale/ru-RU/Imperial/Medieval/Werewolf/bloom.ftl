@@ -16,3 +16,6 @@ ent-MedievalLycantropyBloomFlower = редкий лунный цветок
 
 ent-BloomFlowerSpawnMarker = маркер спавна сумеречного цветка
     .suffix = { "Средневековье, Ликантропы" }
+
+alerts-medieval-lycantropy-reveal-sight-name = Истинный взор
+alerts-medieval-lycantropy-reveal-sight-desc = Вы видите скрытую звериную сущность ликантропов.

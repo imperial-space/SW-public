@@ -297,8 +297,14 @@ public sealed partial class EventShopWindow : DefaultWindow
 
     private void UpdateColumns()
     {
-        var available = ItemsScroll.Width > 0 ? ItemsScroll.Width : ItemsGrid.Width;
-        ItemsGrid.Columns = Math.Max(1, (int) (available / 185));
+        var available = ItemsScroll.Width > 0
+            ? ItemsScroll.Width - 14f
+            : ItemsGrid.Width;
+
+        if (available <= 0f)
+            return;
+
+        ItemsGrid.Columns = Math.Max(1, (int) (available / 184f));
     }
 
     private static PanelContainer CreateCardPanel(string borderColor)

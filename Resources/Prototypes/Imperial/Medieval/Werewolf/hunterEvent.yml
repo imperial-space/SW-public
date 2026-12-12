@@ -216,6 +216,8 @@
       cost: 2
     - productEntity: MedievalHammerBlacksmith
       cost: 2
+    - productEntity: MedievalHunterReinforcementParchment
+      cost: 100
 
 # ── Зелья лечения охотника ──────────────────────────────────────────────────────
 
@@ -509,6 +511,23 @@
       descriptionLocId: hunter-kit-weapon-falshion-desc
       previewPrototype: MedievalFalshionT3Steel
       items: [ MedievalFalshionT3Steel, MedievalHealSlashPotionBottle, MedievalHealSlashPotionBottle ]
+
+- type: entity
+  parent: BaseItem
+  id: MedievalHunterReinforcementParchment
+  name: reinforcement request parchment
+  description: An official order parchment summoning another monster hunter to the island.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/medieval_paper.rsi
+    layers:
+    - state: paper
+    - state: stamp-chaplain
+  - type: Item
+    size: Small
+  - type: LycantropyHunterReinforcement
+    spawnerPrototype: MedievalMonsterHunterWerewolfGhostRoleSpawner
+    markerId: LycantropyMonsterHunterSpawn
 
 - type: entity
   parent: BaseItem

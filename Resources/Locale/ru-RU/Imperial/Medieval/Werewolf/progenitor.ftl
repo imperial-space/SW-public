@@ -61,7 +61,7 @@ alerts-lycantropy-progenitor-aura-desc = Вы находитесь рядом с
 
 verb-lycantropy-progenitor-lair-channel = Провести ритуал в логове
 
-popup-lycantropy-curse-weakened = Проклятие Зайго ослабло на ближайшие {$nights} ноч.
+popup-lycantropy-curse-weakened = Проклятие Зайго ослабло на ближайшие {$nights} ночи.
 popup-lycantropy-curse-blocked = Проклятие Зайго ослаблено — вы не можете обратиться!
 popup-lycantropy-progenitor-lair-broken = Ваше логово разрушили! Вы чувствуете слабость.
 popup-lycantropy-progenitor-wrong-lair = Это не ваше логово.
@@ -74,9 +74,11 @@ chat-lycantropy-progenitor-overdue-damage-start = Вы не успели доб�
 chat-lycantropy-progenitor-lair-under-attack = Ваше логово атакуют!
 
 announcement-lycantropy-sender = Проклятие Зайго
+announcement-lycantropy-bloodmoon-started = Багровый свет Кровавой луны заливает остров! Проклятие Зайго пробуждает всех обращённых и принуждает их принять облик зверя.
+announcement-lycantropy-bloodmoon-cancelled = Кровавая луна отступает — багровая пелена рассеивается над островом.
 announcement-lycantropy-progenitor-reached-lair = Прародитель достиг своего логова! Стая ликантропов обрела новую силу.
 announcement-lycantropy-progenitor-lair-broken = Логово Прародителя было разрушено! Прародитель ослаблен.
-announcement-lycantropy-progenitor-died = Прародитель пал! Проклятие Зайго ослабло на {$nights} ноч.
+announcement-lycantropy-progenitor-died = Прародитель пал! Проклятие Зайго ослабло на {$nights} ночи.
 announcement-lycantropy-progenitor-died-bloodmoon = Прародитель пал, но Кровавая луна не даёт проклятию Зайго ослабнуть!
 announcement-lycantropy-progenitor-died-another-alive = Прародитель пал, но другой Прародитель всё ещё жив — проклятие не ослабло.
 announcement-lycantropy-progenitor-died-after-lair = Прародитель пал, но его ритуал уже свершился.

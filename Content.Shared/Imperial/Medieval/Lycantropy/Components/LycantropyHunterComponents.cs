@@ -77,6 +77,16 @@ public sealed partial class LycantropyCrossExecuteDoAfterEvent : SimpleDoAfterEv
 {
 }
 
+[RegisterComponent]
+public sealed partial class LycantropyHunterReinforcementComponent : Component
+{
+    [DataField]
+    public EntProtoId SpawnerPrototype = "MedievalMonsterHunterWerewolfGhostRoleSpawner";
+
+    [DataField]
+    public string MarkerId = "LycantropyMonsterHunterSpawn";
+}
+
 public sealed class LycantropyInfectionAttemptEvent : EntityEventArgs
 {
     public readonly EntityUid Attacker;

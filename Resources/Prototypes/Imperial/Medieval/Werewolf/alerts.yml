@@ -49,7 +49,7 @@
     - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
       state: moon # Заменить на что-то подходящее
   name: alerts-medieval-lycantropy-reveal-sight-name
-  description: alerts-medieval-lycantropy-reveal-sight-name
+  description: alerts-medieval-lycantropy-reveal-sight-desc
 
 - type: alert
   id: MedievalLycantropyRoarSpeed

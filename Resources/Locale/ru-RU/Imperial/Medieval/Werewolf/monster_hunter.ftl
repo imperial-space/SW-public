@@ -57,12 +57,12 @@ health-examinable-hunter-pit-Structural-15 = [color=red]Несущие балк�
 health-examinable-hunter-pit-Structural-30 = [color=crimson]Каркас ямы серьёзно разрушен![/color]
 health-examinable-hunter-pit-Structural-50 = [color=crimson]Яма на грани обрушения![/color]
 
-ent-MedievalHunterShopPlacer = свиток тайного торга охотника
-    .desc = Одноразовый знак, позволяющий открыть торговую яму охотника на выбранном свободном месте.
+ent-MedievalHunterShopPlacer = сфера торга охотника
+    .desc = Сфера, позволяющая открыть торговую яму охотника на выбранном свободном месте.
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalMobDirewolf = лютоволк
-    .desc = Огромный свирепый зверь, порождённый проклятой кровью. Не трогает ликантропов, вервульфов и Прародителя.
+    .desc = Огромный свирепый зверь, порождённый проклятой кровью. Не трогает ликантропов.
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalLycantropyDirewolfLair = логово лютоволков
@@ -119,7 +119,7 @@ popup-lycantropy-hunter-shop-access-denied = К этой торговой яме
 popup-lycantropy-hunter-shop-need-full-hp = Подобрать торговую яму можно только при полном здоровье!
 popup-lycantropy-hunter-shop-move-cooldown = Перенести торговую яму можно только раз в 10 минут (осталось {$minutes} мин.).
 popup-lycantropy-hunter-shop-collect-items-first = Сначала заберите купленные товары и отмените свои заявки в яме!
-popup-lycantropy-hunter-shop-packed = Вы свернули торговую яму обратно в свиток.
+popup-lycantropy-hunter-shop-packed = Вы  забрали торговую сферу.
 verb-lycantropy-hunter-shop-move = Перенести торговую яму
 examine-lycantropy-hunter-shop-hp = [color={$color}]Прочность: {$current} / {$max}[/color]
 examine-lycantropy-hunter-shop-ruined-hint = [color=crimson]Если по разорённой яме ударит ликантроп — прорвётся логово лютоволков![/color]
@@ -140,6 +140,13 @@ guide-entry-medieval-monster-hunter-name = Руководство Охотник
 ent-MedievalHunterGuidebook = руководство охотника на монстров
     .desc = Потёртая памятка ордена о задачах охотника, добыче очков охоты и борьбе с ликантропией.
     .suffix = { "Средневековье, Ликантропы" }
+
+ent-MedievalHunterReinforcementParchment = пергамент о запросе подкрепления
+    .desc = Официальная грамота ордена. Использование в руке запускает событие прибытия нового охотника на монстров.
+    .suffix = { "Средневековье, Ликантропы" }
+
+popup-lycantropy-hunter-reinforcement-sent = Вы отправили грамоту — на остров прибудет подкрепление охотников!
+popup-lycantropy-hunter-reinforcement-no-targets = Живых ликантропов не осталось — подкрепление сейчас не требуется.
 
 ent-MedievalHunterWeaponKit = свёрток снаряжения охотника
     .desc = Позволяет выбрать лук со стрелами в колчане, арбалет с 6 болтами в колчане или стальной длинный меч с 2 зельями от порезов.

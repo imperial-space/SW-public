@@ -1,15 +1,15 @@
 <DefaultWindow
     xmlns="https://spacestation14.io"
     Title="{Loc event-shop-ui-window-title}"
-    MinSize="880 560"
-    SetSize="1060 680">
+    MinSize="940 560"
+    SetSize="1100 680">
     <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="6">
         <BoxContainer Orientation="Horizontal" Margin="0 0 0 6">
             <RichTextLabel Name="BalanceInfo" HorizontalExpand="True" VerticalAlignment="Center" />
         </BoxContainer>
         <LineEdit Name="SearchBar" PlaceHolder="{Loc event-shop-ui-search-placeholder}" HorizontalExpand="True" Margin="0 0 0 6" />
         <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
-            <PanelContainer MinWidth="160" Margin="0 0 6 0">
+            <PanelContainer MinWidth="160" MaxWidth="160" SetWidth="160" Margin="0 0 6 0">
                 <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
                     <BoxContainer Name="CategoryContainer" Orientation="Vertical" HorizontalExpand="True" />
                 </ScrollContainer>
@@ -17,8 +17,8 @@
             <ScrollContainer Name="ItemsScroll" HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 6 0">
                 <GridContainer Name="ItemsGrid" Columns="3" HorizontalExpand="True" />
             </ScrollContainer>
-            <PanelContainer MinWidth="290" MaxWidth="350">
-                <BoxContainer Orientation="Vertical" Margin="8" VerticalExpand="True">
+            <PanelContainer MinWidth="300" MaxWidth="300" SetWidth="300" RectClipContent="True">
+                <BoxContainer Orientation="Vertical" Margin="8" HorizontalExpand="True" VerticalExpand="True" RectClipContent="True">
                     <RichTextLabel Name="SelectedName" Text="{Loc event-shop-ui-select-item}" HorizontalExpand="True" VerticalAlignment="Top" Margin="0 0 0 6" />
                     <BoxContainer Name="SelectedPreview" Orientation="Vertical" Align="Center" MinSize="104 104" SetHeight="104" VerticalExpand="False" HorizontalExpand="True" Margin="0 0 0 8" />
                     <ScrollContainer Name="SelectedDescriptionScroll" HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
