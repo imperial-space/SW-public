@@ -1,0 +1,95 @@
+- type: medievalFoodGroup
+  id: MedievalVegetables
+  name: medieval-food-group-vegetables
+  icon:
+    sprite: Objects/Specific/Hydroponics/carrot.rsi
+    state: produce
+  iconLift: 2
+  barLight: "#f2a04a"
+  bar: "#d0702a"
+  barDark: "#8f3f1c"
+  order: 0
+  tags: [ Vegetable ]
+  entities:
+  - FoodSoupPotato
+  - MedievalFoodSoupMushroomPurple
+  drainRate: 1.3
+
+- type: medievalFoodGroup
+  id: MedievalFruits
+  name: medieval-food-group-fruits
+  icon:
+    sprite: Objects/Specific/Hydroponics/apple.rsi
+    state: produce
+  iconLift: 4
+  barLight: "#e36a4a"
+  bar: "#b8442e"
+  barDark: "#76261e"
+  order: 1
+  tags: [ Fruit ]
+  drainRate: 1.3
+
+- type: medievalFoodGroup
+  id: MedievalGrains
+  name: medieval-food-group-grains
+  icon:
+    sprite: Objects/Specific/Hydroponics/wheat.rsi
+    state: produce
+  iconLift: 1
+  barLight: "#f0d27a"
+  bar: "#c9a24a"
+  barDark: "#8a6a2a"
+  order: 2
+  tags: [ Bread, Wheat ]
+  fillScale: 0.6
+  entities:
+  - FoodBakedBase
+  - FoodCakeBase
+  - FoodCakeSliceBase
+  - FoodPieBase
+  - FoodPieSliceBase
+  - FoodBagelBase
+  - FoodNoodlesBase
+  - FoodOatmeal
+  - FoodRiceBoiled
+
+- type: medievalFoodGroup
+  id: MedievalMeat
+  name: medieval-food-group-meat
+  icon:
+    sprite: Imperial/Medieval/Food/meat.rsi
+    state: chicken-fried
+  barLight: "#c47a4a"
+  bar: "#9a5a32"
+  barDark: "#5e321e"
+  order: 3
+  tags: [ Meat ]
+  entities:
+  - FoodMeatSalami
+  - FoodMeatSalamiSlice
+  excludeTags: [ Raw ]
+  drainRate: 0.75
+
+- type: medievalFoodGroup
+  id: MedievalDairy
+  name: medieval-food-group-dairy
+  icon:
+    sprite: Imperial/Medieval/Food/dairy.rsi
+    state: cheese-slice1
+  iconScale: 2
+  barLight: "#fffaf0"
+  bar: "#ece6d8"
+  barDark: "#b0a48c"
+  order: 4
+  tags: [ Cheese ]
+  entities:
+  - FoodCheese
+  - FoodCheeseSlice
+  - FoodButter
+  - FoodButterSlice
+  - MedievalFoodCheesePiece
+  - MedievalFoodCheeseGoat
+  - MedievalFoodCheeseGoatSlice
+  - MedievalFoodCheeseGoatPiece
+  reagents: [ Milk, MilkGoat ]
+  drainRate: 0.75

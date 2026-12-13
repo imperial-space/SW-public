@@ -1,0 +1,357 @@
+using System.Linq;
+using Content.Server.Botany.Components;
+using Content.Shared.Alert;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.EntityEffects.Effects;
+using Content.Shared.Imperial.Medieval.Cooking;
+using Content.Shared.Imperial.Medieval.Diet;
+using Content.Shared.Nutrition;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Popups;
+using Content.Shared.Tag;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
+
+namespace Content.Server.Imperial.Medieval.Diet;
+
+public sealed class MedievalDietSystem : EntitySystem
+{
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly HungerSystem _hunger = default!;
+    [Dependency] private readonly AlertsSystem _alerts = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+
+    private readonly List<MedievalFoodGroupPrototype> _groups = new();
+    private readonly Dictionary<string, MedievalCookRecipePrototype> _dishRecipes = new();
+    private readonly Dictionary<string, HashSet<ProtoId<MedievalFoodGroupPrototype>>> _foodGroups = new();
+    private readonly Dictionary<ProtoId<MedievalFoodGroupPrototype>, float> _gained = new();
+    private readonly Dictionary<string, float> _satiety = new();
+    private readonly List<EntProtoId> _fatigueKeys = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<MedievalDietComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<MedievalDietComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<MedievalDietComponent, IngestingEvent>(OnIngesting);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
+
+        CacheGroups();
+    }
+
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<MedievalFoodGroupPrototype>() ||
+            args.WasModified<MedievalCookRecipePrototype>() ||
+            args.WasModified<ReagentPrototype>() ||
+            args.WasModified<EntityPrototype>())
+            CacheGroups();
+    }
+
+    private void CacheGroups()
+    {
+        _groups.Clear();
+        _groups.AddRange(_proto.EnumeratePrototypes<MedievalFoodGroupPrototype>().OrderBy(g => g.Order));
+
+        _dishRecipes.Clear();
+        foreach (var recipe in _proto.EnumeratePrototypes<MedievalCookRecipePrototype>())
+        {
+            _dishRecipes[recipe.Result] = recipe;
+        }
+
+        _foodGroups.Clear();
+
+        _satiety.Clear();
+        foreach (var reagent in _proto.EnumeratePrototypes<ReagentPrototype>())
+        {
+            if (reagent.Metabolisms == null)
+                continue;
+
+            var factor = 0f;
+            foreach (var entry in reagent.Metabolisms.Values)
+            {
+                foreach (var effect in entry.Effects)
+                {
+                    if (effect is SatiateHunger satiate)
+                        factor += satiate.NutritionFactor;
+                }
+            }
+
+            if (factor > 0)
+                _satiety[reagent.ID] = factor;
+        }
+    }
+
+    private void OnMapInit(Entity<MedievalDietComponent> ent, ref MapInitEvent args)
+    {
+        if (TryComp<HungerComponent>(ent, out var hunger))
+            ent.Comp.LastHunger = _hunger.GetHunger(hunger);
+
+        ent.Comp.NextUpdate = _timing.CurTime + ent.Comp.UpdateInterval;
+        _alerts.ShowAlert(ent.Owner, ent.Comp.Alert, (short) ent.Comp.Level);
+    }
+
+    private void OnShutdown(Entity<MedievalDietComponent> ent, ref ComponentShutdown args)
+    {
+        _alerts.ClearAlert(ent.Owner, ent.Comp.Alert);
+    }
+
+    private void OnIngesting(Entity<MedievalDietComponent> ent, ref IngestingEvent args)
+    {
+        if (args.Split.Volume <= 0)
+            return;
+
+        var diet = ent.Comp;
+        var satiety = GetSatiety(args.Split);
+        if (diet.LastFood != args.Food)
+        {
+            diet.LastFood = args.Food;
+            diet.LastFoodGain.Clear();
+            diet.LastFoodScale = satiety > 0 ? NextFatigueScale(ent, args.Food) : 1f;
+        }
+
+        var scale = diet.LastFoodScale;
+        if (scale < 1f)
+            ReduceSatiety(args.Split, Math.Max(scale, diet.MinSatiety));
+
+        _gained.Clear();
+        if (MetaData(args.Food).EntityPrototype is { } food)
+        {
+            var groups = GetGroups(food.ID);
+            var share = satiety * scale / Math.Max(1, groups.Count);
+            if (HasComp<ProduceComponent>(args.Food))
+                share *= diet.ProduceScale;
+
+            // a dish splits its satiety between its groups
+            foreach (var group in groups)
+            {
+                _gained[group] = share;
+            }
+        }
+
+        foreach (var group in _groups)
+        {
+            if (group.Reagents.Count == 0 || _gained.ContainsKey(group.ID))
+                continue;
+
+            var amount = 0f;
+            foreach (var reagent in group.Reagents)
+            {
+                amount += args.Split.GetTotalPrototypeQuantity(reagent).Float();
+            }
+
+            if (amount > 0)
+                _gained[group.ID] = amount * diet.ReagentSatiety * scale;
+        }
+
+        foreach (var (group, amount) in _gained)
+        {
+            if (amount <= 0)
+                continue;
+
+            var fillScale = _proto.TryIndex(group, out var groupProto) ? groupProto.FillScale : 1f;
+            var given = diet.LastFoodGain.GetValueOrDefault(group);
+            var add = Math.Min(amount * fillScale / diet.UnitsPerBar, Math.Max(0f, diet.MaxFillPerFood - given));
+            if (add <= 0)
+                continue;
+
+            // one food item can fill only part of a bar
+            diet.LastFoodGain[group] = given + add;
+            diet.Fill[group] = Math.Min(1f, diet.Fill.GetValueOrDefault(group) + add);
+        }
+
+        UpdateLevel(ent);
+        Dirty(ent);
+    }
+
+    private float GetSatiety(Solution solution)
+    {
+        var total = 0f;
+        foreach (var quantity in solution.Contents)
+        {
+            if (_satiety.TryGetValue(quantity.Reagent.Prototype, out var factor))
+                total += quantity.Quantity.Float() * factor;
+        }
+
+        return total;
+    }
+
+    // the same food eaten again in a row gives less
+    private float NextFatigueScale(Entity<MedievalDietComponent> ent, EntityUid food)
+    {
+        var diet = ent.Comp;
+        if (MetaData(food).EntityPrototype is not { } proto || diet.FatigueSteps.Count == 0)
+            return 1f;
+
+        var count = diet.Fatigue.GetValueOrDefault(proto.ID);
+        var step = Math.Min((int) count, diet.FatigueSteps.Count - 1);
+        diet.Fatigue[proto.ID] = count + 1;
+
+        if (step > 0)
+            _popup.PopupEntity(Loc.GetString("medieval-diet-fatigue-popup", ("food", food)), ent, ent);
+
+        return diet.FatigueSteps[step];
+    }
+
+    private void ReduceSatiety(Solution solution, float keep)
+    {
+        foreach (var quantity in solution.Contents.ToArray())
+        {
+            if (_satiety.ContainsKey(quantity.Reagent.Prototype))
+                solution.RemoveReagent(quantity.Reagent, quantity.Quantity * (1f - keep));
+        }
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<MedievalDietComponent, HungerComponent>();
+        while (query.MoveNext(out var uid, out var diet, out var hunger))
+        {
+            if (now < diet.NextUpdate)
+                continue;
+
+            diet.NextUpdate = now + diet.UpdateInterval;
+            var drained = Drain(diet, hunger);
+            var levelChanged = UpdateLevel((uid, diet), hunger);
+            if (drained || levelChanged)
+                Dirty(uid, diet);
+        }
+    }
+
+    // bars and fatigue go down only while hunger is spent
+    private bool Drain(MedievalDietComponent diet, HungerComponent hunger)
+    {
+        var current = _hunger.GetHunger(hunger);
+        var spent = diet.LastHunger - current;
+        diet.LastHunger = current;
+        if (spent <= 0 || (diet.Fill.Count == 0 && diet.Fatigue.Count == 0))
+            return false;
+
+        var loss = spent / diet.UnitsPerBar;
+        foreach (var group in _groups)
+        {
+            if (!diet.Fill.TryGetValue(group.ID, out var fill))
+                continue;
+
+            fill -= loss * group.DrainRate;
+            if (fill <= 0)
+                diet.Fill.Remove(group.ID);
+            else
+                diet.Fill[group.ID] = fill;
+        }
+
+        _fatigueKeys.Clear();
+        _fatigueKeys.AddRange(diet.Fatigue.Keys);
+        foreach (var food in _fatigueKeys)
+        {
+            var fatigue = diet.Fatigue[food] - spent / diet.HungerPerFatigue;
+            if (fatigue <= 0)
+                diet.Fatigue.Remove(food);
+            else
+                diet.Fatigue[food] = fatigue;
+        }
+
+        return true;
+    }
+
+    private bool UpdateLevel(Entity<MedievalDietComponent> ent, HungerComponent? hunger = null)
+    {
+        var diet = ent.Comp;
+        var level = 0;
+        if (!Resolve(ent, ref hunger, false) || hunger.CurrentThreshold > diet.HungryThreshold)
+        {
+            var points = diet.Fill.Values.Count(fill => fill >= diet.MinFill);
+            level = diet.LevelThresholds.Count(threshold => points >= threshold);
+        }
+
+        if (level == diet.Level)
+            return false;
+
+        diet.Level = level;
+        _alerts.ShowAlert(ent.Owner, diet.Alert, (short) level);
+        return true;
+    }
+
+    public IReadOnlyCollection<ProtoId<MedievalFoodGroupPrototype>> GetGroups(string foodId)
+    {
+        if (_foodGroups.TryGetValue(foodId, out var cached))
+            return cached;
+
+        var result = new HashSet<ProtoId<MedievalFoodGroupPrototype>>();
+        AddDirectGroups(foodId, result, true);
+
+        // a cauldron dish counts the groups of its core
+        if (_dishRecipes.TryGetValue(foodId, out var recipe))
+        {
+            foreach (var ingredient in recipe.Ingredients)
+            {
+                if (ingredient.Id is { } id)
+                    AddDirectGroups(id, result, false);
+
+                foreach (var option in ingredient.Ids)
+                {
+                    AddDirectGroups(option, result, false);
+                }
+
+                if (ingredient.Tag is not { } tag)
+                    continue;
+
+                foreach (var group in _groups)
+                {
+                    if (group.Tags.Contains(tag))
+                        result.Add(group.ID);
+                }
+            }
+        }
+
+        _foodGroups[foodId] = result;
+        return result;
+    }
+
+    private void AddDirectGroups(string protoId, HashSet<ProtoId<MedievalFoodGroupPrototype>> result, bool useExcludes)
+    {
+        if (!_proto.TryIndex<EntityPrototype>(protoId, out var proto))
+            return;
+
+        IReadOnlySet<ProtoId<TagPrototype>>? tags = null;
+        if (proto.TryGetComponent<TagComponent>(out var tagComp, EntityManager.ComponentFactory))
+            tags = tagComp.Tags;
+
+        foreach (var group in _groups)
+        {
+            // listed entities win over tags and excludes
+            if (MatchesEntity(protoId, group))
+            {
+                result.Add(group.ID);
+                continue;
+            }
+
+            if (useExcludes && tags != null && group.ExcludeTags.Any(tags.Contains))
+                continue;
+
+            if (tags != null && group.Tags.Any(tags.Contains))
+                result.Add(group.ID);
+        }
+    }
+
+    private bool MatchesEntity(string protoId, MedievalFoodGroupPrototype group)
+    {
+        if (group.Entities.Count == 0)
+            return false;
+
+        foreach (var (id, _) in _proto.EnumerateAllParents<EntityPrototype>(protoId, includeSelf: true))
+        {
+            if (group.Entities.Contains(id))
+                return true;
+        }
+
+        return false;
+    }
+}

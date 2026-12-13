@@ -1,0 +1,21 @@
+alerts-medieval-diet-name = Рацион
+alerts-medieval-diet-desc = Разнообразная еда даёт сытость и небольшие бонусы. Нажмите, чтобы открыть рацион.
+
+medieval-food-group-vegetables = Овощи
+medieval-food-group-fruits = Фрукты
+medieval-food-group-grains = Зерно
+medieval-food-group-meat = Мясо
+medieval-food-group-dairy = Молочное
+
+medieval-diet-window-title = Рацион
+medieval-diet-window-footer = Голодный теряет все бонусы
+medieval-diet-level-0 = Обычный
+medieval-diet-level-1 = Сыт и доволен I
+medieval-diet-level-2 = Сыт и доволен II
+medieval-diet-level-hungry = Голоден
+medieval-diet-status-0 = Ешьте разное, чтобы почувствовать сытость
+medieval-diet-status-1 = Рацион неплохой, но можно разнообразнее
+medieval-diet-status-2 = Рацион разнообразный
+medieval-diet-status-hungry = Поешьте, чтобы вернуть сытость
+medieval-diet-fatigue-popup = Приелось: { $food }. Насыщает хуже
+medieval-diet-fatigue-list = Приелось: { $foods }

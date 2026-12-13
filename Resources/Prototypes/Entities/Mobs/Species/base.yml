@@ -383,6 +383,7 @@
   abstract: true
   components:
   - type: BloodTrail # Imperial Space BloodTrail
+  - type: MedievalDiet # imperial medieval
   - type: Barotrauma
     damage:
       types:

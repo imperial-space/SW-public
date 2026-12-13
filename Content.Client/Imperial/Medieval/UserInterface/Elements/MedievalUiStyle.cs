@@ -36,6 +36,11 @@ public static class MedievalUiStyle
     /// <summary>Enchanted things at work, e.g. the mortar grinding on its own.</summary>
     public static readonly Color Magic = Color.FromHex("#b89ae8");
 
+    public static readonly Color DietBarRim = Color.FromHex("#8c6a3c");
+    public static readonly Color DietBarRimShadow = Color.FromHex("#5c4530");
+    public static readonly Color DietBarWell = Color.FromHex("#2f241c");
+    public static readonly Color DietBarWellShadow = Color.FromHex("#241a14");
+
     public static readonly Color Water = Color.FromHex("#5b95c9");
     public static readonly Color WaterEmpty = Color.FromHex("#2f241c");
     public static readonly Color TextShadow = Color.FromHex("#160e0a");
