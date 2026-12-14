@@ -1,0 +1,79 @@
+using Content.Shared.Alert;
+using Content.Shared.Nutrition.Components;
+using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+
+namespace Content.Shared.Imperial.Medieval.Diet;
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true), AutoGenerateComponentPause]
+public sealed partial class MedievalDietComponent : Component
+{
+    public override bool SendOnlyToOwner => true;
+
+    // 0..1 per group, empty groups are removed
+    [DataField, AutoNetworkedField]
+    public Dictionary<ProtoId<MedievalFoodGroupPrototype>, float> Fill = new();
+
+    [DataField, AutoNetworkedField]
+    public int Level;
+
+    // hunger points to fill a bar, spent hunger drains it the same way
+    [DataField]
+    public float UnitsPerBar = 100f;
+
+    // raw harvest fills weaker than cooked food
+    [DataField]
+    public float ProduceScale = 0.5f;
+
+    // per unit of a group reagent, for drinks like milk
+    [DataField]
+    public float ReagentSatiety = 1.5f;
+
+    // times each food was eaten lately
+    [DataField, AutoNetworkedField]
+    public Dictionary<EntProtoId, float> Fatigue = new();
+
+    // fill share for the first, second, third... repeat
+    [DataField]
+    public List<float> FatigueSteps = new() { 1f, 0.6f, 0.3f, 0.1f };
+
+    [DataField]
+    public float MinSatiety = 0.5f;
+
+    [DataField]
+    public float HungerPerFatigue = 30f;
+
+    [ViewVariables]
+    public EntityUid? LastFood;
+
+    [ViewVariables]
+    public float LastFoodScale = 1f;
+
+    [DataField]
+    public float MaxFillPerFood = 0.5f;
+
+    [ViewVariables]
+    public Dictionary<ProtoId<MedievalFoodGroupPrototype>, float> LastFoodGain = new();
+
+    [DataField]
+    public float MinFill = 0.25f;
+
+    [DataField]
+    public List<int> LevelThresholds = new() { 3, 5 };
+
+    [DataField]
+    public HungerThreshold HungryThreshold = HungerThreshold.Peckish;
+
+    [DataField]
+    public ProtoId<AlertPrototype> Alert = "MedievalDiet";
+
+    [DataField]
+    public TimeSpan UpdateInterval = TimeSpan.FromSeconds(2);
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextUpdate;
+
+    [DataField]
+    public float LastHunger = -1f;
+}
