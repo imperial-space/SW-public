@@ -5,18 +5,8 @@
         "y": 32
     },
     "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
-    "copyright": "Made for the Imperial Space community, authors'es discord nickname: pyrolizz",
+    "copyright": "Made for the Imperial Space community, authors'es discord nickname: pyrolizz; pot-steam, pot-ready and pot-burnt redrawn by Ipno",
     "states": [
-        {
-            "name": "mw"
-
-        },
-        {
-            "name": "mw_unlit"
-        },
-        {
-            "name": "mw0"
-        },
         {
             "name": "mw_running_unlit",
             "delays": [
@@ -29,20 +19,33 @@
             ]
         },
         {
-            "name": "mwb"
+            "name": "pot-steam",
+            "delays": [[0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]]
         },
         {
-            "name": "mwbloody"
+            "name": "pot-ready",
+            "delays": [[0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]]
         },
         {
-            "name": "mwbloody0"
+            "name": "pot-burnt",
+            "delays": [[0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14]]
         },
         {
-            "name": "mwbloody1",
+            "name": "stones"
+        },
+        {
+            "name": "ash"
+        },
+        {
+            "name": "embers"
+        },
+        {
+            "name": "frame"
+        },
+        {
+            "name": "fire-low",
             "delays": [
                 [
-                    0.1,
-                    0.1,
                     0.1,
                     0.1,
                     0.1,
@@ -51,25 +54,16 @@
             ]
         },
         {
-            "name": "mwbloodyo",
-            "delays": [
-                [
-                    0.1,
-                    0.1
-                ]
-            ]
+            "name": "log1-fresh"
         },
         {
-            "name": "mwo",
-            "delays": [
-                [
-                    0.1,
-                    0.1
-                ]
-            ]
+            "name": "log2-fresh"
         },
-       {
-           "name": "mw-o"
-       }
+        {
+            "name": "log3-fresh"
+        },
+        {
+            "name": "log4-fresh"
+        }
     ]
 }

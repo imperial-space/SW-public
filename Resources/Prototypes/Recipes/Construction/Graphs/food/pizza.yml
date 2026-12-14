@@ -9,6 +9,29 @@
       steps:
       - tool: Rolling
         doAfter: 1
+    # Imperial Medieval Start
+    - to: berryDough
+      steps:
+      - tag: MedievalBerry
+        name: construction-insert-info-examine-name-medieval-berry
+        icon:
+          sprite: Objects/Specific/Hydroponics/berries.rsi
+          state: produce
+      - tag: MedievalBerry
+        name: construction-insert-info-examine-name-medieval-berry
+        icon:
+          sprite: Objects/Specific/Hydroponics/berries.rsi
+          state: produce
+      - tag: MedievalBerry
+        name: construction-insert-info-examine-name-medieval-berry
+        icon:
+          sprite: Objects/Specific/Hydroponics/berries.rsi
+          state: produce
+    # Imperial Medieval End
+  # Imperial Medieval Start
+  - node: berryDough
+    entity: MedievalFoodDoughBerry
+  # Imperial Medieval End
   - node: flat
     entity: FoodDoughFlat
   # TODO: add stuff for adding ingredients then cooking the pizza, wsci

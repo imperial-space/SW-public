@@ -2,6 +2,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowCursorFolloverBeginner
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -23,6 +24,8 @@
     relativeAngle: 90
     linearVelocityIntensy: 0.1
   - type: Projectile
+    angle: 180
+    impactEffect: MagicArrowImpactEffect
     damage:
       types:
         Blunt: 24
@@ -31,6 +34,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowCursorFolloverMiddle
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -52,6 +56,8 @@
     relativeAngle: 90
     linearVelocityIntensy: 0.1
   - type: Projectile
+    angle: 180
+    impactEffect: MagicArrowImpactEffect
     damage:
       types:
         Blunt: 13.5
@@ -60,6 +66,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowCursorFolloverSenior
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -81,12 +88,15 @@
     relativeAngle: 90
     linearVelocityIntensy: 0.1
   - type: Projectile
+    angle: 180
+    impactEffect: MagicArrowImpactEffectBig
     damage:
       types:
         Blunt: 11.25
 
 - type: entity
   id: MedievalProjectileMagicArrowCursorFolloverSenior2
+  categories: [ HideSpawnMenu ]
   parent: MedievalProjectileMagicArrowCursorFolloverSenior
   name: fireball
   description: You better GITTAH WEIGH.
@@ -97,6 +107,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowCursorFolloverSenior3
+  categories: [ HideSpawnMenu ]
   parent: MedievalProjectileMagicArrowCursorFolloverSenior
   name: fireball
   description: You better GITTAH WEIGH.
@@ -107,6 +118,7 @@
 
 - type: entity
   id: MedievalProjectileMagicArrowCursorFolloverSenior4
+  categories: [ HideSpawnMenu ]
   parent: MedievalProjectileMagicArrowCursorFolloverSenior
   name: fireball
   description: You better GITTAH WEIGH.

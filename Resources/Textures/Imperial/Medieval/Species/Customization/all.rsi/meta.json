@@ -1,0 +1,47 @@
+{
+    "version": 1,
+    "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
+    "copyright": "Made by prazat911",
+    "size": {
+      "x": 32,
+      "y": 32
+    },
+    "states": [
+      {
+        "name": "ear_piercing_l",
+        "directions": 4
+      },
+      {
+        "name": "ear_piercing_r",
+        "directions": 4
+      },
+      {
+        "name": "eyebrow",
+        "directions": 4
+      },
+      {
+        "name": "eyebrow2",
+        "directions": 4
+      },
+      {
+        "name": "tattoo",
+        "directions": 4
+      },
+      {
+        "name": "tattoo2",
+        "directions": 4
+      },
+      {
+        "name": "tattoo3",
+        "directions": 4
+      },
+      {
+        "name": "skull",
+        "directions": 4
+      },
+      {
+        "name": "star_collarbones",
+        "directions": 4
+      }
+    ]
+  }

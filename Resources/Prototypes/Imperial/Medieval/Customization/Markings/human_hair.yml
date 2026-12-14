@@ -47,3 +47,31 @@
   sprites:
     - sprite: Imperial/Medieval/Species/Customization/human_hair.rsi
       state: hair5
+- type: marking
+  id: HumanHairOrc
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair.rsi
+      state: orc
+- type: marking
+  id: HumanHairOrc1
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair.rsi
+      state: orc1
+- type: marking
+  id: HumanHairOrc2
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair.rsi
+      state: orc2
+- type: marking
+  id: HumanHairOrc3
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair.rsi
+      state: orc3

@@ -55,7 +55,7 @@
     sprite: Imperial/Medieval/Magic/Earth/Boulder/icons.rsi
     state: senior
   cost:
-    MagicMedievalEarth: 90
+    MagicMedievalEarth: 80
     ArchmagePoints: 1
   categories:
   - MedievalEarthSpells

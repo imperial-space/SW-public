@@ -10,4 +10,17 @@ public sealed partial class SpellCastEffectComponent : Component
     [DataField(required: true)]
 
     public EntProtoId EffectProto = string.Empty;
+
+    // second effect in front of the caster, like a growing fireball
+    [DataField]
+    public EntProtoId? ForwardEffectProto;
+
+    [DataField]
+    public float ForwardEffectOffset = 1f;
+
+    [ViewVariables]
+    public EntityUid? Effect;
+
+    [ViewVariables]
+    public EntityUid? ForwardEffect;
 }

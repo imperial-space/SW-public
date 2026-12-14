@@ -252,6 +252,41 @@
   #- type: Anchorable
 
 - type: entity
+  parent: BaseItem
+  id: MedievalStoveCraft
+  name: stove kit
+  description: Click the spot where the stove should stand.
+  components:
+  - type: Item
+    size: Normal
+  - type: SpawnAfterInteract
+    prototype: MedievalStove
+    doAfter: 8
+    deleteOnInteract: true
+  - type: Sprite
+    sprite: Imperial/Medieval/CraftBosses/stockade.rsi
+    state: icon
+
+- type: entity
+  parent: MedievalStoveCraft
+  id: MedievalMillstonesCraft
+  name: millstones kit
+  description: Click the spot where the millstones should stand.
+  components:
+  - type: SpawnAfterInteract
+    prototype: MedievalMillstones
+
+- type: entity
+  parent: MedievalStoveCraft
+  id: MedievalChurnCraft
+  name: butter churn kit
+  description: Click the spot where the butter churn should stand.
+  components:
+  - type: SpawnAfterInteract
+    prototype: MedievalChurn
+    doAfter: 5
+
+- type: entity
   name: MedievalCatapultCraft
   description: MedievalCatapultCraft
   id: MedievalCatapultCraft

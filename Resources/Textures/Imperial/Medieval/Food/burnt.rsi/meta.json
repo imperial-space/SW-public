@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "recolored by Ipno from the cooked food sprites of Space Station 14, Prazat and Spellward fishing",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "burnt-steak"
+    },
+    {
+      "name": "burnt-steak-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-steak-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "burnt-cutlet"
+    },
+    {
+      "name": "burnt-cutlet-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-cutlet-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "burnt-spidercutlet"
+    },
+    {
+      "name": "burnt-spidercutlet-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-spidercutlet-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "burnt-sausage"
+    },
+    {
+      "name": "burnt-sausage-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-sausage-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "burnt-mollusk"
+    },
+    {
+      "name": "burnt-mollusk-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-mollusk-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "burnt-chicken-leg"
+    },
+    {
+      "name": "burnt-chicken-wing"
+    },
+    {
+      "name": "burnt-fish-plotva"
+    },
+    {
+      "name": "burnt-fish-lin"
+    },
+    {
+      "name": "burnt-fish-sterlyad"
+    },
+    {
+      "name": "burnt-fish-okun"
+    },
+    {
+      "name": "burnt-fish-zherekh"
+    },
+    {
+      "name": "burnt-fish-som"
+    },
+    {
+      "name": "burnt-fish-kefal"
+    },
+    {
+      "name": "burnt-fish-kambala-turbo"
+    },
+    {
+      "name": "burnt-fish-gold-spar"
+    },
+    {
+      "name": "burnt-fish-stavrida"
+    },
+    {
+      "name": "burnt-fish-zubatka"
+    },
+    {
+      "name": "burnt-fish-tuna"
+    },
+    {
+      "name": "burnt-chicken-leg-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-chicken-leg-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "burnt-chicken-wing-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "burnt-chicken-wing-inhand-right",
+      "directions": 4
+    }
+  ]
+}

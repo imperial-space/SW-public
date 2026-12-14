@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
-    "copyright": "Made by @crookielv",
+    "copyright": "t1 t2 made by @crookielv, t3 by @prazat911, t4-t10 by @lavovy_skelet",
     "size": {
       "x": 32,
       "y": 32
@@ -13,6 +13,38 @@
       },
       {
         "name": "t2",
+        "directions": 4
+      },
+      {
+        "name": "t3",
+        "directions": 4
+      },
+      {
+        "name": "t4",
+        "directions": 4
+      },
+      {
+        "name": "t5",
+        "directions": 4
+      },
+      {
+        "name": "t6",
+        "directions": 4
+      },
+      {
+        "name": "t7",
+        "directions": 4
+      },
+      {
+        "name": "t8",
+        "directions": 4
+      },
+      {
+        "name": "t9",
+        "directions": 4
+      },
+      {
+        "name": "t10",
         "directions": 4
       }
     ]

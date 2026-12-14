@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
-    "copyright": "Made by lavovy_skelet",
+    "copyright": "Made by lavovy_skelet, earringwarpaint made by prazat911",
     "size": {
       "x": 32,
       "y": 32
@@ -21,6 +21,22 @@
       },
       {
         "name": "wise",
+        "directions": 4
+      },
+      {
+        "name": "earring_orc_r",
+        "directions": 4
+      },
+      {
+        "name": "earring_orc_l",
+        "directions": 4
+      },
+      {
+        "name": "war_paint_l",
+        "directions": 4
+      },
+      {
+        "name": "war_paint_r",
         "directions": 4
       }
     ]

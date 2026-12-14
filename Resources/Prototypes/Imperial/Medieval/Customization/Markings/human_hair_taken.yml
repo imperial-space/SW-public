@@ -1,0 +1,1111 @@
+- type: marking
+  id: HumanHairBraidedSidetail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: braided_sidetail
+
+- type: marking
+  id: HumanHairBraidedExtensions
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: braidedExtensions
+
+- type: marking
+  id: HumanHairClassicBun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: classic_bun
+
+- type: marking
+  id: HumanHairCometTail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: cometTail
+
+- type: marking
+  id: HumanHairCottonalt
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: cottonalt
+
+- type: marking
+  id: HumanHairCubism
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: cubism
+
+- type: marking
+  id: HumanHairDeathkid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: deathkid
+
+- type: marking
+  id: HumanHairDiagonalBangsAlt
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: diagonal_bangs_alt
+
+- type: marking
+  id: HumanHairDreadlocksLong
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: dreadlocks_long
+
+- type: marking
+  id: HumanHairDreadlocksShort
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: dreadlocks_short
+
+- type: marking
+  id: HumanHairDreadlocksShortTale
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: dreadlocks_short_tale
+
+- type: marking
+  id: HumanHairDreadlocksTale
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: dreadlocks_tale
+
+- type: marking
+  id: HumanHairFantasyHair
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: fantasyHair
+
+- type: marking
+  id: HumanHairFirestarter
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: firestarter
+
+- type: marking
+  id: HumanHairFlatTwistsUpdo
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: flatTwistsUpdo
+
+- type: marking
+  id: HumanHairFloorlengthBraid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: floorlengthBraid
+
+- type: marking
+  id: HumanHairFloorlengthWavy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: floorlengthWavy
+
+- type: marking
+  id: HumanHairFluffyBangs
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: fluffy_bangs
+
+- type: marking
+  id: HumanHairFrizzyBraid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: frizzyBraid
+
+- type: marking
+  id: HumanHairFrontBraidsLong
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: frontBraidsLong
+
+- type: marking
+  id: HumanHairFrontBraidsMedium
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: frontBraidsMedium
+
+- type: marking
+  id: HumanHairFrontBraidsShort
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: frontBraidsShort
+
+- type: marking
+  id: HumanHairGacha
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: gacha
+
+- type: marking
+  id: HumanHairGakupo
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: gakupo
+
+- type: marking
+  id: HumanHairGentleBun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: gentle_bun
+
+- type: marking
+  id: HumanHairGentleDuoBun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: gentle_duo_bun
+
+- type: marking
+  id: HumanHairGloomyLonger
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: gloomy_longer
+
+- type: marking
+  id: HumanHairHairfoam
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hairfoam
+
+- type: marking
+  id: HumanHairHairfre
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hairfre
+
+- type: marking
+  id: HumanHairHairnet
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hairnet
+
+- type: marking
+  id: HumanHairHairthreebun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hairthreebun
+
+- type: marking
+  id: HumanHairHairthreebunalt
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hairthreebunalt
+
+- type: marking
+  id: HumanHairHalfcut
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: halfcut
+
+- type: marking
+  id: HumanHairHalfcutRough
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: halfcut_rough
+
+- type: marking
+  id: HumanHairHardmorning
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hardmorning
+
+- type: marking
+  id: HumanHairHardmorningalt
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hardmorningalt
+
+- type: marking
+  id: HumanHairHatsunemiku
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: hatsunemiku
+
+- type: marking
+  id: HumanHairHoloTuber
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: holo_tuber
+
+- type: marking
+  id: HumanHairImpish
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: impish
+
+- type: marking
+  id: HumanHairInari
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: inari
+
+- type: marking
+  id: HumanHairJay
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: jay
+
+- type: marking
+  id: HumanHairJellyfish
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: jellyfish
+
+- type: marking
+  id: HumanHairJinx
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: jinx
+
+- type: marking
+  id: HumanHairKajam
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: kajam
+
+- type: marking
+  id: HumanHairKasaneteto
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: kasaneteto
+
+- type: marking
+  id: HumanHairKazuyaMishima
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: kazuyaMishima
+
+- type: marking
+  id: HumanHairLila
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: lila
+
+- type: marking
+  id: HumanHairLongStraight
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: long_straight
+
+- type: marking
+  id: HumanHairLongBraids
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longBraids
+
+- type: marking
+  id: HumanHairLongCurvy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longCurvy
+
+- type: marking
+  id: HumanHairLongPompadour
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longPompadour
+
+- type: marking
+  id: HumanHairLongroundextensions
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longroundextensions
+
+- type: marking
+  id: HumanHairLongsmoothie
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longsmoothie
+
+- type: marking
+  id: HumanHairLongtufttipped
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longtufttipped
+
+- type: marking
+  id: HumanHairLongtwintails
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: longtwintails
+
+- type: marking
+  id: HumanHairLoosebun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: loosebun
+
+- type: marking
+  id: HumanHairLowponytail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: lowponytail
+
+- type: marking
+  id: HumanHairManBunBob
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: man_bun_bob
+
+- type: marking
+  id: HumanHairManLong
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: man_long
+
+- type: marking
+  id: HumanHairManmessy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: manmessy
+
+- type: marking
+  id: HumanHairMcsqueeb
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mcsqueeb
+
+- type: marking
+  id: HumanHairMediumCurls
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mediumCurls
+
+- type: marking
+  id: HumanHairMermaid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mermaid
+
+- type: marking
+  id: HumanHairMessybangseyes
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: messybangseyes
+
+- type: marking
+  id: HumanHairMia
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mia
+
+- type: marking
+  id: HumanHairMohawkshort
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mohawkshort
+
+- type: marking
+  id: HumanHairMullet
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mullet
+
+- type: marking
+  id: HumanHairMullet1
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: mullet1
+
+- type: marking
+  id: HumanHairNeru
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: neru
+
+- type: marking
+  id: HumanHairNikooneshot
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: nikooneshot
+
+- type: marking
+  id: HumanHairOrb
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: orb
+
+- type: marking
+  id: HumanHairPelvicLengthBraid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: pelvicLengthBraid
+
+- type: marking
+  id: HumanHairPhoenix
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: phoenix
+
+- type: marking
+  id: HumanHairPhoenixHalfShaven
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: phoenix_half_shaven
+
+- type: marking
+  id: HumanHairPigtailextensions
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: pigtailextensions
+
+- type: marking
+  id: HumanHairPinkamina
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: pinkamina
+
+- type: marking
+  id: HumanHairPlateau
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: plateau
+
+- type: marking
+  id: HumanHairPoofed
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: poofed
+
+- type: marking
+  id: HumanHairPrincess
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: princess
+
+- type: marking
+  id: HumanHairPunktails
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: punktails
+
+- type: marking
+  id: HumanHairQueenBee
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: queenBee
+
+- type: marking
+  id: HumanHairRingTails
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: ring_tails
+
+- type: marking
+  id: HumanHairRowbraid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: rowbraid
+
+- type: marking
+  id: HumanHairRowdualtail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: rowdualtail
+
+- type: marking
+  id: HumanHairRoyalCurls
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: royal_curls
+
+- type: marking
+  id: HumanHairRunner
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: runner
+
+- type: marking
+  id: HumanHairRunnerBun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: runner_bun
+
+- type: marking
+  id: HumanHairSaggedMohawk
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: saggedMohawk
+
+- type: marking
+  id: HumanHairSharpMohawk
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: sharpMohawk
+
+- type: marking
+  id: HumanHairShortMullet
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: short_mullet
+
+- type: marking
+  id: HumanHairShortTassles
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: short_tassles
+
+- type: marking
+  id: HumanHairShortandcurvy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shortandcurvy
+
+- type: marking
+  id: HumanHairShortAndPoofy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shortAndPoofy
+
+- type: marking
+  id: HumanHairShortbob
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shortbob
+
+- type: marking
+  id: HumanHairShortCurls
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shortCurls
+
+- type: marking
+  id: HumanHairShortroundedextensions
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shortroundedextensions
+
+- type: marking
+  id: HumanHairShortside
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shortside
+
+- type: marking
+  id: HumanHairShorttufttipped
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shorttufttipped
+
+- type: marking
+  id: HumanHairShoulderLengthBraid
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shoulderLengthBraid
+
+- type: marking
+  id: HumanHairSideSpike
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: sideSpike
+
+- type: marking
+  id: HumanHairSpaceLoops
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: spaceLoops
+
+- type: marking
+  id: HumanHairSpider
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: spider
+
+- type: marking
+  id: HumanHairSpikehawk
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: spikehawk
+
+- type: marking
+  id: HumanHairSpikeyLong
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: spikey_long
+
+- type: marking
+  id: HumanHairStacy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: stacy
+
+- type: marking
+  id: HumanHairStacyBun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: stacy_bun
+
+- type: marking
+  id: HumanHairStar
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: star
+
+- type: marking
+  id: HumanHairStarFro
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: starFro
+
+- type: marking
+  id: HumanHairStrict
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: strict
+
+- type: marking
+  id: HumanHairStrictLong
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: strict_long
+
+- type: marking
+  id: HumanHairStrictShort
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: strict_short
+
+- type: marking
+  id: HumanHairStyledCurls
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: styledCurls
+
+- type: marking
+  id: HumanHairTale
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: tale
+
+- type: marking
+  id: HumanHairTaleBang
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: tale_bang
+
+- type: marking
+  id: HumanHairTord
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: tord
+
+- type: marking
+  id: HumanHairToriyama
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: toriyama
+
+- type: marking
+  id: HumanHairTriBun
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: tri_bun
+
+- type: marking
+  id: HumanHairTriBunLong
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: tri_bun_long
+
+- type: marking
+  id: HumanHairTriangulum
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: triangulum
+
+- type: marking
+  id: HumanHairTwilight
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: twilight
+
+- type: marking
+  id: HumanHairTwintailsberly
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: twintailsberly
+
+- type: marking
+  id: HumanHairUnkemptScientist
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: unkemptScientist
+
+- type: marking
+  id: HumanHairViolet
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: violet
+
+- type: marking
+  id: HumanHairVioletPonytail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: violet_ponytail
+
+- type: marking
+  id: HumanHairVolajupompless
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: volajupompless
+
+- type: marking
+  id: HumanHairWispy
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: wispy
+
+- type: marking
+  id: HumanHairWolfcutF
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: wolfcut_f
+
+- type: marking
+  id: HumanHairWolfcutM
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: wolfcut_m
+
+- type: marking
+  id: HumanHairWolfcutclean
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: wolfcutclean
+
+- type: marking
+  id: HumanHairWolfcutmeow
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: wolfcutmeow
+
+- type: marking
+  id: HumanHairZoey
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: zoey
+
+- type: marking
+  id: HumanHairAngel
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: angel
+
+- type: marking
+  id: HumanHairArataki
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: arataki
+
+- type: marking
+  id: HumanHairBobStrand
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: bob_strand
+
+- type: marking
+  id: HumanHairBobWithTail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: bob_with_tail
+
+- type: marking
+  id: HumanHairBraidCrookedBangs
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: braid_crooked_bangs
+
+- type: marking
+  id: HumanHairMelissa
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: melissa
+
+- type: marking
+  id: HumanHairShavedFemale
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: shaved_female
+
+- type: marking
+  id: HumanHairMessyPonytail
+  bodyPart: Hair
+  markingCategory: Hair
+  sprites:
+    - sprite: Imperial/Medieval/Species/Customization/human_hair_taken.rsi
+      state: messyponytail

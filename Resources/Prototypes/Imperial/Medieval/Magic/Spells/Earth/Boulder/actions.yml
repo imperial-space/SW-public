@@ -25,7 +25,7 @@
     effectProto: BoulderSpellCastEffect
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 10
+    useDelay: 14
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -70,7 +70,7 @@
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 14
+    useDelay: 18
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -111,7 +111,7 @@
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 16
+    useDelay: 24
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg

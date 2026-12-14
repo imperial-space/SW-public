@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
@@ -17,6 +18,7 @@ public sealed partial class EffectSystem : EntitySystem
 
         SubscribeLocalEvent<SpellCastEffectComponent, MedievalBeforeCastSpellEvent>(OnBeforeCast);
         SubscribeLocalEvent<SpellCastEffectComponent, MedievalAfterCastSpellEvent>(OnAfterCast);
+        SubscribeLocalEvent<SpellCastEffectComponent, MedievalFailCastSpellEvent>(OnFailCast);
     }
 
     private void OnBeforeCast(EntityUid uid, SpellCastEffectComponent component, ref MedievalBeforeCastSpellEvent args)
@@ -28,22 +30,49 @@ public sealed partial class EffectSystem : EntitySystem
         }
 
 
-        if ((component.EffectProto != "") && CanSpawn && _net.IsServer)
+        // state lives on the action, so other casters are not affected
+        if (component.EffectProto != "" && !EffectActive(component) && _net.IsServer)
         {
-            var Effect = Spawn(component.EffectProto, Transform(args.Performer).Coordinates);
-            _transform.SetParent(Effect, args.Performer);
-            CanSpawn = false;
+            var effect = Spawn(component.EffectProto, Transform(args.Performer).Coordinates);
+            _transform.SetParent(effect, args.Performer);
+            component.Effect = effect;
+
+            if (component.ForwardEffectProto is { } forwardProto)
+            {
+                var forward = Spawn(forwardProto, Transform(args.Performer).Coordinates);
+                _transform.SetParent(forward, args.Performer);
+                _transform.SetLocalPosition(forward, new Vector2(0f, -component.ForwardEffectOffset));
+                component.ForwardEffect = forward;
+            }
         }
-        return;
     }
 
     private void OnAfterCast(EntityUid uid, SpellCastEffectComponent component, ref MedievalAfterCastSpellEvent args)
     {
-        CanSpawn = true;
-        return;
+        component.Effect = null;
+        RemoveForwardEffect(component);
     }
 
-    #region Helpers
-    private bool CanSpawn = true;
-    #endregion
+    private void OnFailCast(EntityUid uid, SpellCastEffectComponent component, MedievalFailCastSpellEvent args)
+    {
+        component.Effect = null;
+        RemoveForwardEffect(component);
+    }
+
+    // the main effect despawns by itself, so a lost cast cannot block it forever
+    private bool EffectActive(SpellCastEffectComponent component)
+    {
+        return component.Effect is { } effect && !TerminatingOrDeleted(effect);
+    }
+
+    private void RemoveForwardEffect(SpellCastEffectComponent component)
+    {
+        if (component.ForwardEffect is not { } effect)
+            return;
+
+        component.ForwardEffect = null;
+
+        if (_net.IsServer && !TerminatingOrDeleted(effect))
+            QueueDel(effect);
+    }
 }

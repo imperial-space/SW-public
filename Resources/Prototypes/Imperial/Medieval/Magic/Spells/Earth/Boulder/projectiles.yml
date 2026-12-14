@@ -35,8 +35,8 @@
     impactEffect: MedievalBoulderImpactEffect
     damage:
       types:
-        Blunt: 40
-        Structural: 15
+        Blunt: 30
+        Structural: 20
   - type: MedievalKnockbackOnHit
     distance: 0.5
     speed: 6

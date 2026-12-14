@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "By fortengamer",
+  "copyright": "1-4 by fortengamer, 5-11 by prazat911",
   "size": {
     "x": 32,
     "y": 32
@@ -10,6 +10,13 @@
     { "name": "horn1", "directions": 4 },
     { "name": "horn2", "directions": 4 },
     { "name": "horn3", "directions": 4 },
-    { "name": "horn4", "directions": 4 }
+    { "name": "horn4", "directions": 4 },
+    { "name": "horn5", "directions": 4 },
+    { "name": "horn6", "directions": 4 },
+    { "name": "horn7", "directions": 4 },
+    { "name": "horn8", "directions": 4 },
+    { "name": "horn9", "directions": 4 },
+    { "name": "horn10", "directions": 4 },
+    { "name": "horn11", "directions": 4 }
   ]
 }

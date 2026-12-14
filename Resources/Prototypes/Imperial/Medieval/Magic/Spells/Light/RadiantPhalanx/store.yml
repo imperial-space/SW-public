@@ -55,7 +55,7 @@
     sprite: Imperial/Medieval/Magic/Light/RadiantPhalanx/icons.rsi
     state: senior
   cost:
-    MagicMedievalLight: 85
+    MagicMedievalLight: 75
     ArchmagePoints: 1
   categories:
   - MedievalLightSpells
