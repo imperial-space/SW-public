@@ -20,7 +20,7 @@ public sealed partial class BossSystem
         var count = 0;
         foreach (var player in players)
         {
-            if (!Exists(player) || HasComp<BossComponent>(player) || !_mobState.IsAlive(player) || HasComp<GhostComponent>(player) || (TryComp<FightingBossComponent>(player, out var fight) && fight.Boss != GetNetEntity(uid)))
+            if (!Exists(player) || HasComp<BossComponent>(player) || !_mobState.IsAlive(player) || HasComp<GhostComponent>(player) || (TryComp<BossFighterComponent>(player, out var fight) && !fight.Bosses.Contains(GetNetEntity(uid))))
                 continue;
             var playerTransform = Transform(player);
             if (bossTransform.GridUid == null || playerTransform.GridUid != bossTransform.GridUid || playerTransform.MapID != bossTransform.MapID)
