@@ -37,6 +37,10 @@ public sealed partial class MedievalCookingPotComponent : Component
     [DataField]
     public ProtoId<ReagentPrototype> WaterReagent = "Water";
 
+    // other liquids that recipes may cook in
+    [DataField]
+    public List<ProtoId<ReagentPrototype>> ExtraLiquids = new();
+
     [DataField]
     public float CookSpeed = 1f;
 

@@ -299,3 +299,64 @@
     tags:
     - Potato
     - Vegetable
+
+- type: seed
+  id: MedievalRye
+  name: seeds-rye-name
+  noun: seeds-noun-seeds
+  displayName: seeds-rye-display-name
+  plantRsi: Imperial/Medieval/Food/Plants/rye.rsi
+  packetPrototype: MedievalRyeSeeds
+  productPrototypes:
+    - MedievalRyeBushel
+  lifespan: 25
+  maturation: 6
+  production: 3
+  yield: 3
+  potency: 5
+  growthStages: 4
+  idealLight: 8
+  nutrientConsumption: 0.40
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 20
+      PotencyDivisor: 20
+    MedievalRyeFlour:
+      Min: 5
+      Max: 20
+      PotencyDivisor: 20
+
+- type: entity
+  parent: SeedBase
+  id: MedievalRyeSeeds
+  name: packet of rye seeds
+  components:
+    - type: Seed
+      seedId: MedievalRye
+    - type: Sprite
+      sprite: Imperial/Medieval/Food/Plants/rye.rsi
+
+- type: entity
+  parent: ProduceBaseRuminant
+  id: MedievalRyeBushel
+  name: rye bushel
+  description: Dark grey ears with long awns. Grind it into rye flour.
+  components:
+  - type: FishingBait
+    baitType: Plant
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/Plants/rye.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: MedievalRyeFlour
+          Quantity: 10
+  - type: Produce
+    seedId: MedievalRye
+  - type: Tag
+    tags:
+    - Ruminant

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "this content is under ICLA licence, read more on https://wiki.imperialspace.net/icla",
-  "copyright": "by Prazat",
+  "copyright": "by Prazat, milk_porridge recolored from rice by Ipno",
   "size": {
     "x": 32,
     "y": 32
@@ -548,6 +548,34 @@
     },
     {
       "name": "inhand-right-apple_chicken-2",
+      "directions": 4
+    },
+    {
+      "name": "milk_porridge-1"
+    },
+    {
+      "name": "milk_porridge-2"
+    },
+    {
+      "name": "milk_porridge-3"
+    },
+    {
+      "name": "milk_porridge-4"
+    },
+    {
+      "name": "inhand-left-milk_porridge-1",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right-milk_porridge-1",
+      "directions": 4
+    },
+    {
+      "name": "inhand-left-milk_porridge-2",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right-milk_porridge-2",
       "directions": 4
     }
   ]
