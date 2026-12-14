@@ -15,16 +15,6 @@
 
   - node: meat steak
     entity: FoodMeatCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # penguin steak
 - type: constructionGraph
@@ -43,16 +33,6 @@
 
   - node: cooked penguin
     entity: FoodMeatPenguinCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # chicken steak
 - type: constructionGraph
@@ -71,16 +51,6 @@
 
   - node: cooked chicken
     entity: FoodMeatChickenCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # duck steak
 - type: constructionGraph
@@ -99,16 +69,6 @@
 
   - node: cooked duck
     entity: FoodMeatDuckCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # lizard steak
 - type: constructionGraph
@@ -127,16 +87,6 @@
 
   - node: lizard steak
     entity: FoodMeatLizardCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # bear steak
 - type: constructionGraph
@@ -155,16 +105,6 @@
 
   - node: filet migrawr
     entity: FoodMeatBearCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # crab steak
 - type: constructionGraph
@@ -183,16 +123,6 @@
 
   - node: cooked crab
     entity: FoodMeatCrabCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # goliath steak
 - type: constructionGraph
@@ -211,16 +141,6 @@
 
   - node: goliath steak
     entity: FoodMeatGoliathCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # rouny steak
 - type: constructionGraph
@@ -237,16 +157,6 @@
       - minTemperature: 445 #rouny
   - node: rouny steak
     entity: FoodMeatRounyCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # bacon "steak"
 - type: constructionGraph
@@ -263,16 +173,6 @@
       - minTemperature: 345
   - node: bacon
     entity: FoodMeatBaconCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 # anomaly meat steak
 - type: constructionGraph
@@ -289,16 +189,6 @@
       - minTemperature: 335
   - node: anomaly steak
     entity: FoodMeatAnomalyCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: DragonSteak
@@ -331,16 +221,6 @@
       - minTemperature: 335
   - node: cutlet
     entity: FoodMeatCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: BearCutlet
@@ -356,16 +236,6 @@
       - minTemperature: 345
   - node: bear cutlet
     entity: FoodMeatBearCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: PenguinCutlet
@@ -381,16 +251,6 @@
       - minTemperature: 345
   - node: penguin cutlet
     entity: FoodMeatPenguinCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: ChickenCutlet
@@ -406,16 +266,6 @@
       - minTemperature: 345
   - node: chicken cutlet
     entity: FoodMeatChickenCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: DuckCutlet
@@ -431,16 +281,6 @@
       - minTemperature: 335
   - node: duck cutlet
     entity: FoodMeatDuckCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: LizardCutlet
@@ -456,16 +296,6 @@
       - minTemperature: 345
   - node: lizard cutlet
     entity: FoodMeatLizardCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: SpiderCutlet
@@ -481,16 +311,6 @@
       - minTemperature: 345
   - node: spider cutlet
     entity: FoodMeatSpiderCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: XenoCutlet
@@ -506,16 +326,6 @@
       - minTemperature: 345
   - node: xeno cutlet
     entity: FoodMeatXenoCutletCooked
-    # Imperial medieval start
-    transform:
-    - !type:UserWhitelistCompGrantTransform
-      whitelist:
-        components:
-        - Farmer
-      grants:
-      - type: FarmerBoostOnConsume
-        time: 15
-    # Imperial medieval end
 
 - type: constructionGraph
   id: DragonCutlet

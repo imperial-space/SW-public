@@ -3992,7 +3992,7 @@ trait-medieval-skills-pain-desc = Вы не кричите от боли.
 trait-medieval-skills-stamina = Выносливый
 trait-medieval-skills-stamina-desc = Стамина увеличина на 10%.
 trait-medieval-skills-farmer = Фермер
-trait-medieval-skills-farmer-desc = Еда, приготовленная вами, лучше насыщает и на время увеличивает выносливость при употреблении.
+trait-medieval-skills-farmer-desc = Вы знаете землю: с каждого сбора урожая получаете на один плод больше.
 
 job-description-wanderMag-medieval = Путник, обладающий магией.
 job-name-wanderMag-medieval = Странствующий маг
