@@ -3012,6 +3012,7 @@
     - MedievalHandcuffs
     - MedievalKnut
     - MedievalCommsCrystallLeg
+    - MedievalTreasuryLedger
 
 - type: playTimeTracker
   id: JobMedievalLegionTreasurer
