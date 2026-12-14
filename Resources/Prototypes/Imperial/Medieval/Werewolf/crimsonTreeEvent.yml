@@ -58,7 +58,7 @@
             min: 1
             max: 1
   - type: LycantropyCrimsonTree
-    lifeTime: 15
+    lifeTime: 150
     radius: 15
     pointsPerSecond: 0.125
     witheredPrototype: MedievalLycantropyWitheredCrimsonTree
