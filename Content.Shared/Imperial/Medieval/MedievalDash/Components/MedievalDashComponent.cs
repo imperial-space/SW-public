@@ -1,64 +1,54 @@
-using System.Numerics;
-using Content.Shared.Imperial.EntityLayer;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Dash;
 
-
+/// <summary>
+/// Allows an entity to perform a directional dash movement using <see cref="MedievalDashSystem"/>.
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class MedievalDashComponent : Component
 {
     /// <summary>
-    /// Force of dash
+    /// Base force of the dash impulse.
     /// </summary>
     [DataField, AutoNetworkedField]
     public float Force = 770.0f;
 
     /// <summary>
-    /// Stamina damage on dash
+    /// Base stamina cost consumed when dashing.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float StaminaDamage = 15f;
 
     /// <summary>
-    /// Dash reload time
+    /// Base cooldown between dashes.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan DashReloadTime = TimeSpan.FromSeconds(2f);
 
     /// <summary>
-    /// Z-level of dashed entities
-    /// </summary>
-    [DataField]
-    public EntityLayerGroups DashLayer = EntityLayerGroups.Dash;
-
-    /// <summary>
-    /// Required body status for dash
+    /// Body statuses required to initiate a dash.
     /// </summary>
     [DataField]
     public HashSet<BodyStatus> RequiredBodyStatus = new() { BodyStatus.OnGround };
 
+    [ViewVariables, AutoNetworkedField]
+    public bool IsDashing;
 
-    [ViewVariables]
-    public bool IsDashing = false;
-
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField]
     public TimeSpan NextDash = TimeSpan.Zero;
 
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField]
     public TimeSpan DashEndTime = TimeSpan.Zero;
 
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField]
     public GameTick DashButtonPressedTick;
 
+    /// <summary>
+    /// Transient flag set during pre-solve physics clamping and consumed post-solve.
+    /// </summary>
     [ViewVariables]
-    public HashSet<EntityLayerGroups> CachedLayers = new();
-
-    [DataField]
-    public Vector2 StartDashPos;
-
-    [DataField]
-    public Vector2? LegalEndDashPos;
+    public bool StoppedByObstacle;
 }
