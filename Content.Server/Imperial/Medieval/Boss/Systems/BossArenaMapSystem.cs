@@ -39,6 +39,7 @@ public sealed partial class BossArenaMapSystem : EntitySystem
     [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly ChasmSystem _chasm = default!;
+    [Dependency] private readonly BossFighterSystem _bossFighterSystem = default!;
 
     private TimeSpan _nextCheck;
 
@@ -107,19 +108,15 @@ public sealed partial class BossArenaMapSystem : EntitySystem
 
     public void LeaveArena(EntityUid user, EntityUid? arenaMap)
     {
-        if (TryComp<FightingBossComponent>(user, out var fight) && fight.Boss is { } netBoss)
+        if (arenaMap is { } arenaMapUid &&
+            TryComp<BossArenaMapComponent>(arenaMapUid, out var bossArenaMapComponent))
         {
-            var resolved = TryGetEntity(netBoss, out var boss);
-            if (!resolved || Transform(boss!.Value).MapUid == arenaMap)
-            {
-                if (resolved && TryComp<BossComponent>(boss, out var component))
-                    component.Players.Remove(user);
-                RemComp<FightingBossComponent>(user);
-            }
+            _bossFighterSystem.RemoveBossFighter(user, bossArenaMapComponent.Boss);
+
+            var left = new BossArenaPlayerEvent(user, BossArenaPlayerChange.Left, arenaMap);
+            RaiseLocalEvent(ref left);
+            RemComp<BossArenaPartyMemberComponent>(user);
         }
-        var left = new BossArenaPlayerEvent(user, BossArenaPlayerChange.Left, arenaMap);
-        RaiseLocalEvent(ref left);
-        RemComp<BossArenaPartyMemberComponent>(user);
     }
 
 

@@ -77,7 +77,7 @@ public sealed class BossSummoningTriggerSystem : EntitySystem
         arena = default;
         if (!Exists(crystal) || Terminating(crystal) || !Exists(user) || Terminating(user) ||
             !_mobs.IsAlive(user) || HasComp<GhostComponent>(user) ||
-            HasComp<FightingBossComponent>(user) || HasComp<BossLegacyParticipantComponent>(user) ||
+            HasComp<BossFighterComponent>(user) || HasComp<BossLegacyParticipantComponent>(user) ||
             Transform(crystal).MapUid is not { } map || Transform(user).MapUid != map ||
             !TryComp<BossArenaMapComponent>(map, out var component) || component.BossPrototype == null ||
             component.Crystal != crystal || component.VictoryDeadline != null || Exists(component.Boss) ||
