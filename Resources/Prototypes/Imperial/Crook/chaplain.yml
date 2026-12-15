@@ -34,6 +34,18 @@
     state: icon
   - type: Clothing
     sprite: Imperial/Crook/Chaplain/gold_cross.rsi
+    slots:
+    - neck
+    - ears
+    clothingVisuals:
+      ears:
+      - state: equipped-NECK
+  - type: LycantropyCrossProtection
+  - type: NocturnBlockBite # imperial medieval
+  - type: LycantropyCrossHunt
+    pointsOnExecute: 18
+    pointsOnKiss: 42
+    pointsOnInfectionAttempt: 6
 
 - type: entity
   name: wood cross
@@ -47,6 +59,16 @@
     state: icon
   - type: Clothing
     sprite: Imperial/Crook/Chaplain/wood_cross.rsi
+    slots:
+    - neck
+    - ears
+    clothingVisuals:
+      ears:
+      - state: equipped-NECK
+  - type: LycantropyCrossHunt
+    pointsOnExecute: 16
+    pointsOnKiss: 32
+    pointsOnInfectionAttempt: 4
 
 - type: entity
   name: icon

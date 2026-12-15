@@ -11,6 +11,9 @@
     [
       {
         "name": "werewolf"
+      },
+      {
+        "name": "hud_hostile"
       }
     ]
   }

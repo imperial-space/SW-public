@@ -16,5 +16,5 @@ calendar-event-eclipse-desc = Темный силует закрывает са�
 calendar-event-clear-night-name = Звездная ночь
 calendar-event-clear-night-desc = Умиротворяющая тишина чистого ночного неба
 
-calendar-event-blood-moon-name = Blood Moon
-calendar-event-blood-moon-desc = The crimson glow drives the wild beasts into a frenzy.
+calendar-event-blood-moon-name = Кровавая луна
+calendar-event-blood-moon-desc = Багровое свечение луны приводит зверей и проклятых в ярость.

@@ -12,3 +12,9 @@ round-end-lycantropy-werewolf-count-summary = Всего было [color=crimson
 round-end-lycantropy-werewolf-summary = [color=crimson]- { $name }[/color]
 
 guide-entry-werewolf = Оборотни
+
+lycantropy-verb-share-icon = Раскрыть себя зараженным
+lycantropy-verb-unshare-icon = Скрыть себя зараженным
+
+alerts-medieval-werewolf-transformation-name = Зов луны
+alerts-medieval-werewolf-transformation-desc = Отображает текущее время суток и отсчёт до смены дня и ночи. При наличии способности обращения нажмите сюда, чтобы обратиться в зверя или вернуться в человеческий облик.

@@ -1,0 +1,98 @@
+# Цветение
+- type: calendarEvent
+  id: CalendarEventLycantropyBloom
+  texture: "/Textures/Imperial/Medieval/Calendar/indicators/sun.png"
+  name: calendar-event-lycantropy-bloom-name
+  text: calendar-event-lycantropy-bloom-desc
+  backgroundColor: "#4a4550"
+  minOffset: 2
+  sound:
+    path: "/Audio/Effects/day.ogg"
+  weight: 25.0
+  maxOccurrences: 6
+  mixOccurrences: 3
+  spawnConditionId: werewolves
+  spawns:
+    MedievalLycantropyBloomFlower:
+      - marker: LycantropyBloomFlower
+  tags:
+    - Night
+    - werewolves
+
+# Кровоточащее дерево
+- type: calendarEvent
+  id: CalendarEventLycantropyCrimsonTree
+  texture: "/Textures/Imperial/Medieval/Calendar/indicators/moon.png"
+  name: calendar-event-lycantropy-crimson-tree-name
+  text: calendar-event-lycantropy-crimson-tree-desc
+  backgroundColor: "#2b1616"
+  sound:
+    path: "/Audio/Imperial/Medieval/Werewolf/howl-far.ogg"
+  weight: 15.0
+  minDay: 2
+  maxOccurrences: 4
+  mixOccurrences: 2
+  minOffset: 3
+  spawnConditionId: werewolves
+  spawns:
+    MedievalLycantropyCrimsonTree:
+      - marker: LycantropyCrimsonTree
+  tags:
+    - Night
+    - werewolves
+
+# Прародитель
+- type: calendarEvent
+  id: CalendarEventLycantropyProgenitor
+  texture: "/Textures/Imperial/Medieval/Calendar/indicators/moon.png"
+  name: calendar-event-lycantropy-progenitor-name
+  text: calendar-event-lycantropy-progenitor-desc
+  predictionText: calendar-event-lycantropy-progenitor-prediction
+  predictionViewerComponents: []
+  backgroundColor: "#542a32"
+  sound:
+    path: "/Audio/Imperial/Medieval/Werewolf/howl-far.ogg"
+  weight: 50.0
+  minDay: 4
+  maxOccurrences: 2
+  minOffset: 4
+  spawnConditionId: werewolves
+  spawns:
+    MedievalLycantropyProgenitorGhostRoleSpawner:
+      - marker: LycantropyProgenitorPort
+        amount: 1
+        maxMarkers: 1
+        uniqueSectorGroup: progenitor_route
+        predictionKey: port
+    MedievalLycantropyProgenitorLairAnchor:
+      - marker: LycantropyProgenitorLair
+        amount: 1
+        maxMarkers: 1
+        uniqueSectorGroup: progenitor_route
+        predictionKey: lair
+  tags:
+    - Night
+    - werewolves
+
+# Охотник на монстров
+- type: calendarEvent
+  id: CalendarEventLycantropyMonsterHunter
+  texture: "/Textures/Imperial/Medieval/Calendar/indicators/sun.png"
+  name: calendar-event-lycantropy-monster-hunter-name
+  text: calendar-event-lycantropy-monster-hunter-desc
+  backgroundColor: "#3e4e3a"
+  sound:
+    path: "/Audio/Effects/day.ogg"
+  weight: 25.0
+  minDay: 2
+  maxOccurrences: 3
+  minOffset: 2
+  spawnConditionId: werewolves
+  spawns:
+    MedievalMonsterHunterWerewolfGhostRoleSpawner:
+      - marker: LycantropyMonsterHunterSpawn
+        amount: 1
+        maxMarkers: 1
+  tags:
+    - Day
+    - werewolves

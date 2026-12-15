@@ -1,0 +1,375 @@
+# ── Экипировка Охотника на монстров (универсальная база) ──────────────────────
+
+- type: entity
+  parent: ClothingHandsGlovesSyntheticBase
+  id: MedievalHunterGloves
+  name: hunter gauntlets
+  description: Reinforced dark leather gauntlets with steel plates.
+  components:
+  - type: RDWeight
+    value: 4
+  - type: Sprite
+    sprite: Imperial/Medieval/Monetization/Clothing/Gloves/gloves3.rsi
+  - type: Clothing
+    equipDelay: 1.5
+    unequipDelay: 1.5
+    sprite: Imperial/Medieval/Monetization/Clothing/Gloves/gloves3.rsi
+    equipSound:
+      path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
+    unequipSound:
+      path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
+  - type: Fiber
+    fiberColor: fibers-black
+  - type: ManaRegen
+    regen: -1
+  - type: MeleeWeapon
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 10
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.84
+        Slash: 0.84
+        Piercing: 0.84
+        Heat: 0.84
+        Cold: 0.95
+  - type: MedievalArmorIntegrity
+    containerArmorHP: 105
+    repairType: Smithing
+    unbrokenExplosionResistance:
+      damageCoefficient: 0.7
+    brokenExplosionResistance:
+      damageCoefficient: 0.85
+    unbrokenResistances:
+      Blunt:
+        coefficient: 0.75
+      Slash:
+        coefficient: 0.75
+      Piercing:
+        coefficient: 0.75
+      Heat:
+        coefficient: 0.85
+    brokenResistances:
+      Blunt:
+        coefficient: 0.95
+      Slash:
+        coefficient: 0.95
+      Piercing:
+        coefficient: 0.95
+      Heat:
+        coefficient: 0.95
+    breakageMultipliers:
+      Piercing: 1
+      Blunt: 1.2
+      Slash: 0.8
+      Heat: 1
+
+- type: entity
+  parent: ClothingUniformBase
+  id: MedievalHunterUniform
+  name: hunter attire
+  description: Stained travel attire favored by seasoned monster hunters.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Monetization/Clothing/Innerclothing/cloth2.rsi
+  - type: Clothing
+    sprite: Imperial/Medieval/Monetization/Clothing/Innerclothing/cloth2.rsi
+  - type: Insulated
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: MedievalHunterShoes
+  name: hunter boots
+  description: Sturdy hobnailed leather boots plated for dangerous hunts.
+  components:
+  - type: RDWeight
+    value: 4
+  - type: Sprite
+    sprite: Imperial/Medieval/Monetization/Clothing/Shoes/shoes2.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    slots: [feet]
+    sprite: Imperial/Medieval/Monetization/Clothing/Shoes/shoes2.rsi
+    equipSound:
+      path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
+    unequipSound:
+      path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
+  - type: Item
+    size: Normal
+  - type: ManaRegen
+    regen: -1
+  - type: Insulated
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+  - type: MedievalArmorIntegrity
+    containerArmorHP: 95
+    repairType: Smithing
+    unbrokenExplosionResistance:
+      damageCoefficient: 0.7
+    brokenExplosionResistance:
+      damageCoefficient: 0.85
+    unbrokenResistances:
+      Blunt:
+        coefficient: 0.75
+      Slash:
+        coefficient: 0.75
+      Piercing:
+        coefficient: 0.75
+      Heat:
+        coefficient: 0.85
+    brokenResistances:
+      Blunt:
+        coefficient: 0.95
+      Slash:
+        coefficient: 0.95
+      Piercing:
+        coefficient: 0.95
+      Heat:
+        coefficient: 0.95
+    breakageMultipliers:
+      Piercing: 1
+      Blunt: 1.2
+      Slash: 0.8
+      Heat: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
+  - type: ClothingSpeedModifier
+    walkModifier: 0.99
+    sprintModifier: 0.99
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: MedievalFootstepSteel
+      params:
+        volume: -8
+  - type: ProtectedFromStepTriggers
+
+- type: entity
+  parent: MedievalClothingHelmetBaseHeavy
+  id: MedievalHunterHat
+  name: hunter hat
+  description: A wide-brimmed armored hat lined with concealed steel plates.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Head/feather_hat.rsi
+  - type: Clothing
+    sprite: Imperial/Medieval/Clothing/Head/feather_hat.rsi
+  - type: Item
+    size: Normal
+  - type: IngestionBlocker
+    enabled: false
+  - type: IdentityBlocker
+    enabled: false
+
+- type: entity
+  parent: ClothingNeckBase
+  id: MedievalHunterCloak
+  name: hunter cloak
+  description: A dark weatherproof cloak without a hood, worn by night trackers.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Shadow/Black/neck.rsi
+  - type: Insulated
+  - type: Item
+    size: Tiny
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
+
+- type: entity
+  parent: ClothingOuterBase
+  id: MedievalHunterArmorBrigantin
+  name: hunter brigandine
+  description: Riveted brigandine armor worn against claws and fangs.
+  components:
+  - type: RDWeight
+    value: 11
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Armor/brigantin.rsi
+  - type: Clothing
+    equipDelay: 5
+    unequipDelay: 5
+    sprite: Imperial/Medieval/Clothing/Armor/brigantin.rsi
+    equipSound:
+      path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
+    unequipSound:
+      path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
+  - type: ManaRegen
+    regen: -1.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.54
+        Slash: 0.46
+        Piercing: 0.48
+        Heat: 0.4
+        Cold: 0.8
+  - type: MedievalArmorIntegrity
+    containerArmorHP: 435
+    repairType: Smithing
+    unbrokenExplosionResistance:
+      damageCoefficient: 0.1
+    brokenExplosionResistance:
+      damageCoefficient: 0.85
+    unbrokenResistances:
+      Blunt:
+        coefficient: 0.125
+      Slash:
+        coefficient: 0.09
+      Piercing:
+        coefficient: 0.1
+      Heat:
+        coefficient: 0.24
+    brokenResistances:
+      Blunt:
+        coefficient: 0.8
+      Slash:
+        coefficient: 0.8
+      Piercing:
+        coefficient: 0.8
+      Heat:
+        coefficient: 0.8
+    breakageMultipliers:
+      Piercing: 1
+      Blunt: 1.2
+      Slash: 0.8
+      Heat: 1
+  - type: StaminaResistance
+    damageCoefficient: 0.5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.98
+    sprintModifier: 0.98
+  - type: Item
+    size: Normal
+  - type: ExplosionResistance
+    damageCoefficient: 0.82
+  - type: MedievalIronHitSound
+    effectSoundOnHit: "/Audio/Imperial/Medieval/chainmail_hit.ogg"
+
+- type: entity
+  parent: MedievalClothingBackpackSatchelLeather
+  id: MedievalHunterBackpack
+  name: hunter satchel
+  description: A roomy weathered leather pack fitted for long expeditions.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Backpack/leather.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+  - type: Storage
+    grid:
+    - 0,0,4,6
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: UseDelay
+    delay: 0.5
+
+# ── Универсальная базовая роль и гост-спавнер Охотника на монстров ─────────────
+
+- type: antag
+  id: MedievalMonsterHunter
+  name: roles-antag-medieval-monster-hunter-name
+  antagonist: false
+  setPreference: false
+  objective: roles-antag-medieval-monster-hunter-objective
+
+- type: entity
+  parent: BaseMindRole
+  id: MindRoleMedievalMonsterHunter
+  name: Monster Hunter Role
+  components:
+  - type: MindRole
+    antag: false
+    antagPrototype: MedievalMonsterHunter
+
+- type: startingGear
+  id: MedievalMonsterHunterBaseGear
+  equipment:
+    shoes: MedievalHunterShoes
+    head: MedievalHunterHat
+    gloves: MedievalHunterGloves
+    outerClothing: MedievalHunterArmorBrigantin
+    jumpsuit: MedievalHunterUniform
+    back: MedievalHunterBackpack
+    neck: MedievalHunterCloak
+    ears: ChaplainWoodCross
+    pocket1: MedievalRevent100
+  storage:
+    back:
+    - MedievalShortSword
+    - Gauze
+    - Ointment
+    - Torch
+    - BarberScissors
+    - MedievalReliefStoneStrong
+    - MedievalReliefStoneStrong
+
+- type: entity
+  parent: MobHuman
+  id: MedievalMobMonsterHunterBase
+  abstract: true
+  name: monster hunter
+  description: A battle-hardened mercenary hunting creatures of the night.
+  components:
+  - type: MonsterHunter
+  - type: Skills
+    levels:
+      Vitality: 10
+      Strength: 16
+      Agility: 16
+      Intelligence: 10
+      Endurance: 10
+  - type: Loadout
+    prototypes: [ MedievalMonsterHunterBaseGear ]
+
+- type: ghostRoleRaffleSettings
+  id: MedievalMonsterHunterRaffle
+  settings:
+    initialDuration: 30
+    joinExtendsDurationBy: 0
+    maxDuration: 30
+
+- type: entity
+  parent: MarkerBase
+  id: MedievalMonsterHunterGhostRoleSpawner
+  abstract: true
+  name: monster hunter ghost role spawner
+  description: Spawns a ghost role for the monster hunter.
+  components:
+  - type: MonsterHunterSpawner
+  - type: GhostRole
+    name: ghost-role-information-medieval-monster-hunter-name
+    description: ghost-role-information-medieval-monster-hunter-description
+    rules: ghost-role-information-medieval-monster-hunter-rules
+    mindRoles:
+    - MindRoleMedievalMonsterHunter
+    raffle:
+      settings: MedievalMonsterHunterRaffle
+  - type: GhostRoleMobSpawner
+    prototype: MedievalMobMonsterHunterBase
+  - type: Sprite
+    sprite: Imperial/Other/ErtCall/imperial_jobs.rsi
+    layers:
+    - state: green
+    - state: cburn
