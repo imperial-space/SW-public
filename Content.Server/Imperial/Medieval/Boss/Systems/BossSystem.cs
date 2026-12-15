@@ -306,7 +306,7 @@ public sealed partial class BossSystem : EntitySystem
 
             _bossFighterSystem.RemoveBossFighter(player, boss);
         }
-        component.Players.Clear();
+
         component.ReturnPlayersTime = null;
     }
 
