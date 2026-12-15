@@ -37,6 +37,7 @@ public sealed partial class BossSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IChatManager _chat = default!;
     [Dependency] private readonly FlashSystem _flash = default!;
+    [Dependency] private readonly BossFighterSystem _bossFighterSystem = default!;
 
     public override void Initialize()
     {
@@ -88,7 +89,7 @@ public sealed partial class BossSystem : EntitySystem
         var participants = players.Distinct()
             .Where(player => Exists(player) && _mobState.IsAlive(player) &&
                 !HasComp<BossComponent>(player) && !HasComp<BossActorComponent>(player) &&
-                !HasComp<FightingBossComponent>(player) &&
+                //!HasComp<BossFighterComponent>(player) &&
                 !HasComp<BossLegacyParticipantComponent>(player))
             .ToList();
         if (participants.Count == 0)
@@ -111,13 +112,11 @@ public sealed partial class BossSystem : EntitySystem
         bossComp.Players.Clear();
         foreach (var player in participants)
         {
-            bossComp.Players.Add(player);
-
             if (bossComp.TeleportPlayers)
                 _transform.SetCoordinates(player, Transform(_random.Pick(positions)).Coordinates);
-            var fighting = EnsureComp<FightingBossComponent>(player);
-            fighting.Boss = GetNetEntity(boss);
-            Dirty(player, fighting);
+
+            _bossFighterSystem.AddBossFighter(player, boss);
+
         }
 
         LockHealthScaling(boss, bossComp);
@@ -279,7 +278,7 @@ public sealed partial class BossSystem : EntitySystem
             return;
 
         var players = component.Players.Where(player => Exists(player) &&
-            TryComp<FightingBossComponent>(player, out var fight) && fight.Boss == GetNetEntity(boss)).ToList();
+            TryComp<BossFighterComponent>(player, out var fight) && fight.Bosses.Contains(GetNetEntity(boss)));
 
         var points = new List<(EntityCoordinates Coordinates, float Offset)>();
         if (teleport && component.TeleportPlayers)
@@ -293,7 +292,7 @@ public sealed partial class BossSystem : EntitySystem
             }
         }
 
-        foreach (var item in players)
+        foreach (var player in players.ToArray())
         {
             if (teleport && component.TeleportPlayers && points.Count > 0)
             {
@@ -301,10 +300,11 @@ public sealed partial class BossSystem : EntitySystem
                 if (float.IsFinite(maxOffset) && maxOffset > 0f)
                     coordinates = coordinates.Offset(_random.NextAngle().ToVec() * _random.NextFloat(0f, maxOffset));
 
-                _flash.Flash(item, null, null, TimeSpan.FromSeconds(5), 1, false);
-                _transform.SetCoordinates(item, coordinates);
+                _flash.Flash(player, null, null, TimeSpan.FromSeconds(5), 1, false);
+                _transform.SetCoordinates(player, coordinates);
             }
-            RemComp<FightingBossComponent>(item);
+
+            _bossFighterSystem.RemoveBossFighter(player, boss);
         }
         component.Players.Clear();
         component.ReturnPlayersTime = null;

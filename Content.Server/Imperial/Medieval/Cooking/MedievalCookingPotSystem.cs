@@ -264,6 +264,7 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         _appearance.SetData(uid, MedievalPotVisuals.Portions, pot.Portions);
         _appearance.SetData(uid, MedievalPotVisuals.Water, GetWaterMeasures(uid, pot));
         _appearance.SetData(uid, MedievalPotVisuals.MaxWater, GetMaxWaterMeasures(uid, pot));
+        _appearance.SetData(uid, MedievalPotVisuals.OtherLiquid, GetOtherLiquidMeasures(uid, pot));
         _appearance.SetData(uid, MedievalPotVisuals.Tint, GetTint(pot));
     }
 
@@ -445,12 +446,13 @@ public sealed class MedievalCookingPotSystem : EntitySystem
     {
         pot.Portions = recipe?.Portions ?? pot.MessPortions;
         pot.PortionNutrition = 1f;
-        if (recipe != null && TryMatch(recipe, pot.Ingredients.ContainedEntities, out var extras, out var coreShare))
+        if (recipe != null && TryMatch(recipe, pot.Ingredients.ContainedEntities, out var extras, out var dressings, out var coreShare))
         {
             var basePortions = Math.Max(1, (int) MathF.Round(recipe.Portions * coreShare, MidpointRounding.AwayFromZero));
             var added = Math.Clamp(extras, 0, Math.Max(0, recipe.MaxPortions - basePortions));
             pot.Portions = basePortions + added;
-            pot.PortionNutrition = Math.Max(pot.MinPortionNutrition, 1f - recipe.ExtraSatietyLoss * added);
+            var satiety = 1f - recipe.ExtraSatietyLoss * added + recipe.DressingSatiety * dressings;
+            pot.PortionNutrition = Math.Clamp(satiety, pot.MinPortionNutrition, 1f);
         }
 
         _container.CleanContainer(pot.Ingredients);
@@ -479,7 +481,7 @@ public sealed class MedievalCookingPotSystem : EntitySystem
             return;
         }
 
-        var key = FindRecipe(uid, pot)?.ID ?? (IsMess(uid, pot) && !FitsAnyRecipe(pot) ? MessKey : null);
+        var key = FindRecipe(uid, pot)?.ID ?? (IsMess(uid, pot) && !FitsAnyRecipe(uid, pot) ? MessKey : null);
         if (restart || key != pot.Recipe)
         {
             pot.Recipe = key;
@@ -507,6 +509,17 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         return (int) (GetWater(uid, pot) / Math.Max(1, pot.WaterMeasure));
     }
 
+    private int GetOtherLiquidMeasures(EntityUid uid, MedievalCookingPotComponent pot)
+    {
+        var total = FixedPoint2.Zero;
+        foreach (var liquid in pot.ExtraLiquids)
+        {
+            total += _solutions.GetTotalPrototypeQuantity(uid, liquid.Id);
+        }
+
+        return (int) (total / Math.Max(1, pot.WaterMeasure));
+    }
+
     private int GetMaxWaterMeasures(EntityUid uid, MedievalCookingPotComponent pot)
     {
         if (!_solutions.TryGetSolution(uid, pot.SolutionId, out _, out var solution))
@@ -517,7 +530,59 @@ public sealed class MedievalCookingPotSystem : EntitySystem
 
     private FixedPoint2 GetWater(EntityUid uid, MedievalCookingPotComponent pot)
     {
-        return _solutions.GetTotalPrototypeQuantity(uid, pot.WaterReagent.Id);
+        var total = _solutions.GetTotalPrototypeQuantity(uid, pot.WaterReagent.Id);
+        foreach (var liquid in pot.ExtraLiquids)
+        {
+            total += _solutions.GetTotalPrototypeQuantity(uid, liquid.Id);
+        }
+
+        return total;
+    }
+
+    // the liquid there is most of, water wins a tie
+    private string GetMainLiquid(EntityUid uid, MedievalCookingPotComponent pot)
+    {
+        var main = pot.WaterReagent.Id;
+        var most = _solutions.GetTotalPrototypeQuantity(uid, main);
+        foreach (var liquid in pot.ExtraLiquids)
+        {
+            var amount = _solutions.GetTotalPrototypeQuantity(uid, liquid.Id);
+            if (amount <= most)
+                continue;
+
+            main = liquid.Id;
+            most = amount;
+        }
+
+        return main;
+    }
+
+    private static bool CooksIn(MedievalCookRecipePrototype recipe, MedievalCookingPotComponent pot, string liquid)
+    {
+        if (recipe.Liquids.Count == 0)
+            return liquid == pot.WaterReagent.Id;
+
+        foreach (var allowed in recipe.Liquids)
+        {
+            if (allowed.Id == liquid)
+                return true;
+        }
+
+        return false;
+    }
+
+    private FixedPoint2 GetRecipeLiquid(EntityUid uid, MedievalCookingPotComponent pot, MedievalCookRecipePrototype recipe)
+    {
+        if (recipe.Liquids.Count == 0)
+            return _solutions.GetTotalPrototypeQuantity(uid, pot.WaterReagent.Id);
+
+        var total = FixedPoint2.Zero;
+        foreach (var liquid in recipe.Liquids)
+        {
+            total += _solutions.GetTotalPrototypeQuantity(uid, liquid.Id);
+        }
+
+        return total;
     }
 
     private bool IsMess(EntityUid uid, MedievalCookingPotComponent pot)
@@ -525,11 +590,13 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         return pot.Ingredients.ContainedEntities.Count >= pot.MessMinIngredients && GetWater(uid, pot) >= pot.MessWater;
     }
 
-    private bool FitsAnyRecipe(MedievalCookingPotComponent pot)
+    // a recipe in the wrong liquid does not count
+    private bool FitsAnyRecipe(EntityUid uid, MedievalCookingPotComponent pot)
     {
+        var main = GetMainLiquid(uid, pot);
         foreach (var recipe in _prototypes.EnumeratePrototypes<MedievalCookRecipePrototype>())
         {
-            if (TryMatch(recipe, pot.Ingredients.ContainedEntities, out _, out _))
+            if (CooksIn(recipe, pot, main) && TryMatch(recipe, pot.Ingredients.ContainedEntities, out _, out _, out _))
                 return true;
         }
 
@@ -542,10 +609,13 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         if (items.Count == 0)
             return null;
 
-        var water = GetWater(uid, pot);
+        var main = GetMainLiquid(uid, pot);
         foreach (var recipe in _prototypes.EnumeratePrototypes<MedievalCookRecipePrototype>())
         {
-            if (water >= recipe.Water && TryMatch(recipe, items, out _, out _))
+            if (!CooksIn(recipe, pot, main) || GetRecipeLiquid(uid, pot, recipe) < recipe.Water)
+                continue;
+
+            if (TryMatch(recipe, items, out _, out _, out _))
                 return recipe;
         }
 
@@ -553,9 +623,11 @@ public sealed class MedievalCookingPotSystem : EntitySystem
     }
 
     // every core line needs at least one item, Count is the full amount
-    private bool TryMatch(MedievalCookRecipePrototype recipe, IReadOnlyList<EntityUid> items, out int extras, out float coreShare)
+    private bool TryMatch(MedievalCookRecipePrototype recipe, IReadOnlyList<EntityUid> items,
+        out int extras, out int dressings, out float coreShare)
     {
         extras = 0;
+        dressings = 0;
         coreShare = 0f;
         _free.Clear();
         _free.AddRange(items);
@@ -585,7 +657,11 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         foreach (var item in _free)
         {
             var prototype = MetaData(item).EntityPrototype?.ID;
-            if (prototype == null || !recipe.Extras.Contains(prototype))
+            if (prototype != null && recipe.Extras.Contains(prototype))
+                extras++;
+            else if (prototype != null && recipe.Dressings.Contains(prototype))
+                dressings++;
+            else
                 return false;
         }
 
@@ -594,7 +670,6 @@ public sealed class MedievalCookingPotSystem : EntitySystem
             full += line.Count;
         }
 
-        extras = _free.Count;
         coreShare = full > 0 ? (float) taken / full : 1f;
         return true;
     }

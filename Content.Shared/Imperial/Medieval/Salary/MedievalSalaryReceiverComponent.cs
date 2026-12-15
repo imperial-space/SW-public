@@ -2,7 +2,7 @@ namespace Content.Shared.Imperial.Medieval.Salary;
 
 /// <summary>
 /// Accrues <see cref="PaymentAmount"/> into <see cref="Balance"/> every <see cref="ReceiveTimer"/>.
-/// The balance is withdrawn at an ATM.
+/// The balance can also hold revents deposited at an ATM.
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class MedievalSalaryReceiverComponent : Component

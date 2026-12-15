@@ -7,7 +7,7 @@
   components:
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 180
+    useDelay: 120
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/fireball_cast.ogg
@@ -25,7 +25,7 @@
       faceTargetWhileCasting: true
       spawnForwardOffset: 0.9
       spellCastDoAfter:
-        delay: 3
+        delay: 2.5
         breakOnDropItem: false
         breakOnWeightlessMove: false
         breakOnMove: false
@@ -111,7 +111,7 @@
     forwardEffectOffset: 1.0
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 155
+    useDelay: 135
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/fireball_cast.ogg
@@ -129,7 +129,7 @@
       faceTargetWhileCasting: true
       spawnForwardOffset: 1.0
       spellCastDoAfter:
-        delay: 2.5
+        delay: 3
         breakOnDropItem: false
         breakOnWeightlessMove: false
         breakOnMove: false
@@ -162,7 +162,7 @@
     forwardEffectOffset: 1.1
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 135
+    useDelay: 155
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/fireball_cast.ogg

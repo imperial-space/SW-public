@@ -15,6 +15,9 @@ using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
+using Robust.Shared.Toolshed.Commands.Values;
+using Robust.Shared.Physics;
+using System.Linq;
 
 namespace Content.Client.Imperial.Medieval.Boss.HealthBar;
 
@@ -25,7 +28,10 @@ public sealed partial class BossHealthBarUiController : UIController
 
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
-    private BossHealthBarUI? _bossBar;
+
+
+    private BoxContainer? _bossBarContainer;
+    private readonly Dictionary<EntityUid, BossHealthBarUI> _bars = new();
     private BossEncounterHealthBarUI? _encounterBar;
     private Control? _encounterParent;
 
@@ -39,7 +45,7 @@ public sealed partial class BossHealthBarUiController : UIController
 
     private void OnScreenLoad()
     {
-        _bossBar = GetBossBar();
+        _bossBarContainer = GetBossBarContainer();
         _encounterBar = UIManager.ActiveScreen switch
         {
             DefaultGameScreen game => game.EncounterHealthBar,
@@ -49,15 +55,12 @@ public sealed partial class BossHealthBarUiController : UIController
         _encounterParent = _encounterBar?.Parent;
         if (_encounterBar != null) _encounterBar.Visible = false;
 
-        if (_bossBar != null)
+        if (_bossBarContainer != null)
         {
-            LayoutContainer.SetAnchorPreset(_bossBar, LayoutContainer.LayoutPreset.CenterTop);
-            LayoutContainer.SetGrowHorizontal(_bossBar, LayoutContainer.GrowDirection.Both);
-            LayoutContainer.SetMarginLeft(_bossBar, -250f);
-            LayoutContainer.SetMarginRight(_bossBar, 250f);
-            LayoutContainer.SetMarginTop(_bossBar, 24f);
+            LayoutContainer.SetAnchorPreset(_bossBarContainer, LayoutContainer.LayoutPreset.CenterTop);
+            LayoutContainer.SetGrowHorizontal(_bossBarContainer, LayoutContainer.GrowDirection.Both);
 
-            _bossBar.Visible = false;
+            _bossBarContainer.Visible = false;
         }
     }
 
@@ -70,161 +73,163 @@ public sealed partial class BossHealthBarUiController : UIController
         }
         _encounterBar = null;
         _encounterParent = null;
-        if (_bossBar != null)
-            _bossBar.Visible = false;
+        if (_bossBarContainer != null)
+            _bossBarContainer.Visible = false;
 
-        _bossBar = null;
+        _bossBarContainer = null;
     }
 
-    private BossHealthBarUI? GetBossBar()
+    private BoxContainer? GetBossBarContainer()
     {
-        if (UIManager.ActiveScreen is DefaultGameScreen game)
-            return game.BossHealthBar;
-
-        if (UIManager.ActiveScreen is SeparatedChatGameScreen separated)
-            return separated.BossHealthBar;
-
-        return null;
+        return UIManager.ActiveScreen switch
+        {
+            DefaultGameScreen game => game.BossHealthBarContainer,
+            SeparatedChatGameScreen separated => separated.BossHealthBarContainer,
+            _ => null
+        };
     }
 
     public override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_encounterBar != null) _encounterBar.Visible = false;
 
-        if (_bossBar == null)
+        UpdateScale();
+
+        if (_encounterBar != null)
+            _encounterBar.Visible = false;
+
+        if (_bossBarContainer == null)
             return;
 
         if (!_config.GetCVar(BossHudCVars.Enabled))
         {
-            _bossBar.Visible = false;
+            _bossBarContainer.Visible = false;
             return;
         }
-        var scale = BossHudLayout.Scale(_config, _bossBar.Parent?.Size.X ?? 0, 500);
-        _bossBar.SetDisplayScale(scale);
-        if (_config.GetCVar(BossHudCVars.CustomPosition)) BossHudLayout.ApplyPosition(_bossBar, _config);
-        else
-        {
-            LayoutContainer.SetAnchorPreset(_bossBar, LayoutContainer.LayoutPreset.CenterTop);
-            LayoutContainer.SetGrowHorizontal(_bossBar, LayoutContainer.GrowDirection.Both);
-            LayoutContainer.SetMarginLeft(_bossBar, -250 * scale);
-            LayoutContainer.SetMarginRight(_bossBar, 250 * scale);
-            LayoutContainer.SetMarginTop(_bossBar, 24);
-            LayoutContainer.SetMarginBottom(_bossBar, 0);
-        }
+
+        if (_config.GetCVar(BossHudCVars.CustomPosition))
+           BossHudLayout.ApplyPosition(_bossBarContainer, _config);
 
         if (_player.LocalEntity is not { } localPlayer ||
             !EntityManager.TryGetComponent<TransformComponent>(localPlayer, out var playerXform) ||
             playerXform.MapID == MapId.Nullspace)
         {
-            _bossBar.Visible = false;
+            _bossBarContainer.Visible = false;
             return;
         }
 
-        var hasFighting = EntityManager.TryGetComponent<FightingBossComponent>(localPlayer, out var fightingComp);
+        var hasFighting = EntityManager.TryGetComponent<BossFighterComponent>(localPlayer, out var fightingComp);
         if (hasFighting && fightingComp!.UseEncounterHud)
         {
-            _bossBar.Visible = false;
+            _bossBarContainer.Visible = false;
             UpdateEncounter(fightingComp, playerXform.MapID, args);
             return;
         }
 
-        var playerMapId = playerXform.MapID;
-        var totalCurrentHp = 0f;
-        var totalMaxHp = 0f;
-        var count = 0;
-        EntityUid? singleBoss = null;
-
-        Color? barColor = null;
-
-        if (!hasFighting)
-        {
-            var xformSys = EntityManager.System<SharedTransformSystem>();
-            var playerPos = xformSys.GetWorldPosition(playerXform);
-            var bestDistSq = float.MaxValue;
-
-            var query = EntityManager.EntityQueryEnumerator<BossHealthBarComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out var bar, out var bossXform))
-            {
-                if (bossXform.MapID != playerMapId || !bar.Active || bar.MaxHp <= 0f || bar.ShowRange <= 0f)
-                    continue;
-
-                var distSq = Vector2.DistanceSquared(playerPos, xformSys.GetWorldPosition(bossXform));
-                if (distSq > bar.ShowRange * bar.ShowRange || distSq >= bestDistSq)
-                    continue;
-
-                bestDistSq = distSq;
-                totalCurrentHp = bar.CurrentHp;
-                totalMaxHp = bar.MaxHp;
-                count = 1;
-                singleBoss = uid;
-                barColor = bar.Color;
-            }
-        }
-        else if (fightingComp!.Boss != null)
-        {
-            if (EntityManager.TryGetEntity(fightingComp.Boss.Value, out var bossUid) &&
-                EntityManager.TryGetComponent<BossHealthBarComponent>(bossUid, out var bar) &&
-                EntityManager.TryGetComponent<TransformComponent>(bossUid, out var bossXform) &&
-                bossXform.MapID == playerMapId &&
-                bar.Active)
-            {
-                if (bar.MaxHp > 0)
-                {
-                    totalCurrentHp = bar.CurrentHp;
-                    totalMaxHp = bar.MaxHp;
-                    count = 1;
-                    singleBoss = bossUid;
-                    barColor = bar.Color;
-                }
-            }
-        }
-        else
-        {
-            var query = EntityManager.EntityQueryEnumerator<BossHealthBarComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out var bar, out var bossXform))
-            {
-                if (bossXform.MapID != playerMapId || !bar.Active || bar.MaxHp <= 0)
-                    continue;
-
-                totalCurrentHp += bar.CurrentHp;
-                totalMaxHp += bar.MaxHp;
-                count++;
-
-                if (count == 1)
-                {
-                    singleBoss = uid;
-                    barColor = bar.Color;
-                }
-                else
-                {
-                    singleBoss = null;
-                }
-            }
-        }
-
-        if (count == 0 || totalMaxHp <= 0f)
-        {
-            _bossBar.Visible = false;
-            return;
-        }
-
-        _bossBar.Visible = true;
-        var ratio = Math.Clamp(totalCurrentHp / totalMaxHp, 0f, 1f);
-
-        string? bossName = null;
-        if (singleBoss.HasValue &&
-            EntityManager.TryGetComponent<MetaDataComponent>(singleBoss.Value, out var meta))
-        {
-            bossName = meta.EntityName;
-        }
-
-        _bossBar.SetData(ratio, args.DeltaSeconds, bossName, barColor);
+        SyncBossBars(args.DeltaSeconds);
+        UpdateBarData(args.DeltaSeconds);
+        UpdateScale();
     }
 
-    private void UpdateEncounter(FightingBossComponent fighting, MapId map, FrameEventArgs args)
+    private void UpdateScale()
     {
-        if (_encounterBar == null || _encounterParent == null || fighting.Boss is not { } owner ||
+        if (_bossBarContainer == null)
+            return;
+
+        var screenWidth = _bossBarContainer.Parent?.Size.X ?? 1920f;
+        var scale = BossHudLayout.Scale(_config, screenWidth);
+
+        foreach (var bar in _bars)
+        {
+            bar.Value.SetDisplayScale(scale);
+        }
+    }
+
+    private void SyncBossBars(float deltaTime)
+    {
+        if (_bossBarContainer == null)
+            return;
+
+        RemoveBossBars();
+        AddBossBars(deltaTime);
+
+        _bossBarContainer.Visible = _bars.Count > 0;
+    }
+
+    private void AddBossBars(float deltaTime)
+    {
+        if (_bossBarContainer == null)
+            return;
+
+        if (_player.LocalEntity is not { } localPlayerUid)
+            return;
+
+        var transformSystem = EntityManager.System<TransformSystem>();
+
+        var query = EntityManager.EntityQueryEnumerator<BossHealthBarComponent, TransformComponent>();
+
+        while (query.MoveNext(out var bossUid, out var barComp, out var bossXform))
+        {
+            if (_bars.ContainsKey(bossUid) ||
+                !EntityManager.TryGetComponent<TransformComponent>(localPlayerUid, out var playerTransformComponent) ||
+                Vector2.DistanceSquared(transformSystem.GetWorldPosition(bossUid), transformSystem.GetWorldPosition(localPlayerUid)) > barComp.ShowRange * barComp.ShowRange ||
+                bossXform.MapID != playerTransformComponent.MapID)
+                continue;
+            else
+            {
+                var bossHealthBarUI = new BossHealthBarUI();
+
+                var name = EntityManager.GetComponent<MetaDataComponent>(bossUid).EntityName;
+                var ratio = barComp.CurrentHp / barComp.MaxHp;
+                bossHealthBarUI.SetData(ratio, deltaTime, name, barComp.Color);
+
+                _bars.Add(bossUid, bossHealthBarUI);
+                _bossBarContainer.AddChild(bossHealthBarUI);
+            }
+        }
+    }
+
+    private void RemoveBossBars()
+    {
+        var transformSystem = EntityManager.System<TransformSystem>();
+
+        if (_bossBarContainer == null)
+            return;
+
+        if (_player.LocalEntity is not { } localPlayerUid)
+            return;
+
+        foreach (var bar in _bars.ToArray())
+        {
+            if (!EntityManager.TryGetComponent<TransformComponent>(bar.Key, out var bossTransformComponent) ||
+                !EntityManager.TryGetComponent<TransformComponent>(localPlayerUid, out var playerTransformComponent) ||
+                !EntityManager.EntityExists(bar.Key) ||
+                !EntityManager.TryGetComponent<BossHealthBarComponent>(bar.Key, out var barComp) ||
+                Vector2.DistanceSquared(transformSystem.GetWorldPosition(bar.Key), transformSystem.GetWorldPosition(localPlayerUid)) > barComp.ShowRange * barComp.ShowRange ||
+                bossTransformComponent.MapID != playerTransformComponent.MapID)
+            {
+                _bars.Remove(bar.Key);
+                bar.Value.Orphan();
+            }
+        }
+    }
+
+    private void UpdateBarData(float deltaTime)
+    {
+        foreach (var bar in _bars)
+        {
+            if (!EntityManager.TryGetComponent<BossHealthBarComponent>(bar.Key, out var barComp))
+                continue;
+
+            var name = EntityManager.GetComponent<MetaDataComponent>(bar.Key).EntityName;
+            var ratio = barComp.CurrentHp / barComp.MaxHp;
+            bar.Value.SetData(ratio, deltaTime, name, barComp.Color);
+        }
+    }
+
+    private void UpdateEncounter(BossFighterComponent fighting, MapId map, FrameEventArgs args)
+    {
+        if (_encounterBar == null || _encounterParent == null || fighting.Bosses.Count == 0 || fighting.Bosses[0] is not { } owner ||
             !EntityManager.TryGetEntity(owner, out var resolved) || resolved is not { } boss ||
             !EntityManager.TryGetComponent<BossHealthBarComponent>(boss, out var health) ||
             !health.Active || health.MaxHp <= 0 ||

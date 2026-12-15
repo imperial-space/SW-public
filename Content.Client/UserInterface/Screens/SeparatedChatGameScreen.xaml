@@ -33,9 +33,15 @@
             <!--Imperial medieval start-->
             <boss:BossEncounterHealthBarUI Name="EncounterHealthBar" Access="Public" Visible="False" />
             <!--Imperial medieval stop-->
-            <boss:BossHealthBarUI Name="BossHealthBar"
-                                  Access="Public"
-                                  Visible="False" /> <!-- Imperial medieval edit -->
+            <BoxContainer Name="BossHealthBarContainer"
+                    Orientation="Vertical"
+                    SeparationOverride="6"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0 24 0 0"
+                    MouseFilter="Ignore"
+                    Access="Public"
+                    Visible="False" /><!-- Imperial medieval edit -->
         </LayoutContainer>
         <PanelContainer Name="SeparatedChatPanel" MinWidth="300">
             <PanelContainer.PanelOverride>

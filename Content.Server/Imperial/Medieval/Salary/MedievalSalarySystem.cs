@@ -6,6 +6,8 @@ using Content.Shared.Imperial.Medieval.Factions.Components;
 using Content.Shared.Imperial.Medieval.Factions.Prototypes;
 using Content.Shared.Imperial.Medieval.Salary;
 using Content.Shared.Interaction;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Stacks;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.SSDIndicator;
@@ -13,10 +15,12 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Server.GameObjects;
+using Robust.Shared.Audio;
 
 namespace Content.Server.Imperial.Medieval.Salary;
 
-public sealed class MedievalSalarySystem : EntitySystem
+public sealed partial class MedievalSalarySystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
@@ -24,6 +28,9 @@ public sealed class MedievalSalarySystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly StackSystem _stack = default!;
     [Dependency] private readonly TradingItemDeliverySystem _delivery = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     /// <summary>
     /// Default and current salary of every role type seen this round.
@@ -36,7 +43,15 @@ public sealed class MedievalSalarySystem : EntitySystem
 
         SubscribeLocalEvent<MedievalSalaryReceiverComponent, MapInitEvent>(OnReceiverMapInit);
         SubscribeLocalEvent<MedievalAtmComponent, ActivateInWorldEvent>(OnAtmActivate);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _roles.Clear());
+        Subs.BuiEvents<MedievalAtmComponent>(MedievalAtmUiKey.Key, subs =>
+        {
+            subs.Event<BoundUIOpenedEvent>(OnAtmOpened);
+            subs.Event<MedievalAtmRefreshMessage>(OnAtmRefresh);
+            subs.Event<MedievalAtmDepositMessage>(OnAtmDeposit);
+            subs.Event<MedievalAtmWithdrawMessage>(OnAtmWithdraw);
+        });
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnBankRoundCleanup);
+        InitializeBank();
 
         SubscribeNetworkEvent<RequestSalaryStateMessage>(OnRequestState);
         SubscribeNetworkEvent<SetRoleSalaryMessage>(OnSetRoleSalary);
@@ -62,6 +77,7 @@ public sealed class MedievalSalarySystem : EntitySystem
 
         var curTime = _timing.CurTime;
         Dictionary<ProtoId<MedievalFactionPrototype>, float>? factors = null;
+        var paidAny = false;
 
         var query = EntityQueryEnumerator<MedievalSalaryReceiverComponent>();
         while (query.MoveNext(out var uid, out var receiver))
@@ -75,9 +91,15 @@ public sealed class MedievalSalarySystem : EntitySystem
             if (curTime < receiver.NextPayment)
                 continue;
 
-            receiver.Balance += GetPayout(uid, receiver, factors ??= new());
+            receiver.Balance = (int) Math.Min(int.MaxValue,
+                (long) receiver.Balance + GetPayout(uid, receiver, factors ??= new()));
             receiver.NextPayment = curTime + receiver.ReceiveTimer;
+            UpdateOpenAtms(uid);
+            paidAny = true;
         }
+
+        if (paidAny)
+            RefreshOpenLedgers();
     }
 
     private bool IsActive(EntityUid uid)
@@ -268,23 +290,112 @@ public sealed class MedievalSalarySystem : EntitySystem
         if (args.Handled || !args.Complex)
             return;
 
-        args.Handled = true;
+        args.Handled = _ui.TryOpenUi(ent.Owner, MedievalAtmUiKey.Key, args.User);
+    }
 
-        if (!TryComp<MedievalSalaryReceiverComponent>(args.User, out var receiver) || receiver.Balance <= 0)
+    private bool CanUseAtm(EntityUid atm, EntityUid user)
+    {
+        return _ui.IsUiOpen(atm, MedievalAtmUiKey.Key, user) &&
+               !TerminatingOrDeleted(user) &&
+               _interaction.InRangeUnobstructed(user, atm);
+    }
+
+    private int HeldCash(EntityUid user)
+    {
+        if (!_hands.TryGetActiveItem(user, out var item) ||
+            item is not { } cash ||
+            !TryComp<StackComponent>(cash, out var stack) ||
+            stack.StackTypeId != "MedievalRevent" ||
+            stack.Unlimited)
         {
-            _popup.PopupEntity(Loc.GetString("medieval-atm-empty"), ent, args.User);
+            return 0;
+        }
+
+        return stack.Count;
+    }
+
+    private void SendAtmState(EntityUid atm, EntityUid user)
+    {
+        var balance = TryComp<MedievalSalaryReceiverComponent>(user, out var receiver) ? receiver.Balance : 0;
+        _ui.ServerSendUiMessage(atm, MedievalAtmUiKey.Key,
+            new MedievalAtmBalanceMessage(balance, HeldCash(user), Math.Min(balance, _bankReserves)), user);
+    }
+
+    private void RefreshOpenAtms()
+    {
+        var query = EntityQueryEnumerator<MedievalAtmComponent>();
+        while (query.MoveNext(out var atm, out _))
+        {
+            foreach (var actor in _ui.GetActors(atm, MedievalAtmUiKey.Key))
+                SendAtmState(atm, actor);
+        }
+    }
+
+    private void UpdateOpenAtms(EntityUid user)
+    {
+        var query = EntityQueryEnumerator<MedievalAtmComponent>();
+        while (query.MoveNext(out var atm, out _))
+        {
+            if (_ui.IsUiOpen(atm, MedievalAtmUiKey.Key, user))
+                SendAtmState(atm, user);
+        }
+    }
+
+    private void OnAtmOpened(EntityUid atm, MedievalAtmComponent comp, BoundUIOpenedEvent args)
+    {
+        SendAtmState(atm, args.Actor);
+    }
+
+    private void OnAtmRefresh(EntityUid atm, MedievalAtmComponent comp, MedievalAtmRefreshMessage args)
+    {
+        if (CanUseAtm(atm, args.Actor))
+            SendAtmState(atm, args.Actor);
+    }
+
+    private void OnAtmDeposit(EntityUid atm, MedievalAtmComponent comp, MedievalAtmDepositMessage args)
+    {
+        if (!CanUseAtm(atm, args.Actor))
+            return;
+
+        var amount = args.Amount;
+        if (amount <= 0 ||
+            !_hands.TryGetActiveItem(args.Actor, out var item) ||
+            item is not { } cash ||
+            !TryComp<StackComponent>(cash, out var stack) ||
+            stack.StackTypeId != "MedievalRevent" ||
+            stack.Unlimited ||
+            stack.Count < amount)
+        {
+            _popup.PopupEntity(Loc.GetString("medieval-atm-invalid-cash"), atm, args.Actor);
+            SendAtmState(atm, args.Actor);
             return;
         }
 
-        var amount = receiver.Balance;
-        receiver.Balance = 0;
-
-        foreach (var cash in _stack.SpawnMultiple(ent.Comp.Cash.Id, amount, Transform(args.User).Coordinates))
+        var receiver = EnsureComp<MedievalSalaryReceiverComponent>(args.Actor);
+        if (receiver.Balance > int.MaxValue - amount ||
+            _bankReserves > int.MaxValue - amount)
         {
-            _delivery.Deliver(cash, args.User);
+            _popup.PopupEntity(Loc.GetString("medieval-atm-balance-limit"), atm, args.Actor);
+            return;
         }
 
-        _audio.PlayPvs(ent.Comp.WithdrawSound, ent);
-        _popup.PopupEntity(Loc.GetString("medieval-atm-withdraw", ("amount", amount)), ent, args.User);
+        _stack.SetCount(cash, stack.Count - amount, stack);
+        receiver.Balance += amount;
+        _bankReserves += amount;
+        _audio.PlayPvs(new SoundPathSpecifier("/Audio/Imperial/Medieval/coin_in.ogg"), atm);
+        _popup.PopupEntity(Loc.GetString("medieval-atm-deposit", ("amount", amount)), atm, args.Actor);
+        RefreshOpenAtms();
+        RefreshOpenLedgers();
+    }
+
+    private void OnAtmWithdraw(EntityUid atm, MedievalAtmComponent comp, MedievalAtmWithdrawMessage args)
+    {
+        if (!CanUseAtm(atm, args.Actor))
+            return;
+
+        if (TryWithdrawFromBank(args.Actor, args.Actor, args.Amount, atm, comp.WithdrawSound))
+            _popup.PopupEntity(Loc.GetString("medieval-atm-withdraw", ("amount", args.Amount)), atm, args.Actor);
+        else
+            SendAtmState(atm, args.Actor);
     }
 }

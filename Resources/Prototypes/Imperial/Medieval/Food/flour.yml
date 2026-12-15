@@ -1,0 +1,78 @@
+- type: entity
+  parent: BaseItem
+  id: MedievalFoodFlourPile
+  name: handful of flour
+  description: Freshly ground flour. Pour it into a bowl or a bucket.
+  components:
+  - type: Item
+    size: Small
+    sprite: Imperial/Medieval/Food/flour.rsi
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/flour.rsi
+    state: flour
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Flour
+          Quantity: 30
+  - type: SolutionSpiker
+    sourceSolution: food
+    ignoreEmpty: true
+    popup: medieval-flour-poured
+  - type: Extractable
+    grindableSolutionName: food
+
+- type: entity
+  parent: MedievalFoodFlourPile
+  id: MedievalFoodRyeFlourPile
+  name: handful of rye flour
+  description: Freshly ground grey rye flour. Pour it into a bowl or a bucket.
+  components:
+  - type: Item
+    heldPrefix: rye-flour
+  - type: Sprite
+    state: rye-flour
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: MedievalRyeFlour
+          Quantity: 30
+
+- type: reagent
+  id: MedievalRyeFlour
+  name: reagent-name-medieval-rye-flour
+  group: Foods
+  desc: reagent-desc-medieval-rye-flour
+  physicalDesc: reagent-physical-desc-powdery
+  flavor: chalky
+  color: "#b3a68e"
+  recognizable: true
+  metabolisms:
+    Food:
+      effects:
+      - !type:AdjustReagent
+        reagent: Sugar
+        amount: 0.4
+      - !type:SatiateThirst
+        factor: -0.2
+      - !type:AdjustReagent
+        reagent: Nutriment
+        amount: 0.1
+
+- type: reaction
+  id: CreateMedievalRyeDough
+  impact: Low
+  quantized: true
+  conserveEnergy: false
+  reactants:
+    MedievalRyeFlour:
+      amount: 15
+    Water:
+      amount: 10
+  effects:
+    - !type:CreateEntityReactionEffect
+      entity: MedievalFoodDoughRye

@@ -1,0 +1,47 @@
+- type: guideEntry
+  id: MedievalKnightBattle
+  name: guide-entry-medieval-knight-battle
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattle.xml"
+  children:
+  - MedievalKnightBattleRound
+  - MedievalKnightBattleActions
+  - MedievalKnightBattleWeapons
+  - MedievalKnightBattleArmor
+  - MedievalKnightBattleMomentum
+  - MedievalKnightBattleClash
+  - MedievalKnightBattleReactions
+
+- type: guideEntry
+  id: MedievalKnightBattleRound
+  name: guide-entry-medieval-knight-round
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleRound.xml"
+
+- type: guideEntry
+  id: MedievalKnightBattleActions
+  name: guide-entry-medieval-knight-actions
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleActions.xml"
+
+- type: guideEntry
+  id: MedievalKnightBattleWeapons
+  name: guide-entry-medieval-knight-weapons
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleWeapons.xml"
+
+- type: guideEntry
+  id: MedievalKnightBattleArmor
+  name: guide-entry-medieval-knight-armor
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleArmor.xml"
+
+- type: guideEntry
+  id: MedievalKnightBattleMomentum
+  name: guide-entry-medieval-knight-momentum
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleMomentum.xml"
+
+- type: guideEntry
+  id: MedievalKnightBattleClash
+  name: guide-entry-medieval-knight-clash
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleClash.xml"
+
+- type: guideEntry
+  id: MedievalKnightBattleReactions
+  name: guide-entry-medieval-knight-reactions
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattleReactions.xml"

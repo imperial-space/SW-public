@@ -1,0 +1,136 @@
+- type: medievalBoardGame
+  id: Chess
+  showMoves: true
+  seats:
+  - id: white
+    name: medieval-chess-seat-white
+    join: medieval-chess-sit-white
+    leave: medieval-chess-leave-white
+    empty: medieval-chess-seat-empty-white
+  - id: black
+    name: medieval-chess-seat-black
+    join: medieval-chess-sit-black
+    leave: medieval-chess-leave-black
+    empty: medieval-chess-seat-empty-black
+  controls:
+  - id: restart
+    text: medieval-chess-restart
+    confirmText: medieval-chess-restart-confirm
+    confirm: true
+    playersOnly: true
+
+- type: entity
+  parent: BaseItem
+  id: MedievalChessBoard
+  name: chessboard
+  description: A chessboard. Pieces included!
+  suffix: Medieval
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/Tabletop/chessboard.rsi
+    state: chessboard
+    noRot: true
+  - type: Item
+    size: Normal
+  - type: MedievalBoardGame
+    game: Chess
+  - type: ActivatableUI
+    key: enum.MedievalBoardGameUiKey.Key
+    verbText: medieval-board-game-open
+  - type: UserInterface
+    interfaces:
+      enum.MedievalBoardGameUiKey.Key:
+        type: MedievalBoardGameBoundUserInterface
+
+- type: medievalBoardGame
+  id: Checkers
+  showMoves: false
+  seats:
+  - id: white
+    name: medieval-checkers-seat-white
+    join: medieval-checkers-sit-white
+    leave: medieval-checkers-leave-white
+    empty: medieval-checkers-seat-empty-white
+  - id: black
+    name: medieval-checkers-seat-black
+    join: medieval-checkers-sit-black
+    leave: medieval-checkers-leave-black
+    empty: medieval-checkers-seat-empty-black
+  controls:
+  - id: restart
+    text: medieval-checkers-restart
+    confirmText: medieval-checkers-restart-confirm
+    confirm: true
+    playersOnly: true
+
+- type: entity
+  parent: BaseItem
+  id: MedievalCheckerBoard
+  name: checkers
+  description: A checkerboard. Pieces included!
+  suffix: Medieval
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/Tabletop/chessboard.rsi
+    state: chessboard
+    noRot: true
+  - type: Item
+    size: Normal
+  - type: MedievalBoardGame
+    game: Checkers
+  - type: ActivatableUI
+    key: enum.MedievalBoardGameUiKey.Key
+    verbText: medieval-board-game-open
+  - type: UserInterface
+    interfaces:
+      enum.MedievalBoardGameUiKey.Key:
+        type: MedievalBoardGameBoundUserInterface
+
+- type: medievalBoardGame
+  id: KnightBattle
+  showMoves: false
+  seats:
+  - id: blue
+    name: medieval-knight-seat-blue
+    join: medieval-knight-sit-blue
+    leave: medieval-knight-leave-blue
+    empty: medieval-knight-seat-empty-blue
+  - id: red
+    name: medieval-knight-seat-red
+    join: medieval-knight-sit-red
+    leave: medieval-knight-leave-red
+    empty: medieval-knight-seat-empty-red
+  controls:
+  - id: surrender
+    text: medieval-knight-surrender
+    confirmText: medieval-knight-surrender-confirm
+    confirm: true
+    playersOnly: true
+  - id: restart
+    text: medieval-knight-restart
+    confirmText: medieval-knight-restart-confirm
+    confirm: true
+    playersOnly: true
+
+- type: entity
+  parent: BaseItem
+  id: MedievalKnightBattle
+  name: knight battle
+  description: A checked field where two teams of knights fight.
+  suffix: Medieval
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/Tabletop/chessboard.rsi
+    state: chessboard
+    noRot: true
+  - type: Item
+    size: Normal
+  - type: MedievalBoardGame
+    game: KnightBattle
+  - type: ActivatableUI
+    key: enum.MedievalBoardGameUiKey.Key
+    verbText: medieval-board-game-open
+  - type: UserInterface
+    interfaces:
+      enum.MedievalBoardGameUiKey.Key:
+        type: MedievalBoardGameBoundUserInterface

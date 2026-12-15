@@ -1,0 +1,16 @@
+<Document>
+  <GuideLocalizedText Key="guide-entry-medieval-knight-weapons" Style="LabelHeadingBigger"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapons-intro"/>
+  <GuideLocalizedText Key="medieval-knight-weapon-0" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapon-sword"/>
+  <GuideLocalizedText Key="medieval-knight-weapon-1" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapon-axe"/>
+  <GuideLocalizedText Key="medieval-knight-weapon-2" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapon-spear"/>
+  <GuideLocalizedText Key="medieval-knight-weapon-3" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapon-flail"/>
+  <GuideLocalizedText Key="medieval-knight-weapon-4" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapon-crossbow"/>
+  <GuideLocalizedText Key="medieval-knight-weapon-5" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-weapon-bow"/>
+</Document>
