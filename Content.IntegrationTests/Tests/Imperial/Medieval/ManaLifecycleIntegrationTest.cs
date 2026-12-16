@@ -180,4 +180,42 @@ public sealed class ManaLifecycleIntegrationTest
         });
         await pair.CleanReturnAsync();
     }
+
+    [Test]
+    public async Task ManaSuppressionPreservesSourcesAndRestartsSchedule()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var manaSystem = server.System<ManaSystem>();
+        EntityUid caster = default;
+
+        await server.WaitAssertion(() =>
+        {
+            caster = entities.CreateEntityUninitialized(null, map.GridCoords);
+            entities.AddComponent<ManaComponent>(caster);
+            entities.InitializeAndStartEntity(caster, map.MapId);
+            Assert.That(manaSystem.SetRaceManaModifiers(caster, 1.2f, 1.3f), Is.True);
+            Assert.That(manaSystem.SetManaSuppressed(caster, true), Is.True);
+            Assert.That(entities.GetComponent<ManaStatsComponent>(caster).MaxMana, Is.Zero);
+            Assert.That(entities.GetComponent<ManaComponent>(caster).EndTime, Is.EqualTo(TimeSpan.Zero));
+        });
+
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(manaSystem.SetManaSuppressed(caster, false), Is.True);
+            var mana = entities.GetComponent<ManaComponent>(caster);
+            var stats = entities.GetComponent<ManaStatsComponent>(caster);
+            Assert.That(stats.MaxMana, Is.EqualTo(130f).Within(0.001f));
+            Assert.That(stats.EffectiveRegen, Is.EqualTo(3f).Within(0.001f));
+            Assert.That(mana.Mana, Is.Zero);
+            Assert.That(mana.EndTime, Is.EqualTo(timing.CurTime + TimeSpan.FromSeconds(1)));
+        });
+        await pair.CleanReturnAsync();
+    }
+
 }
