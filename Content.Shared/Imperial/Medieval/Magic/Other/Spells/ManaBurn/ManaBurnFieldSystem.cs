@@ -1,8 +1,7 @@
 using Content.Shared.Imperial.Medieval.Magic.Mana;
-using Robust.Shared.Physics.Events;
-using Robust.Shared.Timing;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.Magic.ManaBurn;
 
@@ -12,33 +11,59 @@ public sealed partial class ManaBurnFieldSystem : EntitySystem
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly ManaSystem _mana = default!;
+
+    private static readonly TimeSpan MembershipInterval = TimeSpan.FromSeconds(0.25);
+
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<ManaBurnFieldComponent, ComponentShutdown>(OnShutdown);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        foreach (var comp in EntityManager.EntityQuery<ManaBurnFieldComponent>())
+        if (!_net.IsServer)
+            return;
+
+        var query = EntityQueryEnumerator<ManaBurnFieldComponent>();
+        while (query.MoveNext(out var uid, out var comp))
         {
-            var xform = Transform(comp.Owner);
-            var coords = xform.Coordinates;
-            if (comp.BurnTime <= _timing.CurTime)
-                foreach (var entity in _lookup.GetEntitiesInRange(coords, comp.Radius))
-                {
-                    if (!_net.IsServer) continue;
-                    comp.BurnTime = _timing.CurTime + comp.BurnDelay;
-                    if (TryComp<ManaComponent>(entity, out var player))
-                    {
-                        if (comp.BurnPopup != string.Empty)
-                            _popupSystem.PopupEntity(Loc.GetString(comp.BurnPopup), player.Owner);
-                        if (player.Mana - comp.BurnQuantity < 0)
-                            player.Mana = 0;
-                        else
-                            player.Mana -= comp.BurnQuantity;
-                    }
-                }
+            if (_timing.CurTime < comp.BurnTime || comp.BurnDelay <= TimeSpan.Zero)
+                continue;
+
+            comp.BurnTime = _timing.CurTime + MembershipInterval;
+            var source = new ManaSource(uid, "mana-burn");
+            var rate = comp.BurnQuantity / (float) comp.BurnDelay.TotalSeconds;
+            var targets = new HashSet<EntityUid>();
+            foreach (var entity in _lookup.GetEntitiesInRange(Transform(uid).Coordinates, comp.Radius))
+            {
+                if (!TryComp<ManaStatsComponent>(entity, out var stats) || stats.MaxMana <= 0f ||
+                    !_mana.SetManaConsumption(entity, source, rate, false))
+                    continue;
+
+                targets.Add(entity);
+                if (!comp.Affected.Contains(entity) && comp.BurnPopup != string.Empty)
+                    _popupSystem.PopupEntity(Loc.GetString(comp.BurnPopup), entity);
+            }
+
+            foreach (var previous in comp.Affected)
+            {
+                if (!targets.Contains(previous))
+                    _mana.RemoveManaConsumption(previous, source);
+            }
+
+            comp.Affected = targets;
         }
+    }
+
+    private void OnShutdown(EntityUid uid, ManaBurnFieldComponent comp, ComponentShutdown args)
+    {
+        if (!_net.IsServer)
+            return;
+        foreach (var target in comp.Affected)
+            _mana.RemoveManaConsumption(target, new ManaSource(uid, "mana-burn"));
+        comp.Affected.Clear();
     }
 }

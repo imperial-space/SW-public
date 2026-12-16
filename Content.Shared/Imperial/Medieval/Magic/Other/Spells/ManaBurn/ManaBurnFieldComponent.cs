@@ -2,7 +2,7 @@ namespace Content.Shared.Imperial.Medieval.Magic.ManaBurn;
 
 /// <summary>
 /// A component that will reduce the mana of an entity within range.
-/// Mana will decrease by BurnQuantity every BurnDelay seconds while the entity is in range.
+/// BurnQuantity / BurnDelay defines the external mana consumption per second while in range.
 /// </summary>
 [RegisterComponent]
 public sealed partial class ManaBurnFieldComponent : Component
@@ -29,4 +29,6 @@ public sealed partial class ManaBurnFieldComponent : Component
     public LocId BurnPopup = string.Empty;
     [ViewVariables]
     public TimeSpan BurnTime = TimeSpan.Zero;
+
+    public HashSet<EntityUid> Affected = new();
 }

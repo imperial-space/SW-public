@@ -71,6 +71,8 @@ namespace Content.Server.Cult
         [Dependency] private readonly EntityManager _entityManager = default!;
         [Dependency] private readonly IAdminLogManager _adminLog = default!;
 
+        [Dependency] private readonly ManaSystem _manaSystem = default!;
+
         private const float DefaultReloadTimeSeconds = 10f;
         public const string ConductorContainer = "Conductor";
 
@@ -847,7 +849,7 @@ namespace Content.Server.Cult
                     {
                         if (TryComp<ManaComponent>(args.User, out var mana) && mana.MaxManaRaceModifier != 0)
                         {
-                            mana.Regen *= 1.25f;
+                            _manaSystem.AddPermanentRegenBonus(args.User, 1.25f);
                             Spawn("ShockWaveEffect", coords);
                             _audioSystem.PlayPvs(comp.SuccesSound, uid);
                             _chat.TrySendInGameICMessage(uid, "Скорость восстановления маны у проводящего ритуал повышена", InGameICChatType.Speak, false);

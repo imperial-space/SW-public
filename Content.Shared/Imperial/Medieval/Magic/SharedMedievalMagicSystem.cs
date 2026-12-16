@@ -76,6 +76,16 @@ public abstract partial class SharedMedievalMagicSystem : EntitySystem
             return;
         }
 
+        // Capacity reductions or a removed reservation must not permit a free completed cast.
+        var action = GetEntity(spellData.Action);
+        if (HasComp<Content.Shared.Imperial.Medieval.Magic.Mana.ManaDrainSpellComponent>(action) &&
+            (!TryComp<Content.Shared.Imperial.Medieval.Magic.Mana.ManaReservationComponent>(uid, out var reservation) ||
+             !reservation.CastedSpells.ContainsKey(action)))
+        {
+            RaiseSpellCastFailed(action, uid);
+            return;
+        }
+
         CastSpell(args);
     }
 
