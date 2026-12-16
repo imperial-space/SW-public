@@ -1,5 +1,6 @@
 using Content.Shared.Imperial.Medieval.Magic.Mana;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests.Imperial.Medieval;
 
@@ -86,6 +87,13 @@ public sealed class ManaLifecycleIntegrationTest
             Assert.That(manaSystem.ReleaseReservedMana(caster, spell), Is.True);
             Assert.That(ManaSystem.Reserved(reservations), Is.Zero);
             Assert.That(mana.Mana, Is.EqualTo(20f));
+
+            // A deleted spell must not leave an unspendable reservation behind.
+            Assert.That(manaSystem.TryReserveMana(caster, spell, 5f), Is.True);
+            entities.DeleteEntity(spell);
+            Assert.That(ManaSystem.Reserved(reservations), Is.Zero);
+            Assert.That(manaSystem.TrySpendMana(caster, 21f), Is.False);
+            Assert.That(mana.Mana, Is.EqualTo(20f));
         });
         await pair.CleanReturnAsync();
     }
@@ -121,6 +129,54 @@ public sealed class ManaLifecycleIntegrationTest
 
             entities.DeleteEntity(hostile);
             Assert.That(stats.ExternalManaConsumption, Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task UnaffordableCombinedUpkeepStopsAllMaintainedEffects()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var manaSystem = server.System<ManaSystem>();
+        EntityUid caster = default;
+        var ticks = 0;
+
+        await server.WaitAssertion(() =>
+        {
+            caster = entities.CreateEntityUninitialized(null, map.GridCoords);
+            entities.AddComponent<ManaComponent>(caster);
+            entities.InitializeAndStartEntity(caster, map.MapId);
+            var spell = entities.SpawnEntity(null, map.GridCoords);
+            var first = entities.SpawnEntity(null, map.GridCoords);
+            var second = entities.SpawnEntity(null, map.GridCoords);
+            var hostile = entities.SpawnEntity(null, map.GridCoords);
+
+            Assert.That(manaSystem.TryChangeMana(caster, 25f), Is.True);
+            Assert.That(manaSystem.TryReserveMana(caster, spell, 20f), Is.True);
+            Assert.That(manaSystem.SetManaConsumption(caster, new ManaSource(first, "shield"), 3f, true), Is.True);
+            Assert.That(manaSystem.SetManaConsumption(caster, new ManaSource(second, "summon"), 3f, true), Is.True);
+            Assert.That(manaSystem.SetManaConsumption(caster, new ManaSource(hostile, "curse"), 3f, false), Is.True);
+
+            var mana = entities.GetComponent<ManaComponent>(caster);
+            ticks = (int) Math.Ceiling((mana.EndTime - timing.CurTime).TotalSeconds / timing.TickPeriod.TotalSeconds) + 2;
+        });
+
+        await pair.RunTicksSync(ticks);
+
+        await server.WaitAssertion(() =>
+        {
+            var mana = entities.GetComponent<ManaComponent>(caster);
+            var stats = entities.GetComponent<ManaStatsComponent>(caster);
+            var reservations = entities.GetComponent<ManaReservationComponent>(caster);
+            Assert.That(stats.SelfManaConsumption, Is.Zero);
+            Assert.That(stats.ExternalManaConsumption, Is.EqualTo(3f));
+            Assert.That(ManaSystem.Reserved(reservations), Is.EqualTo(20f));
+            Assert.That(mana.Mana, Is.EqualTo(24.5f).Within(0.001f));
+            Assert.That(mana.IsManaCritical, Is.False);
         });
         await pair.CleanReturnAsync();
     }
