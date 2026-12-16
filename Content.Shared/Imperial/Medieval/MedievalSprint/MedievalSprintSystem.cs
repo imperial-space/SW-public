@@ -1,113 +1,151 @@
-using System.Numerics;
 using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Imperial.Medieval.Farmer;
 using Content.Shared.Imperial.Medieval.Poise.CombatStamina;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.Sprint;
 
-
 public sealed partial class MedievalSprintSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly ISharedPlayerManager _players = default!;
     [Dependency] private readonly CombatStaminaSystem _combatStamina = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _speedModifierSystem = default!;
+    [Dependency] private readonly SharedMoverController _mover = default!;
 
+    private const float MinimumSprintVelocitySquared = 0.01f * 0.01f;
+    private const double TimeEpsilon = 1e-9; // seconds; only absorbs arithmetic roundoff
 
     public override void Initialize()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<MedievalSprintComponent, RefreshMovementSpeedModifiersEvent>(OnSpeedRefresh);
+        UpdatesAfter.Add(typeof(SharedStaminaSystem));
+        UpdatesAfter.Add(typeof(CombatStaminaSystem));
+        // Movement is a physics pre-solve controller, not just a regular system update.
+        UpdatesBefore.Add(typeof(SharedPhysicsSystem));
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        if (_timing.TickRate == 0)
+            return;
 
-        var enumerator = EntityQueryEnumerator<MedievalSprintComponent, InputMoverComponent, StaminaComponent, PhysicsComponent>();
-
-        while (enumerator.MoveNext(out var uid, out var component, out var inputMoverComponent, out var staminaComponent, out var physicsComponent))
+        // Use the simulation tick duration rather than a rounded deadline.
+        var elapsed = 1d / _timing.TickRate;
+        var query = EntityQueryEnumerator<MedievalSprintComponent, InputMoverComponent, StaminaComponent, PhysicsComponent>();
+        while (query.MoveNext(out var uid, out var sprint, out var input, out var stamina, out var physics))
         {
-            if (_timing.CurTime <= component.NextStaminaDamageTime)
+            if (!_net.IsServer && _players.LocalEntity != uid)
                 continue;
 
-            if ((inputMoverComponent.HeldMoveButtons & MoveButtons.Walk) == 0 && inputMoverComponent.HeldMoveButtons != MoveButtons.Walk)
-            {
-                component.Sprinting = false;
-                continue;
-            }
-
-            if (physicsComponent.LinearVelocity == Vector2.Zero || staminaComponent.Critical)
-            {
-                component.Sprinting = false;
-                continue;
-            }
-
-            if (!EnoughStamina(component, staminaComponent))
-            {
-                component.Sprinting = false;
-                continue;
-            }
-
-            component.Sprinting = true;
-
-            if (component.Tried)
-                _speedModifierSystem.RefreshMovementSpeedModifiers(uid);
-
-            var ev = new GetSprintStaminaDamageModifiersEvent(1f);
-            RaiseLocalEvent(uid, ref ev);
-
-            var stam = component.StaminaDamage;
-            if (HasComp<FarmerBoostComponent>(uid))
-                stam *= 0.3f;
-
-            if (!_combatStamina.TrySpendSprint(uid, stam * ev.Modifier))
-            {
-                component.Sprinting = false;
-                component.Tried = true;
-                _speedModifierSystem.RefreshMovementSpeedModifiers(uid);
-                continue;
-            }
-
-            component.Tried = false;
-            component.NextStaminaDamageTime = _timing.CurTime + component.StaminaGainPeriod;
-
-            if (!EnoughStamina(component, staminaComponent))
-            {
-                _speedModifierSystem.RefreshMovementSpeedModifiers(uid);
-                component.Tried = true;
-            }
+            var wasSprinting = sprint.Sprinting;
+            var wasExhausted = sprint.Exhausted;
+            var oldProgress = sprint.SprintProgress;
+            var oldCredit = sprint.SprintCreditSeconds;
+            UpdateSprint(uid, sprint, input, stamina, physics, elapsed);
+            UpdateSprintProgress(sprint, elapsed);
+            // Changes during replay must also be dirtied for rollback.
+            if (wasSprinting != sprint.Sprinting || wasExhausted != sprint.Exhausted || oldProgress != sprint.SprintProgress || oldCredit != sprint.SprintCreditSeconds)
+                Dirty(uid, sprint);
         }
     }
 
-    private void OnSpeedRefresh(EntityUid uid, MedievalSprintComponent component, RefreshMovementSpeedModifiersEvent args)
+    private static void UpdateExhaustion(MedievalSprintComponent sprint, StaminaComponent stamina)
     {
-        if (!TryComp<StaminaComponent>(uid, out var staminaComponent))
-            return;
-
-        if (EnoughStamina(component, staminaComponent))
-            return;
-
-
-        args.ModifySpeed(component.SprintSpeedModifierWhenTried, 1f);
+        var remaining = stamina.CritThreshold - stamina.StaminaDamage;
+        sprint.Exhausted = stamina.Critical || (sprint.Exhausted
+            ? remaining < sprint.ExhaustionRecoveryThreshold
+            : remaining <= sprint.ExhaustionThreshold);
     }
 
-    #region Helpers
-
-    private bool EnoughStamina(MedievalSprintComponent component, StaminaComponent staminaComponent)
+    private void UpdateSprint(EntityUid uid, MedievalSprintComponent sprint, InputMoverComponent input,
+        StaminaComponent stamina, PhysicsComponent physics, double elapsed)
     {
-        var ev = new CanSprintEvent();
-        RaiseLocalEvent(component.Owner, ref ev);
-        if (ev.Cancelled)
-            return false;
+        UpdateExhaustion(sprint, stamina);
+        // Imperial uses the engine's Walk channel for fast movement.
+        var buttons = SharedMoverController.GetNormalizedMovement(input.HeldMoveButtons);
+        var requested = (buttons & MoveButtons.Walk) != 0 &&
+            (buttons & MoveButtons.AnyDirection) != MoveButtons.None;
+        var period = sprint.StaminaGainPeriod.TotalSeconds;
+        if (!requested || stamina.Critical || (sprint.Exhausted && !sprint.Sprinting) || period <= TimeEpsilon)
+        {
+            sprint.Sprinting = false;
+            return;
+        }
 
-        return _combatStamina.CanFundSprint(component.Owner) ||
-               staminaComponent.StaminaDamage / staminaComponent.CritThreshold <= component.MinStaminaToSprintPrecent;
+        // A relay source moves a different entity. The remaining checks are
+        // shared with the controller that actually applies mob movement.
+        if (HasComp<RelayInputMoverComponent>(uid) || !_mover.CanApplyMobMovement(uid, input, physics, out _))
+        {
+            sprint.Sprinting = false;
+            return;
+        }
+
+        var allowed = new CanSprintEvent();
+        RaiseLocalEvent(uid, ref allowed);
+        if (allowed.Cancelled)
+        {
+            sprint.Sprinting = false;
+            return;
+        }
+
+        var moving = physics.LinearVelocity.LengthSquared() > MinimumSprintVelocitySquared;
+        // Count the initiation tick even when starting from rest. Subsequent
+        // stationary ticks do not spend credit or end the sprint session.
+        var used = moving || !sprint.Sprinting ? elapsed : 0d;
+        // Buy enough time before allowing this tick of sprint movement.
+        var credit = Math.Clamp(sprint.SprintCreditSeconds, 0d, period);
+        var missing = used - credit;
+        var periods = missing > TimeEpsilon ? Math.Ceiling((missing - TimeEpsilon) / period) : 0d;
+
+        if (periods > 0d)
+        {
+            var modifier = new GetSprintStaminaDamageModifiersEvent(1f);
+            RaiseLocalEvent(uid, ref modifier);
+            var cost = sprint.StaminaDamage * modifier.Modifier;
+            if (HasComp<FarmerBoostComponent>(uid))
+                cost *= 0.3f;
+
+            if (!_combatStamina.TrySpendSprint(uid, stamina, (float)(cost * periods)))
+            {
+                // No partial transaction, and no new sprint below the lockout.
+                sprint.Sprinting = false;
+                return;
+            }
+            credit += periods * period;
+        }
+
+        sprint.Sprinting = true;
+        sprint.SprintCreditSeconds = Math.Clamp(credit - used, 0d, period);
+        UpdateExhaustion(sprint, stamina);
     }
 
-    #endregion
+    private static void UpdateSprintProgress(MedievalSprintComponent sprint, double elapsed)
+    {
+        var target = sprint.Sprinting ? 1d : 0d;
+        if (sprint.SprintProgress == target)
+            return;
+
+        var duration = sprint.Sprinting
+            ? sprint.SprintAccelerationTime.TotalSeconds
+            : sprint.SprintDecelerationTime.TotalSeconds;
+        if (duration <= TimeEpsilon)
+        {
+            sprint.SprintProgress = target;
+            return;
+        }
+
+        var step = elapsed / duration;
+        var progress = sprint.SprintProgress + (sprint.Sprinting ? step : -step);
+        sprint.SprintProgress = Math.Abs(progress - target) <= TimeEpsilon
+            ? target : Math.Clamp(progress, 0d, 1d);
+    }
 }

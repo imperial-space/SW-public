@@ -17,6 +17,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Content.Shared.Imperial.Medieval.Poise;
 using Content.Shared.Imperial.Medieval.Poise.CombatStamina;
+using Content.Shared.Imperial.Medieval.Sprint;
 using Content.Shared.CombatMode;
 
 namespace Content.Client.Imperial.Medieval.UserInterface.Elements;
@@ -40,6 +41,7 @@ public sealed class HotbarVitalsControl : BoxContainer
     private static readonly Color HealthColor = Color.FromHex("#E5483F");
     private static readonly Color CriticalHealthColor = Color.FromHex("#B81232");
     private static readonly Color StaminaColor = Color.FromHex("#39D64B");
+    private static readonly Color ExhaustedStaminaColor = Color.FromHex("#E02020");
     private static readonly Color CombatStaminaColor = Color.FromHex("#A0EDAA");
     private static readonly Color ManaColor = Color.FromHex("#2F84FF");
     private static readonly Color HungerColor = Color.FromHex("#E67E22");
@@ -278,6 +280,11 @@ public sealed class HotbarVitalsControl : BoxContainer
             _staminaBar.SecondaryValue = 0f;
             return false;
         }
+
+        var exhausted = _entityManager.TryGetComponent(entity, out MedievalSprintComponent? sprint) && sprint.Exhausted;
+        var color = exhausted ? ExhaustedStaminaColor : StaminaColor;
+        if (_staminaBar.FillColor != color)
+            _staminaBar.FillColor = color;
 
         var ratio = Math.Clamp(1f - _staminaSystem!.GetStaminaDamage(entity, stamina) / stamina.CritThreshold, 0f, 1f);
 

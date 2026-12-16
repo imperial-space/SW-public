@@ -1,10 +1,12 @@
+using Robust.Shared.Serialization;
+
 namespace Content.Shared.Damage.Events;
 
 [ByRefEvent]
 public record struct StaminaCostCheckEvent(float Cost, float CheckCost);
 
-[ByRefEvent]
-public record struct StaminaCostPaidEvent(float ActualCost);
+[ByRefEvent, Serializable, NetSerializable]
+public record struct StaminaCostPaidEvent(float ActualCost, float Refundable = 0f);
 
 /// <summary>Raised after resistance/global scaling, before stamina is changed.</summary>
 [ByRefEvent]

@@ -18,6 +18,7 @@ using Content.Shared.Imperial.Medieval.Lances;
 using Content.Shared.Wieldable.Components;
 using Content.Shared.Explosion;
 using Content.Shared.Imperial.Medieval.NPCCombat;
+using Content.Shared.Rejuvenate;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Robust.Shared.Prototypes;
@@ -48,6 +49,23 @@ public sealed class PoiseSystem : EntitySystem
         SubscribeLocalEvent<PoiseComponent, MeleeHitResolvedEvent>(OnMeleeHitResolved);
         SubscribeLocalEvent<PoiseComponent, GetExplosionResistanceEvent>(OnExplosionResistance);
         SubscribeLocalEvent<PoiseComponent, CombatModeCheck>(OnCombatModeChange);
+        SubscribeLocalEvent<PoiseComponent, RejuvenateEvent>(OnRejuvenate);
+    }
+
+    private void OnRejuvenate(Entity<PoiseComponent> entity, ref RejuvenateEvent args)
+    {
+        var (uid, poise) = entity;
+        poise.PoiseDamage = 0;
+        poise.PoiseBroken = false;
+        poise.PoiseBreakPenaltiesSuppressed = false;
+        poise.PoiseBreakEnds = TimeSpan.Zero;
+        poise.PoiseRecoveryBlockedUntil = TimeSpan.Zero;
+        poise.PoiseRecoveryStarts = TimeSpan.Zero;
+        poise.NextPoiseRecoveryTick = TimeSpan.Zero;
+
+        _combatStamina.Clear(uid);
+        RemComp<ActivePoiseComponent>(uid);
+        Dirty(uid, poise);
     }
 
     private void OnAttacked(EntityUid uid, PoiseComponent component, AttackedEvent args)
@@ -473,6 +491,7 @@ public sealed class PoiseSystem : EntitySystem
 
     private void ReturnPoise(EntityUid uid, PoiseComponent component)
     {
+        var recoverStamina = component.HasPoiseBreakPenalties;
         component.PoiseBroken = false;
         component.PoiseBreakPenaltiesSuppressed = false;
 
@@ -491,6 +510,9 @@ public sealed class PoiseSystem : EntitySystem
         component.PoiseRecoveryStarts = _timing.CurTime + GetRecoveryTime(uid, component, component.PoiseRecoveryDelay);
 
         component.NextPoiseRecoveryTick = component.PoiseRecoveryStarts;
+
+        if (recoverStamina)
+            _combatStamina.OnPoiseRecovered(uid);
 
         Dirty(uid, component);
     }

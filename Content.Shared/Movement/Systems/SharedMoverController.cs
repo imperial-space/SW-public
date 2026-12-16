@@ -2,10 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CCVar;
+using Content.Shared.Damage.Components;
 using Content.Shared.Friction;
 using Content.Shared.Gravity;
 using Content.Shared.Imperial.Medieval.MobRiding;
 using Content.Shared.Imperial.Medieval.Poise.CombatAim; // Imperial medieval edit
+using Content.Shared.Imperial.Medieval.Sprint;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
@@ -207,27 +209,15 @@ public abstract partial class SharedMoverController : VirtualController
         }
 
         // If we can't move then just use tile-friction / no movement handling.
-        if (!mover.CanMove
-            || !PhysicsQuery.TryComp(uid, out var physicsComponent)
-            || PullableQuery.TryGetComponent(uid, out var pullable) && pullable.BeingPulled)
+        if (!PhysicsQuery.TryComp(uid, out var physicsComponent) ||
+            !CanApplyMobMovement(uid, mover, physicsComponent, out var inAirHelpless))
         {
             UsedMobMovement[uid] = false;
             return;
         }
 
-        // If the body is in air but isn't weightless then it can't move
-        var weightless = _gravity.IsWeightless(uid);
-        var inAirHelpless = false;
-
-        if (physicsComponent.BodyStatus != BodyStatus.OnGround && !CanMoveInAirQuery.HasComponent(uid))
-        {
-            if (!weightless)
-            {
-                UsedMobMovement[uid] = false;
-                return;
-            }
-            inAirHelpless = true;
-        }
+        // A permitted helpless body must be weightless (already checked above).
+        var weightless = inAirHelpless || _gravity.IsWeightless(uid);
 
         UsedMobMovement[uid] = true;
 
@@ -641,6 +631,16 @@ public abstract partial class SharedMoverController : VirtualController
     private Vector2 AssertValidWish(InputMoverComponent mover, float walkSpeed, float sprintSpeed)
     {
         var (walkDir, sprintDir) = GetVelocityInput(mover);
+
+        // Imperial's Walk channel is the fast channel. Blend the final modified
+        // speeds here, so the ramp does not change physics velocity or refresh
+        // every movement modifier each tick.
+        if (TryComp<MedievalSprintComponent>(mover.Owner, out var sprint) && HasComp<StaminaComponent>(mover.Owner))
+        {
+            walkSpeed = MathHelper.Lerp(sprintSpeed, walkSpeed, (float)sprint.SprintProgress);
+            if (!sprint.Sprinting)
+                sprintSpeed = walkSpeed;
+        }
 
         var total = walkDir * walkSpeed + sprintDir * sprintSpeed;
 
