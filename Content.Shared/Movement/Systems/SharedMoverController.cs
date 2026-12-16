@@ -119,6 +119,24 @@ public abstract partial class SharedMoverController : VirtualController
     }
 
     /// <summary>
+    /// Checks the movement permission of the body itself, after relay routing.
+    /// Weightless contact and movement input are evaluated separately.
+    /// </summary>
+    public bool CanApplyMobMovement(EntityUid uid, InputMoverComponent mover, PhysicsComponent physics,
+        out bool inAirHelpless)
+    {
+        inAirHelpless = false;
+        if (!mover.CanMove)
+            return false;
+
+        if (PullableQuery.TryGetComponent(uid, out var pullable) && pullable.BeingPulled)
+            return false;
+
+        inAirHelpless = physics.BodyStatus != BodyStatus.OnGround && !CanMoveInAirQuery.HasComponent(uid);
+        return !inAirHelpless || _gravity.IsWeightless(uid);
+    }
+
+    /// <summary>
     ///     Movement while considering actionblockers, weightlessness, etc.
     /// </summary>
     protected void HandleMobMovement(
