@@ -394,14 +394,12 @@
   - type: PoiseDamage
     poiseDamage: 2
   - type: NpcRangedAttack
-    projectileSprite: Arrow
+    projectilePreset: Arrow
     projectileSpeed: 8
     damageBudgetPreset: NormalII
     damageProfile: Arrow
     timingPreset: Bow
     windupMovementMultiplier: 0.0
-    windupSound:
-      path: /Audio/Imperial/Medieval/ES_Bow_Pull_String_3_-_SFX_Producer.ogg
     ammoCapacity: 1
     rechargeCooldown: 2.0
     ai:
@@ -436,8 +434,6 @@
       20: 0.6
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 2
-    rechargeSound:
-      path: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
   - type: BasicEntityAmmoProvider
     proto: MedievalArrow
     capacity: 1
@@ -447,7 +443,6 @@
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
-    soundGunshot: /Audio/Items/bow_pull.ogg
   - type: Butcherable
     spawned:
     - id: MedievalLootWeak

@@ -1,8 +1,9 @@
 using Content.Shared.Imperial.Medieval.NPCCombat.Prototypes;
-using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Imperial.Medieval.NPCCombat;
 
@@ -10,7 +11,7 @@ namespace Content.Shared.Imperial.Medieval.NPCCombat;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class NpcRangedAttackComponent : Component
 {
-    [DataField(required: true)] public ProtoId<NpcProjectileSpritePrototype> ProjectileSprite;
+    [DataField(required: true)] public ProtoId<NpcProjectilePresetPrototype> ProjectilePreset;
     [DataField] public NpcProjectileBehavior ProjectileBehavior;
     [DataField] public float ProjectileSpeed = 8f;
     [DataField] public float HomingTurnRate = 180f;
@@ -18,13 +19,13 @@ public sealed partial class NpcRangedAttackComponent : Component
 
     [DataField] public ProtoId<NpcDamageBudgetPresetPrototype> DamageBudgetPreset = "NormalII";
     [DataField] public double? DamageBudgetOverride;
-    [DataField(required: true)] public ProtoId<NpcRangedDamageProfilePrototype> DamageProfile;
+    [DataField] public ProtoId<NpcRangedDamageProfilePrototype>? DamageProfile;
     [DataField] public float PoiseDamageMultiplier = 2f;
     [DataField] public NpcRangedExplosionSettings? Explosion;
 
     [DataField(required: true)] public ProtoId<NpcRangedTimingPresetPrototype> TimingPreset;
     [DataField] public float WindupMovementMultiplier = 1f;
-    [DataField] public SoundSpecifier? WindupSound;
+    [DataField] public NpcRangedWindupAnimation WindupAnimation;
     [DataField] public int AmmoCapacity = 1;
     [DataField] public float RechargeCooldown = 2f;
 
@@ -39,6 +40,8 @@ public sealed partial class NpcRangedAttackComponent : Component
     [AutoNetworkedField] public float PlayerShotStaminaCost;
     public EntityUid? AimTarget;
     internal bool Releasing;
+
+    public bool UsesTravellingProjectile => ProjectileBehavior is NpcProjectileBehavior.Straight or NpcProjectileBehavior.Homing;
 }
 
 [ByRefEvent]
@@ -47,10 +50,31 @@ public record struct NpcRangedReleaseEvent(Angle Aim, EntityUid? Target)
     public bool Cancelled;
 }
 
+[ByRefEvent]
+public readonly record struct NpcRangedWindupStartedEvent;
+
+[ByRefEvent]
+public record struct NpcRangedDeliveryEvent(EntityCoordinates Target, EntityUid? TargetEntity)
+{
+    public bool Released;
+}
+
 public enum NpcProjectileBehavior : byte
 {
     Straight,
     Homing,
+    Hitscan,
+    SpawnedHitscan,
+    SpawnedExplosion,
+}
+
+[Serializable, NetSerializable]
+public enum NpcRangedWindupAnimation : byte
+{
+    Bow,
+    Crossbow,
+    Biological,
+    Magic,
 }
 
 public enum NpcRangedReadiness : byte
@@ -85,4 +109,21 @@ public sealed partial class NpcRangedExplosionSettings
     [DataField(required: true)] public ProtoId<NpcRangedExplosionTypePrototype> Type;
     [DataField(required: true)] public ProtoId<NpcRangedExplosionRadiusPrototype> Radius;
     [DataField(required: true)] public float BudgetShare;
+    [DataField] public NpcRangedExplosionChainSettings? Chain;
+}
+
+[DataDefinition]
+public sealed partial class NpcRangedExplosionChainSettings
+{
+    [DataField] public NpcRangedExplosionChainPattern Pattern;
+    [DataField(required: true)] public int Steps;
+    [DataField(required: true)] public float Spacing;
+    [DataField(required: true)] public float StepInterval;
+    [DataField] public bool IncludeOrigin;
+}
+
+public enum NpcRangedExplosionChainPattern : byte
+{
+    Forward,
+    Bidirectional,
 }

@@ -426,7 +426,13 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
             if (now < attack.Starts || now >= attack.ReleasesAt)
                 continue;
 
+            if (attack.Animation == NpcRangedWindupAnimation.Magic)
+                continue;
+
             var releaseCue = now >= attack.ReleaseCueStarts;
+            if (!releaseCue && attack.Animation != NpcRangedWindupAnimation.Bow)
+                continue;
+
             var progress = releaseCue
                 ? DefenseProgress(now, attack.ReleaseCueStarts, attack.ReleasesAt)
                 : DefenseProgress(now, attack.Starts, attack.ReleaseCueStarts);
@@ -447,42 +453,20 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
     private void CollectCrossbowWindup(EntityUid weapon, MedievalBowChargeComponent charge, MetaDataComponent metadata,
         TimeSpan observerTime)
     {
-        if (charge.ChargingUser is { } shooter && charge.QueuedShot is { } shot)
-        {
-            var now = PresentationTime(shooter, observerTime);
-            if (now >= shot.ReleaseCueStarts && now < shot.FiresAt && CanDisplay(weapon, metadata))
-            {
-                var progress = DefenseProgress(now, shot.ReleaseCueStarts, shot.FiresAt);
-                PresentCrossbowWindup(weapon, shooter, now, progress, AttackCueTint.Strike, shot.Aim.Direction);
-            }
-            return;
-        }
-
-        if (charge.LoadingBolt is not { } load || !CanDisplay(weapon, metadata) ||
-            !TryGetEntity(load.Loader, out var loader))
+        if (charge.ChargingUser is not { } shooter || charge.QueuedShot is not { } shot || !CanDisplay(weapon, metadata))
             return;
 
-        var time = PresentationTime(loader.Value, observerTime);
-        if (time >= load.Starts && time < load.Ends)
-        {
-            var progress = DefenseProgress(time, load.Starts, load.Ends);
-            PresentCrossbowWindup(weapon, loader.Value, time, progress, AttackCueTint.Default);
-        }
-    }
+        var now = PresentationTime(shooter, observerTime);
+        if (now < shot.ReleaseCueStarts || now >= shot.FiresAt)
+            return;
 
-    private void PresentCrossbowWindup(EntityUid weapon, EntityUid user, TimeSpan now, float progress,
-        AttackCueTint tint, Angle? heading = null)
-    {
-        _attacks.TryGetValue(user, out var display);
-        if (heading != null)
-        {
-            display.Bow = true;
-            display.Heading = heading;
-        }
-
-        var art = new AttackArtSource(weapon, true, tint, BowWindupArc);
-        SetWindupProgress(user, now, progress, art, ref display, !HasComp<GunRequiresWieldComponent>(weapon));
-        _attacks[user] = display;
+        var progress = DefenseProgress(now, shot.ReleaseCueStarts, shot.FiresAt);
+        var art = new AttackArtSource(weapon, true, AttackCueTint.Strike, BowWindupArc);
+        _attacks.TryGetValue(shooter, out var display);
+        display.Bow = true;
+        display.Heading = shot.Aim.Direction;
+        SetWindupProgress(shooter, now, progress, art, ref display, !HasComp<GunRequiresWieldComponent>(weapon));
+        _attacks[shooter] = display;
     }
 
     private void Present(Entity<AdvancedLightAttackComponent?> weapon, EntityUid user, in WindupCue cue, TimeSpan now,

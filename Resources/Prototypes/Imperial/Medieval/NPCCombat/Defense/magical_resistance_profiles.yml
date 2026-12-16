@@ -36,6 +36,14 @@
   immunityStat: Heat
 
 - type: npcMagicalResistanceProfile
+  id: Aqua
+  heat: 0.1
+  cold: 0.3
+  shock: -0.3
+  caustic: 0.0
+  radiation: 0.0
+
+- type: npcMagicalResistanceProfile
   id: Bone
   heat: 0.3
   cold: 0.0

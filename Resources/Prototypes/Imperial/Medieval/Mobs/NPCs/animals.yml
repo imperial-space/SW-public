@@ -1030,13 +1030,11 @@
 
 - type: entity
   name: MedievalMobCrab
-  # opt in to the NPC poise profile.
-  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood, MobCombat ]
   id: MedievalMobCrab
   description: They're a golem.
   components:
   - type: PoiseDamage
-    poiseDamage: 5
   - type: MedievalTimedDespawn
     lifetime: 360
   - type: Sprite
@@ -1061,17 +1059,30 @@
     bloodMaxVolume: 0
   - type: MeleeWeapon
     animation: WeaponArcFist
-    range: 1.55
-    attackRate: 0.7
     hidden: true
-    angle: 0
+    altDisarm: false
     soundHit:
       collection: AlienClaw
-    damage:
-      groups:
-        Brute: 2
-        Airloss: 4
-      types: {}
+    damage: {}
+  - type: AdvancedLightAttack
+    chargeEnabled: false
+  - type: NpcMeleeAttack
+    damageBudgetPreset: NormalI
+    damageProfile: NaturalRend
+    attackSpeed: Normal
+    attackRange: Normal
+    attackArc: NarrowII
+  - type: NpcMeleeWindup
+    turningPreset: Normal
+    movementPreset: Medium
+  - type: NpcTactics
+    engagement: Close
+    retreat: None
+    flanking: None
+    maintainDistance: false
+    prioritizeHighPoise: false
+  - type: NpcMeleeStaminaDamage
+    staminaDamageMultiplier: 1.25
   - type: Puller
   - type: Tag
     tags:
@@ -1116,8 +1127,6 @@
     - id: MedievalLootCrab
       amount: 1
   - type: IgnoreSpiderWeb
-  - type: StaminaDamageOnHit
-    damage: 6.8
   - type: NocturnBadFood
     timesCanBeBiten: 2
 
@@ -1136,12 +1145,11 @@
 
 - type: entity
   name: MedievalMobCrabDevil
-  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood, MobCombat ]
   id: MedievalMobCrabDevil
   description: They're a golem.
   components:
   - type: PoiseDamage
-    poiseDamage: 6
   - type: MedievalTimedDespawn
     lifetime: 360
   - type: Sprite
@@ -1166,17 +1174,52 @@
     bloodMaxVolume: 0
   - type: MeleeWeapon
     animation: WeaponArcFist
-    range: 1.75
-    attackRate: 0.75
+    wideAnimation: WeaponArcFist
     hidden: true
-    angle: 0
+    altDisarm: false
     soundHit:
       collection: AlienClaw
-    damage:
-      groups:
-        Brute: 2.6
-      types:
-        Bloodloss: 4.5
+    damage: {}
+  - type: AdvancedLightAttack
+    chargeEnabled: false
+  - type: NpcMeleeAttack
+    damageBudgetPreset: NormalII
+    damageProfile: NaturalRend
+    attackSpeed: Normal
+    attackRange: Normal
+    attackArc: NarrowIII
+    specialDamageShares:
+      Bloodloss: 0.65
+  - type: NpcHeavyAttack
+    heavyDamageProfile: NaturalCrush
+    heavyAttackSpeed: Slow
+    heavyAttackProbability: Rare
+    heavyAttackArc: NarrowII
+    heavyAttackRange: 1.5
+    heavyAttackPenetrates: false
+  - type: NpcMeleeWindup
+    turningPreset: Normal
+    movementPreset: Medium
+  - type: NpcTactics
+    engagement: Close
+    retreat: None
+    flanking: None
+    maintainDistance: false
+    prioritizeHighPoise: false
+  - type: NpcMeleeStaminaDamage
+    staminaDamageMultiplier: 1.25
+  - type: NpcRangedAttack
+    projectilePreset: BloodBall
+    damageBudgetPreset: WeakII
+    damageProfile: BloodCurse
+    timingPreset: DevilCrab
+    windupAnimation: Biological
+    windupMovementMultiplier: 0.3
+    rechargeCooldown: 1
+    ai:
+      priority: Melee
+      maintainDistance: 10
+      minimumShootDistance: 5
   - type: Puller
   - type: Tag
     tags:
@@ -1202,7 +1245,7 @@
   - type: MobMover
   - type: HTN
     rootTask:
-      task: SimpleHostileCompound
+      task: NpcRangedHostileCompound
   - type: SlowOnDamage
     speedModifierThresholds:
       10: 1
@@ -1224,8 +1267,6 @@
       amount: 1
       prob: 0.10
   - type: IgnoreSpiderWeb
-  - type: StaminaDamageOnHit
-    damage: 8
   - type: NocturnBadFood
     timesCanBeBiten: 2
 
@@ -1241,3 +1282,40 @@
     name: ghost-role-information-crab-devil-name
     description: ghost-role-information-crab-devil-description
     rules: Вы - дьявольский озерный краб. Нападайте на людей, которые хотят занять ваше болото!
+
+- type: entity
+  parent: MedievalMobCrabDevil
+  id: MedievalMobCrabDevilRanged
+  suffix: Ranged
+  components:
+  - type: NpcRangedAttack
+    ai:
+      priority: Ranged
+      maintainDistance: 10
+      minimumShootDistance: 5
+
+- type: entity
+  parent: MedievalAquaCrabProjectile
+  id: MedievalDevilCrabProjectile
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Effects/devil_crab_projectile.rsi
+  - type: Projectile
+    impactEffect: MedievalDevilCrabProjectileImpact
+  - type: SolutionContainerManager
+    solutions:
+      payload:
+        maxVol: 10
+        reagents:
+        - ReagentId: Blood
+          Quantity: 10
+
+- type: entity
+  parent: MedievalAquaCrabProjectileImpact
+  id: MedievalDevilCrabProjectileImpact
+  components:
+  - type: Sprite
+    layers:
+    - map: ["enum.EffectLayers.Unshaded"]
+      sprite: Imperial/Medieval/Effects/devil_crab_projectile.rsi
+      state: impact

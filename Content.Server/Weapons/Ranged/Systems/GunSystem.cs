@@ -14,15 +14,11 @@ using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
-using Content.Shared.Weapons.Reflect;
-using Content.Shared.Damage.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
-using Robust.Shared.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
-using Robust.Shared.Containers;
 //Imperial medieval - spread event moved to Content.Shared.Weapons.Ranged.Events.
 using Robust.Shared.Threading;
 using Robust.Shared.Random;
@@ -36,7 +32,6 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private readonly PricingSystem _pricing = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
     [Dependency] private readonly SharedStaminaSystem _stamina = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly BossArenaAmmunitionSystem _arenaAmmo = default!; // Imperial Medieval edit
@@ -145,71 +140,7 @@ public sealed partial class GunSystem : SharedGunSystem
                     break;
                 case HitscanPrototype hitscan:
 
-                    EntityUid? lastHit = null;
-
-                    var from = fromMap;
-                    // can't use map coords above because funny FireEffects
-                    var fromEffect = fromCoordinates;
-                    var dir = mapDirection.Normalized();
-
-                    //in the situation when user == null, means that the cannon fires on its own (via signals). And we need the gun to not fire by itself in this case
-                    var lastUser = user ?? gunUid;
-
-                    if (hitscan.Reflective != ReflectType.None)
-                    {
-                        for (var reflectAttempt = 0; reflectAttempt < 3; reflectAttempt++)
-                        {
-                            var ray = new CollisionRay(from.Position, dir, hitscan.CollisionMask);
-                            var rayCastResults =
-                                Physics.IntersectRay(from.MapId, ray, hitscan.MaxLength, lastUser, false).ToList();
-                            //Imperial medieval start
-                            var arenaRules = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>();
-                            using var arenaSource = arenaRules.WithSource(user ?? gunUid, Content.Shared.Imperial.Medieval.Boss.BossArenaDamageKind.Projectiles);
-                            if ((hitscan.Damage?.AnyPositive() == true || hitscan.StaminaDamage > 0) &&
-                                arenaRules.ResolveSource(user ?? gunUid, Content.Shared.Imperial.Medieval.Boss.BossArenaDamageKind.Projectiles) is { Arena: not null } source)
-                                rayCastResults.RemoveAll(hit => arenaRules.IsArena(hit.HitEntity) &&
-                                    (HasComp<Content.Shared.Imperial.Medieval.Boss.BossArenaCenterBlockerComponent>(hit.HitEntity) ||
-                                     arenaRules.BlocksFriendlyEffect(hit.HitEntity, source)));
-                            //Imperial medieval stop
-                            if (!rayCastResults.Any())
-                                break;
-
-                            var result = rayCastResults[0];
-
-                            // Check if laser is shot from in a container
-                            if (!_container.IsEntityOrParentInContainer(lastUser))
-                            {
-                                // Checks if the laser should pass over unless targeted by its user
-                                foreach (var collide in rayCastResults)
-                                {
-                                    if (collide.HitEntity != gun.Target &&
-                                        CompOrNull<RequireProjectileTargetComponent>(collide.HitEntity)?.Active == true)
-                                    {
-                                        continue;
-                                    }
-
-                                    result = collide;
-                                    break;
-                                }
-                            }
-
-                            var hit = result.HitEntity;
-                            lastHit = hit;
-
-                            FireEffects(fromEffect, result.Distance, dir.Normalized().ToAngle(), hitscan, hit);
-
-                            var ev = new HitScanReflectAttemptEvent(user, gunUid, hitscan.Reflective, dir, false);
-                            RaiseLocalEvent(hit, ref ev);
-
-                            if (!ev.Reflected)
-                                break;
-
-                            fromEffect = Transform(hit).Coordinates;
-                            from = TransformSystem.ToMapCoordinates(fromEffect);
-                            dir = ev.Direction;
-                            lastUser = hit;
-                        }
-                    }
+                    var (lastHit, lastUser) = TraceGunHitscan(gunUid, gun, user, fromCoordinates, fromMap, mapDirection, hitscan); //Imperial medieval edit
 
                     if (lastHit != null)
                     {
@@ -252,10 +183,6 @@ public sealed partial class GunSystem : SharedGunSystem
                                     $"{hitName:target} hit by hitscan dealing {dmg.GetTotal():damage} damage");
                             }
                         }
-                    }
-                    else
-                    {
-                        FireEffects(fromEffect, hitscan.MaxLength, dir.ToAngle(), hitscan);
                     }
 
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
@@ -371,7 +298,7 @@ public sealed partial class GunSystem : SharedGunSystem
     // TODO: Pseudo RNG so the client can predict these.
     #region Hitscan effects
 
-    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle angle, HitscanPrototype hitscan, EntityUid? hitEntity = null)
+    internal void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle angle, HitscanPrototype hitscan) //Imperial medieval edit
     {
         // Lord
         // Forgive me for the shitcode I am about to do
@@ -405,7 +332,7 @@ public sealed partial class GunSystem : SharedGunSystem
                 sprites.Add((netCoords, angle, hitscan.MuzzleFlash, 1f));
             }
 
-            if (hitscan.TravelFlash != null)
+            if (hitscan.TravelFlash != null && distance > 1.5f) //Imperial medieval edit
             {
                 var coords = fromCoordinates.Offset(angle.ToVec() * (distance + 0.5f) / 2);
                 var netCoords = GetNetCoordinates(coords);

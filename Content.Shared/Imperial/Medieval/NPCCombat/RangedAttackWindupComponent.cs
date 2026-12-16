@@ -28,7 +28,9 @@ public readonly record struct RangedAttackWindup(
     TimeSpan Recovery,
     float MovementMultiplier,
     bool UseAimHeading,
-    BowAimSample Aim);
+    BowAimSample Aim,
+    NetCoordinates TargetPoint,
+    NpcRangedWindupAnimation Animation);
 
 [ByRefEvent]
 public record struct RangedWindupReleaseEvent(RangedAttackWindup Attack, BowAimSample Aim)

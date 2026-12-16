@@ -35,14 +35,18 @@ public sealed partial class AdvancedAttackSystem
         if (TryComp<MeleeWeaponComponent>(user, out var melee) && melee.NextAttack > _timing.CurTime)
             return false;
 
-        if (!TryStartRangedWindup(user, target, inputTick, npc.FireDelay, npc.ReleaseCueTime, npc.Recovery,
-                npc.WindupMovementMultiplier))
+        if (!_prototypes.TryIndex(npc.ProjectilePreset, out var preset) ||
+            !TryStartRangedWindup(user, target, inputTick, npc.FireDelay, npc.ReleaseCueTime, npc.Recovery,
+                npc.WindupMovementMultiplier, npc.WindupAnimation))
             return false;
 
         npc.AimTarget = targetEntity;
-        if (npc.AimTarget == null && npc.ProjectileBehavior == NpcProjectileBehavior.Homing)
+        if (npc.AimTarget == null && (npc.ProjectileBehavior == NpcProjectileBehavior.Homing ||
+                preset.SpawnedHitscan is { TrackTarget: true }))
             npc.AimTarget = _lockOn.GetTarget(user);
-        _rangedAudio.PlayPredicted(npc.WindupSound, user, user);
+        _rangedAudio.PlayPredicted(preset.WindupSound, user, user);
+        var started = new NpcRangedWindupStartedEvent();
+        RaiseLocalEvent(user, ref started);
         return true;
     }
 
@@ -59,7 +63,7 @@ public sealed partial class AdvancedAttackSystem
     {
         var origin = _transform.GetWorldPosition(npc.Owner);
         var delta = _transform.GetWorldPosition(target.Comp) - origin;
-        if (TryComp<PhysicsComponent>(target, out var body))
+        if (npc.Comp.UsesTravellingProjectile && TryComp<PhysicsComponent>(target, out var body))
         {
             var speed = CompOrNull<GunComponent>(npc)?.ProjectileSpeedModified ?? npc.Comp.ProjectileSpeed;
             if (speed > 0f)
@@ -91,24 +95,34 @@ public sealed partial class AdvancedAttackSystem
     {
         var user = npc.Owner;
         var aim = args.Aim;
-        if (!TryComp<GunComponent>(user, out var gun) || !HasIntrinsicAmmo(user) ||
-            !TryPrepareNpcRangedRelease(user, npc.Comp, ref aim))
+        if (!TryComp<GunComponent>(user, out var gun) || !HasIntrinsicAmmo(user))
+            return;
+
+        if (!TryPrepareNpcRangedRelease(user, npc.Comp, ref aim))
             return;
 
         var origin = _transform.GetMapCoordinates(user);
-        var target = new MapCoordinates(origin.Position + aim.Direction.ToWorldVec(), origin.MapId);
-        var coordinates = _transform.ToCoordinates(user, target);
         npc.Comp.Releasing = true;
         try
         {
-            args.Released = HasComp<NpcPlayerCombatComponent>(user)
-                ? _bowGun.AttemptPredictedShoot(user, user, gun, coordinates, args.Attack.InputTick)
-                : _bowGun.AttemptShoot(user, user, gun, coordinates, npc.Comp.AimTarget);
+            if (npc.Comp.UsesTravellingProjectile)
+            {
+                var target = new MapCoordinates(origin.Position + aim.Direction.ToWorldVec(), origin.MapId);
+                var coordinates = _transform.ToCoordinates(user, target);
+                args.Released = HasComp<NpcPlayerCombatComponent>(user)
+                    ? _bowGun.AttemptPredictedShoot(user, user, gun, coordinates, args.Attack.InputTick)
+                    : _bowGun.AttemptShoot(user, user, gun, coordinates, npc.Comp.AimTarget);
+            }
+            else
+            {
+                args.Released = TryReleaseNpcRangedDelivery(npc, gun, args.Attack, aim, origin);
+            }
+
             if (!args.Released)
                 return;
 
             FinishNpcRangedRelease(user, npc.Comp, gun, args.Attack.Recovery);
-            if (_net.IsClient && _timing.IsFirstTimePredicted)
+            if (npc.Comp.UsesTravellingProjectile && _net.IsClient && _timing.IsFirstTimePredicted)
                 RaiseLocalEvent(new PredictedBowLaunchEvent(GetNetEntity(user), args.Attack.InputTick, _timing.CurTick, aim));
         }
         finally
@@ -117,10 +131,42 @@ public sealed partial class AdvancedAttackSystem
         }
     }
 
+    private bool TryReleaseNpcRangedDelivery(Entity<NpcRangedAttackComponent> npc, GunComponent gun,
+        RangedAttackWindup attack, BowAimSample aim, MapCoordinates origin)
+    {
+        if (!_bowGun.CanReleaseIntrinsicRanged(npc, gun))
+            return false;
+
+        var target = GetCoordinates(attack.TargetPoint);
+        if (_net.IsServer && !attack.UseAimHeading && npc.Comp.AimTarget is { } aiTarget && Exists(aiTarget))
+            target = Transform(aiTarget).Coordinates;
+
+        if (!target.IsValid(EntityManager))
+            return false;
+
+        var point = _transform.ToMapCoordinates(target);
+        var delta = point.Position - origin.Position;
+        if (point.MapId != origin.MapId || delta.LengthSquared() is not (> 0f and <= float.MaxValue))
+            return false;
+
+        if (attack.UseAimHeading && aim.Direction != attack.Aim.Direction)
+            target = _transform.ToCoordinates(new MapCoordinates(origin.Position + aim.Direction.ToWorldVec() * delta.Length(), origin.MapId));
+
+        if (_net.IsServer)
+        {
+            var release = new NpcRangedDeliveryEvent(target, npc.Comp.AimTarget);
+            RaiseLocalEvent(npc.Owner, ref release);
+            if (!release.Released)
+                return false;
+        }
+
+        return _bowGun.SpendIntrinsicRangedAmmo(npc);
+    }
+
     private void OnNpcRangedWindupFinished(Entity<NpcRangedAttackComponent> npc, ref RangedWindupFinishedEvent args)
     {
         npc.Comp.AimTarget = null;
-        if (!args.Released)
+        if (npc.Comp.UsesTravellingProjectile && !args.Released)
             _bowGun.RejectProjectilePrediction(npc.Owner, GetNetEntity(npc.Owner), args.InputTick);
     }
 
@@ -136,8 +182,10 @@ public sealed partial class AdvancedAttackSystem
             aim = aim with { Direction = validation.Aim };
         }
 
-        return !HasComp<NpcPlayerCombatComponent>(user) || npc.PlayerShotStaminaCost <= 0f ||
-            _stamina.CanTakeStamina(user, npc.PlayerShotStaminaCost);
+        if (!HasComp<NpcPlayerCombatComponent>(user) || npc.PlayerShotStaminaCost <= 0f)
+            return true;
+
+        return _stamina.CanTakeStamina(user, npc.PlayerShotStaminaCost);
     }
 
     private void FinishNpcRangedRelease(EntityUid user, NpcRangedAttackComponent npc, GunComponent gun, TimeSpan recovery)

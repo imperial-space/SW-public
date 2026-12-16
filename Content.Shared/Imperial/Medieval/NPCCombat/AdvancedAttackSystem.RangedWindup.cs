@@ -25,7 +25,8 @@ public sealed partial class AdvancedAttackSystem
         => CompOrNull<RangedAttackWindupComponent>(user)?.Pending != null;
 
     public bool TryStartRangedWindup(EntityUid user, EntityCoordinates target, GameTick inputTick,
-        float delaySeconds, float releaseCueSeconds, float recoverySeconds, float movementMultiplier)
+        float delaySeconds, float releaseCueSeconds, float recoverySeconds, float movementMultiplier,
+        NpcRangedWindupAnimation animation)
     {
         if (inputTick == GameTick.Zero || !TryComp<RangedAttackWindupComponent>(user, out var state))
             return false;
@@ -54,7 +55,7 @@ public sealed partial class AdvancedAttackSystem
         var aim = new BowAimSample(inputTick, direction.ToWorldAngle());
         var playerAim = _net.IsServer ? HasComp<ActorComponent>(user) : _players.LocalEntity == user;
         state.Pending = new RangedAttackWindup(inputTick, releaseTick, origin.MapId, starts, releaseCue, releasesAt,
-            recovery, movementMultiplier, playerAim, aim);
+            recovery, movementMultiplier, playerAim, aim, GetNetCoordinates(target), animation);
         DirtyField(user, state, nameof(RangedAttackWindupComponent.Pending));
         _rangedMovement.RefreshMovementSpeedModifiers(user);
 

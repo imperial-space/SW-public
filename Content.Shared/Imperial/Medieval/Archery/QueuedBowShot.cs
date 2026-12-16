@@ -26,7 +26,7 @@ public readonly record struct QueuedBowShot(
 public readonly record struct QueuedArcheryAmmo(NetEntity? Item, string? Prototype = null, int UnspawnedCount = 0);
 
 [Serializable, NetSerializable]
-public readonly record struct CrossbowLoad(NetEntity Loader, NetEntity Bolt, ushort DoAfterIndex, TimeSpan Starts, TimeSpan Ends);
+public readonly record struct CrossbowLoad(NetEntity Loader, NetEntity Bolt, ushort DoAfterIndex);
 
 [Serializable, NetSerializable]
 public sealed class BowShotAimEvent(NetEntity bow, GameTick shotInputTick, BowAimSample aim) : EntityEventArgs

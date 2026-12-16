@@ -1,6 +1,5 @@
 ﻿using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
-using Content.Shared.Imperial.Medieval.NPCCombat; // Imperial Medieval edit
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
@@ -27,11 +26,10 @@ public abstract partial class SharedGunSystem
 
     private void OnBasicEntityTakeAmmo(EntityUid uid, BasicEntityAmmoProviderComponent component, TakeAmmoEvent args)
     {
-        // Imperial Medieval start
-        var ammo = TryComp<NpcRangedAttackComponent>(uid, out var npc)
-            ? ProtoManager.Index(npc.ProjectileSprite).Ammo.Id
-            : component.Proto;
-        // Imperial Medieval stop
+        //Imperial medieval start
+        if (!TryGetBasicEntityShotPrototype(uid, component.Proto, out var ammo))
+            return;
+        //Imperial medieval end
         for (var i = 0; i < args.Shots; i++)
         {
             if (component.Count <= 0)
@@ -42,7 +40,7 @@ public abstract partial class SharedGunSystem
                 component.Count--;
             }
 
-            var ent = Spawn(ammo, args.Coordinates); // Imperial Medieval edit
+            var ent = Spawn(ammo, args.Coordinates); //Imperial medieval edit
             args.Ammo.Add((ent, EnsureShootable(ent)));
         }
 

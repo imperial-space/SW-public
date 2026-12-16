@@ -223,7 +223,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        //Imperial medieval start
+        bool addLog = true,
+        bool allowCombine = true)
+        //Imperial medieval end
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -247,23 +250,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         }
         //Imperial medieval stop
 
-        // Combine nearby explosions only when their type and arena source match.
-        foreach (var queued in _queuedExplosions)
-        {
-            if (!type.CanCombine || queued.ArenaSource != arenaSource ||
-                queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
-                continue;
-
-            var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
-            var direction = queued.Epicenter.Position - epicenter.Position;
-            if (direction.LengthSquared() > dst2)
-                continue;
-
-            // they are close enough to combine so just add total intensity and prevent queuing another one
-            queued.TotalIntensity += totalIntensity;
-            queued.Predictions.AddRange(CapturePrediction(cause)); // Imperial medieval edit - combining retains every shot identity.
+        //Imperial medieval start
+        if (allowCombine && TryCombineQueuedExplosion(epicenter, type, totalIntensity, cause, arenaSource))
             return;
-        }
+        //Imperial medieval end
 
         var boom = new QueuedExplosion(type)
         {
@@ -275,6 +265,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
             Cause = cause,
+            AllowCombine = allowCombine, //Imperial medieval edit
             ArenaSource = arenaSource,
             Predictions = CapturePrediction(cause), // Imperial medieval edit
         };

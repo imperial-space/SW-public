@@ -231,7 +231,7 @@ public sealed partial class NPCCombatSystem
                 combat.RotationSpeed?.Theta ?? double.MaxValue, transform))
             return;
 
-        var point = new MapCoordinates(from + aim.ToWorldVec(), transform.MapID);
+        var point = new MapCoordinates(attack.UsesTravellingProjectile ? from + aim.ToWorldVec() : destination, transform.MapID);
         var coordinates = _transform.ToCoordinates(uid, point);
         if (!_advancedAttack.TryStartNpcRangedShot(uid, coordinates, _timing.CurTick, current))
             return;

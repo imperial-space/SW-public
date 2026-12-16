@@ -22,18 +22,26 @@ public sealed partial class NpcRangedAttackSystem
     private bool TryResolveBlast(NpcRangedExplosionSettings? settings, double budget, out RangedBlast? blast)
     {
         blast = null;
-        if (settings == null || budget == 0)
+        if (settings == null)
             return true;
 
-        var type = _prototypes.Index(_prototypes.Index(settings.Type).Explosion);
-        var radius = _prototypes.Index(settings.Radius).Radius;
+        if (!_prototypes.TryIndex(settings.Type, out var typePreset) || !_prototypes.TryIndex(typePreset.Explosion, out var type))
+            return false;
+
+        if (!_prototypes.TryIndex(settings.Radius, out var radiusPreset) || !IsValidChain(settings.Chain))
+            return false;
+
+        var radius = radiusPreset.Radius;
         var damagePerIntensity = (float)type.DamagePerIntensity.GetTotal();
         if (damagePerIntensity <= 0f || radius is not (> 0f and <= 30f))
             return false;
 
+        if (budget == 0)
+            return true;
+
         var peak = (float)budget / damagePerIntensity;
         var slope = peak / radius;
-        blast = new RangedBlast(type.ID, _explosions.RadiusToIntensity(radius, slope, peak), slope, peak);
+        blast = new RangedBlast(type.ID, _explosions.RadiusToIntensity(radius, slope, peak), slope, peak, settings.Chain);
         return true;
     }
 
@@ -55,6 +63,9 @@ public sealed partial class NpcRangedAttackSystem
 
     public override void Update(float frameTime)
     {
+        UpdateCrossbowReloads();
+        UpdateSpawnedHitscan();
+        UpdateBlastSchedule();
         var query = EntityQueryEnumerator<NpcRangedProjectileComponent, ProjectileComponent, PhysicsComponent>();
         while (query.MoveNext(out var uid, out var runtime, out var shot, out var body))
         {
@@ -85,11 +96,22 @@ public sealed partial class NpcRangedAttackSystem
             return;
 
         projectile.Comp.Blast = null;
-        _explosions.QueueExplosion(projectile, blast.Type, blast.Intensity, blast.Slope, blast.Peak, user: args.Shooter);
+        if (blast.Chain == null)
+        {
+            _explosions.QueueExplosion(projectile, blast.Type, blast.Intensity, blast.Slope, blast.Peak, user: args.Shooter);
+            return;
+        }
+
+        var direction = _transform.GetWorldRotation(projectile).ToVec();
+        ScheduleBlastPattern(_transform.GetMapCoordinates(projectile), direction, args.Shooter, blast);
     }
 }
 
-internal readonly record struct RangedBlast(string Type, float Intensity, float Slope, float Peak);
+internal readonly record struct RangedBlast(string Type, float Intensity, float Slope, float Peak,
+    NpcRangedExplosionChainSettings? Chain)
+{
+    public RangedBlast Divide(int count) => this with { Intensity = Intensity / count, Slope = Slope / count, Peak = Peak / count };
+}
 
 [RegisterComponent]
 public sealed partial class NpcRangedProjectileComponent : Component

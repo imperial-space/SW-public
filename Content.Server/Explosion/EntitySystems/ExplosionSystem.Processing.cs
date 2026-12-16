@@ -963,7 +963,7 @@ sealed class Explosion
 /// <summary>
 /// Data needed to spawn an explosion with <see cref="ExplosionSystem.SpawnExplosion"/>.
 /// </summary>
-public sealed class QueuedExplosion(ExplosionPrototype proto)
+public sealed partial class QueuedExplosion(ExplosionPrototype proto) //Imperial medieval edit
 {
     public List<ExplosionPrediction> Predictions = new(); // Imperial medieval edit - captured while the cause still exists.
     public MapCoordinates Epicenter;
