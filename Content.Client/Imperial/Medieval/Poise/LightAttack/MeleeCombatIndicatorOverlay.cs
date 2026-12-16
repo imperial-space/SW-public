@@ -10,8 +10,10 @@ internal enum AttackCueTint : byte
 {
     Default,
     Strike,
-    BowBelowMinimum,
-    BowRelease,
+    ParryWindow,
+    BelowMinimumCharge,
+    RangedCharge,
+    AwaitingStrike,
 }
 
 internal readonly record struct MeleeBlockAfterimage(MapId Map, Vector2 Center, float Height, Angle Heading,
@@ -59,8 +61,9 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     private const float GuardCooldownBarOffset = 1.16f;
     private const float ParrySpriteSize = 2f;
     private static readonly Color StrikeCueTint = Color.FromHex("#FF4040");
-    private static readonly Color BowBelowMinimumTint = Color.FromHex("#808080");
-    private static readonly Color BowReleaseTint = Color.FromHex("#FF8C00");
+    private static readonly Color ParryWindowTint = Color.FromHex("#FFFF40");
+    private static readonly Color BelowMinimumChargeTint = Color.FromHex("#808080");
+    private static readonly Color RangedChargeTint = Color.FromHex("#ffce93");
     private static readonly Color ActiveGuardTint = Color.FromHex("#6096FF");
     private static readonly Color StanceGuardTint = Color.FromHex("#A7DCFF");
 
@@ -186,14 +189,14 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var rightTint = GetAttackTint(indicator.RightTint);
         var rotation = indicator.AttackHeading - MathHelper.PiOver2;
         (double Cos, double Sin)? clipRotation = null;
-        if (leftTrack == rightTrack && leftTint == rightTint)
+        if (leftTrack == rightTrack)
         {
-            DrawSprite(handle, leftTrack, indicator.Center, 2f * indicator.Height, rotation, leftTint);
+            DrawSprite(handle, leftTrack, indicator.Center, 2f * indicator.Height, rotation, Color.White);
         }
         else
         {
-            DrawSlice(handle, leftTrack, indicator, rotation, 0, 180, leftTint, ref clipRotation);
-            DrawSlice(handle, rightTrack, indicator, rotation, -180, 0, rightTint, ref clipRotation);
+            DrawSlice(handle, leftTrack, indicator, rotation, 0, 180, Color.White, ref clipRotation);
+            DrawSlice(handle, rightTrack, indicator, rotation, -180, 0, Color.White, ref clipRotation);
         }
 
         var tip = indicator.AttackWidth * 0.5 - AttackGap;
@@ -222,8 +225,10 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     private static Color GetAttackTint(AttackCueTint tint) => tint switch
     {
         AttackCueTint.Strike => StrikeCueTint,
-        AttackCueTint.BowBelowMinimum => BowBelowMinimumTint,
-        AttackCueTint.BowRelease => BowReleaseTint,
+        AttackCueTint.ParryWindow => ParryWindowTint,
+        AttackCueTint.BelowMinimumCharge => BelowMinimumChargeTint,
+        AttackCueTint.RangedCharge => RangedChargeTint,
+        AttackCueTint.AwaitingStrike => Color.White,
         _ => Color.White,
     };
 
@@ -237,9 +242,19 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         // The boundary sprite points right from the center of the same frame as the attack arc.
         var (texture, _) = frames.AtProgress(progress);
         var size = 2f * indicator.Height;
-        DrawSprite(handle, texture, indicator.Center, size, rotation + halfArc);
+        DrawMirroredAttackBoundary(handle, texture, indicator.Center, size, rotation + halfArc);
         if (width > 0f)
             DrawSprite(handle, texture, indicator.Center, size, rotation - halfArc);
+    }
+
+    private static void DrawMirroredAttackBoundary(DrawingHandleWorld handle, Texture texture, Vector2 center, float size, Angle rotation)
+    {
+        var previousTransform = handle.GetTransform();
+        var half = new Vector2(size * 0.5f);
+
+        handle.SetTransform(center, rotation, new Vector2(1f, -1f));
+        handle.DrawTextureRect(texture, new Box2(-half, half));
+        handle.SetTransform(previousTransform);
     }
 
     private void DrawSlice(DrawingHandleWorld handle, Texture texture, MeleeCombatIndicator indicator,

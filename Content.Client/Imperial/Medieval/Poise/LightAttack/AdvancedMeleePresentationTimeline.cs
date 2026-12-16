@@ -14,7 +14,8 @@ public sealed class AdvancedMeleePresentationTimeline
     public bool Presented { get; private set; }
     private float _elapsed;
     private TimeSpan _attackTime;
-    private TimeSpan _windupTime;
+    private TimeSpan _defenseTime;
+    internal TimeSpan? PredictedStrike { get; private set; }
 
     public AdvancedMeleePresentationKey Key => KeyFor(Message!);
 
@@ -45,13 +46,21 @@ public sealed class AdvancedMeleePresentationTimeline
                 previous.PresentationState == AdvancedMeleeVisualState.Confirmed &&
                 message.PresentationState == AdvancedMeleeVisualState.Scheduled)
                 return false;
+
+            // Only an unconfirmed predicted swing can be invalidated by a revised schedule.
+            // Aim-only revisions and confirmation retain the existing playback.
+            if (PredictedStrike.HasValue && previous.PresentationState == AdvancedMeleeVisualState.Scheduled &&
+                message.PresentationState != AdvancedMeleeVisualState.Confirmed &&
+                (!CanPredictStrike(message) || previous.Strikes != message.Strikes ||
+                 previous.CueStarts != message.CueStarts || previous.StrikeCueStarts != message.StrikeCueStarts ||
+                 previous.IsCharged != message.IsCharged))
+                ResetPlayback();
         }
         else
         {
-            Presented = false;
-            _elapsed = 0f;
+            ResetPlayback();
             _attackTime = TimeSpan.Zero;
-            _windupTime = TimeSpan.Zero;
+            _defenseTime = TimeSpan.Zero;
         }
         Message = message;
         return true;
@@ -75,15 +84,44 @@ public sealed class AdvancedMeleePresentationTimeline
         return _attackTime;
     }
 
-    internal TimeSpan WindupTime(TimeSpan attackTime, TimeSpan? inputTime)
+    internal TimeSpan DefenseTime(TimeSpan attackTime, TimeSpan? inputTime)
     {
-        // The local player sends defense input on the predicted clock. Keep the
-        // windup at least that far along without advancing observer swing playback.
+        // Highlight parry eligibility on the clock that will send defense input.
         var current = inputTime is { } predicted && predicted > attackTime ? predicted : attackTime;
-        if (current > _windupTime)
-            _windupTime = current;
-        return _windupTime;
+        if (current > _defenseTime)
+            _defenseTime = current;
+        return _defenseTime;
     }
+
+    /// <summary>
+    /// Compress the visible final windup into the time left on the defense clock.
+    /// Both elapsed server time and remaining defense time are monotonic for a fixed schedule.
+    /// This starts at zero at the visible cue start, rather than jumping ahead by the prediction lead.
+    /// The same predicted deadline also starts the existing observer swing playback.
+    /// </summary>
+    internal static (float Progress, bool Complete, bool ParryWindowOpen) SampleSynchronizedStrike(
+        TimeSpan starts, TimeSpan strikeAt, TimeSpan visualTime, TimeSpan defenseTime, TimeSpan parryDuration)
+    {
+        var remaining = strikeAt - defenseTime;
+        if (remaining <= TimeSpan.Zero)
+            return (1f, true, false);
+
+        var elapsed = Math.Max(0d, (visualTime - starts).TotalSeconds);
+        var progress = (float) (elapsed / (elapsed + remaining.TotalSeconds));
+        return (progress, false, remaining < parryDuration);
+    }
+
+    private static bool CanPredictStrike(MsgAdvancedLightAttackCue message)
+        => message.Presentation != null &&
+           message.PresentationState is AdvancedMeleeVisualState.Scheduled or AdvancedMeleeVisualState.Confirmed &&
+           message.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup or AdvancedLightAttackPhase.Recovery &&
+           !message.ParryCounterattack;
+
+    // Share the indicator's deadline, not its animation progress or parry eligibility.
+    internal bool PredictedSwingDue(TimeSpan attackTime, TimeSpan defenseTime)
+        => !Presented && Message is { } message && CanPredictStrike(message) &&
+           attackTime >= (message.IsCharged ? message.StrikeCueStarts : message.CueStarts) &&
+           defenseTime >= message.Strikes;
 
     public bool Due(TimeSpan simulationTime)
         => Message is { Presentation: not null } message &&
@@ -97,7 +135,7 @@ public sealed class AdvancedMeleePresentationTimeline
     {
         if (Message == null)
             return 0f;
-        var elapsed = MathF.Max(0f, (float) (simulationTime - Message.PresentationStrike).TotalSeconds);
+        var elapsed = MathF.Max(0f, (float) (simulationTime - (PredictedStrike ?? Message.PresentationStrike)).TotalSeconds);
         // Clock/confirmation adjustments never restart an already visible swing.
         if (Presented)
             _elapsed = MathF.Max(_elapsed, elapsed);
@@ -106,5 +144,16 @@ public sealed class AdvancedMeleePresentationTimeline
         return _elapsed;
     }
 
-    public void MarkPresented() => Presented = true;
+    public void MarkPresented(TimeSpan? predictedStrike = null)
+    {
+        PredictedStrike = predictedStrike;
+        Presented = true;
+    }
+
+    private void ResetPlayback()
+    {
+        Presented = false;
+        PredictedStrike = null;
+        _elapsed = 0f;
+    }
 }

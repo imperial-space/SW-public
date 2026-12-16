@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Imperial.Medieval.Poise.MeleeLockOn;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -92,8 +93,10 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
     {
         public required uint AttackId { get; init; }
         public required bool IsCharged { get; init; }
+        public required bool ParryCounterattack { get; init; }
         public required TimeSpan CueStarts { get; init; }
         public required TimeSpan StrikeAt { get; init; }
+        public required TimeSpan GameplayStrikeAt { get; init; }
         public required TimeSpan ChargeEnds { get; init; }
         public required TimeSpan MaximumChargeEnd { get; init; }
         public required TimeSpan StrikeCueStarts { get; init; }
@@ -105,6 +108,7 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
         base.Initialize();
         UpdatesBefore.Add(typeof(MedievalCombatAimSystem));
         UpdatesAfter.Add(typeof(TransformSystem));
+        UpdatesAfter.Add(typeof(MeleeLockOnTrackingSystem));
         UpdatesBefore.Add(typeof(SpriteSystem));
         SubscribeLocalEvent<AdvancedLightAttackCueReceivedEvent>(OnCue);
         SubscribeNetworkEvent<MeleeParryImpactCueEvent>(OnParryImpact);
@@ -214,7 +218,12 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
     {
         var observerTime = AdvancedMeleePresentationTimeline.ObserverTime(_timing);
         var serverRealTime = _timing.Paused ? TimeSpan.Zero : _timing.ServerTime;
-        TimeSpan? inputTime = !_timing.Paused && _players.LocalEntity != null ? _timing.CurTime : null;
+        var local = _players.LocalEntity;
+        TimeSpan? inputTime = !_timing.Paused && local != null ? _timing.CurTime : null;
+        var parryWindowMode = (MeleeIndicatorParryWindowMode) _config.GetCVar(ICCVars.MeleeIndicatorParryWindow);
+        var defaultParryDuration = parryWindowMode == MeleeIndicatorParryWindowMode.AllParryable
+            ? _parry.DefaultParryDuration
+            : TimeSpan.Zero;
 
         _attacks.Clear();
         var weapons = EntityQueryEnumerator<AdvancedLightAttackComponent>();
@@ -238,14 +247,17 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                 {
                     AttackId = attack.AttackId,
                     IsCharged = attack.IsCharged,
+                    ParryCounterattack = attack.ParryCounterattack,
                     CueStarts = attack.CueStarts,
                     StrikeAt = attack.Strikes,
+                    GameplayStrikeAt = attack.Strikes,
                     ChargeEnds = attack.ChargeEnds,
                     MaximumChargeEnd = attack.MaximumChargeEnd,
                     StrikeCueStarts = attack.StrikeCueStarts,
                     NpcHeavyArc = attack.NpcHeavyArc,
                 };
-                Present((weapon, attack), user, presentation, _timing.CurTime);
+                var now = _timing.CurTime;
+                Present((weapon, attack), user, presentation, now, now, defaultParryDuration);
                 continue;
             }
 
@@ -270,12 +282,18 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                 ServerRealSample = attack.ServerRealSample,
                 ServerSimulationSample = attack.ServerSimulationSample,
                 IsCharged = attack.IsCharged,
+                ParryCounterattack = attack.ParryCounterattack,
                 NpcHeavyArc = attack.NpcHeavyArc,
                 PresentationState = attack.PresentationState,
                 PresentationStrike = attack.PresentationStrike,
                 Presentation = attack.Presentation,
             });
         }
+
+        var incomingParryDuration = defaultParryDuration;
+        if (parryWindowMode == MeleeIndicatorParryWindowMode.IncomingWhenReady &&
+            inputTime.HasValue && local is { } defender)
+            incomingParryDuration = _parry.GetReadyParryDuration(defender);
 
         _remove.Clear();
         foreach (var (weapon, cue) in _remote)
@@ -298,7 +316,14 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
             if (!TryGetEntityData(cue.Attacker, out var actor, out var actorMeta) || !CanDisplay(actor.Value, actorMeta))
                 continue;
 
-            var windup = AdvancedMeleePresentationSystem.GetWindupTimes(cue, timeline, observerTime, serverRealTime, inputTime);
+            var (attackTime, defenseTime) = AdvancedMeleePresentationSystem.GetWindupTimes(cue, timeline, observerTime,
+                serverRealTime, inputTime);
+
+            // The existing presentation system runs immediately after this system.
+            // Do not draw the completed arc on the frame its scheduled swing is due.
+            if (inputTime.HasValue && actor.Value != local && timeline != null &&
+                timeline.Message == cue && timeline.PredictedSwingDue(attackTime, defenseTime))
+                continue;
 
             var strike = cue.PresentationState == AdvancedMeleeVisualState.None ? cue.Strikes : cue.PresentationStrike;
             var phase = cue.Phase == AdvancedLightAttackPhase.Recovery && cue.PresentationState != AdvancedMeleeVisualState.None
@@ -311,14 +336,17 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
             {
                 AttackId = cue.AttackId,
                 IsCharged = cue.IsCharged,
+                ParryCounterattack = cue.ParryCounterattack,
                 CueStarts = cue.CueStarts,
                 StrikeAt = strike,
+                GameplayStrikeAt = cue.Strikes,
                 ChargeEnds = cue.ChargeEnds,
                 MaximumChargeEnd = cue.MaximumChargeEnd,
                 StrikeCueStarts = cue.StrikeCueStarts,
                 NpcHeavyArc = cue.NpcHeavyArc,
             };
-            Present(item.Value, actor.Value, presentation, windup.WindupTime);
+            var pendingSnapshotTime = cue.PresentationState == AdvancedMeleeVisualState.Confirmed ? (TimeSpan?) null : observerTime;
+            Present(item.Value, actor.Value, presentation, attackTime, defenseTime, incomingParryDuration, pendingSnapshotTime);
         }
 
         foreach (var netWeapon in _remove)
@@ -351,8 +379,8 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
             var chargeSample = queued is { } release && release.ChargeEnds < now ? release.ChargeEnds : now;
             var elapsed = (chargeSample - charge.ChargeStartTime).TotalSeconds;
             var tint = user == _players.LocalEntity && (float) elapsed < charge.MinChargeTime
-                ? AttackCueTint.BowBelowMinimum
-                : AttackCueTint.Default;
+                ? AttackCueTint.BelowMinimumCharge
+                : AttackCueTint.RangedCharge;
             var progress = charge.MaxChargeTime <= 0f ? 1f : Math.Clamp((float) (elapsed / charge.MaxChargeTime), 0f, 1f);
             Angle? heading = null;
             if (queued is { } shot)
@@ -360,7 +388,7 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                 heading = shot.Aim.Direction;
                 if (now >= shot.ReleaseCueStarts)
                 {
-                    tint = AttackCueTint.BowRelease;
+                    tint = AttackCueTint.Strike;
                     progress = DefenseProgress(now, shot.ReleaseCueStarts, shot.FiresAt);
                 }
             }
@@ -395,7 +423,7 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
             var progress = releaseCue
                 ? DefenseProgress(now, attack.ReleaseCueStarts, attack.ReleasesAt)
                 : DefenseProgress(now, attack.Starts, attack.ReleaseCueStarts);
-            var tint = releaseCue ? AttackCueTint.BowRelease : AttackCueTint.Default;
+            var tint = releaseCue ? AttackCueTint.Strike : AttackCueTint.RangedCharge;
             var art = new AttackArtSource(user, false, tint, windup.CueArc);
             _attacks[user] = new AttackDisplay
             {
@@ -418,7 +446,7 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
             if (now >= shot.ReleaseCueStarts && now < shot.FiresAt && CanDisplay(weapon, metadata))
             {
                 var progress = DefenseProgress(now, shot.ReleaseCueStarts, shot.FiresAt);
-                PresentCrossbowWindup(weapon, shooter, now, progress, AttackCueTint.BowRelease, shot.Aim.Direction);
+                PresentCrossbowWindup(weapon, shooter, now, progress, AttackCueTint.Strike, shot.Aim.Direction);
             }
             return;
         }
@@ -450,27 +478,52 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
         _attacks[user] = display;
     }
 
-    private void Present(Entity<AdvancedLightAttackComponent?> weapon, EntityUid user, in WindupCue cue, TimeSpan now)
+    private void Present(Entity<AdvancedLightAttackComponent?> weapon, EntityUid user, in WindupCue cue, TimeSpan now,
+        TimeSpan defenseTime, TimeSpan parryDuration, TimeSpan? snapshotTime = null)
     {
-        if (now < cue.CueStarts || now >= cue.StrikeAt)
+        var cueTime = snapshotTime is { } snapshot && now >= cue.StrikeAt && snapshot < cue.StrikeAt
+            ? cue.StrikeAt - TimeSpan.FromTicks(1) : now;
+        if (cueTime < cue.CueStarts || cueTime >= cue.StrikeAt)
             return;
 
         if (!Resolve(weapon, ref weapon.Comp, false) || !TryComp<MeleeWeaponComponent>(weapon, out var melee))
             return;
 
-        var strikeCue = cue.IsCharged && now >= cue.StrikeCueStarts;
+        var strikeCue = cue.IsCharged && cueTime >= cue.StrikeCueStarts;
         // Hold the charge fill during release preparation. Early release changes
         // the deadline without changing the scale of the first cue.
         var start = strikeCue ? cue.StrikeCueStarts : cue.CueStarts;
         var end = cue.IsCharged && !strikeCue ? cue.MaximumChargeEnd : cue.StrikeAt;
-        var sample = cue.IsCharged && !strikeCue && now > cue.ChargeEnds ? cue.ChargeEnds : now;
+        var sample = cue.IsCharged && !strikeCue && cueTime > cue.ChargeEnds ? cue.ChargeEnds : cueTime;
         var progress = end <= start ? 1f :
             Math.Clamp((float)((sample - start).TotalSeconds / (end - start).TotalSeconds), 0f, 1f);
         var width = cue.NpcHeavyArc ?? _advanced.GetAttackArc(weapon.Comp, melee, cue.IsCharged);
         _attacks.TryGetValue(user, out var display);
 
         var npcHeavy = cue.NpcHeavyArc.HasValue;
-        var tint = strikeCue || npcHeavy ? AttackCueTint.Strike : AttackCueTint.Default;
+        var tint = AttackCueTint.Default;
+        // Ordinary final windups share the existing predicted swing deadline.
+        // Charging and special counterattacks keep their phase timing.
+        var synchronizedStrike = (!cue.IsCharged || strikeCue) && !cue.ParryCounterattack;
+        if (synchronizedStrike)
+        {
+            var synchronized = AdvancedMeleePresentationTimeline.SampleSynchronizedStrike(start,
+                cue.GameplayStrikeAt, cueTime, defenseTime, parryDuration);
+            progress = synchronized.Progress;
+            tint = synchronized.Complete ? AttackCueTint.AwaitingStrike :
+                synchronized.ParryWindowOpen && melee.ParryAble ? AttackCueTint.ParryWindow : AttackCueTint.Strike;
+        }
+        else if (!cue.IsCharged || strikeCue)
+        {
+            var untilStrike = cue.GameplayStrikeAt - defenseTime;
+            var parryWindowOpen = !cue.ParryCounterattack && untilStrike > TimeSpan.Zero && untilStrike < parryDuration;
+            tint = parryWindowOpen && melee.ParryAble ? AttackCueTint.ParryWindow : AttackCueTint.Strike;
+        }
+        else if (user == _players.LocalEntity && cueTime < weapon.Comp.MinimumChargeEnd)
+        {
+            tint = AttackCueTint.BelowMinimumCharge;
+        }
+
         var art = new AttackArtSource(weapon.Owner, cue.IsCharged || npcHeavy, tint, width);
         SetWindupProgress(user, now, progress, art, ref display, splitHands: true);
         _attacks[user] = display;

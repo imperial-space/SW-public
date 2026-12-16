@@ -50,15 +50,19 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
         => _latest.TryGetValue(message.Weapon, out timeline) && timeline.Presented &&
            timeline.Key == AdvancedMeleePresentationTimeline.KeyFor(message);
 
-    internal static (TimeSpan AttackTime, TimeSpan WindupTime) GetWindupTimes(MsgAdvancedLightAttackCue message,
+    internal static (TimeSpan AttackTime, TimeSpan DefenseTime) GetWindupTimes(MsgAdvancedLightAttackCue message,
         AdvancedMeleePresentationTimeline? timeline, TimeSpan snapshotTime, TimeSpan serverRealTime, TimeSpan? inputTime)
     {
         if (timeline == null || timeline.Message != message)
             return (snapshotTime, snapshotTime);
 
         var attackTime = timeline.AttackTime(snapshotTime, serverRealTime);
-        var windupTime = message.ParryCounterattack || attackTime < message.CueStarts ? attackTime : timeline.WindupTime(attackTime, inputTime);
-        return (attackTime, windupTime);
+        // The server clock gates phases. The defense clock supplies
+        // the deadline for both the ordinary final windup fill and its parry highlight.
+        var defenseTime = message.ParryCounterattack || attackTime < message.CueStarts
+            ? attackTime
+            : timeline.DefenseTime(attackTime, inputTime);
+        return (attackTime, defenseTime);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -66,26 +70,37 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
         base.FrameUpdate(frameTime);
         var snapshotTime = AdvancedMeleePresentationTimeline.ObserverTime(_timing);
         var serverRealTime = _timing.Paused ? TimeSpan.Zero : _timing.ServerTime;
+        var local = _players.LocalEntity;
+        var netLocal = GetNetEntity(local);
+        TimeSpan? inputTime = !_timing.Paused && local != null ? _timing.CurTime : null;
         foreach (var timeline in _latest.Values)
         {
             if (timeline.Presented)
                 continue;
 
             var message = timeline.Message!;
-            var now = timeline.AttackTime(snapshotTime, serverRealTime);
-            // Early cues show the windup immediately. Play the actual swing once the server confirms it,
-            // or use the existing scheduled playback when the buffered snapshot reaches the strike.
-            if (!timeline.SwingDue(now, snapshotTime))
+            var (now, defenseTime) = GetWindupTimes(message, timeline, snapshotTime, serverRealTime, inputTime);
+            // Reuse the existing scheduled observer playback. An ordinary remote strike
+            // is due when the accelerated final windup reaches the defense deadline.
+            // Owner confirmations and counterattacks keep the original path.
+            var predicted = inputTime.HasValue && message.Attacker != netLocal &&
+                timeline.PredictedSwingDue(now, defenseTime);
+            if (!predicted && !timeline.SwingDue(now, snapshotTime))
                 continue;
 
             if (GetPlaybackEntities(message) is not { } entities)
                 continue;
 
+            // A revised schedule may re-arm this attack before the old animation ends.
+            if (_running.Remove(timeline.Key, out var invalidated))
+                invalidated.Playback.Dispose();
+            var strikeTime = predicted ? message.Strikes : message.PresentationStrike;
+            var elapsed = predicted ? MathF.Max(0f, (float) (defenseTime - strikeTime).TotalSeconds) : timeline.Elapsed(now);
             var playback = _melee.CreateObserverMeleeSwing(entities.Attacker.Owner, entities.Weapon.Owner,
-                message.Presentation!, timeline.Elapsed(now), message.PresentationStrike);
+                message.Presentation!, elapsed, strikeTime);
             if (playback == null)
                 continue;
-            timeline.MarkPresented();
+            timeline.MarkPresented(predicted ? strikeTime : null);
             _running[timeline.Key] = new Running(timeline, playback, entities.Attacker, entities.Weapon);
         }
         _remove.Clear();
@@ -102,7 +117,12 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             }
             if (message.Presentation is { } data)
                 running.Playback.Reconfigure(data);
-            if (!running.Playback.Sample(running.Timeline.Elapsed(now)))
+            // Keep sampling the same absolute predicted clock and original strike
+            // after confirmation. Do not restart or freeze on the server-clock handoff.
+            var playbackTime = running.Timeline.PredictedStrike.HasValue
+                ? running.Timeline.DefenseTime(now, inputTime)
+                : now;
+            if (!running.Playback.Sample(running.Timeline.Elapsed(playbackTime)))
             {
                 running.Playback.Dispose();
                 _remove.Add(key);
