@@ -21,6 +21,7 @@ public sealed partial class SkillsSystem
 {
     [Dependency] private readonly ExamineSystem _examine = default!;
     [Dependency] private readonly LanguageSystem _lang = default!;
+    [Dependency] private readonly ManaSystem _manaSystem = default!;
 
     private void InitializeIntelligence()
     {
@@ -62,24 +63,15 @@ public sealed partial class SkillsSystem
     {
         var (proto, _) = GetSkill(uid, IntelligenceId);
 
-        var diff = Math.Abs(level - oldLevel);
-
-        var mana = CompOrNull<ManaComponent>(uid);
-        if (mana == null && oldLevel == 1 && level != 1)
-            mana = EnsureComp<ManaComponent>(uid);
-
-        if (mana != null && level == 1)
-        {
-            mana = null;
-            RemComp<ManaComponent>(uid);
-        }
-
-        if (mana != null)
-        {
-            mana.MaxMana *= 1 + ((level > 10 ? proto.Modifiers["PositiveManaModifier"] : proto.Modifiers["NegativeManaModifier"]) * diff);
-            mana.Mana = mana.MaxMana;
-            Dirty(uid, mana);
-        }
+        // A level is an absolute, reversible modifier relative to the neutral level.
+        // Do not refill mana or remove the permanent race/job data on skill changes.
+        var diff = Math.Abs(level - 10);
+        var multiplier = Math.Max(0f, 1f + (level > 10
+            ? proto.Modifiers["PositiveManaModifier"]
+            : proto.Modifiers["NegativeManaModifier"]) * diff);
+        _manaSystem.SetManaSuppressed(uid, level == 1);
+        _manaSystem.SetManaModifier(uid, new ManaSource(uid, "intelligence"),
+            ManaModifiers.Neutral with { Capacity = multiplier });
 
         var skills = EnsureComp<SkillsComponent>(uid);
         if (skills.LanguagesGain)

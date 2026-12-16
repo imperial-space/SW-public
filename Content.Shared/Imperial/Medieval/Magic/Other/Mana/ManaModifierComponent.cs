@@ -38,6 +38,7 @@ public sealed partial class ManaModifierComponent : Component
     public Dictionary<ManaSource, ManaConsumption> Consumption = new();
     public bool Initialized;
     public bool JobInitialized;
+    public bool Suppressed;
 }
 
 /// <summary>Reverse index for removing all contributions when a source is deleted.</summary>

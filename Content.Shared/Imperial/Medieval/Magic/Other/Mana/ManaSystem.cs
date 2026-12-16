@@ -320,7 +320,7 @@ public sealed partial class ManaSystem : EntitySystem
         var naturalMax = ManaMath.Natural(data.BaseMaxMana, all.Capacity);
         var regenScale = ManaMath.EquipmentContribution(naturalRegen, 1f, all.EquipmentRegen);
         var capacityScale = ManaMath.EquipmentContribution(naturalMax, 1f, all.EquipmentCapacity);
-        var enabled = data.BaseMaxMana > 0f && data.Race.Capacity > 0f;
+        var enabled = !data.Suppressed && data.BaseMaxMana > 0f && data.Race.Capacity > 0f;
         var capacity = enabled ? ManaMath.Capacity(naturalMax, capacityScale * data.Equipment.Values.Sum(x => x.Capacity - 1f)) : 0f;
         var regen = enabled ? ManaMath.Regen(naturalRegen, regenScale * data.Equipment.Values.Sum(x => x.Regen - 1f), all.OverallRegen) : 0f;
         var self = data.Consumption.Values.Where(x => x.SelfMaintained).Sum(x => x.PerSecond);
@@ -434,6 +434,41 @@ public sealed partial class ManaSystem : EntitySystem
         if (!_net.IsServer || !TryComp<ManaModifierComponent>(uid, out var data) || !data.Consumption.Remove(source))
             return false;
         UntrackIfUnused(source.Entity, uid, data);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    /// <summary>Replace the permanent racial source on an actual species conversion.</summary>
+    public bool SetRaceManaModifiers(EntityUid uid, float regen, float capacity)
+    {
+        if (!_net.IsServer || !float.IsFinite(regen) || regen < 0f ||
+            !float.IsFinite(capacity) || capacity < 0f ||
+            !TryComp<ManaModifierComponent>(uid, out var data) ||
+            !TryComp<ManaComponent>(uid, out var mana))
+            return false;
+
+        data.Race = data.Race with { Regen = regen, Capacity = capacity };
+        mana.RegenRaceModifier = regen;
+        mana.MaxManaRaceModifier = capacity;
+        if (capacity == 0f && TryComp<ManaStatsComponent>(uid, out var stats) && stats.SelfManaConsumption > 0f)
+            StopMaintained(uid, mana);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    /// <summary>Disable mana without discarding round-level sources or base statistics.</summary>
+    public bool SetManaSuppressed(EntityUid uid, bool suppressed)
+    {
+        if (!_net.IsServer || !TryComp<ManaModifierComponent>(uid, out var data) ||
+            !TryComp<ManaComponent>(uid, out var mana))
+            return false;
+
+        if (data.Suppressed == suppressed)
+            return true;
+
+        data.Suppressed = suppressed;
+        if (suppressed && TryComp<ManaStatsComponent>(uid, out var stats) && stats.SelfManaConsumption > 0f)
+            StopMaintained(uid, mana);
         Recalculate(uid, data);
         return true;
     }
