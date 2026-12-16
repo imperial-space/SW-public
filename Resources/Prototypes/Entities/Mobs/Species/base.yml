@@ -268,7 +268,7 @@
     fixtureId: "medieval-spawner"
   - type: Mana
     maxMana: 100
-    regen: 0.5
+    regen: 2.5
   - type: SSDFree
   - type: MedievalIronHitSound
   - type: IgnitPocketFlames

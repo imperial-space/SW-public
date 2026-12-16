@@ -1336,7 +1336,7 @@
     - ears
     sprite: Imperial/Medieval/Clothing/Medaljons/medaljon_speed.rsi
   - type: ManaRegen
-    regen: 2
+    manaRegenMultiplier: 1.8
 
 - type: entity
   parent: MedaljonMana
@@ -1366,7 +1366,7 @@
     - ears
     sprite: Imperial/Medieval/Clothing/Medaljons/medaljon_antimag.rsi
   - type: ManaRegen
-    regen: -150
+    manaRegenMultiplier: 0
 
 - type: entity
   parent: MedaljonAntiMana

@@ -698,7 +698,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.75
   - type: ManaRegen
-    regen: 0.7
+    manaRegenMultiplier: 1.28
   - type: CurseItem
 
 - type: entity
@@ -762,7 +762,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.85
   - type: ManaRegen
-    regen: 2.5
+    manaRegenMultiplier: 2
   - type: CurseItem
 
 - type: listing

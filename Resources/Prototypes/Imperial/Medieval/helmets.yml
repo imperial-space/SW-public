@@ -984,7 +984,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.9
   - type: ManaRegen
-    regen: 0.7
+    manaRegenMultiplier: 1.28
   - type: Tag
     tags:
     - HidesHair
@@ -1093,7 +1093,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.9
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
   - type: Tag
     tags:
     - HidesHair
@@ -1563,7 +1563,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.9
   - type: ManaRegen
-    regen: 0.25
+    manaRegenMultiplier: 1.1
   - type: Tag
     tags:
     - HidesHair
@@ -2538,7 +2538,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.9
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
 
 - type: entity
   parent: MedievalClothingHeadHelmetCollegiumPurpleHat
