@@ -17,11 +17,7 @@
           MagicMedievalFire: 1
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
   - type: SpellCastEffect
     effectProto: CriticalMassSpellCastEffectMiddle
   - type: MedievalTargetSpell
@@ -66,11 +62,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 60
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
   - type: SpellCastEffect
     effectProto: CriticalMassSpellCastEffectSenior
   - type: MedievalTargetSpell

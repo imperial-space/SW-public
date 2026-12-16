@@ -5,11 +5,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 85
-    canUseWithoutMana: false # NO MORE BUGS
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 1

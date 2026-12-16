@@ -14,11 +14,7 @@
           MagicMedievalDarkness: 1
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: SpellCastEffect
     effectProto: CursedFetterSpellCastEffectBeginner
   - type: MedievalInstantSpell
