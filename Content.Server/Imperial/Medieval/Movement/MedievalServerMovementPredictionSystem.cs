@@ -3,6 +3,7 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Gravity;
 using Content.Shared.Imperial.Medieval.Grab.Components;
+using Content.Shared.Imperial.Medieval.CombatSkills;
 using Content.Shared.Imperial.Medieval.Sprint;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
@@ -134,6 +135,14 @@ public sealed class MedievalServerMovementPredictionSystem : EntitySystem
             // A new coordinate space is a new baseline, not a transferable movement offset.
             ResetSample(uid, lead, xform, tick);
             return "resampled";
+        }
+
+        // Skill motion is a real predicted displacement, not ordinary walking lead.
+        // Keep the existing owner-snapshot offset coherent; retire it through the original path later.
+        if (TryComp<EvasiveDashMotionComponent>(uid, out var dash) && dash.Active)
+        {
+            Remember(lead, xform, tick);
+            return "skill_dash";
         }
 
         var displacement = xform.LocalPosition - lead.LastPosition;

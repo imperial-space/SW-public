@@ -130,7 +130,7 @@ public sealed class ChargedAttackSystem : EntitySystem
 
     private void OnStaminaHit(EntityUid weapon, ChargedAttackComponent charged, StaminaMeleeHitEvent args)
     {
-        var modifier = args.ChargeModifierOverride ?? charged.Modifier;
+        var modifier = args.ChargeModifierOverride ?? GetStaminaChargeModifier(weapon, charged);
         if (modifier == 0f)
             return;
 
@@ -145,7 +145,16 @@ public sealed class ChargedAttackSystem : EntitySystem
             args.Multiplier *= modifier;
     }
 
-        args.Multiplier *= modifier;
+    internal float GetStaminaChargeModifier(EntityUid weapon, ChargedAttackComponent charged)
+    {
+        if (charged.Modifier == 0f || !TryComp<AdvancedLightAttackComponent>(weapon, out var attack) ||
+            !attack.IsCharged || !attack.FeintRecommitted)
+            return charged.Modifier;
+
+        // The feint penalty only applies to health damage.
+        var fractions = _advanced.GetChargeFractions(attack, attack.ChargeEnds, attack.MinimumChargeEnd,
+            attack.MaximumChargeEnd, retainFullDamageBonus: true);
+        return _advanced.GetChargeDamageMultiplier(attack, charged, fractions.Damage);
     }
 
 

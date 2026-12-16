@@ -22,7 +22,7 @@ public sealed class CombatStaminaSystem : EntitySystem
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly ISharedPlayerManager _players = default!;
 
-    private enum ChangeKind : byte { Parry, Refund }
+    private enum ChangeKind : byte { Parry, Refund, FeintRecommit }
     private readonly record struct ChangeContext(ChangeKind Kind, float FixedChange = 0f);
     private readonly Dictionary<EntityUid, ChangeContext> _contexts = new();
 
@@ -125,7 +125,7 @@ public sealed class CombatStaminaSystem : EntitySystem
 
         if (_contexts.TryGetValue(uid, out var context))
         {
-            if (context.Kind == ChangeKind.Refund)
+            if (context.Kind is ChangeKind.Refund or ChangeKind.FeintRecommit)
             {
                 // Fixed amounts are already in actual units after global scaling.
                 args.Value = context.FixedChange;
@@ -220,6 +220,42 @@ public sealed class CombatStaminaSystem : EntitySystem
             SetPending(uid, combat, pending - split.CombatSpent);
         if (split.NormalCost > 0f)
             _stamina.CompleteSprintExpenditure(uid, stamina);
+        return true;
+    }
+
+    /// <summary>Spends the full fee in actual stamina units without creating a refundable balance.</summary>
+    internal bool TrySpendFeintRecommit(EntityUid uid, float cost)
+    {
+        if (!Simulates(uid) || !float.IsFinite(cost) || cost < 0f)
+            return false;
+        if (cost == 0f)
+            return true;
+        if (!TryComp<StaminaComponent>(uid, out var stamina))
+            return true;
+        if (stamina.Critical)
+            return false;
+
+        Advance(uid);
+        var combat = CompOrNull<CombatStaminaComponent>(uid);
+        var (poolSpent, normalCost) = CombatStaminaMath.SplitCost(GetPending(uid, combat, stamina), cost, 1f);
+        if (normalCost > CombatStaminaMath.Epsilon)
+        {
+            var previous = PushContext(uid, new ChangeContext(ChangeKind.FeintRecommit, normalCost));
+            try
+            {
+                if (!_stamina.TryTakeStamina(uid, normalCost, out var paid, stamina, ignoreResist: true, log: false) ||
+                    paid.ActualCost <= 0f)
+                    return false;
+            }
+            finally
+            {
+                RestoreContext(uid, previous);
+            }
+        }
+
+        // A rejected normal-stamina charge leaves the pool available for a later attempt.
+        if (combat != null && poolSpent > 0f)
+            SetPending(uid, combat, combat.Pending - poolSpent);
         return true;
     }
 

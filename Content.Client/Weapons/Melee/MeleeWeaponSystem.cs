@@ -77,6 +77,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if (!Timing.IsFirstTimePredicted)
             return;
 
+        var primary = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
+        var primaryDown = primary == BoundKeyState.Down;
+        var freshPrimaryPress = primaryDown && !_advancedPrimaryDown;
+        _advancedPrimaryDown = primaryDown;
         var entityNull = _player.LocalEntity;
 
         if (entityNull == null)
@@ -85,7 +89,6 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         var entity = entityNull.Value;
         // Imperial medieval edit - keep committed-attack release/aim updates running even while
         // the targeting overlay captures new attack input.
-        var primary = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
         var secondary = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
         UpdateAdvancedHeldInput(entity, primary, secondary);
 
@@ -110,18 +113,25 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
         }
 
-        var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
-        var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
+        var useDown = primary;
+        var altDown = secondary;
         var gunUsesPrimary = TryComp<GunComponent>(weaponUid, out var gun) && gun.UseKey &&
             !HasComp<RangedAttackInputComponent>(weaponUid);
 
         // Imperial medieval start - primary latch is independent of the right-click charge latch.
         if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advanced) &&
-            useDown == BoundKeyState.Down && altDown != BoundKeyState.Down &&
+            AdvancedAttackSystem.IsPending(advanced) && !gunUsesPrimary)
+        {
+            if (freshPrimaryPress)
+                TrySendFeintInput(weaponUid, advanced, altDown == BoundKeyState.Down);
+            return;
+        }
+
+        if (advanced != null && useDown == BoundKeyState.Down && altDown != BoundKeyState.Down &&
             !(TryComp<ChargedAttackComponent>(weaponUid, out var activeCharge) && activeCharge.CurrentAttacking) &&
             !gunUsesPrimary)
         {
-            if (!_advanced.IsAttackStartLocked(entity) && !_advanced.IsPending(weaponUid) &&
+            if (!_advanced.IsAttackStartLocked(entity) &&
                 weapon.NextAttack <= Timing.CurTime && (weapon.AutoAttack || !advanced.PrimaryHeld) &&
                 TryGetAdvancedCursor(out var point, out var location))
                 ClientLightAttack(entity, point, location, weaponUid, weapon);

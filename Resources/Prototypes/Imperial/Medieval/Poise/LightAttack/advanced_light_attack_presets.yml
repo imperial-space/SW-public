@@ -65,7 +65,7 @@
   chargedRecoveryMultiplier: 0.75
 
 - type: advancedAttackPreset
-  id: Dagger
+  id: DaggerBase
   chargeEnabled: true
   blockProfile: WeaponBlockLight
   chargeMoveSpeedMultiplier: 1
@@ -79,6 +79,22 @@
   minimumChargeDamageFraction: 0.35
   minimumChargePoiseFraction: 0.5
   chargedRecoveryMultiplier: 0.65
+
+- type: advancedAttackPreset
+  id: Dagger
+  parent: DaggerBase
+  combatSkillComponents:
+  - type: CombatSkill
+    primaryAction: ActionCombatSkillEvasiveStep
+  - type: EvasiveStep
+    staminaCosts: [8, 12, 16]
+    maxDistance: 2
+    dashDuration: 0.2
+    activationInterval: 0.3
+    activationWindow: 4
+    cooldown: 8
+    feintPauseExtension: 1
+    damageBonusPerDash: 0.25
 
 - type: advancedAttackPreset
   id: Rapier

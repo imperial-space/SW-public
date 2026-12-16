@@ -94,6 +94,8 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
         public required uint AttackId { get; init; }
         public required bool IsCharged { get; init; }
         public required bool ParryCounterattack { get; init; }
+        public TimeSpan? FeintPauseAt { get; init; }
+        public bool FeintPaused { get; init; }
         public required TimeSpan CueStarts { get; init; }
         public required TimeSpan StrikeAt { get; init; }
         public required TimeSpan GameplayStrikeAt { get; init; }
@@ -248,6 +250,8 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                     AttackId = attack.AttackId,
                     IsCharged = attack.IsCharged,
                     ParryCounterattack = attack.ParryCounterattack,
+                    FeintPauseAt = attack.FeintPauseAt,
+                    FeintPaused = attack.Phase == AdvancedLightAttackPhase.FeintPaused,
                     CueStarts = attack.CueStarts,
                     StrikeAt = attack.Strikes,
                     GameplayStrikeAt = attack.Strikes,
@@ -283,6 +287,7 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                 ServerSimulationSample = attack.ServerSimulationSample,
                 IsCharged = attack.IsCharged,
                 ParryCounterattack = attack.ParryCounterattack,
+                FeintPauseAt = attack.FeintPauseAt,
                 NpcHeavyArc = attack.NpcHeavyArc,
                 PresentationState = attack.PresentationState,
                 PresentationStrike = attack.PresentationStrike,
@@ -337,6 +342,8 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                 AttackId = cue.AttackId,
                 IsCharged = cue.IsCharged,
                 ParryCounterattack = cue.ParryCounterattack,
+                FeintPauseAt = cue.FeintPauseAt,
+                FeintPaused = phase == AdvancedLightAttackPhase.FeintPaused,
                 CueStarts = cue.CueStarts,
                 StrikeAt = strike,
                 GameplayStrikeAt = cue.Strikes,
@@ -481,9 +488,9 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
     private void Present(Entity<AdvancedLightAttackComponent?> weapon, EntityUid user, in WindupCue cue, TimeSpan now,
         TimeSpan defenseTime, TimeSpan parryDuration, TimeSpan? snapshotTime = null)
     {
-        var cueTime = snapshotTime is { } snapshot && now >= cue.StrikeAt && snapshot < cue.StrikeAt
-            ? cue.StrikeAt - TimeSpan.FromTicks(1) : now;
-        if (cueTime < cue.CueStarts || cueTime >= cue.StrikeAt)
+        var (cueTime, feintPaused) = AdvancedMeleePresentationTimeline.SampleWindup(now, cue.StrikeAt,
+            cue.FeintPauseAt, cue.IsCharged, cue.FeintPaused, snapshotTime);
+        if (cueTime < cue.CueStarts || cueTime >= cue.StrikeAt && !feintPaused)
             return;
 
         if (!Resolve(weapon, ref weapon.Comp, false) || !TryComp<MeleeWeaponComponent>(weapon, out var melee))
@@ -503,9 +510,14 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
         var npcHeavy = cue.NpcHeavyArc.HasValue;
         var tint = AttackCueTint.Default;
         // Ordinary final windups share the existing predicted swing deadline.
-        // Charging and special counterattacks keep their phase timing.
-        var synchronizedStrike = (!cue.IsCharged || strikeCue) && !cue.ParryCounterattack;
-        if (synchronizedStrike)
+        // Charging, known feints and special counterattacks keep their phase timing.
+        var synchronizedStrike = (!cue.IsCharged || strikeCue) &&
+            !cue.ParryCounterattack && !cue.FeintPauseAt.HasValue && !feintPaused;
+        if (feintPaused)
+        {
+            tint = AttackCueTint.FeintPaused;
+        }
+        else if (synchronizedStrike)
         {
             var synchronized = AdvancedMeleePresentationTimeline.SampleSynchronizedStrike(start,
                 cue.GameplayStrikeAt, cueTime, defenseTime, parryDuration);
@@ -631,7 +643,7 @@ public sealed class AdvancedLightAttackVisualSystem : EntitySystem
                 cue.Attacker == GetNetEntity(user))
             {
                 otherCharged = cue.IsCharged && cue.PresentationState != AdvancedMeleeVisualState.Cancelled &&
-                    now >= cue.Started && now < cue.Strikes;
+                    now >= cue.Started && (now < cue.Strikes || cue.Phase == AdvancedLightAttackPhase.FeintPaused);
             }
             width = MathF.Max(width, _advanced.GetAttackArc(other, partnerMelee, otherCharged));
         }

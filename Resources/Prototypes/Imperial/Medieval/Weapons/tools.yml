@@ -528,7 +528,7 @@
   description: A tool used to take samples from plants.
   components:
   - type: AdvancedLightAttack
-    preset: Dagger
+    preset: DaggerBase
     chargeEnabled: false
     twoHandedDamagePercent: 30
   - type: RDWeight

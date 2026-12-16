@@ -12,9 +12,9 @@ public struct AdvancedLightAttackAimThrottle
     private uint _attackId;
     private TimeSpan _nextUpdate;
 
-    public bool ShouldSend(uint attackId, TimeSpan now, TimeSpan strike, TimeSpan tickPeriod, bool significant)
+    public bool ShouldSend(uint attackId, TimeSpan now, TimeSpan? strike, TimeSpan tickPeriod, bool significant)
     {
-        var finalInput = strike - now <= tickPeriod + tickPeriod;
+        var finalInput = strike is { } strikeAt && strikeAt - now <= tickPeriod + tickPeriod;
         if (!finalInput && (!significant || _attackId == attackId && now < _nextUpdate))
             return false;
 

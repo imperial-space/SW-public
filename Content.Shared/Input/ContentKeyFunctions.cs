@@ -161,6 +161,8 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction MedievalMeleeParry = "MeleeParry";
         public static readonly BoundKeyFunction MedievalMeleeQuickTarget = "MedievalMeleeQuickTarget";
         public static readonly BoundKeyFunction RangedAttack = "RangedAttack";
+        public static readonly BoundKeyFunction MedievalCombatSkill1 = "MedievalCombatSkill1";
+        public static readonly BoundKeyFunction MedievalCombatSkill2 = "MedievalCombatSkill2";
 
         #endregion
         // Imperial Options End

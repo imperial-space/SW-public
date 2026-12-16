@@ -22,7 +22,7 @@ public sealed partial class AdvancedAttackSystem
         var attacks = EntityQueryEnumerator<AdvancedLightAttackComponent, MeleeWeaponComponent>();
         while (attacks.MoveNext(out var weapon, out var attack, out var melee))
         {
-            // A counter already in progress keeps its own timeline.
+            // A feint or a counter already in progress keeps its own timeline.
             if (attack.Attacker != defender || !CanReplaceWithCounterattack(attack) ||
                 melee.NextAttack > now || !CanContinue(defender, weapon, melee))
                 continue;
@@ -44,7 +44,7 @@ public sealed partial class AdvancedAttackSystem
     }
 
     private static bool CanReplaceWithCounterattack(AdvancedLightAttackComponent attack) =>
-        !attack.ParryCounterattack && attack.PendingAttack != null &&
+        !attack.ParryCounterattack && attack.FeintPauseAt == null && attack.PendingAttack != null &&
         attack.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup;
 
     private bool IsAwaitingCounterattackParry(EntityUid user, AdvancedLightAttackComponent attack)

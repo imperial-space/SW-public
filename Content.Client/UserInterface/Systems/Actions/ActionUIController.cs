@@ -16,6 +16,7 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Input;
+using Content.Shared.Imperial.Medieval.CombatSkills;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -205,7 +206,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     private void SuppressRangedTargetingClick(EntityUid action)
     {
         if (EntityManager.TryGetComponent<WorldTargetActionComponent>(action, out var target) &&
-            target.Event is RangedAttackInputEvent)
+            target.Event is RangedAttackInputEvent or CombatSkillTargetEvent)
             _melee?.SuppressTargetingMousePress();
     }
 

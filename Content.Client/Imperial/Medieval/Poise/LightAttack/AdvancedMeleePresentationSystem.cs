@@ -57,7 +57,7 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             return (snapshotTime, snapshotTime);
 
         var attackTime = timeline.AttackTime(snapshotTime, serverRealTime);
-        // The server clock gates phases. The defense clock supplies
+        // The server clock gates phases and late feints. The defense clock supplies
         // the deadline for both the ordinary final windup fill and its parry highlight.
         var defenseTime = message.ParryCounterattack || attackTime < message.CueStarts
             ? attackTime
@@ -82,7 +82,7 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             var (now, defenseTime) = GetWindupTimes(message, timeline, snapshotTime, serverRealTime, inputTime);
             // Reuse the existing scheduled observer playback. An ordinary remote strike
             // is due when the accelerated final windup reaches the defense deadline.
-            // Owner confirmations and counterattacks keep the original path.
+            // Owner confirmations, known feints and counterattacks keep the original path.
             var predicted = inputTime.HasValue && message.Attacker != netLocal &&
                 timeline.PredictedSwingDue(now, defenseTime);
             if (!predicted && !timeline.SwingDue(now, snapshotTime))

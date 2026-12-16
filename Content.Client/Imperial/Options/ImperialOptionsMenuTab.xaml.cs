@@ -178,6 +178,8 @@ public sealed partial class ImperialOptionsMenuTab : Control
         AddButton(ContentKeyFunctions.MedievalBlock);
         AddButton(ContentKeyFunctions.MedievalMeleeQuickTarget);
         AddButton(ContentKeyFunctions.RangedAttack);
+        AddButton(ContentKeyFunctions.MedievalCombatSkill1);
+        AddButton(ContentKeyFunctions.MedievalCombatSkill2);
         AddOptionButton(
             "ui-options-medieval-parry-sound-label",
             _cfg.GetCVar(CCVars.ParryReadySoundType),

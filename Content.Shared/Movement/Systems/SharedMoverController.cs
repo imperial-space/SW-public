@@ -6,6 +6,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Friction;
 using Content.Shared.Gravity;
 using Content.Shared.Imperial.Medieval.MobRiding;
+using Content.Shared.Imperial.Medieval.CombatSkills;
 using Content.Shared.Imperial.Medieval.Poise.CombatAim; // Imperial medieval edit
 using Content.Shared.Imperial.Medieval.Sprint;
 using Content.Shared.Inventory;
@@ -38,6 +39,7 @@ public abstract partial class SharedMoverController : VirtualController
 {
     [Dependency] private   readonly IConfigurationManager _configManager = default!;
     [Dependency] private readonly MedievalCombatAimSystem _combatAim = default!; // Imperial medieval edit
+    [Dependency] private readonly EvasiveDashSystem _evasiveDash = default!;
     [Dependency] protected readonly IGameTiming Timing = default!;
     [Dependency] private   readonly ITileDefinitionManager _tileDefinitionManager = default!;
     [Dependency] private   readonly ActionBlockerSystem _blocker = default!;
@@ -212,7 +214,17 @@ public abstract partial class SharedMoverController : VirtualController
         if (!PhysicsQuery.TryComp(uid, out var physicsComponent) ||
             !CanApplyMobMovement(uid, mover, physicsComponent, out var inAirHelpless))
         {
+            _evasiveDash.CancelMotion(uid, physicsComponent);
             UsedMobMovement[uid] = false;
+            return;
+        }
+
+        // The skill supplies its own bounded physics velocity during the dash only.
+        // Mark mob movement as handled so the tile-friction controller does not apply a second brake.
+        if (_evasiveDash.TryStep(uid, xform, physicsComponent, frameTime))
+        {
+            UsedMobMovement[uid] = true;
+            SetWishDir((uid, mover), Vector2.Zero);
             return;
         }
 

@@ -1,0 +1,13 @@
+- type: entity
+  parent: BaseAction
+  id: ActionCombatSkillEvasiveStep
+  name: Evasive Step
+  description: Dash toward the selected point. Up to three uses; each dash during a feint extends its pause and empowers the recommitment.
+  components:
+  - type: Action
+    icon: { entity: MedievalDaggerIron }
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:CombatSkillTargetEvent

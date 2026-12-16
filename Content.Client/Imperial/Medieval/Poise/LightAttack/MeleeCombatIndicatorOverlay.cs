@@ -13,6 +13,7 @@ internal enum AttackCueTint : byte
     ParryWindow,
     BelowMinimumCharge,
     RangedCharge,
+    FeintPaused,
     AwaitingStrike,
 }
 
@@ -64,6 +65,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     private static readonly Color ParryWindowTint = Color.FromHex("#FFFF40");
     private static readonly Color BelowMinimumChargeTint = Color.FromHex("#808080");
     private static readonly Color RangedChargeTint = Color.FromHex("#ffce93");
+    private static readonly Color FeintPausedTint = Color.FromHex("#d261ff");
     private static readonly Color ActiveGuardTint = Color.FromHex("#6096FF");
     private static readonly Color StanceGuardTint = Color.FromHex("#A7DCFF");
 
@@ -228,6 +230,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         AttackCueTint.ParryWindow => ParryWindowTint,
         AttackCueTint.BelowMinimumCharge => BelowMinimumChargeTint,
         AttackCueTint.RangedCharge => RangedChargeTint,
+        AttackCueTint.FeintPaused => FeintPausedTint,
         AttackCueTint.AwaitingStrike => Color.White,
         _ => Color.White,
     };

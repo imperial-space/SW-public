@@ -93,6 +93,19 @@ public sealed class AdvancedMeleePresentationTimeline
         return _defenseTime;
     }
 
+    internal static (TimeSpan Time, bool FeintPaused) SampleWindup(TimeSpan now, TimeSpan strikeAt, TimeSpan? pauseAt,
+        bool charged, bool pauseConfirmed, TimeSpan? snapshotTime = null)
+    {
+        if (pauseAt is { } pause && (charged || pause < strikeAt) && (pauseConfirmed || now >= pause))
+            return (pause, true);
+
+        // An extrapolated strike can pass before the snapshot carrying a late feint arrives.
+        if (now >= strikeAt && snapshotTime is { } snapshot && snapshot < strikeAt)
+            return (strikeAt - TimeSpan.FromTicks(1), false);
+
+        return (now, false);
+    }
+
     /// <summary>
     /// Compress the visible final windup into the time left on the defense clock.
     /// Both elapsed server time and remaining defense time are monotonic for a fixed schedule.
@@ -115,7 +128,7 @@ public sealed class AdvancedMeleePresentationTimeline
         => message.Presentation != null &&
            message.PresentationState is AdvancedMeleeVisualState.Scheduled or AdvancedMeleeVisualState.Confirmed &&
            message.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup or AdvancedLightAttackPhase.Recovery &&
-           !message.ParryCounterattack;
+           !message.ParryCounterattack && !message.FeintPauseAt.HasValue;
 
     // Share the indicator's deadline, not its animation progress or parry eligibility.
     internal bool PredictedSwingDue(TimeSpan attackTime, TimeSpan defenseTime)
@@ -125,7 +138,10 @@ public sealed class AdvancedMeleePresentationTimeline
 
     public bool Due(TimeSpan simulationTime)
         => Message is { Presentation: not null } message &&
+           message.Phase != AdvancedLightAttackPhase.FeintPaused &&
            message.PresentationState is AdvancedMeleeVisualState.Scheduled or AdvancedMeleeVisualState.Confirmed &&
+           !(message.PresentationState == AdvancedMeleeVisualState.Scheduled &&
+             message.FeintPauseAt is { } pause && pause < message.PresentationStrike) &&
            simulationTime >= message.PresentationStrike;
 
     internal bool SwingDue(TimeSpan attackTime, TimeSpan snapshotTime)

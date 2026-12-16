@@ -752,6 +752,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var damage = GetDamage(meleeUid, user, component);
         var damageModifier = GetHeavyDamageModifier(meleeUid, user, component);
         damage *= damageModifier;
+        damage *= _advancedAttack.GetSkillFeintDamageMultiplier(user, meleeUid);
         // [IMPERIAL]
         var skillEffects = _imperial.GetSkillEffects(meleeUid, user);
         damage *= skillEffects.DamageMultiplier;
@@ -1009,6 +1010,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var damage = npcHeavy != null && !counterattack
             ? npcHeavy.Damage * Damageable.UniversalMeleeDamageModifier
             : GetDamage(meleeUid, user, component);
+        damage *= _advancedAttack.GetSkillFeintDamageMultiplier(user, meleeUid);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
         var skillEffects = _imperial.GetSkillEffects(meleeUid, user);
         damage *= skillEffects.DamageMultiplier;
@@ -1080,7 +1082,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         TryComp<ChargedAttackComponent>(meleeUid, out var charge);
         var chargeModifier = npcHeavy == null ? charge?.Modifier ?? 0f : 0f;
         var staminaChargeModifier = npcHeavy == null && charge != null
-            ? charge.Modifier
+            ? _chargedAttack.GetStaminaChargeModifier(meleeUid, charge)
             : 0f;
         var npcPoiseDamage = counterattack ? null : npcHeavy?.PoiseDamage;
         if (TryDeferMeleeHit(user, meleeUid, targets, contacts, (confirmedTargets, poiseDamage) =>
@@ -1100,9 +1102,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             targets.RemoveRange(MaxTargets, targets.Count - MaxTargets);
 
         using var predictedBlock = _medievalRaycast.BeginPredictedHit(user, contacts);
+        // A feint's health modifier must survive any stamina-hit callback, just as it does on deferred hits.
+        var useChargeOverride = npcHeavy != null || CompOrNull<AdvancedLightAttackComponent>(meleeUid)?.FeintRecommitted == true;
         ResolveHeavyAttackHit(user, ev, meleeUid, component, targets, direction,
             damage, armorPiercingDamage, resistanceBypass, skillEffects, npcPoiseDamage, chargeModifier != 0f,
-            npcHeavy != null ? chargeModifier : null, staminaChargeModifier, counterattack);
+            useChargeOverride ? chargeModifier : null, staminaChargeModifier, counterattack);
         return true;
     }
 

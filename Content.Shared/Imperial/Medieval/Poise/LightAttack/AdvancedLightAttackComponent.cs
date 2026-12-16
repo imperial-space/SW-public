@@ -65,6 +65,9 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId? ChargeWindupEffect;
 
+    // Server-only ownership bookkeeping: do not remove explicitly supplied components.
+    internal List<Type>? PresetGrantedSkillComponents;
+
     // Runtime fields deliberately have no DataField: prototype copying must not
     // try to serialize input events, sequence numbers or clock anchors.
     [ViewVariables, AutoNetworkedField]
@@ -106,10 +109,13 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [ViewVariables, AutoNetworkedField, AutoPausedField]
     public TimeSpan MaximumChargeEnd;
 
-    // Release (or reaching maximum charge) fixes the power at ChargeEnds.
+    // A normal release fixes power at ChargeEnds. Feints freeze power separately.
     // The second preparation ends at StrikeCueStarts and contact occurs at Strikes.
     [ViewVariables, AutoNetworkedField, AutoPausedField]
     public TimeSpan ChargeEnds;
+
+    [ViewVariables, AutoNetworkedField, AutoPausedField]
+    public TimeSpan? FrozenChargeAt;
 
     [ViewVariables, AutoNetworkedField, AutoPausedField]
     public TimeSpan StrikeCueStarts;
@@ -131,6 +137,19 @@ public sealed partial class AdvancedLightAttackComponent : Component
 
     [AutoNetworkedField]
     internal float OriginalWindup;
+
+    // The slip deadline becomes the start of the pause once the slip completes.
+    [ViewVariables, AutoNetworkedField, AutoPausedField]
+    public TimeSpan? FeintPauseAt;
+
+    [ViewVariables, AutoNetworkedField]
+    public TimeSpan FeintPauseExtension;
+
+    [ViewVariables, AutoNetworkedField]
+    public float FeintRecommitDamageBonus;
+
+    [ViewVariables, AutoNetworkedField]
+    public bool FeintRecommitted;
 
     // Presentation status is separate from gameplay recovery: consuming a
     // commitment does not prove that the normal swing checks succeeded.
@@ -163,6 +182,7 @@ public enum AdvancedLightAttackPhase : byte
     Preparing,
     Windup,
     Recovery,
+    FeintPaused,
 }
 
 /// <summary>Derived wielder status; the two weapons retain independent timelines.</summary>
@@ -177,4 +197,8 @@ public sealed partial class AdvancedLightAttackUserComponent : Component
 
     [ViewVariables, AutoNetworkedField, AutoPausedField]
     public TimeSpan ParryAttackStartDelayUntil;
+
+    // Server-side diagnostic streak measured in simulation ticks.
+    internal TimeSpan LastFeintRemainder;
+    internal int MatchingFeintCount;
 }

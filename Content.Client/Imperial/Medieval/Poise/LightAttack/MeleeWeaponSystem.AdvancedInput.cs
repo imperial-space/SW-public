@@ -17,6 +17,29 @@ public sealed partial class MeleeWeaponSystem
     [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
     [Dependency] private readonly SharedHandsSystem _advancedHands = default!;
     private uint _nextAdvancedAttackId; // Allocated once per physical/predicted input.
+    private bool _advancedPrimaryDown;
+
+    private void TrySendFeintInput(EntityUid weapon, AdvancedLightAttackComponent attack, bool secondaryDown)
+    {
+        if (attack.PrimaryHeld || attack.NpcHeavyArc != null)
+            return;
+
+        // This input system runs before the attack state machine for the tick.
+        var now = Timing.CurTime;
+        var recommit = attack.Phase == AdvancedLightAttackPhase.FeintPaused ||
+            AdvancedAttackSystem.IsFeintPauseDue(attack, now);
+        if (attack.IsCharged)
+        {
+            if (!recommit && (!secondaryDown || !AdvancedAttackSystem.CanRequestChargedFeint(attack, now)))
+                return;
+        }
+        else if (secondaryDown || !recommit && (now < attack.CueStarts || attack.FeintPauseAt.HasValue || attack.FeintRecommitted))
+        {
+            return;
+        }
+
+        RaisePredictiveEvent(new AdvancedFeintInputEvent(GetNetEntity(weapon), attack.AttackId, recommit));
+    }
 
     private bool TryGetAdvancedCursor(out MapCoordinates point, out EntityCoordinates location)
     {
@@ -49,6 +72,11 @@ public sealed partial class MeleeWeaponSystem
                 !TryComp<MeleeWeaponComponent>(uid, out var melee))
                 continue;
 
+            var charging = CompOrNull<ChargedAttackComponent>(uid)?.CurrentAttacking == true;
+            var releaseSwing = !component.IsCharged && component.UsesPrimaryLatch && melee.Attacking && !charging;
+            if (primary != BoundKeyState.Down && (component.PrimaryHeld || releaseSwing))
+                RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(uid)));
+
             var playerNpcHeavy = playerNpc && uid == user && component.NpcHeavyArc.HasValue;
             if ((component.IsCharged || playerNpcHeavy) && component.SecondaryHeld && secondary != BoundKeyState.Down)
             {
@@ -63,12 +91,6 @@ public sealed partial class MeleeWeaponSystem
                 RaisePredictiveEvent(new AdvancedChargedAttackReleaseEvent(GetNetEntity(uid), component.AttackId, releaseCoordinates));
                 continue;
             }
-            var charging = TryComp<ChargedAttackComponent>(uid, out var charge) && charge.CurrentAttacking;
-
-            if (!component.IsCharged && primary != BoundKeyState.Down &&
-                (component.PrimaryHeld || component.UsesPrimaryLatch && melee.Attacking && !charging))
-                RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(uid)));
-
             if (component.Attacker != user || !_advanced.IsPending(uid))
                 continue;
             if (!cursorChecked)
@@ -104,8 +126,8 @@ public sealed partial class MeleeWeaponSystem
                             previousPoint.Position - userPoint.Position, point.Position - userPoint.Position, melee.Range);
                 }
             }
-            if (!component.ClientAimThrottle.ShouldSend(component.AttackId, Timing.CurTime,
-                    component.Strikes, Timing.TickPeriod, significant))
+            var strike = component.Phase == AdvancedLightAttackPhase.FeintPaused ? (TimeSpan?) null : component.Strikes;
+            if (!component.ClientAimThrottle.ShouldSend(component.AttackId, Timing.CurTime, strike, Timing.TickPeriod, significant))
                 continue;
             RaisePredictiveEvent(new AdvancedLightAttackAimEvent(GetNetEntity(uid), component.AttackId, netTarget, netCoordinates));
         }

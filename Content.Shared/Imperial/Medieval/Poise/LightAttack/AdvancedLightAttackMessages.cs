@@ -40,6 +40,14 @@ public sealed class AdvancedChargedAttackReleaseEvent(NetEntity weapon, uint att
     public readonly NetCoordinates Coordinates = coordinates;
 }
 
+[Serializable, NetSerializable]
+public sealed class AdvancedFeintInputEvent(NetEntity weapon, uint attackId, bool recommit) : EntityEventArgs
+{
+    public readonly NetEntity Weapon = weapon;
+    public readonly uint AttackId = attackId;
+    public readonly bool Recommit = recommit;
+}
+
 /// <summary>
 /// Visual-only server notification. Its direct NetManager callback intentionally
 /// avoids MsgEntity's LastRealTick queue. Revision ordering also covers state
@@ -62,6 +70,7 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
     public TimeSpan ServerSimulationSample;
     public bool IsCharged;
     public bool ParryCounterattack;
+    public TimeSpan? FeintPauseAt;
     public float? NpcHeavyArc;
     public TimeSpan ChargeEnds;
     public TimeSpan MaximumChargeEnd;
@@ -80,6 +89,7 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
         Started = TimeSpan.FromTicks(buffer.ReadInt64());
         CueStarts = TimeSpan.FromTicks(buffer.ReadInt64());
         Strikes = TimeSpan.FromTicks(buffer.ReadInt64());
+        FeintPauseAt = buffer.ReadBoolean() ? TimeSpan.FromTicks(buffer.ReadInt64()) : null;
         ServerRealSample = TimeSpan.FromTicks(buffer.ReadInt64());
         ServerSimulationSample = TimeSpan.FromTicks(buffer.ReadInt64());
         IsCharged = buffer.ReadBoolean();
@@ -120,6 +130,9 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
         buffer.Write(Started.Ticks);
         buffer.Write(CueStarts.Ticks);
         buffer.Write(Strikes.Ticks);
+        buffer.Write(FeintPauseAt.HasValue);
+        if (FeintPauseAt is { } pauseAt)
+            buffer.Write(pauseAt.Ticks);
         buffer.Write(ServerRealSample.Ticks);
         buffer.Write(ServerSimulationSample.Ticks);
         buffer.Write(IsCharged);

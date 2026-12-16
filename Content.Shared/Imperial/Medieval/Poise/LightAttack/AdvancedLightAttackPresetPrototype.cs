@@ -21,6 +21,10 @@ public sealed partial class AdvancedAttackPresetPrototype : IPrototype, IInherit
     [DataField]
     public ProtoId<MedievalBlockProfilePrototype> BlockProfile = "WeaponBlockMedium";
 
+    /// <summary>Skill action slots and implementation components granted to weapons using this preset.</summary>
+    [DataField]
+    public ComponentRegistry CombatSkillComponents = new();
+
     [DataField]
     public bool LightPenetrates;
 
