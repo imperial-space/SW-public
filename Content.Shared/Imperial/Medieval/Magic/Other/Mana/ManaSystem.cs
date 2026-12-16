@@ -1,200 +1,464 @@
 using System.Linq;
-// using Content.Shared.Alert;
-using Content.Shared.Damage;
+using Content.Shared.Inventory;
+using Content.Shared.Imperial.Medieval.Magic.ManaRegen;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.Magic.Mana;
 
-
 public sealed partial class ManaSystem : EntitySystem
 {
-    // [Dependency] private readonly AlertsSystem _alertsSystem = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly ISharedPlayerManager _players = default!;
     [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
 
+    private static readonly TimeSpan RegenInterval = TimeSpan.FromSeconds(1);
+    private bool CanSimulate(EntityUid uid) => _net.IsServer || _players.LocalEntity == uid;
 
     public override void Initialize()
     {
         base.Initialize();
-
         SubscribeLocalEvent<ManaComponent, ComponentStartup>(OnApplyManaModifiers);
+        SubscribeLocalEvent<ManaComponent, ComponentShutdown>(OnManaShutdown);
         SubscribeLocalEvent<ManaComponent, RejuvenateEvent>(OnRejuvenate);
-
         SubscribeLocalEvent<ManaDrainSpellComponent, MedievalBeforeCastSpellEvent>(OnBeforeCast);
         SubscribeLocalEvent<ManaDrainSpellComponent, MedievalAfterCastSpellEvent>(OnAfterCast);
         SubscribeLocalEvent<ManaDrainSpellComponent, MedievalFailCastSpellEvent>(OnFailedCast);
-        SubscribeLocalEvent<ManaMaxModifierComponent, ComponentStartup>(MaxManaModify);
-        SubscribeLocalEvent<ManaRegenModifierComponent, ComponentStartup>(RegenModify);
-    }
-    private void MaxManaModify(EntityUid uid, ManaMaxModifierComponent component, ComponentStartup args)
-    {
-        if (!TryComp<ManaComponent>(uid, out var mana) || mana.ModifiersApplied == false)
-            return;
-
-        mana.MaxMana *= component.Modifier;
-    }
-    private void RegenModify(EntityUid uid, ManaRegenModifierComponent component, ComponentStartup args)
-    {
-        if (!TryComp<ManaComponent>(uid, out var mana) || mana.ModifiersApplied == false)
-            return;
-
-        mana.Regen *= component.Modifier;
-    }
-
-    public override void Update(float frameTime)
-    {
-        var enumerator = EntityQueryEnumerator<ManaComponent>();
-
-        while (enumerator.MoveNext(out var uid, out var component))
-        {
-            if (component.MaxMana == 0f) continue;
-            if (_timing.CurTime <= component.EndTime) continue;
-
-            component.EndTime = _timing.CurTime + component.ReloadTime;
-
-            TryChargeMana(uid, component.Regen, component);
-
-            // if (_net.IsServer)
-            //     _alertsSystem.ShowAlert(uid, component.ManaAlert, (short)Math.Clamp(Math.Round(component.Mana / component.MaxMana * 5.05f), 0, 5));
-        }
+        SubscribeLocalEvent<ManaMaxModifierComponent, ComponentStartup>(OnMaxChanged);
+        SubscribeLocalEvent<ManaMaxModifierComponent, ComponentShutdown>(OnMaxRemoved);
+        SubscribeLocalEvent<ManaRegenModifierComponent, ComponentStartup>(OnRegenChanged);
+        SubscribeLocalEvent<ManaRegenModifierComponent, ComponentShutdown>(OnRegenRemoved);
+        SubscribeLocalEvent<ManaJobModifierComponent, ComponentStartup>(OnJobChanged);
+        SubscribeLocalEvent<ManaSourceTrackerComponent, ComponentShutdown>(OnSourceShutdown);
     }
 
     public void OnApplyManaModifiers(EntityUid uid, ManaComponent component, ComponentStartup args)
     {
-        component.MaxMana *= component.MaxManaRaceModifier;
-        component.Regen *= component.RegenRaceModifier;
+        if (!_net.IsServer)
+            return;
 
-        if (TryComp<ManaRegenModifierComponent>(uid, out var regenMod))
-        {
-            component.Regen *= regenMod.Modifier;
-        }
-        if (TryComp<ManaMaxModifierComponent>(uid, out var maxMod))
-        {
-            component.MaxMana *= maxMod.Modifier;
-        }
+        var data = EnsureComp<ManaModifierComponent>(uid);
+        if (data.Initialized)
+            return;
 
+        data.Initialized = true;
+        data.BaseMaxMana = component.MaxMana;
+        // Preserve legacy race cadence approximately during migration.
+        data.BaseRegen = component.Regen * component.RaceTimeCompensator;
+        data.Race = ManaModifiers.Neutral with { Regen = component.RegenRaceModifier,
+            Capacity = component.MaxManaRaceModifier };
+        data.Permanent = ManaModifiers.Neutral with { OverallRegen = component.RegenMultiplier };
         if (TryComp<ManaJobModifierComponent>(uid, out var job))
+            data.Job = ReadJob(job);
+        if (TryComp<ManaMaxModifierComponent>(uid, out var cap))
+            data.Global[new ManaSource(uid, "legacy-capacity")] = ManaModifiers.Neutral with { Capacity = cap.Modifier };
+        if (TryComp<ManaRegenModifierComponent>(uid, out var regen))
+            data.Global[new ManaSource(uid, "legacy-regeneration")] = ManaModifiers.Neutral with { Regen = regen.Modifier };
+
+        EnsureComp<ManaStatsComponent>(uid);
+        EnsureComp<ManaReservationComponent>(uid);
+
+        var slots = _inventory.GetSlotEnumerator(uid);
+        while (slots.NextItem(out var item))
         {
-            component.MaxMana *= job.MaxManaJobModifier;
-            component.Regen *= job.RegenJobModifier;
+            if (!TryComp<ManaRegenComponent>(item, out var equipment))
+                continue;
+            equipment.Equipee = uid;
+            data.Equipment[new ManaSource(item, "equipment")] = new(equipment.GetRegenMultiplier(), equipment.MaxManaMultiplier);
+            Track(item, uid);
         }
-        component.ModifiersApplied = true;
-        component.Mana = component.MaxMana;
+
+        Recalculate(uid, data);
+        component.Mana = Comp<ManaStatsComponent>(uid).MaxMana;
+        component.IsManaCritical = false;
+        component.EndTime = _timing.CurTime + RegenInterval;
+        Dirty(uid, component);
+    }
+
+    private static ManaModifiers ReadJob(ManaJobModifierComponent job) =>
+        ManaModifiers.Neutral with { Regen = job.RegenJobModifier, Capacity = job.MaxManaJobModifier,
+            EquipmentRegen = job.EquipmentRegenModifier, EquipmentCapacity = job.EquipmentMaxManaModifier,
+            OverallRegen = job.OverallRegenMultiplier };
+
+    private void OnJobChanged(EntityUid uid, ManaJobModifierComponent job, ComponentStartup args)
+    {
+        if (_net.IsServer && TryComp<ManaModifierComponent>(uid, out var data))
+        {
+            data.Job = ReadJob(job);
+            Recalculate(uid, data);
+        }
+    }
+
+    private void OnMaxChanged(EntityUid uid, ManaMaxModifierComponent component, ComponentStartup args) =>
+        SetManaModifier(uid, new ManaSource(uid, "legacy-capacity"), ManaModifiers.Neutral with { Capacity = component.Modifier });
+    private void OnMaxRemoved(EntityUid uid, ManaMaxModifierComponent component, ComponentShutdown args) =>
+        RemoveManaModifier(uid, new ManaSource(uid, "legacy-capacity"));
+    private void OnRegenChanged(EntityUid uid, ManaRegenModifierComponent component, ComponentStartup args) =>
+        SetManaModifier(uid, new ManaSource(uid, "legacy-regeneration"), ManaModifiers.Neutral with { Regen = component.Modifier });
+    private void OnRegenRemoved(EntityUid uid, ManaRegenModifierComponent component, ComponentShutdown args) =>
+        RemoveManaModifier(uid, new ManaSource(uid, "legacy-regeneration"));
+
+    public override void Update(float frameTime)
+    {
+        var query = EntityQueryEnumerator<ManaComponent, ManaStatsComponent, ManaReservationComponent>();
+        while (query.MoveNext(out var uid, out var mana, out var stats, out var reservations))
+        {
+            if (!CanSimulate(uid) || stats.MaxMana <= 0f || mana.EndTime == TimeSpan.Zero ||
+                _timing.CurTime < mana.EndTime)
+                continue;
+
+            do
+            {
+                mana.EndTime += RegenInterval;
+                var result = ManaMath.Passive(mana.Mana, stats.MaxMana, Reserved(reservations),
+                    stats.EffectiveRegen, mana.PredictedUpkeepStopped ? 0f : stats.SelfManaConsumption,
+                    stats.ExternalManaConsumption, mana.IsManaCritical);
+                mana.Mana = result.Mana;
+                mana.IsManaCritical = result.Critical;
+                if (result.CancelMaintained)
+                    StopMaintained(uid, mana);
+            } while (_timing.CurTime >= mana.EndTime);
+
+            Dirty(uid, mana);
+        }
     }
 
     private void OnRejuvenate(EntityUid uid, ManaComponent component, RejuvenateEvent args)
     {
-        // _alertsSystem.ShowAlert(uid, component.ManaAlert, (short)Math.Clamp(Math.Round(component.Mana / component.MaxMana * 5.05f), 0, 5));
-        TryChangeMana(uid, component.MaxMana);
+        if (TryComp<ManaStatsComponent>(uid, out var stats))
+            TryChangeMana(uid, stats.MaxMana, component);
     }
 
     private void OnBeforeCast(EntityUid uid, ManaDrainSpellComponent component, ref MedievalBeforeCastSpellEvent args)
     {
-        if (args.Cancelled) return;
+        if (args.Cancelled)
+            return;
 
-        if (!TryComp<ManaComponent>(args.Performer, out var manaComponent))
+        if (!CanSimulate(args.Performer) ||
+            !TryComp<ManaComponent>(args.Performer, out var mana) ||
+            !TryComp<ManaStatsComponent>(args.Performer, out var stats) ||
+            !TryComp<ManaReservationComponent>(args.Performer, out var reservations) ||
+            stats.MaxMana <= 0f || mana.IsManaCritical)
         {
-            if (_timing.IsFirstTimePredicted && _net.IsServer) _popupSystem.PopupEntity(Loc.GetString("medieval-mana-cant-cast-spells"), args.Performer, args.Performer, PopupType.LargeCaution);
             args.Cancelled = true;
-
             return;
         }
 
         if (args.IsContinuation)
         {
-            args.HasResourceReservation = manaComponent.CastedSpells.ContainsKey(uid);
+            args.HasResourceReservation = reservations.CastedSpells.ContainsKey(uid);
             args.Cancelled = !args.HasResourceReservation;
             return;
         }
 
-        if (manaComponent.CastedSpells.ContainsKey(uid))
+        if (!TryReserveMana(args.Performer, uid, component.ManaDrain))
         {
+            if (_timing.IsFirstTimePredicted && _net.IsServer)
+                _popupSystem.PopupEntity(Loc.GetString(component.ManaLowMessage), args.Performer, args.Performer, PopupType.LargeCaution);
             args.Cancelled = true;
             return;
         }
 
-        if (manaComponent.Mana - GetAllSpellsManaDrain(manaComponent.CastedSpells) - component.ManaDrain < 0)
-        {
-            if (component.CanUseWithoutMana)
-            {
-                manaComponent.CastedSpells.Add(uid, component.ManaDrain);
-                args.HasResourceReservation = true;
-            }
-            if (_timing.IsFirstTimePredicted && _net.IsServer) _popupSystem.PopupEntity(Loc.GetString(component.ManaLowMessage), args.Performer, args.Performer, PopupType.LargeCaution);
-
-            args.Cancelled = !component.CanUseWithoutMana;
-
-            return;
-        }
-        manaComponent.CastedSpells.Add(uid, component.ManaDrain);
         args.HasResourceReservation = true;
     }
 
     private void OnAfterCast(EntityUid uid, ManaDrainSpellComponent component, ref MedievalAfterCastSpellEvent args)
     {
-        if (!TryComp<ManaComponent>(args.Performer, out var manaComponent) ||
-            !manaComponent.CastedSpells.Remove(uid, out var manaDrain))
+        if (!CommitReservedMana(args.Performer, uid, out var cost))
             return;
 
-        if (manaComponent.Mana - manaDrain < 0)
-            _damageableSystem.TryChangeDamage(args.Performer, component.DamageOnUseWithoutMana, true, false);
-
-        TryChangeMana(args.Performer, manaComponent.Mana - manaDrain, manaComponent);
-
         if (args.ShowManaPopup && _timing.IsFirstTimePredicted && _net.IsServer)
-        {
-            _popupSystem.PopupEntity(
-                Loc.GetString("medieval-mana-cast-spell", ("manaCost", manaDrain)),
-                args.Performer,
-                args.Performer,
-                PopupType.Large);
-        }
+            _popupSystem.PopupEntity(Loc.GetString("medieval-mana-cast-spell", ("manaCost", cost)),
+                args.Performer, args.Performer, PopupType.Large);
     }
 
-    private void OnFailedCast(EntityUid uid, ManaDrainSpellComponent component, MedievalFailCastSpellEvent args)
+    private void OnFailedCast(EntityUid uid, ManaDrainSpellComponent component, MedievalFailCastSpellEvent args) =>
+        ReleaseReservedMana(args.Performer, uid);
+
+    public static float Reserved(ManaReservationComponent reservations) => reservations.CastedSpells.Values.Sum();
+
+    public bool TryReserveMana(EntityUid uid, EntityUid spell, float cost)
     {
-        if (TryComp<ManaComponent>(args.Performer, out var manaComponent))
-            manaComponent.CastedSpells.Remove(uid);
+        if (!CanSimulate(uid) || !float.IsFinite(cost) || cost < 0f ||
+            !TryComp<ManaComponent>(uid, out var mana) || mana.IsManaCritical ||
+            !TryComp<ManaStatsComponent>(uid, out var stats) || stats.MaxMana <= 0f ||
+            !TryComp<ManaReservationComponent>(uid, out var reservations) ||
+            ManaMath.Available(mana.Mana, Reserved(reservations)) < cost ||
+            !reservations.CastedSpells.TryAdd(spell, cost))
+            return false;
+
+        Dirty(uid, reservations);
+        return true;
     }
 
-    #region Helpers
+    public bool CommitReservedMana(EntityUid uid, EntityUid spell, out float cost)
+    {
+        cost = 0f;
+        if (!CanSimulate(uid) || !TryComp<ManaReservationComponent>(uid, out var reservations) ||
+            !reservations.CastedSpells.Remove(spell, out cost))
+            return false;
 
-    private float GetAllSpellsManaDrain(Dictionary<EntityUid, float> spells) => spells.Aggregate(0.0f, (sum, next) => sum + next.Value);
+        Dirty(uid, reservations);
+        return TryChargeMana(uid, -cost);
+    }
 
-    #endregion
+    public bool ReleaseReservedMana(EntityUid uid, EntityUid spell)
+    {
+        if (!CanSimulate(uid) || !TryComp<ManaReservationComponent>(uid, out var reservations) ||
+            !reservations.CastedSpells.Remove(spell))
+            return false;
 
-    #region Public API
+        Dirty(uid, reservations);
+        return true;
+    }
 
     public bool TryChangeMana(EntityUid uid, float mana, ManaComponent? component = null)
     {
-        if (!Resolve(uid, ref component)) return false;
-
-        component.Mana = Math.Clamp(mana, 0f, component.MaxMana);
-
-        Dirty(uid, component);
-
-        return true;
+        if (!Resolve(uid, ref component) || !float.IsFinite(mana))
+            return false;
+        return TryChargeMana(uid, mana - component.Mana, component);
     }
 
-    public bool TryChargeMana(EntityUid uid, float mana, ManaComponent? component = null)
+    public bool TryChargeMana(EntityUid uid, float change, ManaComponent? component = null)
     {
-        if (!Resolve(uid, ref component)) return false;
+        if (!CanSimulate(uid) || !Resolve(uid, ref component) || !float.IsFinite(change) ||
+            !TryComp<ManaStatsComponent>(uid, out var stats) ||
+            !TryComp<ManaReservationComponent>(uid, out var reservations))
+            return false;
 
-        component.Mana = Math.Clamp(
-            component.Mana + mana * component.RegenMultiplier,
-            0f,
-            component.MaxMana
-        );
-
-        Dirty(uid, component);
-
+        ApplyMana(uid, component, stats,
+            ManaMath.ClampTransaction(component.Mana, stats.MaxMana, Reserved(reservations), change));
         return true;
     }
 
-    #endregion
+    private void ApplyMana(EntityUid uid, ManaComponent mana, ManaStatsComponent stats, float next)
+    {
+        var critical = ManaMath.IsCritical(mana.IsManaCritical, next, stats.MaxMana);
+        if (next != mana.Mana || critical != mana.IsManaCritical)
+        {
+            mana.Mana = next;
+            mana.IsManaCritical = critical;
+            Dirty(uid, mana);
+        }
+
+        if (critical && stats.SelfManaConsumption > 0f)
+            StopMaintained(uid, mana);
+    }
+
+    private void StopMaintained(EntityUid uid, ManaComponent mana)
+    {
+        if (!_net.IsServer)
+        {
+            // Networked predicted flag prevents repeated upkeep while awaiting authoritative removal.
+            mana.PredictedUpkeepStopped = true;
+            Dirty(uid, mana);
+            return;
+        }
+
+        if (!TryComp<ManaModifierComponent>(uid, out var data))
+            return;
+
+        var stopped = data.Consumption.Where(pair => pair.Value.SelfMaintained).Select(pair => pair.Key).ToArray();
+        foreach (var source in stopped)
+            data.Consumption.Remove(source);
+        Recalculate(uid, data);
+        foreach (var source in stopped)
+        {
+            UntrackIfUnused(source.Entity, uid, data);
+            if (EntityExists(source.Entity))
+                RaiseLocalEvent(source.Entity, new ManaUpkeepFailedEvent(uid, source.EffectId));
+        }
+    }
+
+    private void Recalculate(EntityUid uid, ManaModifierComponent data)
+    {
+        if (!_net.IsServer || !TryComp<ManaComponent>(uid, out var mana) ||
+            !TryComp<ManaStatsComponent>(uid, out var stats))
+            return;
+
+        var all = data.Race.Stack(data.Job).Stack(data.Permanent);
+        foreach (var value in data.Global.Values)
+            all = all.Stack(value);
+
+        var naturalRegen = ManaMath.Natural(data.BaseRegen, all.Regen);
+        var naturalMax = ManaMath.Natural(data.BaseMaxMana, all.Capacity);
+        var regenScale = ManaMath.EquipmentContribution(naturalRegen, 1f, all.EquipmentRegen);
+        var capacityScale = ManaMath.EquipmentContribution(naturalMax, 1f, all.EquipmentCapacity);
+        var enabled = data.BaseMaxMana > 0f && data.Race.Capacity > 0f;
+        var capacity = enabled ? ManaMath.Capacity(naturalMax, capacityScale * data.Equipment.Values.Sum(x => x.Capacity - 1f)) : 0f;
+        var regen = enabled ? ManaMath.Regen(naturalRegen, regenScale * data.Equipment.Values.Sum(x => x.Regen - 1f), all.OverallRegen) : 0f;
+        var self = data.Consumption.Values.Where(x => x.SelfMaintained).Sum(x => x.PerSecond);
+        var external = data.Consumption.Values.Where(x => !x.SelfMaintained).Sum(x => x.PerSecond);
+        var examRegen = regenScale * Math.Max(0f, all.OverallRegen);
+        if (stats.MaxMana != capacity || stats.EffectiveRegen != regen || stats.SelfManaConsumption != self ||
+            stats.ExternalManaConsumption != external || stats.EquipmentRegenScale != examRegen ||
+            stats.EquipmentCapacityScale != capacityScale)
+        {
+            stats.MaxMana = capacity;
+            stats.EffectiveRegen = regen;
+            stats.SelfManaConsumption = self;
+            stats.ExternalManaConsumption = external;
+            stats.EquipmentRegenScale = examRegen;
+            stats.EquipmentCapacityScale = capacityScale;
+            Dirty(uid, stats);
+        }
+
+        // Until the compatibility audit migrates all legacy server readers.
+        mana.MaxMana = capacity;
+        mana.Regen = regen;
+        if (mana.PredictedUpkeepStopped)
+        {
+            mana.PredictedUpkeepStopped = false;
+            Dirty(uid, mana);
+        }
+
+        if (TryComp<ManaReservationComponent>(uid, out var reservations) && Reserved(reservations) > capacity)
+        {
+            // Cancel all outstanding reservations rather than picking an arbitrary spell.
+            foreach (var spell in reservations.CastedSpells.Keys.ToArray())
+            {
+                reservations.CastedSpells.Remove(spell);
+                if (EntityExists(spell))
+                    RaiseLocalEvent(spell, new MedievalFailCastSpellEvent { Action = spell, Performer = uid });
+            }
+            Dirty(uid, reservations);
+        }
+
+        ApplyMana(uid, mana, stats, Math.Clamp(mana.Mana, 0f, capacity));
+    }
+
+    public bool SetManaModifier(EntityUid uid, ManaSource source, ManaModifiers value)
+    {
+        if (!_net.IsServer || !value.Valid || !EntityExists(source.Entity) ||
+            !TryComp<ManaModifierComponent>(uid, out var data))
+            return false;
+        if (data.Global.TryGetValue(source, out var old) && old == value)
+            return true;
+        data.Global[source] = value;
+        Track(source.Entity, uid);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    public bool RemoveManaModifier(EntityUid uid, ManaSource source)
+    {
+        if (!_net.IsServer || !TryComp<ManaModifierComponent>(uid, out var data) || !data.Global.Remove(source))
+            return false;
+        UntrackIfUnused(source.Entity, uid, data);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    public bool SetEquipmentModifier(EntityUid uid, ManaSource source, float regen, float capacity)
+    {
+        if (!_net.IsServer || !float.IsFinite(regen) || !float.IsFinite(capacity) || regen < 0f || capacity < 0f ||
+            !EntityExists(source.Entity) || !TryComp<ManaModifierComponent>(uid, out var data))
+            return false;
+        var value = new ManaEquipmentModifiers(regen, capacity);
+        if (data.Equipment.TryGetValue(source, out var old) && old == value)
+            return true;
+        data.Equipment[source] = value;
+        Track(source.Entity, uid);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    public bool RemoveEquipmentModifier(EntityUid uid, ManaSource source)
+    {
+        if (!_net.IsServer || !TryComp<ManaModifierComponent>(uid, out var data) || !data.Equipment.Remove(source))
+            return false;
+        UntrackIfUnused(source.Entity, uid, data);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    public bool SetManaConsumption(EntityUid uid, ManaSource source, float perSecond, bool selfMaintained)
+    {
+        if (!_net.IsServer || !float.IsFinite(perSecond) || perSecond < 0f || !EntityExists(source.Entity) ||
+            !TryComp<ManaModifierComponent>(uid, out var data) || !TryComp<ManaComponent>(uid, out var mana) ||
+            (selfMaintained && mana.IsManaCritical))
+            return false;
+        var value = new ManaConsumption(perSecond, selfMaintained);
+        if (data.Consumption.TryGetValue(source, out var old) && old == value)
+            return true;
+        data.Consumption[source] = value;
+        Track(source.Entity, uid);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    public bool RemoveManaConsumption(EntityUid uid, ManaSource source)
+    {
+        if (!_net.IsServer || !TryComp<ManaModifierComponent>(uid, out var data) || !data.Consumption.Remove(source))
+            return false;
+        UntrackIfUnused(source.Entity, uid, data);
+        Recalculate(uid, data);
+        return true;
+    }
+
+    public bool AddPermanentRegenBonus(EntityUid uid, float multiplier)
+    {
+        if (!_net.IsServer || !float.IsFinite(multiplier) || multiplier < 0f ||
+            !TryComp<ManaModifierComponent>(uid, out var data))
+            return false;
+        data.Permanent = data.Permanent.Stack(ManaModifiers.Neutral with { OverallRegen = multiplier });
+        Recalculate(uid, data);
+        return true;
+    }
+
+    private void Track(EntityUid source, EntityUid target)
+    {
+        if (source != target)
+            EnsureComp<ManaSourceTrackerComponent>(source).Targets.Add(target);
+    }
+
+    private void UntrackIfUnused(EntityUid source, EntityUid target, ManaModifierComponent data)
+    {
+        if (!data.Global.Keys.Any(x => x.Entity == source) && !data.Equipment.Keys.Any(x => x.Entity == source) &&
+            !data.Consumption.Keys.Any(x => x.Entity == source) &&
+            TryComp<ManaSourceTrackerComponent>(source, out var tracker))
+            tracker.Targets.Remove(target);
+    }
+
+    private void OnSourceShutdown(EntityUid uid, ManaSourceTrackerComponent component, ComponentShutdown args)
+    {
+        if (!_net.IsServer)
+            return;
+        foreach (var target in component.Targets.ToArray())
+        {
+            if (!TryComp<ManaModifierComponent>(target, out var data))
+                continue;
+            foreach (var source in data.Global.Keys.Where(x => x.Entity == uid).ToArray())
+                data.Global.Remove(source);
+            foreach (var source in data.Equipment.Keys.Where(x => x.Entity == uid).ToArray())
+                data.Equipment.Remove(source);
+            foreach (var source in data.Consumption.Keys.Where(x => x.Entity == uid).ToArray())
+                data.Consumption.Remove(source);
+            Recalculate(target, data);
+        }
+    }
+
+    private void OnManaShutdown(EntityUid uid, ManaComponent component, ComponentShutdown args)
+    {
+        if (!_net.IsServer || !TryComp<ManaModifierComponent>(uid, out var data))
+            return;
+
+        foreach (var source in data.Global.Keys.Concat(data.Equipment.Keys).Concat(data.Consumption.Keys).Distinct())
+        {
+            if (TryComp<ManaSourceTrackerComponent>(source.Entity, out var tracker))
+                tracker.Targets.Remove(uid);
+        }
+        data.Global.Clear();
+        data.Equipment.Clear();
+        data.Consumption.Clear();
+        data.Initialized = false;
+        RemComp<ManaModifierComponent>(uid);
+        RemComp<ManaStatsComponent>(uid);
+        RemComp<ManaReservationComponent>(uid);
+    }
 }
