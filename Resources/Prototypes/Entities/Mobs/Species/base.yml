@@ -370,6 +370,8 @@
   - type: MeleeParryStorage
   - type: AchievementOwner
   - type: Praise
+  - type: MeleeIndicatorStyle
+    style: MedievalPlayerIndicator
 # Imperial Medieval End
 
 - type: entity

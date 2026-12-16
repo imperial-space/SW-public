@@ -17,7 +17,7 @@ public sealed partial class MeleeIndicatorStyleComponent : Component
     public ProtoId<MeleeIndicatorStylePrototype>? ChargedStyle;
 
     /// <summary>Whether observers should source this character's indicator art from the character.</summary>
-    [AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public bool UseCharacterArtwork;
 }
 

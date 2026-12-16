@@ -732,6 +732,9 @@
     magicalResistance: Bone
     magicalImmunity: true
     biologicalResistance: Undead
+  - type: MeleeIndicatorStyle
+    style: MedievalSkeletonIndicator
+    useCharacterArtwork: true
 
 - type: entity
   abstract: true
