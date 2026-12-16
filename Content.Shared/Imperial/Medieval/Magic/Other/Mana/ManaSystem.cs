@@ -120,9 +120,18 @@ public sealed partial class ManaSystem : EntitySystem
             do
             {
                 mana.EndTime += RegenInterval;
+                var self = mana.PredictedUpkeepStopped ? 0f : stats.SelfManaConsumption;
+                // An unaffordable payment cancels upkeep before calculating the final transaction.
+                // An exactly affordable payment still consumes mana, even when it causes critical.
+                if (self > 0f && (mana.IsManaCritical ||
+                    self + stats.ExternalManaConsumption - stats.EffectiveRegen > ManaMath.Available(mana.Mana, Reserved(reservations))))
+                {
+                    StopMaintained(uid, mana);
+                    self = mana.PredictedUpkeepStopped ? 0f : stats.SelfManaConsumption;
+                }
+
                 var result = ManaMath.Passive(mana.Mana, stats.MaxMana, Reserved(reservations),
-                    stats.EffectiveRegen, mana.PredictedUpkeepStopped ? 0f : stats.SelfManaConsumption,
-                    stats.ExternalManaConsumption, mana.IsManaCritical);
+                    stats.EffectiveRegen, self, stats.ExternalManaConsumption, mana.IsManaCritical);
                 mana.Mana = result.Mana;
                 mana.IsManaCritical = result.Critical;
                 if (result.CancelMaintained)
@@ -196,6 +205,8 @@ public sealed partial class ManaSystem : EntitySystem
             !reservations.CastedSpells.TryAdd(spell, cost))
             return false;
 
+        if (_net.IsServer && EntityManager.EntityExists(spell))
+            Track(spell, uid);
         Dirty(uid, reservations);
         return true;
     }
@@ -203,12 +214,15 @@ public sealed partial class ManaSystem : EntitySystem
     public bool CommitReservedMana(EntityUid uid, EntityUid spell, out float cost)
     {
         cost = 0f;
-        if (!CanSimulate(uid) || !TryComp<ManaReservationComponent>(uid, out var reservations) ||
-            !reservations.CastedSpells.Remove(spell, out cost))
+        if (!CanSimulate(uid) || !TryComp<ManaComponent>(uid, out var mana) ||
+            !TryComp<ManaStatsComponent>(uid, out var stats) || stats.MaxMana <= 0f ||
+            !TryComp<ManaReservationComponent>(uid, out var reservations) ||
+            !reservations.CastedSpells.TryGetValue(spell, out cost) || !ReleaseReservedMana(uid, spell))
             return false;
 
-        Dirty(uid, reservations);
-        return TryChargeMana(uid, -cost);
+        ApplyMana(uid, mana, stats,
+            ManaMath.ClampTransaction(mana.Mana, stats.MaxMana, Reserved(reservations), -cost));
+        return true;
     }
 
     public bool ReleaseReservedMana(EntityUid uid, EntityUid spell)
@@ -218,6 +232,8 @@ public sealed partial class ManaSystem : EntitySystem
             return false;
 
         Dirty(uid, reservations);
+        if (_net.IsServer && TryComp<ManaModifierComponent>(uid, out var data))
+            UntrackIfUnused(spell, uid, data);
         return true;
     }
 
@@ -238,6 +254,17 @@ public sealed partial class ManaSystem : EntitySystem
         ApplyMana(uid, component, stats,
             ManaMath.ClampTransaction(component.Mana, stats.MaxMana, Reserved(reservations), change));
         return true;
+    }
+
+    /// <summary>Voluntary expenditure is all-or-nothing and forbidden during Mana Critical.</summary>
+    public bool TrySpendMana(EntityUid uid, float amount)
+    {
+        if (!float.IsFinite(amount) || amount < 0f || !TryComp<ManaComponent>(uid, out var mana) ||
+            mana.IsManaCritical || !TryComp<ManaReservationComponent>(uid, out var reservations) ||
+            ManaMath.Available(mana.Mana, Reserved(reservations)) < amount)
+            return false;
+
+        return TryChargeMana(uid, -amount, mana);
     }
 
     private void ApplyMana(EntityUid uid, ManaComponent mana, ManaStatsComponent stats, float next)
@@ -326,7 +353,7 @@ public sealed partial class ManaSystem : EntitySystem
             // Cancel all outstanding reservations rather than picking an arbitrary spell.
             foreach (var spell in reservations.CastedSpells.Keys.ToArray())
             {
-                reservations.CastedSpells.Remove(spell);
+                ReleaseReservedMana(uid, spell);
                 if (EntityManager.EntityExists(spell))
                     RaiseLocalEvent(spell, new MedievalFailCastSpellEvent { Action = spell, Performer = uid });
             }
@@ -388,6 +415,11 @@ public sealed partial class ManaSystem : EntitySystem
             !TryComp<ManaStatsComponent>(uid, out var stats) || stats.MaxMana <= 0f ||
             (selfMaintained && mana.IsManaCritical))
             return false;
+        if (perSecond == 0f)
+        {
+            RemoveManaConsumption(uid, source);
+            return true;
+        }
         var value = new ManaConsumption(perSecond, selfMaintained);
         if (data.Consumption.TryGetValue(source, out var old) && old == value)
             return true;
@@ -426,6 +458,8 @@ public sealed partial class ManaSystem : EntitySystem
     {
         if (!data.Global.Keys.Any(x => x.Entity == source) && !data.Equipment.Keys.Any(x => x.Entity == source) &&
             !data.Consumption.Keys.Any(x => x.Entity == source) &&
+            (!TryComp<ManaReservationComponent>(target, out var reservations) ||
+             !reservations.CastedSpells.ContainsKey(source)) &&
             TryComp<ManaSourceTrackerComponent>(source, out var tracker))
             tracker.Targets.Remove(target);
     }
@@ -444,6 +478,7 @@ public sealed partial class ManaSystem : EntitySystem
                 data.Equipment.Remove(source);
             foreach (var source in data.Consumption.Keys.Where(x => x.Entity == uid).ToArray())
                 data.Consumption.Remove(source);
+            ReleaseReservedMana(target, uid);
             Recalculate(target, data);
         }
         component.Targets.Clear();
@@ -458,6 +493,12 @@ public sealed partial class ManaSystem : EntitySystem
         {
             if (TryComp<ManaSourceTrackerComponent>(source.Entity, out var tracker))
                 tracker.Targets.Remove(uid);
+        }
+        if (TryComp<ManaReservationComponent>(uid, out var reservations))
+        {
+            foreach (var spell in reservations.CastedSpells.Keys)
+                if (TryComp<ManaSourceTrackerComponent>(spell, out var tracker))
+                    tracker.Targets.Remove(uid);
         }
         data.Global.Clear();
         data.Equipment.Clear();
