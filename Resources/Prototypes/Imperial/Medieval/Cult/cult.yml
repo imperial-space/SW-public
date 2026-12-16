@@ -167,7 +167,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.55
   - type: ManaRegen
-    regen: 2
+    manaRegenMultiplier: 1.8
   - type: CultClothing
   - type: CurseItem
     cult: true
@@ -323,7 +323,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.65
   - type: ManaRegen
-    regen: 1
+    manaRegenMultiplier: 1.4
   - type: CultClothing
   - type: CurseItem
     cult: true

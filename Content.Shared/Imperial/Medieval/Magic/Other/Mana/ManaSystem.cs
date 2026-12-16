@@ -48,10 +48,15 @@ public sealed partial class ManaSystem : EntitySystem
 
         data.Initialized = true;
         data.BaseMaxMana = component.MaxMana;
-        // Preserve legacy race cadence approximately during migration.
-        data.BaseRegen = component.Regen * component.RaceTimeCompensator;
-        data.Race = ManaModifiers.Neutral with { Regen = component.RegenRaceModifier,
-            Capacity = component.MaxManaRaceModifier };
+        data.BaseRegen = component.Regen;
+        data.Race = ManaModifiers.Neutral with
+        {
+            Regen = component.RegenRaceModifier,
+            Capacity = component.MaxManaRaceModifier,
+            EquipmentRegen = component.EquipmentRegenRaceModifier,
+            EquipmentCapacity = component.EquipmentCapacityRaceModifier,
+            OverallRegen = component.OverallRegenRaceModifier
+        };
         data.Permanent = ManaModifiers.Neutral with { OverallRegen = component.RegenMultiplier };
         if (TryComp<ManaJobModifierComponent>(uid, out var job) && !data.JobInitialized)
         {
@@ -339,9 +344,6 @@ public sealed partial class ManaSystem : EntitySystem
             Dirty(uid, stats);
         }
 
-        // Until the compatibility audit migrates all legacy server readers.
-        mana.MaxMana = capacity;
-        mana.Regen = regen;
         if (mana.PredictedUpkeepStopped)
         {
             mana.PredictedUpkeepStopped = false;
@@ -539,8 +541,11 @@ public sealed partial class ManaSystem : EntitySystem
         data.Equipment.Clear();
         data.Consumption.Clear();
         data.Initialized = false;
-        RemComp<ManaModifierComponent>(uid);
-        RemComp<ManaStatsComponent>(uid);
-        RemComp<ManaReservationComponent>(uid);
+        if (!TerminatingOrDeleted(uid))
+        {
+            RemComp<ManaModifierComponent>(uid);
+            RemComp<ManaStatsComponent>(uid);
+            RemComp<ManaReservationComponent>(uid);
+        }
     }
 }
