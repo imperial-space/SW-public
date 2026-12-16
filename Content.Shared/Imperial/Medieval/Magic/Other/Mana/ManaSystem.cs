@@ -53,8 +53,11 @@ public sealed partial class ManaSystem : EntitySystem
         data.Race = ManaModifiers.Neutral with { Regen = component.RegenRaceModifier,
             Capacity = component.MaxManaRaceModifier };
         data.Permanent = ManaModifiers.Neutral with { OverallRegen = component.RegenMultiplier };
-        if (TryComp<ManaJobModifierComponent>(uid, out var job))
+        if (TryComp<ManaJobModifierComponent>(uid, out var job) && !data.JobInitialized)
+        {
             data.Job = ReadJob(job);
+            data.JobInitialized = true;
+        }
         if (TryComp<ManaMaxModifierComponent>(uid, out var cap))
             data.Global[new ManaSource(uid, "legacy-capacity")] = ManaModifiers.Neutral with { Capacity = cap.Modifier };
         if (TryComp<ManaRegenModifierComponent>(uid, out var regen))
@@ -87,9 +90,10 @@ public sealed partial class ManaSystem : EntitySystem
 
     private void OnJobChanged(EntityUid uid, ManaJobModifierComponent job, ComponentStartup args)
     {
-        if (_net.IsServer && TryComp<ManaModifierComponent>(uid, out var data))
+        if (_net.IsServer && TryComp<ManaModifierComponent>(uid, out var data) && !data.JobInitialized)
         {
             data.Job = ReadJob(job);
+            data.JobInitialized = true;
             Recalculate(uid, data);
         }
     }
@@ -105,6 +109,7 @@ public sealed partial class ManaSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        base.Update(frameTime);
         var query = EntityQueryEnumerator<ManaComponent, ManaStatsComponent, ManaReservationComponent>();
         while (query.MoveNext(out var uid, out var mana, out var stats, out var reservations))
         {
@@ -136,11 +141,10 @@ public sealed partial class ManaSystem : EntitySystem
 
     private void OnBeforeCast(EntityUid uid, ManaDrainSpellComponent component, ref MedievalBeforeCastSpellEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || !CanSimulate(args.Performer))
             return;
 
-        if (!CanSimulate(args.Performer) ||
-            !TryComp<ManaComponent>(args.Performer, out var mana) ||
+        if (!TryComp<ManaComponent>(args.Performer, out var mana) ||
             !TryComp<ManaStatsComponent>(args.Performer, out var stats) ||
             !TryComp<ManaReservationComponent>(args.Performer, out var reservations) ||
             stats.MaxMana <= 0f || mana.IsManaCritical)
@@ -228,7 +232,7 @@ public sealed partial class ManaSystem : EntitySystem
     {
         if (!CanSimulate(uid) || !Resolve(uid, ref component) || !float.IsFinite(change) ||
             !TryComp<ManaStatsComponent>(uid, out var stats) ||
-            !TryComp<ManaReservationComponent>(uid, out var reservations))
+            !TryComp<ManaReservationComponent>(uid, out var reservations) || stats.MaxMana <= 0f)
             return false;
 
         ApplyMana(uid, component, stats,
@@ -270,7 +274,7 @@ public sealed partial class ManaSystem : EntitySystem
         foreach (var source in stopped)
         {
             UntrackIfUnused(source.Entity, uid, data);
-            if (EntityExists(source.Entity))
+            if (EntityManager.EntityExists(source.Entity))
                 RaiseLocalEvent(source.Entity, new ManaUpkeepFailedEvent(uid, source.EffectId));
         }
     }
@@ -323,7 +327,7 @@ public sealed partial class ManaSystem : EntitySystem
             foreach (var spell in reservations.CastedSpells.Keys.ToArray())
             {
                 reservations.CastedSpells.Remove(spell);
-                if (EntityExists(spell))
+                if (EntityManager.EntityExists(spell))
                     RaiseLocalEvent(spell, new MedievalFailCastSpellEvent { Action = spell, Performer = uid });
             }
             Dirty(uid, reservations);
@@ -334,7 +338,7 @@ public sealed partial class ManaSystem : EntitySystem
 
     public bool SetManaModifier(EntityUid uid, ManaSource source, ManaModifiers value)
     {
-        if (!_net.IsServer || !value.Valid || !EntityExists(source.Entity) ||
+        if (!_net.IsServer || !value.Valid || !EntityManager.EntityExists(source.Entity) ||
             !TryComp<ManaModifierComponent>(uid, out var data))
             return false;
         if (data.Global.TryGetValue(source, out var old) && old == value)
@@ -357,7 +361,7 @@ public sealed partial class ManaSystem : EntitySystem
     public bool SetEquipmentModifier(EntityUid uid, ManaSource source, float regen, float capacity)
     {
         if (!_net.IsServer || !float.IsFinite(regen) || !float.IsFinite(capacity) || regen < 0f || capacity < 0f ||
-            !EntityExists(source.Entity) || !TryComp<ManaModifierComponent>(uid, out var data))
+            !EntityManager.EntityExists(source.Entity) || !TryComp<ManaModifierComponent>(uid, out var data))
             return false;
         var value = new ManaEquipmentModifiers(regen, capacity);
         if (data.Equipment.TryGetValue(source, out var old) && old == value)
@@ -379,8 +383,9 @@ public sealed partial class ManaSystem : EntitySystem
 
     public bool SetManaConsumption(EntityUid uid, ManaSource source, float perSecond, bool selfMaintained)
     {
-        if (!_net.IsServer || !float.IsFinite(perSecond) || perSecond < 0f || !EntityExists(source.Entity) ||
+        if (!_net.IsServer || !float.IsFinite(perSecond) || perSecond < 0f || !EntityManager.EntityExists(source.Entity) ||
             !TryComp<ManaModifierComponent>(uid, out var data) || !TryComp<ManaComponent>(uid, out var mana) ||
+            !TryComp<ManaStatsComponent>(uid, out var stats) || stats.MaxMana <= 0f ||
             (selfMaintained && mana.IsManaCritical))
             return false;
         var value = new ManaConsumption(perSecond, selfMaintained);
@@ -441,6 +446,7 @@ public sealed partial class ManaSystem : EntitySystem
                 data.Consumption.Remove(source);
             Recalculate(target, data);
         }
+        component.Targets.Clear();
     }
 
     private void OnManaShutdown(EntityUid uid, ManaComponent component, ComponentShutdown args)

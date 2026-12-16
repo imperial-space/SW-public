@@ -19,5 +19,9 @@ jobs:
       - uses: actions/setup-dotnet@v4.1.0
         with:
           dotnet-version: 9.0.x
+      - name: Inventory legacy mana integrations
+        run: |
+          git grep -n -E 'ManaComponent|TryChargeMana|TryChangeMana|SetManaConsumption|ManaUpkeepFailedEvent' -- '*.cs' || true
+          git grep -n -A 5 -E 'type: (Mana|ManaRegen|ManaJobModifier)([[:space:]]|$)|raceTimeCompensator:|canUseWithoutMana:|damageOnUseWithoutMana:' -- 'Resources/Prototypes/*.yml' || true
       - name: Build and test mana calculations with the pinned engine
         run: dotnet test Content.Tests/Content.Tests.csproj --configuration DebugOpt --filter FullyQualifiedName~ManaMathTest
