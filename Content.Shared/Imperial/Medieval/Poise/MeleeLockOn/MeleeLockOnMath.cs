@@ -31,6 +31,17 @@ public static class MeleeLockOnMath
             return Vector2.Zero;
 
         var followDistance = MathF.Max(0, MathF.Min(fraction, maxRange) - threshold);
+
+        // Ease the first 10% of the viewport half-size after the original pan
+        // threshold. Outside this short shoulder the original framing is unchanged.
+        // Short configured ranges still reach their original maximum displacement.
+        var shoulder = MathF.Min(0.1f, MathF.Min(MathF.Max(0f, threshold), MathF.Max(0f, maxRange - threshold)));
+        if (shoulder > 0f && followDistance < shoulder)
+        {
+            var blend = followDistance / shoulder;
+            followDistance *= blend * blend * (3f - 2f * blend);
+        }
+
         return delta * (followDistance / fraction) * gain;
     }
 

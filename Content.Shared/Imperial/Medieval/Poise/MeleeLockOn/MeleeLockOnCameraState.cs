@@ -8,11 +8,9 @@ namespace Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 /// </summary>
 public sealed class MeleeLockOnCameraState
 {
-    private const float PanTolerance = 0.23f;
-    private const float Response = 11f;
+    private const float Response = 14f;
     private const float RestThresholdSquared = 0.000001f;
 
-    private Vector2 _goal;
     private Vector2 _velocity;
 
     public Vector2 Offset { get; private set; }
@@ -21,55 +19,53 @@ public sealed class MeleeLockOnCameraState
     public void Update(Vector2 desiredOffset, Vector2 viewHalfExtents, float playerEdgeLimit,
         bool followingAllowed, bool cameraEnabled, float frameTime, bool holdOffset = false)
     {
-        if (!cameraEnabled || viewHalfExtents is not
-            {
-                X: > 0f and <= float.MaxValue,
-                Y: > 0f and <= float.MaxValue,
-            })
+        if (!cameraEnabled || !MeleeLockOnMath.ValidHalfExtents(viewHalfExtents) || !float.IsFinite(playerEdgeLimit))
         {
             Reset();
             return;
         }
 
         var limit = Math.Clamp(playerEdgeLimit, 0f, 0.999f);
+        if (limit == 0f)
+        {
+            Reset();
+            return;
+        }
+
         if (followingAllowed && holdOffset)
         {
             Offset = LimitOffset(Offset, viewHalfExtents, limit);
-            _goal = Offset;
             _velocity = Vector2.Zero;
             return;
         }
 
-        var desired = followingAllowed ? LimitOffset(desiredOffset, viewHalfExtents, limit) : Vector2.Zero;
-        if (desired == Vector2.Zero)
+        // The original framing supplies the goal directly. Avoid a second dead zone
+        // in the spring, which otherwise makes small reversals stick and then jump.
+        var goal = followingAllowed ? LimitOffset(desiredOffset, viewHalfExtents, limit) : Vector2.Zero;
+
+        // A resized viewport must constrain the current offset even when no time elapsed.
+        Offset = ConstrainOffset(Offset, viewHalfExtents, limit);
+        if (!float.IsFinite(frameTime) || frameTime <= 0f)
+            return;
+
+        // At this response a one-second stall has already almost settled. Avoid
+        // extreme frame times overflowing the exact spring calculation.
+        if (frameTime >= 1f)
         {
-            _goal = Vector2.Zero;
-        }
-        else
-        {
-            // Small back-and-forth changes in framing should leave the pan goal alone.
-            var change = desired - _goal;
-            var distance = change.Length();
-            if (distance > PanTolerance)
-                _goal = desired - change * (PanTolerance / distance);
+            Offset = goal;
+            _velocity = Vector2.Zero;
+            return;
         }
 
-        _goal = LimitOffset(_goal, viewHalfExtents, limit);
-
-        // Integrate a critically damped spring over the full frame. Its velocity
-        // carries through a change of goal, keeping reversals and recentering smooth.
-        var displacement = Offset - _goal;
+        // Exact critically damped spring step for a constant goal over this frame.
+        var displacement = Offset - goal;
         var rate = _velocity + Response * displacement;
         var decay = MathF.Exp(-Response * frameTime);
-        var next = _goal + (displacement + rate * frameTime) * decay;
+        var next = goal + (displacement + rate * frameTime) * decay;
         _velocity = (_velocity - Response * rate * frameTime) * decay;
+        Offset = ConstrainOffset(next, viewHalfExtents, limit);
 
-        // Zooming in must keep the player inside the smaller viewport immediately.
-        Offset = LimitOffset(next, viewHalfExtents, limit);
-        if (Offset != next)
-            _velocity = Vector2.Zero;
-
-        if (_goal == Vector2.Zero && Offset.LengthSquared() <= RestThresholdSquared &&
+        if (goal == Vector2.Zero && Offset.LengthSquared() <= RestThresholdSquared &&
             _velocity.LengthSquared() <= RestThresholdSquared)
             Reset();
     }
@@ -83,10 +79,32 @@ public sealed class MeleeLockOnCameraState
         return fraction > limit ? offset * (limit / fraction) : offset;
     }
 
+    private Vector2 ConstrainOffset(Vector2 offset, Vector2 halfExtents, float limit)
+    {
+        var fraction = Vector2.Abs(offset) / halfExtents;
+        var largest = MathF.Max(fraction.X, fraction.Y);
+        if (!float.IsFinite(largest) || !float.IsFinite(_velocity.X) || !float.IsFinite(_velocity.Y))
+        {
+            _velocity = Vector2.Zero;
+            return Vector2.Zero;
+        }
+
+        // Preserve the original radial clamp. At an active edge, remove only the
+        // component of velocity pointing out of the viewport; retain tangent motion.
+        if (largest >= limit)
+        {
+            if (fraction.X >= fraction.Y && offset.X * _velocity.X > 0f)
+                _velocity.X = 0f;
+            if (fraction.Y >= fraction.X && offset.Y * _velocity.Y > 0f)
+                _velocity.Y = 0f;
+        }
+
+        return largest > limit ? offset * (limit / largest) : offset;
+    }
+
     public void Reset()
     {
         Offset = Vector2.Zero;
-        _goal = Vector2.Zero;
         _velocity = Vector2.Zero;
     }
 }

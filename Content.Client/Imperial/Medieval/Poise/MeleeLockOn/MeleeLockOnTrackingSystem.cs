@@ -2,10 +2,10 @@ using System.Numerics;
 using Content.Client.Eye;
 using Content.Client.Movement.Systems;
 using Content.Client.Viewport;
-using Content.Shared.Camera;
 using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
+using Content.Shared.Movement.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -30,6 +30,7 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
 
     private EntityUid? _user;
     private EntityUid? _target;
+    private ScalingViewport? _viewport;
     private uint _generation;
     private MapId _mapId = MapId.Nullspace;
     private TimeSpan? _outsideSince;
@@ -48,15 +49,17 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         UpdatesAfter.Add(typeof(TransformSystem));
         UpdatesAfter.Add(typeof(EyeSystem));
         UpdatesAfter.Add(typeof(EyeLerpingSystem));
-        UpdatesBefore.Add(typeof(ContentEyeSystem));
-        SubscribeLocalEvent<MeleeLockOnComponent, GetEyeOffsetEvent>(OnEyeOffset);
+        UpdatesAfter.Add(typeof(ContentEyeSystem));
         SubscribeLocalEvent<MeleeLockOnComponent, MeleeLockOnChangedEvent>(OnLockChanged);
         _markerOverlay = new MeleeLockOnMarkerOverlay();
         _overlays.AddOverlay(_markerOverlay);
+        _players.LocalPlayerDetached += OnPlayerDetached;
     }
 
     public override void Shutdown()
     {
+        _players.LocalPlayerDetached -= OnPlayerDetached;
+        Reset();
         _overlays.RemoveOverlay(_markerOverlay);
         base.Shutdown();
     }
@@ -65,18 +68,6 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
     {
         if (user == _user && comp.Target == null)
             ClearTarget();
-    }
-
-    private void OnEyeOffset(EntityUid user, MeleeLockOnComponent comp, ref GetEyeOffsetEvent args)
-    {
-        if (user == _players.LocalEntity && user == _user && _camera.Offset != Vector2.Zero &&
-            Transform(user).MapID == _mapId && _lockOn.CanFollowCamera(user) &&
-            TryComp<EyeComponent>(user, out var eye) && eye.Eye == _eyes.CurrentEye)
-        {
-            var eyeRotation = eye.Eye.Rotation;
-            var inverseEyeRotation = -eyeRotation;
-            args.Offset += inverseEyeRotation.RotateVec(_camera.Offset);
-        }
     }
 
     public bool ShouldDrawMarker(EntityUid user, EntityUid target)
@@ -106,13 +97,22 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
             _mapId = mapId;
         }
 
+        SetViewport(viewport);
+        UpdateTracking(user, comp, viewport, screenBounds, halfExtents, frameTime);
+        viewport.LocalEyeOffset = (-eye.Eye.Rotation).RotateVec(_camera.Offset);
+    }
+
+    private void UpdateTracking(EntityUid user, MeleeLockOnComponent comp, ScalingViewport viewport, Box2 screenBounds,
+        Vector2 halfExtents, float frameTime)
+    {
+        var cameraEnabled = _lockOn.CanFollowCamera(user) && HasComp<ContentEyeComponent>(user);
         if (comp.Target is not { } target)
         {
             if (_target != null)
                 ClearTarget();
 
             _camera.Update(Vector2.Zero, halfExtents, comp.MaxCameraPanFraction,
-                false, _lockOn.CanFollowCamera(user), frameTime);
+                false, cameraEnabled, frameTime);
             if (_camera.IsAtRest)
                 Reset();
 
@@ -133,12 +133,12 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         // A replacement may arrive before its entity state. Hold the current pan
         // during the normal tolerance, still respecting viewport resizing/zoom.
         if (!TryComp(target, out TransformComponent? targetTransform) || TerminatingOrDeleted(target) ||
-            targetTransform.MapID != mapId)
+            targetTransform.MapID != _mapId)
         {
             _outsideSince ??= now;
             _camera.Update(Vector2.Zero, halfExtents, comp.MaxCameraPanFraction,
                 !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance),
-                _lockOn.CanFollowCamera(user), frameTime, holdOffset: true);
+                cameraEnabled, frameTime, holdOffset: true);
             _drawMarker = false;
             _debugLineColor = null;
             return;
@@ -160,14 +160,13 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
                     // Two complete flashes per second, using game time rather than frames.
                     (int)(now.TotalSeconds * 4) % 2 != 0;
 
-        var cameraEnabled = _lockOn.CanFollowCamera(user);
         var followingAllowed = canTrackTarget && cameraEnabled && !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance);
         var toleranceRunning = _outsideSince != null && !MeleeLockOnMath.Expired(now, _outsideSince, comp.CameraTargetLossTolerance);
         _debugLineColor = expired ? null : toleranceRunning ? Color.Red :
             expiresAt != null ? Color.Yellow : Color.Green;
-        var normalOffset = MeleeLockOnMath.FollowOffset(delta, halfExtents, eye.Eye.Rotation, comp.CameraPanStartThreshold,
+        var eyeRotation = _eyes.CurrentEye.Rotation;
+        var normalOffset = MeleeLockOnMath.FollowOffset(delta, halfExtents, eyeRotation, comp.CameraPanStartThreshold,
             comp.CameraPanMultiplier, comp.FirstDistanceThreshold + comp.CameraFollowRangeExtension);
-        var eyeRotation = eye.Eye.Rotation;
         var localOffset = eyeRotation.RotateVec(normalOffset);
         _camera.Update(localOffset, halfExtents,
             comp.MaxCameraPanFraction, followingAllowed, cameraEnabled, frameTime);
@@ -210,7 +209,7 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         viewport = default!;
         screenBounds = default;
         halfExtents = default;
-        if (_eyes.MainViewport is not ScalingViewport vp || vp.Eye == null || vp.PixelSize.X <= 0 || vp.PixelSize.Y <= 0)
+        if (_eyes.MainViewport is not ScalingViewport vp || vp.Eye != _eyes.CurrentEye || vp.PixelSize.X <= 0 || vp.PixelSize.Y <= 0)
             return false;
 
         // Intersect the rendered game with the control: excludes black bars and clipped
@@ -234,8 +233,26 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
         return MeleeLockOnMath.ValidHalfExtents(halfExtents);
     }
 
+    private void OnPlayerDetached(EntityUid user)
+    {
+        if (_user == user)
+            Reset();
+    }
+
+    private void SetViewport(ScalingViewport? viewport)
+    {
+        if (_viewport == viewport)
+            return;
+
+        if (_viewport != null)
+            _viewport.LocalEyeOffset = Vector2.Zero;
+
+        _viewport = viewport;
+    }
+
     private void Reset()
     {
+        SetViewport(null);
         _user = null;
         _mapId = MapId.Nullspace;
         _camera.Reset();

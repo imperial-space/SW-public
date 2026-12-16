@@ -28,6 +28,7 @@ namespace Content.Client.Viewport
         // Internal viewport creation is deferred.
         private IClydeViewport? _viewport;
         private IEye? _eye;
+        private bool _applyingLocalEyeOffset;
         private Vector2i _viewportSize;
         private int _curRenderScale;
         private ScalingViewportStretchMode _stretchMode = ScalingViewportStretchMode.Bilinear;
@@ -39,6 +40,9 @@ namespace Content.Client.Viewport
 
         public int CurrentRenderScale => _curRenderScale;
 
+        /// <summary>Extra world-space offset for this viewport's rendering and cursor projection.</summary>
+        internal Vector2 LocalEyeOffset { private get; set; }
+
         /// <summary>
         ///     The eye to render.
         /// </summary>
@@ -47,7 +51,11 @@ namespace Content.Client.Viewport
             get => _eye;
             set
             {
+                if (_eye == value)
+                    return;
+
                 _eye = value;
+                LocalEyeOffset = Vector2.Zero;
 
                 if (_viewport != null)
                     _viewport.Eye = value;
@@ -147,6 +155,7 @@ namespace Content.Client.Viewport
         protected override void Draw(IRenderHandle handle)
         {
             EnsureViewportCreated();
+            using var offset = new LocalEyeOffsetScope(this);
 
             DebugTools.AssertNotNull(_viewport);
 
@@ -276,6 +285,7 @@ namespace Content.Client.Viewport
                 return default;
 
             EnsureViewportCreated();
+            using var offset = new LocalEyeOffsetScope(this);
 
             Matrix3x2.Invert(GetLocalToScreenMatrix(), out var matrix);
             coords = Vector2.Transform(coords, matrix);
@@ -290,6 +300,7 @@ namespace Content.Client.Viewport
                 return default;
 
             EnsureViewportCreated();
+            using var offset = new LocalEyeOffsetScope(this);
 
             Matrix3x2.Invert(GetLocalToScreenMatrix(), out var matrix);
             coords = Vector2.Transform(coords, matrix);
@@ -306,6 +317,7 @@ namespace Content.Client.Viewport
                 return default;
 
             EnsureViewportCreated();
+            using var offset = new LocalEyeOffsetScope(this);
 
             var vpLocal = _viewport!.WorldToLocal(map);
 
@@ -317,6 +329,7 @@ namespace Content.Client.Viewport
         public Matrix3x2 GetWorldToScreenMatrix()
         {
             EnsureViewportCreated();
+            using var offset = new LocalEyeOffsetScope(this);
             return _viewport!.GetWorldToLocalMatrix() * GetLocalToScreenMatrix();
         }
 
@@ -342,6 +355,36 @@ namespace Content.Client.Viewport
             }
 
             DebugTools.AssertNotNull(_viewport);
+        }
+
+        // Keep the existing eye identity for overlays that compare it to the player's eye.
+        // Restore the base offset after drawing or projecting. A nested projection uses the active offset.
+        private readonly struct LocalEyeOffsetScope : IDisposable
+        {
+            private readonly ScalingViewport? _control;
+            private readonly IEye? _eye;
+            private readonly Vector2 _baseOffset;
+
+            public LocalEyeOffsetScope(ScalingViewport control)
+            {
+                if (control._applyingLocalEyeOffset || control.LocalEyeOffset == Vector2.Zero || control._eye is not { } eye)
+                    return;
+
+                _control = control;
+                _eye = eye;
+                _baseOffset = eye.Offset;
+                control._applyingLocalEyeOffset = true;
+                eye.Offset = _baseOffset + control.LocalEyeOffset;
+            }
+
+            public void Dispose()
+            {
+                if (_eye == null)
+                    return;
+
+                _eye.Offset = _baseOffset;
+                _control!._applyingLocalEyeOffset = false;
+            }
         }
     }
 
