@@ -45,8 +45,11 @@ public sealed partial class ManaComponent : Component
     [ViewVariables]
     public Dictionary<EntityUid, float> CastedSpells = new();
 
-    [ViewVariables]
-    public TimeSpan EndTime = TimeSpan.FromSeconds(0f);
+    [AutoNetworkedField]
+    public TimeSpan EndTime;
+
+    [AutoNetworkedField]
+    public bool IsManaCritical;
 
     [ViewVariables]
     public bool ModifiersApplied = false;

@@ -1,6 +1,5 @@
 using System.Linq;
 // using Content.Shared.Alert;
-using Content.Shared.Damage;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Network;
@@ -15,7 +14,7 @@ public sealed partial class ManaSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
+    private static readonly TimeSpan RegenInterval = TimeSpan.FromSeconds(1);
 
 
     public override void Initialize()
@@ -55,15 +54,17 @@ public sealed partial class ManaSystem : EntitySystem
         {
             if (component.MaxMana == 0f)
                 continue;
-            if (_timing.CurTime <= component.EndTime)
+            if (_timing.CurTime < component.EndTime)
                 continue;
 
-            component.EndTime =
-            _timing.CurTime + component.ReloadTime;
-
             RecalculatePassiveManaChange(uid, component);
+            do
+            {
+                component.EndTime += RegenInterval;
+                TryChargeMana(uid, component.CurrentPassiveManaChange, component);
+            } while (_timing.CurTime >= component.EndTime);
 
-            TryChangeMana(uid, component.Mana + component.CurrentPassiveManaChange, component);
+            Dirty(uid, component);
 
             // if (_net.IsServer)
             //     _alertsSystem.ShowAlert(uid, component.ManaAlert, (short)Math.Clamp(Math.Round(component.Mana / component.MaxMana * 5.05f), 0, 5));
@@ -92,6 +93,8 @@ public sealed partial class ManaSystem : EntitySystem
         component.ModifiersApplied = true;
         RecalculatePassiveManaChange(uid, component); //current passive effect is initialized immediately.
         component.Mana = component.MaxMana;
+        component.EndTime = _timing.CurTime + RegenInterval;
+        Dirty(uid, component);
     }
 
     private void OnRejuvenate(EntityUid uid, ManaComponent component, RejuvenateEvent args)
@@ -112,6 +115,12 @@ public sealed partial class ManaSystem : EntitySystem
             return;
         }
 
+        if (manaComponent.IsManaCritical)
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (args.IsContinuation)
         {
             args.HasResourceReservation = manaComponent.CastedSpells.ContainsKey(uid);
@@ -125,17 +134,13 @@ public sealed partial class ManaSystem : EntitySystem
             return;
         }
 
-        if (manaComponent.Mana - GetAllSpellsManaDrain(manaComponent.CastedSpells) - component.ManaDrain < 0)
+        if (!float.IsFinite(component.ManaDrain) || component.ManaDrain < 0f ||
+            ManaMath.Available(manaComponent.Mana, GetAllSpellsManaDrain(manaComponent.CastedSpells)) < component.ManaDrain)
         {
-            if (component.CanUseWithoutMana)
-            {
-                manaComponent.CastedSpells.Add(uid, component.ManaDrain);
-                args.HasResourceReservation = true;
-            }
-            if (_timing.IsFirstTimePredicted && _net.IsServer) _popupSystem.PopupEntity(Loc.GetString(component.ManaLowMessage), args.Performer, args.Performer, PopupType.LargeCaution);
+            if (_timing.IsFirstTimePredicted && _net.IsServer)
+                _popupSystem.PopupEntity(Loc.GetString(component.ManaLowMessage), args.Performer, args.Performer, PopupType.LargeCaution);
 
-            args.Cancelled = !component.CanUseWithoutMana;
-
+            args.Cancelled = true;
             return;
         }
         manaComponent.CastedSpells.Add(uid, component.ManaDrain);
@@ -147,9 +152,6 @@ public sealed partial class ManaSystem : EntitySystem
         if (!TryComp<ManaComponent>(args.Performer, out var manaComponent) ||
             !manaComponent.CastedSpells.Remove(uid, out var manaDrain))
             return;
-
-        if (manaComponent.Mana - manaDrain < 0)
-            _damageableSystem.TryChangeDamage(args.Performer, component.DamageOnUseWithoutMana, true, false);
 
         TryChangeMana(args.Performer, manaComponent.Mana - manaDrain, manaComponent);
 
@@ -176,11 +178,12 @@ public sealed partial class ManaSystem : EntitySystem
     {
         var passiveChanges = component.PassiveManaChanges.Values.Sum();
 
-        component.CurrentPassiveManaChange =
-            (component.Regen + passiveChanges)
-            * component.RegenMultiplier
-            * component.RaceTimeCompensator;
+        // Legacy race timing and flat equipment fields remain until prototype migration.
+        var next = (component.Regen + passiveChanges) * component.RegenMultiplier * component.RaceTimeCompensator;
+        if (next == component.CurrentPassiveManaChange)
+            return;
 
+        component.CurrentPassiveManaChange = next;
         Dirty(uid, component);
     }
 
@@ -224,26 +227,26 @@ public sealed partial class ManaSystem : EntitySystem
 
     public bool TryChangeMana(EntityUid uid, float mana, ManaComponent? component = null)
     {
-        if (!Resolve(uid, ref component)) return false;
+        if (!Resolve(uid, ref component) || !float.IsFinite(mana))
+            return false;
 
-        component.Mana = Math.Clamp(mana, 0f, component.MaxMana);
-
-        Dirty(uid, component);
-
-        return true;
+        return TryChargeMana(uid, mana - component.Mana, component);
     }
 
     public bool TryChargeMana(EntityUid uid, float mana, ManaComponent? component = null)
     {
-        if (!Resolve(uid, ref component)) return false;
+        if (!Resolve(uid, ref component) || !float.IsFinite(mana))
+            return false;
 
-        component.Mana = Math.Clamp(
-            component.Mana + mana * component.RegenMultiplier,
-            0f,
-            component.MaxMana
-        );
-
-        Dirty(uid, component);
+        var next = ManaMath.ClampTransaction(component.Mana, component.MaxMana,
+            GetAllSpellsManaDrain(component.CastedSpells), mana);
+        var critical = ManaMath.IsCritical(component.IsManaCritical, next, component.MaxMana);
+        if (next != component.Mana || critical != component.IsManaCritical)
+        {
+            component.Mana = next;
+            component.IsManaCritical = critical;
+            Dirty(uid, component);
+        }
 
         return true;
     }
