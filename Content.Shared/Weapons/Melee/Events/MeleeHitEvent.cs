@@ -35,8 +35,12 @@ public sealed class MeleeHitEvent : HandledEntityEventArgs
     public DamageSpecifier BonusDamage = new();
 
     // Imperial medieval start
+    /// <summary>Multiplier for direct damage applied by weapon hit subscribers.</summary>
+    public float DamageMultiplier { get; init; } = 1f;
     /// <summary>Charge state captured at contact for a deferred hit; null uses the live weapon state.</summary>
     public float? ChargeModifierOverride;
+    /// <summary>Earned stamina damage multiplier captured separately from the health damage modifier.</summary>
+    public float? StaminaChargeModifierOverride { get; init; }
     public bool IsChargedAttack { get; init; }
     // Imperial medieval end
 

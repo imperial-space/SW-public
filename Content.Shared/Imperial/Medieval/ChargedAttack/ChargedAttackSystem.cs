@@ -128,16 +128,20 @@ public sealed class ChargedAttackSystem : EntitySystem
 
     private void OnStaminaHit(EntityUid weapon, ChargedAttackComponent charged, StaminaMeleeHitEvent args)
     {
-        if (charged.Modifier == 0f)
+        var modifier = args.ChargeModifierOverride ?? charged.Modifier;
+        if (modifier == 0f)
             return;
 
-        var modifier = charged.Modifier;
+        // Captured hits can resolve while a newer charge is on the same weapon.
+        if (!args.ChargeModifierOverride.HasValue)
+        {
+            charged.Modifier = 0f;
+            Dirty(weapon, charged);
+        }
 
-        charged.Modifier = 0f;
-        Dirty(weapon, charged);
-
-        if (!args.HitList.Any())
-            return;
+        if (args.HitList.Count > 0)
+            args.Multiplier *= modifier;
+    }
 
         args.Multiplier *= modifier;
     }

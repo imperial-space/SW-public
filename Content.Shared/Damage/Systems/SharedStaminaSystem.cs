@@ -184,7 +184,10 @@ public abstract partial class SharedStaminaSystem : EntitySystem
             toHit.Add((ent, stam));
         }
 
-        var hitEvent = new StaminaMeleeHitEvent(toHit);
+        var hitEvent = new StaminaMeleeHitEvent(toHit)
+        {
+            ChargeModifierOverride = args.StaminaChargeModifierOverride,
+        };
         RaiseLocalEvent(uid, hitEvent);
 
         if (hitEvent.Handled)

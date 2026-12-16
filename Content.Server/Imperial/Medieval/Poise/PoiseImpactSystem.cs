@@ -166,7 +166,13 @@ public sealed class PoiseImpactSystem : EntitySystem
             || poise.RangedPoiseDamage is not { } damage || damage <= 0)
             return;
 
-        _pendingHits.Add(new PendingPoiseHit(target, shooter, gun, damage));
+        QueueHitscan(gun, target, shooter, damage);
+    }
+
+    public void QueueHitscan(EntityUid gun, EntityUid target, EntityUid? shooter, int damage)
+    {
+        if (damage > 0)
+            _pendingHits.Add(new PendingPoiseHit(target, shooter, gun, damage));
     }
 
     private void OnDelayedSpawned(EntityUid uid, PoiseImpactComponent component, ref DelayedSpawnedEvent args)

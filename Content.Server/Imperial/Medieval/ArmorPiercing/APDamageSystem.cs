@@ -23,9 +23,10 @@ public sealed class APDamageSystem : EntitySystem
 
     private void DealDamageOnHit(EntityUid uid, APDamageOnHitComponent component, MeleeHitEvent args)
     {
+        var damage = args.DamageMultiplier == 1f ? component.Damage : component.Damage * args.DamageMultiplier;
         foreach (var target in args.HitEntities)
         {
-            _damageableSystem.TryChangeDamage(target, component.Damage, true);
+            _damageableSystem.TryChangeDamage(target, damage, true);
         }
     }
 

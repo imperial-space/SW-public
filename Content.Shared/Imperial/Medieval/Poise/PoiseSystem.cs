@@ -78,9 +78,11 @@ public sealed class PoiseSystem : EntitySystem
     {
         var attack = args.Attack;
         var oldPoiseDamage = component.PoiseDamage;
-        if (attack.PoiseDamageOverride is > 0)
-            TakePoiseDamage(uid, attack.PoiseDamageOverride.Value, source: attack.User,
-                with: attack.Used == attack.User ? null : attack.Used);
+        if (attack.PoiseDamageOverride is > 0 and var poiseDamage)
+        {
+            var scaled = (int) Math.Min((long) poiseDamage * args.PoiseDamageMultiplier, int.MaxValue);
+            TakePoiseDamage(uid, scaled, source: attack.User, with: attack.Used == attack.User ? null : attack.Used);
+        }
 
         if (_net.IsServer && HasComp<NpcDefenseComponent>(uid) &&
             (args.DealtHealthDamage || component.PoiseDamage > oldPoiseDamage) &&

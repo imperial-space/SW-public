@@ -56,7 +56,8 @@ namespace Content.Shared.Weapons.Melee.Events
     // Imperial medieval start
     /// <summary>Raised on each melee target after its health and stamina damage resolve.</summary>
     [ByRefEvent]
-    public readonly record struct MeleeHitResolvedEvent(AttackedEvent Attack, bool DealtHealthDamage = false);
+    public readonly record struct MeleeHitResolvedEvent(AttackedEvent Attack, bool DealtHealthDamage = false,
+        int PoiseDamageMultiplier = 1);
     // Imperial medieval end
 }
 
