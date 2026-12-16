@@ -140,8 +140,8 @@ public sealed class MedievalCombatAimSystem : EntitySystem
         var npcTurn = npcWindup == null ? (double?) null :
             SanitizeMultiplier(_prototypes.Index(npcWindup.TurningPreset).MaxTurnSpeed / (float) BaseTurnSpeed);
         var now = _timing.CurTime;
-        if (_blocking.GetGuard(user, now) is { } guard)
-            multiplier = (npcTurn ?? 1d) * SanitizeMultiplier(guard.Profile.TurningMultiplier);
+        if (_blocking.GetTurningMultiplier(user, now) is { } guardTurn)
+            multiplier = (npcTurn ?? 1d) * SanitizeMultiplier(guardTurn);
         if (npcTurn is { } parryTurn && TryComp<NpcDefenseComponent>(user, out var defense) && defense.ParryChance != null &&
             TryComp<MeleeParryStorageComponent>(user, out var parry) && parry.VisualStarts <= now && now < parry.VisualEnds)
             multiplier = Math.Min(multiplier ?? parryTurn, parryTurn);
@@ -197,8 +197,8 @@ public sealed class MedievalCombatAimSystem : EntitySystem
         var heavy = attack.IsCharged || attack.NpcHeavyStrike != null;
         var speed = (float)SanitizeMultiplier(1f - (heavy ? preset.HeavyPenalty : preset.NormalPenalty));
         // The blocking system applies its multiplier to the same event. Only add the difference.
-        var guardSpeed = _blocking.GetGuard(user, _timing.CurTime) is { } guard
-            ? (float)SanitizeMultiplier(guard.Profile.MovementMultiplier)
+        var guardSpeed = _blocking.GetMovementMultiplier(user, _timing.CurTime) is { } guardMove
+            ? (float)SanitizeMultiplier(guardMove)
             : 1f;
         if (speed < guardSpeed)
             args.ModifySpeed(speed / guardSpeed);

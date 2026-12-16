@@ -162,7 +162,8 @@ public sealed class PoiseSystem : EntitySystem
             ? _medievalBlocking.GetBlockAgainst(uid, position)
             : _medievalBlocking.GetBlockAgainst(uid, source);
         var resistedAmount = MathF.Round(amount * GetPoiseDamageCoefficient(uid) *
-            (block?.PoiseAndStaminaCoefficient ?? 1f), MidpointRounding.AwayFromZero);
+            (block?.PoiseAndStaminaCoefficient ?? 1f) * _medievalBlocking.GetOffBalancePoiseMultiplier(uid, source),
+            MidpointRounding.AwayFromZero);
         if (!float.IsFinite(resistedAmount) || resistedAmount <= 0f)
             return;
 

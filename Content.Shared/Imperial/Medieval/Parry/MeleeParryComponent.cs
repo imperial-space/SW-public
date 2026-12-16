@@ -6,6 +6,9 @@ namespace Content.Shared.MeleeParry.Components
     [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
     public sealed partial class MeleeParryComponent : Component
     {
+        internal const float DefaultParryWindow = 0.066f;
+        internal const float DefaultNormalParryAfterWindow = 0.166f;
+
         [DataField, AutoNetworkedField] // reconcile predicted parry timing.
         [ViewVariables(VVAccess.ReadOnly)]
         public TimeSpan ParriedTime = TimeSpan.Zero;
@@ -26,19 +29,19 @@ namespace Content.Shared.MeleeParry.Components
         /// <summary>Perfect parry duration in seconds.</summary>
         [DataField, AutoNetworkedField]
         [ViewVariables(VVAccess.ReadWrite)]
-        public float ParryWindow = 0.066f;
+        public float ParryWindow = DefaultParryWindow;
 
         /// <summary>Normal parry duration in seconds after the perfect window.</summary>
         [DataField, AutoNetworkedField]
         [ViewVariables(VVAccess.ReadWrite)]
-        public float NormalParryAfterWindow = 0.066f;
+        public float NormalParryAfterWindow = DefaultNormalParryAfterWindow;
 
         [DataField, AutoNetworkedField]
         [ViewVariables(VVAccess.ReadWrite)]
-        public float ParryCooldown = 4f;
+        public float ParryCooldown = 6f;
 
         [DataField]
-        public float ParryUseDelay = 1.25f;
+        public float ParryUseDelay = 0.25f;
 
         [DataField]
         public float ParryStaminaDamage = 20f;
@@ -47,7 +50,7 @@ namespace Content.Shared.MeleeParry.Components
         public int ParriedPoiseDamage = 25;
 
         [DataField]
-        public float ParriedAttackLockout = 1.5f;
+        public float ParriedAttackLockout = 2f;
 
         [DataField, AutoNetworkedField]
         public TimeSpan LastParryTime;

@@ -1,4 +1,5 @@
 using Content.Shared.Damage;
+using Content.Shared.Damage.Events;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -42,6 +43,9 @@ public sealed partial class MeleeWeaponComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField]
     [AutoPausedField]
     public TimeSpan NextAttack;
+
+    public uint RecoverySequence;
+    public StaminaCostPaidEvent LastSwingStamina;
 
     /// <summary>
     /// Starts attack cooldown when equipped if true.

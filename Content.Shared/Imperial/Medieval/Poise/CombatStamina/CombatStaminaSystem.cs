@@ -274,6 +274,29 @@ public sealed class CombatStaminaSystem : EntitySystem
         SetPending(uid, combat, 0f);
     }
 
+    public void LosePendingAfterBlock(EntityUid uid, float requested)
+    {
+        if (!Simulates(uid) || requested <= 0f || !TryComp<CombatStaminaComponent>(uid, out var combat))
+            return;
+
+        Advance(uid);
+        var pending = GetPending(uid, combat);
+        if (pending > 0f)
+            SetPending(uid, combat, pending - Math.Min(pending, requested));
+    }
+
+    public void RestorePendingAfterBlock(EntityUid uid, float requested)
+    {
+        if (!Simulates(uid) || requested <= 0f || !TryComp<CombatStaminaComponent>(uid, out var combat))
+            return;
+
+        Advance(uid);
+        var pending = GetPending(uid, combat);
+        var restored = RestoreStamina(uid, Math.Min(pending, requested));
+        if (restored > 0f)
+            SetPending(uid, combat, pending - restored);
+    }
+
     private void SetPending(EntityUid uid, CombatStaminaComponent combat, float value)
     {
         combat.Pending = float.IsFinite(value) ? MathF.Max(0f, value) : 0f;

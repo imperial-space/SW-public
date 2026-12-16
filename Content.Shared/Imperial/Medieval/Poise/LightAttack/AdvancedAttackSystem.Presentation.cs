@@ -58,17 +58,19 @@ public sealed partial class AdvancedAttackSystem
         };
 
     /// <summary>
-    /// Server-only routing hook reached after normal attack checks produce an
-    /// actual lunge. Returning true suppresses its duplicate buffered notification.
-    /// The owner continues through the existing predicted DoLunge path.
+    /// Routes a confirmed lunge after the normal attack checks. The owner uses
+    /// the server cue for counters and swings that overlap their parry.
     /// </summary>
     public bool TryPresentAdvancedSwing(EntityUid user, EntityUid weapon, Angle angle, Vector2 localOffset, string? animation)
     {
-        if (!_net.IsServer || !TryComp<AdvancedLightAttackComponent>(weapon, out var component) ||
+        if (!TryComp<AdvancedLightAttackComponent>(weapon, out var component) ||
             component.Attacker != user || component.Phase != AdvancedLightAttackPhase.Recovery ||
             component.PresentationState != AdvancedMeleeVisualState.Scheduled ||
             !TryComp<MeleeWeaponComponent>(weapon, out var melee))
             return false;
+        if (_net.IsClient)
+            return UsesServerSwingCue(user, component);
+
         var parent = Transform(user).ParentUid;
         var worldOffset = parent.IsValid() ? _transform.GetWorldRotation(parent).RotateVec(localOffset) : localOffset;
         component.Presentation = Snapshot(melee, worldOffset, angle, animation, confirmed: true);

@@ -82,7 +82,7 @@ public sealed class NpcDefenseSystem : EntitySystem
     {
         TryComp<MeleeWeaponComponent>(threat.Weapon, out var weapon);
         var canBlock = weapon?.Blockable ?? true;
-        var canParry = weapon?.ParryAble ?? true;
+        var canParry = threat.ParryAble;
         if (!canBlock && !canParry)
             return;
 
@@ -183,7 +183,7 @@ public sealed class NpcDefenseSystem : EntitySystem
     private bool OwnAttackPending(EntityUid uid) =>
         _melee.TryGetWeapon(uid, out var weapon, out _) &&
         TryComp<AdvancedLightAttackComponent>(weapon, out var attack) && attack.Attacker == uid &&
-        attack.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup;
+        AdvancedAttackSystem.IsPending(attack);
 
     private bool CanDefend(EntityUid uid) =>
         _mobState.IsAlive(uid) && _combat.IsInCombatMode(uid) &&

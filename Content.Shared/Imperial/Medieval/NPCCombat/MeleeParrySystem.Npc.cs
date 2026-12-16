@@ -46,7 +46,7 @@ public sealed partial class MeleeParrySystem
         if (!TryComp<NpcDefenseComponent>(user, out var npc) || npc.ParryChance == null)
             return false;
 
-        if (_blocking.GetGuard(user, now) is { Active: true } || !_npcActionBlocker.CanInteract(user, null))
+        if (_blocking.HasBlockCommitment(user, now) || !_npcActionBlocker.CanInteract(user, null))
             return false;
         if (CompOrNull<PoiseComponent>(user) is { HasPoiseBreakPenalties: true } ||
             CompOrNull<StaminaComponent>(user) is { Critical: true })

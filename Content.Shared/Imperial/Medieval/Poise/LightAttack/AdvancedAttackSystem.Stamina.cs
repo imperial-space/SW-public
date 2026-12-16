@@ -14,6 +14,20 @@ namespace Content.Shared.Imperial.Medieval.Poise.LightAttack;
 
 public sealed partial class AdvancedAttackSystem
 {
+    private bool TryPayInitialStamina(EntityUid user, EntityUid weapon, AdvancedLightAttackComponent attack, MeleeWeaponComponent melee)
+    {
+        var cost = GetCommittedStaminaCost(user, weapon, attack, melee);
+        if (!float.IsFinite(cost))
+        {
+            if (_net.IsServer)
+                Log.Error($"Invalid advanced attack stamina cost for {ToPrettyString(weapon)}. Check its melee statistics, material tier, craftsmanship or manual cost.");
+            return false;
+        }
+
+        // Exertion ignores armor and has no weapon origin, so hit defenses cannot intercept it.
+        return cost <= 0f || _stamina.TryTakeStamina(user, cost, out attack.CommittedStamina, ignoreResist: true, log: false);
+    }
+
     public float GetStaminaCost(EntityUid weapon, AdvancedLightAttackComponent attack, MeleeWeaponComponent melee)
     {
         if (attack.StaminaCost is { } cost)

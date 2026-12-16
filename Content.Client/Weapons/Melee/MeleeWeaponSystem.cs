@@ -121,7 +121,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             !(TryComp<ChargedAttackComponent>(weaponUid, out var activeCharge) && activeCharge.CurrentAttacking) &&
             !gunUsesPrimary)
         {
-            if (!_advanced.IsAttackLocked(entity) && !_advanced.IsPending(weaponUid) &&
+            if (!_advanced.IsAttackStartLocked(entity) && !_advanced.IsPending(weaponUid) &&
                 weapon.NextAttack <= Timing.CurTime && (weapon.AutoAttack || !advanced.PrimaryHeld) &&
                 TryGetAdvancedCursor(out var point, out var location))
                 ClientLightAttack(entity, point, location, weaponUid, weapon);
@@ -140,7 +140,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             !gunUsesPrimary)
         {
             if (altDown == BoundKeyState.Down && !advancedCharge.SecondaryHeld &&
-                !_advanced.IsPending(weaponUid) && !_advanced.IsAttackLocked(entity) &&
+                !_advanced.IsPending(weaponUid) && !_advanced.IsAttackStartLocked(entity) &&
                 weapon.NextAttack <= Timing.CurTime && TryGetAdvancedCursor(out _, out var chargeCoordinates))
             {
                 if (advancedCharge.Attacker == entity)
@@ -166,7 +166,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         // Imperial medieval edit - preparation is never released by another click or charge.
-        if (_advanced.IsPending(weaponUid) || _advanced.IsAttackLocked(entity))
+        var charging = CompOrNull<ChargedAttackComponent>(weaponUid)?.CurrentAttacking == true;
+        if (_advanced.IsPending(weaponUid) || !charging && _advanced.IsAttackStartLocked(entity))
             return;
 
         if (weapon.Attacking || weapon.NextAttack > Timing.CurTime)

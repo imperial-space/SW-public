@@ -156,7 +156,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
 
         var rayStops = new Dictionary<EntityUid, bool>();
         var penetrates = _medievalRaycast.AllowsPenetration(weapon, charged);
-        var parryAble = penetrates && _medievalRaycast.IsParryable(weapon);
+        var parryAble = penetrates && _medievalRaycast.IsParryable(user, weapon);
         var origin = new MapCoordinates(position, map);
         bool ValidateContact(EntityUid target) => Validate(strike, target, range + 0.1f);
         Vector2? ContactPosition(EntityUid target) =>

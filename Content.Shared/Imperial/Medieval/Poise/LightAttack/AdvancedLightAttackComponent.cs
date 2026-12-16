@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Events;
 using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Weapons.Melee.Events;
@@ -75,6 +76,9 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [ViewVariables, AutoNetworkedField]
     public LightAttackEvent? PendingAttack;
 
+    [AutoNetworkedField]
+    public StaminaCostPaidEvent CommittedStamina;
+
     [ViewVariables, AutoNetworkedField]
     public uint AttackId;
 
@@ -84,6 +88,9 @@ public sealed partial class AdvancedLightAttackComponent : Component
     // light and charged attacks share one commitment per weapon.
     [ViewVariables, AutoNetworkedField]
     public bool IsCharged;
+
+    [ViewVariables, AutoNetworkedField]
+    public bool ParryCounterattack;
 
     [ViewVariables, AutoNetworkedField]
     public float? NpcHeavyArc;
@@ -121,6 +128,9 @@ public sealed partial class AdvancedLightAttackComponent : Component
 
     [ViewVariables, AutoNetworkedField, AutoPausedField]
     public TimeSpan Strikes;
+
+    [AutoNetworkedField]
+    internal float OriginalWindup;
 
     // Presentation status is separate from gameplay recovery: consuming a
     // commitment does not prove that the normal swing checks succeeded.
@@ -163,5 +173,8 @@ public sealed partial class AdvancedLightAttackUserComponent : Component
     public bool IsDualWielding;
 
     [ViewVariables, AutoNetworkedField, AutoPausedField]
-    public TimeSpan AttackLockedUntil;
+    public TimeSpan ParriedAttackStartDelayUntil;
+
+    [ViewVariables, AutoNetworkedField, AutoPausedField]
+    public TimeSpan ParryAttackStartDelayUntil;
 }

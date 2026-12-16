@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
-using Content.Shared.MeleeParry.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Client.Timing;
@@ -11,7 +10,7 @@ using ClientMelee = Content.Client.Weapons.Melee.MeleeWeaponSystem;
 
 namespace Content.Client.Imperial.Medieval.Poise.LightAttack;
 
-/// <summary>Observer-only scheduled playback; this system never executes attacks.</summary>
+/// <summary>Plays observer swings and confirmed swings routed to the local attacker.</summary>
 public sealed class AdvancedMeleePresentationSystem : EntitySystem
 {
     [Dependency] private readonly IClientGameTiming _timing = default!;
@@ -33,18 +32,15 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
 
     public bool Accept(MsgAdvancedLightAttackCue message)
     {
-        var local = GetNetEntity(_players.LocalEntity);
-        if (local == message.Attacker)
-            return false;
         if (_latest.TryGetValue(message.Weapon, out var current))
         {
             if (message.Revision <= current.Message!.Revision)
                 return false;
             if (current.Key == AdvancedMeleePresentationTimeline.KeyFor(message))
-                return current.Accept(message, local);
+                return current.Accept(message);
         }
         var timeline = new AdvancedMeleePresentationTimeline();
-        if (!timeline.Accept(message, local))
+        if (!timeline.Accept(message))
             return false;
         _latest[message.Weapon] = timeline;
         return true;
@@ -61,7 +57,7 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             return (snapshotTime, snapshotTime);
 
         var attackTime = timeline.AttackTime(snapshotTime, serverRealTime);
-        var windupTime = attackTime < message.CueStarts ? attackTime : timeline.WindupTime(attackTime, inputTime);
+        var windupTime = message.ParryCounterattack || attackTime < message.CueStarts ? attackTime : timeline.WindupTime(attackTime, inputTime);
         return (attackTime, windupTime);
     }
 
@@ -82,7 +78,7 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             if (!timeline.SwingDue(now, snapshotTime))
                 continue;
 
-            if (GetPlaybackEntities(message, now) is not { } entities)
+            if (GetPlaybackEntities(message) is not { } entities)
                 continue;
 
             var playback = _melee.CreateObserverMeleeSwing(entities.Attacker.Owner, entities.Weapon.Owner,
@@ -97,8 +93,8 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
         {
             var message = running.Timeline.Message!;
             var now = running.Timeline.AttackTime(snapshotTime, serverRealTime);
-            if (message.PresentationState == AdvancedMeleeVisualState.Cancelled ||
-                GetPlaybackEntities(message, now, running) == null)
+            if (!running.Timeline.Presented || message.PresentationState == AdvancedMeleeVisualState.Cancelled ||
+                GetPlaybackEntities(message, running) == null)
             {
                 running.Playback.Dispose();
                 _remove.Add(key);
@@ -127,19 +123,14 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             _latest.Remove(weapon);
     }
 
-    internal bool WasInterruptedByParry(EntityUid user, MsgAdvancedLightAttackCue cue, TimeSpan now)
-        => TryComp<MeleeParryStorageComponent>(user, out var parry) &&
-           AdvancedMeleePresentationTimeline.InterruptedByParry(cue, parry.VisualStarts, parry.VisualEnds, now);
-
     private (Entity<MetaDataComponent> Attacker, Entity<MetaDataComponent> Weapon)? GetPlaybackEntities(
-        MsgAdvancedLightAttackCue message, TimeSpan now, Running? running = null)
+        MsgAdvancedLightAttackCue message, Running? running = null)
     {
         if (GetAttachedEntity(message.Attacker, running?.Attacker) is not { Comp.EntityPaused: false } attacker ||
-            attacker.Owner == _players.LocalEntity)
+            attacker.Owner == _players.LocalEntity && message.PresentationState != AdvancedMeleeVisualState.Confirmed)
             return null;
 
-        if (GetAttachedEntity(message.Weapon, running?.Weapon) is not { } weapon ||
-            WasInterruptedByParry(attacker.Owner, message, now))
+        if (GetAttachedEntity(message.Weapon, running?.Weapon) is not { } weapon)
             return null;
 
         return (attacker, weapon);

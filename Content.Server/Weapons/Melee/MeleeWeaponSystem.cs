@@ -56,11 +56,11 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
     // Imperial medieval start - scope only the actual charged strike, never its wind-up.
     protected override bool PerformHeavyAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon,
-        EntityCoordinates coordinates, bool completingAdvanced)
+        EntityCoordinates coordinates, bool completingAdvanced, StaminaCostPaidEvent stamina = default)
     {
         using var strike = _chargedHistory.BeginStrike(user,
             completingAdvanced && TryComp<ActorComponent>(user, out var actor) ? actor.PlayerSession : null);
-        return base.PerformHeavyAttack(user, weaponUid, weapon, coordinates, completingAdvanced);
+        return base.PerformHeavyAttack(user, weaponUid, weapon, coordinates, completingAdvanced, stamina);
     }
 
     // Imperial medieval edit - only advanced light resolution gets a historical strike scope.

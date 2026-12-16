@@ -25,10 +25,12 @@ public sealed partial class MedievalBlockingSystem
             return false;
 
         var state = EnsureComp<MedievalBlockStateComponent>(user);
-        if (now < state.NextActiveBlockTime)
+        if (now < state.NextActiveBlockTime || !CanStartActiveBlock(user, state, now) || _advancedAttack.HasPendingMeleeAttack(user))
             return false;
 
-        BeginActiveBlock(user, item, state, profile, now, now);
+        var window = TimeSpan.FromSeconds(profile.Window);
+        var reuse = window + TimeSpan.FromSeconds(Math.Max(0f, profile.Cooldown));
+        BeginActiveBlock(user, item, state, profile, now, window, reuse);
         return true;
     }
 
@@ -84,6 +86,7 @@ public sealed partial class MedievalBlockingSystem
     private readonly record struct ActiveBlockSource(MedievalBlockProfilePrototype? ItemProfile,
         NpcActiveBlockProfilePrototype? NpcProfile = null, float NpcWindow = 0f, float NpcCooldown = 0f, float NpcArc = 0f)
     {
+        public int SelectionPriority => ItemProfile?.SelectionPriority ?? 0;
         public float Window => ItemProfile?.Window ?? NpcWindow;
         public float ArcDegrees => ItemProfile?.ArcDegrees ?? NpcArc;
 

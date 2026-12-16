@@ -27,6 +27,9 @@ public enum MeleeParryPhase : byte
 public readonly record struct MeleeParryConfirmation(MeleeParryResult Result, MeleeParryPhase Phase,
     TimeSpan Start, TimeSpan ReceivedAt);
 
+[ByRefEvent]
+public record struct PendingParryCounterattackEvent(EntityUid Defender, bool Waiting = false);
+
 [Serializable, NetSerializable]
 public sealed class MeleeParryImpactCueEvent(NetEntity defender, NetEntity weapon, Angle heading,
     TimeSpan parryStart, TimeSpan impact) : EntityEventArgs
@@ -41,7 +44,7 @@ public sealed class MeleeParryImpactCueEvent(NetEntity defender, NetEntity weapo
 public sealed partial class MeleeParrySystem
 {
     private const float MaximumConfirmationSeconds = 0.1f;
-    private const float ParryLingerSeconds = 0.100f;
+    private const float ParryLingerSeconds = 0.300f;
     private const int MaxLingerRefreshes = 3;
     private float _confirmationSeconds;
     public long ParryInputOrder { get; private set; }
@@ -59,6 +62,7 @@ public sealed partial class MeleeParrySystem
         public readonly long Order;
         public readonly TimeSpan ReceivedAt;
         public readonly TimeSpan CooldownEnds;
+        public readonly bool PlayerInput;
         public TimeSpan? CooldownClearedAt;
 
         public MeleeParryResult LingerResult { get; private set; }
@@ -69,7 +73,7 @@ public sealed partial class MeleeParrySystem
         public readonly HashSet<(EntityUid Attacker, EntityUid Weapon, TimeSpan Impact)> Hits = new();
 
         public ParryAttempt(EntityUid weapon, TimeSpan starts, TimeSpan perfectEnds, TimeSpan ends,
-            TimeSpan grace, TimeSpan receivedAt, long order, TimeSpan cooldownEnds)
+            TimeSpan grace, TimeSpan receivedAt, long order, TimeSpan cooldownEnds, bool playerInput)
         {
             Weapon = weapon;
             Starts = starts;
@@ -79,6 +83,7 @@ public sealed partial class MeleeParrySystem
             ReceivedAt = receivedAt;
             Order = order;
             CooldownEnds = cooldownEnds;
+            PlayerInput = playerInput;
         }
 
         public bool IsLingeringAt(TimeSpan impact) =>
@@ -104,6 +109,10 @@ public sealed partial class MeleeParrySystem
     /// <summary>Time to hold a parryable hit for defense input, rounded up to whole ticks.</summary>
     public TimeSpan ConfirmationBuffer => TimeSpan.FromTicks(ConfirmationTicks * _timing.TickPeriod.Ticks);
 
+    internal bool WasParryingAt(EntityUid user, TimeSpan time) =>
+        TryComp<MeleeParryStorageComponent>(user, out var parry) && parry.VisualWeapon != null &&
+        parry.VisualStarts <= time && time < parry.VisualEnds;
+
     public TimeSpan GetNormalParryBeforeWindow(MeleeParryComponent parry) =>
         _timing.TickRate > 15 ? RoundParryDuration(parry.NormalParryBeforeWindow) : TimeSpan.Zero;
 
@@ -128,7 +137,7 @@ public sealed partial class MeleeParrySystem
     }
 
     private void RecordConfirmationAttempt(EntityUid user, EntityUid weapon, MeleeParryComponent parry,
-        TimeSpan starts, TimeSpan perfectEnds, TimeSpan ends, TimeSpan receivedAt, TimeSpan cooldownEnds)
+        TimeSpan starts, TimeSpan perfectEnds, TimeSpan ends, TimeSpan receivedAt, TimeSpan cooldownEnds, bool playerInput)
     {
         if (!_netMan.IsServer)
             return;
@@ -137,7 +146,8 @@ public sealed partial class MeleeParrySystem
             _confirmationAttempts[user] = attempts = new();
 
         var grace = GetNormalParryBeforeWindow(parry);
-        var attempt = new ParryAttempt(weapon, starts, perfectEnds, ends, grace, receivedAt, ++ParryInputOrder, cooldownEnds);
+        var attempt = new ParryAttempt(weapon, starts, perfectEnds, ends, grace, receivedAt, ++ParryInputOrder,
+            cooldownEnds, playerInput);
         if (attempts.Count != 0)
             attempts[^1].SupersededBy = attempt;
 
@@ -150,7 +160,7 @@ public sealed partial class MeleeParrySystem
     private (EntityUid Item, MeleeParryStorageComponent Storage, MeleeParryComponent Parry)?
         GetPotentialParry(EntityUid user, MapCoordinates? incoming)
     {
-        if (_blocking.HasStance(user) || !HasComp<MeleeParryAbleComponent>(user) ||
+        if (_blocking.HasStance(user) || _blocking.HasBlockCommitment(user, _timing.CurTime) || !HasComp<MeleeParryAbleComponent>(user) ||
             !TryComp<MeleeParryStorageComponent>(user, out var storage))
             return null;
         if (incoming is { } origin && !CoversNpcParry(user, origin))
@@ -216,7 +226,8 @@ public sealed partial class MeleeParrySystem
     /// Resolve against a defense that covered contact with the defending weapon recorded at contact.
     /// </summary>
     public MeleeParryConfirmation ConfirmMeleeParry(EntityUid user, EntityUid attacker, EntityUid attackingWeapon,
-        EntityUid defendingWeapon, TimeSpan impact, TimeSpan confirmationDeadline, long inputOrder, Angle incomingHeading)
+        EntityUid defendingWeapon, TimeSpan impact, TimeSpan confirmationDeadline, long inputOrder, Angle incomingHeading,
+        bool defenderAttackingAtImpact)
     {
         if (!_netMan.IsServer ||
             FindConfirmationAttempt(user, defendingWeapon, impact, confirmationDeadline, inputOrder, out var confirmation) is not { } attempt ||
@@ -228,6 +239,9 @@ public sealed partial class MeleeParrySystem
             return default;
         }
 
+        if (attempt.PlayerInput && defenderAttackingAtImpact && confirmation.Result == MeleeParryResult.Perfect)
+            confirmation = confirmation with { Result = MeleeParryResult.Normal };
+
         if (!attempt.Hits.Add((attacker, attackingWeapon, impact)))
             return confirmation;
 
@@ -237,7 +251,7 @@ public sealed partial class MeleeParrySystem
         if (latestAttempt && confirmation.Result == MeleeParryResult.Perfect)
             attempt.CooldownClearedAt ??= _timing.CurTime;
 
-        if (latestAttempt && attempt.LingerEnds > storage.VisualEnds)
+        if (latestAttempt && attempt.LingerEnds > storage.VisualEnds && !_blocking.HasBlockCommitment(user, _timing.CurTime))
         {
             storage.VisualEnds = attempt.LingerEnds;
             Dirty(user, storage);
@@ -245,6 +259,7 @@ public sealed partial class MeleeParrySystem
 
         ApplySuccessfulParry(user, attacker, attackingWeapon, attackerMelee, defendingWeapon,
             parry, storage, defenderMelee, impact, confirmation.Result, latestAttempt);
+        _advanced.ReplaceWithParryCounterattacks(user, attacker);
         RaiseNetworkEvent(new MeleeParryImpactCueEvent(GetNetEntity(user), GetNetEntity(defendingWeapon),
             incomingHeading, attempt.Starts, impact), Filter.Pvs(user, entityManager: EntityManager));
         return confirmation;

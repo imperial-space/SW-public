@@ -9,6 +9,8 @@ public sealed partial class MedievalBlockProfilePrototype : IPrototype
     [IdDataField]
     public string ID { get; private set; } = default!;
 
+    [DataField] public int SelectionPriority;
+
     [DataField] public float BruteResistance;
     [DataField] public float ElementalResistance;
     [DataField] public float ExplosionResistance;

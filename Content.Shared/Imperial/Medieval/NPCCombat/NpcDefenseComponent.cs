@@ -44,7 +44,8 @@ public enum NpcMeleeAttackType
 /// <summary>Pre-strike snapshot for authoritative NPC reactions.</summary>
 [ByRefEvent]
 public readonly record struct NpcMeleeThreatEvent(EntityUid Attacker, EntityUid Weapon, uint AttackId,
-    TimeSpan Strikes, MapCoordinates Origin, Angle Heading, float Range, float ArcDegrees, NpcMeleeAttackType AttackType);
+    TimeSpan Strikes, MapCoordinates Origin, Angle Heading, float Range, float ArcDegrees, NpcMeleeAttackType AttackType,
+    bool ParryAble);
 
 [ByRefEvent]
 public readonly record struct NpcProjectileThreatEvent(EntityUid? Shooter);

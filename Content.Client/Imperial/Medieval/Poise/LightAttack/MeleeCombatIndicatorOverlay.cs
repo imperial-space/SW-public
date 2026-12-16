@@ -15,11 +15,11 @@ internal enum AttackCueTint : byte
 }
 
 internal readonly record struct MeleeBlockAfterimage(MapId Map, Vector2 Center, float Height, Angle Heading,
-    Texture Sprite, float Progress, Color Tint);
+    Texture Sprite, float Progress, Color Tint, bool Active);
 
 internal readonly record struct MeleeParryTrailIndicator(MapId Map, Vector2 Center, float Height, Angle Heading, Texture Sprite);
 
-internal readonly record struct MeleeGuardCooldown(int Width, float Progress, MeleeIndicatorGuardSprites Sprites);
+internal readonly record struct MeleeOffBalanceArc(int Width, float Progress, MeleeIndicatorGuardSprites Sprites);
 
 internal readonly record struct MeleeCombatIndicator(
     MapId Map,
@@ -31,7 +31,8 @@ internal readonly record struct MeleeCombatIndicator(
     bool Parry,
     bool ActiveGuard,
     float DefenseProgress,
-    MeleeGuardCooldown? GuardCooldown,
+    MeleeOffBalanceArc? OffBalance,
+    float? GuardCooldownRemaining,
     int AttackWidth,
     float? LeftArcDegrees,
     float? RightArcDegrees,
@@ -53,7 +54,10 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     private const double AttackGap = 2;
     private const float HandRadius = 0.58f;
     private const float PointerRadius = 1.03f;
-    private const float ParrySpriteSize = 3f;
+    private const float ActiveGuardRadiusScale = 0.82f;
+    // Leave room for a south-facing aim pointer while the cooldown is visible during attacks.
+    private const float GuardCooldownBarOffset = 1.16f;
+    private const float ParrySpriteSize = 2f;
     private static readonly Color StrikeCueTint = Color.FromHex("#FF4040");
     private static readonly Color BowBelowMinimumTint = Color.FromHex("#808080");
     private static readonly Color BowReleaseTint = Color.FromHex("#FF8C00");
@@ -80,23 +84,29 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         Math.Atan2(GuardSpriteBounds.TopRight.Y, GuardSpriteBounds.BottomLeft.X) * (180 / Math.PI);
 
     private readonly DrawVertexUV2D[] _sliceVertices = new DrawVertexUV2D[5];
-    private readonly ShaderInstance _guardCooldownBackfill;
+    private readonly ShaderInstance _guardArcBackfill;
 
     public MeleeCombatIndicatorOverlay(IReadOnlyList<MeleeCombatIndicator> indicators,
         IReadOnlyList<MeleeBlockAfterimage> blockAfterimages,
         IReadOnlyList<MeleeParryTrailIndicator> parryTrails,
-        ShaderInstance guardCooldownBackfill)
+        ShaderInstance guardArcBackfill)
     {
         _indicators = indicators;
         _parryTrails = parryTrails;
         _blockAfterimages = blockAfterimages;
-        _guardCooldownBackfill = guardCooldownBackfill;
+        _guardArcBackfill = guardArcBackfill;
     }
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV | OverlaySpace.ScreenSpace;
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        if (args.Space == OverlaySpace.ScreenSpace)
+        {
+            DrawGuardCooldownBars(args);
+            return;
+        }
+
         var handle = args.WorldHandle;
         handle.SetTransform(Matrix3x2.Identity);
         var bounds = args.WorldBounds.CalcBoundingBox();
@@ -123,8 +133,8 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
             if (indicator.GuardWidth > 0)
                 DrawGuard(handle, indicator);
 
-            if (indicator.GuardCooldown is { } cooldown)
-                DrawGuard(handle, indicator, cooldown);
+            if (indicator.OffBalance is { } offBalance)
+                DrawGuard(handle, indicator, offBalance);
 
             if (indicator.ParryReadySprite is { } ready)
                 DrawSprite(handle, ready, indicator.Center, indicator.Height * ParrySpriteSize, Angle.Zero);
@@ -147,9 +157,10 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var distance = 0.018f + 0.11f * (1f - remaining * remaining);
         var offset = new Vector2(distance, 0f);
         var guardBounds = GuardSpriteBounds;
+        var radius = afterimage.Height * (afterimage.Active ? ActiveGuardRadiusScale : 1f);
         var bounds = new Box2(
-            afterimage.Center + (guardBounds.BottomLeft + offset) * afterimage.Height,
-            afterimage.Center + (guardBounds.TopRight + offset) * afterimage.Height);
+            afterimage.Center + guardBounds.BottomLeft * radius + offset * afterimage.Height,
+            afterimage.Center + guardBounds.TopRight * radius + offset * afterimage.Height);
         var rotation = afterimage.Heading - MathHelper.PiOver2;
         // The trail's frames already encode its fade.
         handle.DrawTextureRect(afterimage.Sprite, new Box2Rotated(bounds, rotation, afterimage.Center), afterimage.Tint);
@@ -261,25 +272,26 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     }
 
     private void DrawGuard(DrawingHandleWorld handle, MeleeCombatIndicator indicator,
-        MeleeGuardCooldown? cooldown = null)
+        MeleeOffBalanceArc? offBalance = null)
     {
         const int step = MedievalCombatAimSystem.GuardStep;
         const int total = MedievalCombatAimSystem.GuardSectorCount;
-        var width = cooldown?.Width ?? indicator.GuardWidth;
+        var width = offBalance?.Width ?? indicator.GuardWidth;
         var sectors = width / step;
-        var gapHalfAngle = cooldown is { } draining ? width * 0.5 * draining.Progress : 0d;
+        var gapHalfAngle = offBalance is { } draining ? width * 0.5 * draining.Progress : 0d;
         var heading = sectors == total ? Angle.Zero : indicator.GuardHeading;
         var start = -sectors * 0.5;
         var end = start + sectors;
         var last = (int) Math.Ceiling(end);
         var style = indicator.DefenseSprites;
-        var active = indicator.ActiveGuard || cooldown != null;
-        var sprites = cooldown?.Sprites ?? (active ? style.ActiveGuard : style.ToggleGuard);
-        var fillTint = GetGuardFillTint(active);
+        var active = indicator.ActiveGuard || offBalance != null;
+        var sprites = offBalance?.Sprites ?? (active ? style.ActiveGuard : style.ToggleGuard);
+        var fillTint = offBalance != null ? Color.Orange : GetGuardFillTint(active);
         var guardBounds = GuardSpriteBounds;
+        var radius = indicator.Height * (active ? ActiveGuardRadiusScale : 1f);
         var bounds = new Box2(
-            indicator.Center + guardBounds.BottomLeft * indicator.Height,
-            indicator.Center + guardBounds.TopRight * indicator.Height);
+            indicator.Center + guardBounds.BottomLeft * radius,
+            indicator.Center + guardBounds.TopRight * radius);
 
         (Texture Frame, Texture? Fill)? fullSector = null;
         for (var slot = (int) Math.Floor(start); slot < last; slot++)
@@ -290,8 +302,8 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
             var sectorAngle = (slot + 0.5) * step;
             var rotation = heading + Angle.FromDegrees(sectorAngle) - MathHelper.PiOver2;
             var tileBounds = new Box2Rotated(bounds, rotation, indicator.Center);
-            if (cooldown != null)
-                DrawGuardCooldownTile(handle, indicator, gapHalfAngle, frame, fill, fillTint, tileBounds, rotation, sectorAngle);
+            if (offBalance != null)
+                DrawOffBalanceTile(handle, indicator, gapHalfAngle, frame, fill, fillTint, tileBounds, rotation, sectorAngle);
             else
             {
                 handle.DrawTextureRect(frame, tileBounds);
@@ -307,43 +319,38 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         }
 
         Texture Sample(MeleeIndicatorFrames frames)
-            => (cooldown != null ? frames.AtProgress(1f)
+            => (offBalance != null ? frames.AtProgress(1f)
                 : indicator.ActiveGuard ? frames.AtProgress(indicator.DefenseProgress)
                 : frames.AtLoopTime(indicator.LoopTime)).Texture;
     }
 
-    private void DrawGuardCooldownTile(DrawingHandleWorld handle, MeleeCombatIndicator indicator, double gapHalfAngle,
+    private void DrawOffBalanceTile(DrawingHandleWorld handle, MeleeCombatIndicator indicator, double gapHalfAngle,
         Texture frame, Texture? fill, Color fillTint, Box2Rotated tileBounds, Angle rotation, double sectorAngle)
     {
-        // The stance already supplies the frame and the light-blue fill under the draining active fill.
-        if (indicator.GuardWidth == 0)
+        if (fill != null)
+            handle.DrawTextureRect(frame, tileBounds);
+        else if (gapHalfAngle > 0d)
         {
-            if (fill != null)
-                handle.DrawTextureRect(frame, tileBounds);
-            else if (gapHalfAngle > 0d)
-            {
-                handle.UseShader(_guardCooldownBackfill);
-                handle.DrawTextureRect(frame, tileBounds);
-                handle.UseShader(null);
-            }
+            handle.UseShader(_guardArcBackfill);
+            handle.DrawTextureRect(frame, tileBounds);
+            handle.UseShader(null);
         }
 
         var texture = fill ?? frame;
-        var tint = fill != null ? fillTint : Color.White;
         if (gapHalfAngle <= 0d)
         {
-            handle.DrawTextureRect(texture, tileBounds, tint);
+            handle.DrawTextureRect(texture, tileBounds, fillTint);
             return;
         }
 
         (double Cos, double Sin)? clipRotation = null;
-        DrawGuardCooldownSide(handle, texture, tileBounds, indicator, rotation, -gapHalfAngle - sectorAngle, -1, tint,
+        DrawOffBalanceSide(handle, texture, tileBounds, indicator, rotation, -gapHalfAngle - sectorAngle, -1, fillTint,
             ref clipRotation);
-        DrawGuardCooldownSide(handle, texture, tileBounds, indicator, rotation, gapHalfAngle - sectorAngle, 1, tint,
+        DrawOffBalanceSide(handle, texture, tileBounds, indicator, rotation, gapHalfAngle - sectorAngle, 1, fillTint,
             ref clipRotation);
     }
 
-    private void DrawGuardCooldownSide(DrawingHandleWorld handle, Texture texture, Box2Rotated tileBounds,
+    private void DrawOffBalanceSide(DrawingHandleWorld handle, Texture texture, Box2Rotated tileBounds,
         MeleeCombatIndicator indicator, Angle rotation, double edge, int side, Color tint,
         ref (double Cos, double Sin)? clipRotation)
     {
@@ -389,7 +396,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
 
         void AddVertex(Vector2 point)
         {
-            var position = indicator.Center + RotateClippedPoint(point, basis) * indicator.Height;
+            var position = indicator.Center + RotateClippedPoint(point, basis) * (indicator.Height * ActiveGuardRadiusScale);
             var frameUv = (point - uvCorner) / uvSize;
             _sliceVertices[count++] = new DrawVertexUV2D(position, uvOrigin + frameUv * uvScale);
         }
@@ -423,6 +430,29 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var size = (Vector2) source.Size;
         var origin = new Vector2(atlas.SubRegion.Left, source.Height - atlas.SubRegion.Bottom) / size;
         return (source, origin, atlas.SubRegion.Size / size);
+    }
+
+    private void DrawGuardCooldownBars(in OverlayDrawArgs args)
+    {
+        if (args.ViewportControl is not { } viewport)
+            return;
+
+        var handle = args.ScreenHandle;
+        handle.SetTransform(Matrix3x2.Identity);
+        var worldToScreen = viewport.GetWorldToScreenMatrix();
+        var pixelsPerUnit = Vector2.TransformNormal(Vector2.UnitY, worldToScreen).Length();
+        foreach (var indicator in _indicators)
+        {
+            if (indicator.Map != args.MapId || indicator.GuardCooldownRemaining is not { } remaining)
+                continue;
+
+            var height = indicator.Height * pixelsPerUnit;
+            var center = Vector2.Transform(indicator.Center, worldToScreen) + new Vector2(0f, height * GuardCooldownBarOffset);
+            var size = new Vector2(height * 0.58f, height * 0.064f);
+            var topLeft = center - size / 2f;
+            handle.DrawRect(UIBox2.FromDimensions(topLeft, size), Color.Black);
+            handle.DrawRect(UIBox2.FromDimensions(topLeft, new Vector2(size.X * remaining, size.Y)), ActiveGuardTint);
+        }
     }
 
     private static void DrawPointer(DrawingHandleWorld handle, MeleeCombatIndicator indicator, Angle cursor, Texture pointer)

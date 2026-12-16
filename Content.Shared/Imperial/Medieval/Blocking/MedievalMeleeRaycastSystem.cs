@@ -118,10 +118,13 @@ public sealed class MedievalMeleeRaycastSystem : EntitySystem
         return _blocking.BeginConfirmedHit(attacker, blocks);
     }
 
-    public bool IsParryable(EntityUid weapon)
-    {
-        return !TryComp<MeleeWeaponComponent>(weapon, out var melee) || melee.ParryAble;
-    }
+    public bool IsParryable(EntityUid attacker, EntityUid weapon) =>
+        (!TryComp<MeleeWeaponComponent>(weapon, out var melee) || melee.ParryAble) && !IsCounterattackStrike(attacker, weapon);
+
+    public bool IsCounterattackStrike(EntityUid attacker, EntityUid weapon) =>
+        TryComp<AdvancedLightAttackComponent>(weapon, out var attack) && attack.Attacker == attacker &&
+        attack.ParryCounterattack && attack.Phase == AdvancedLightAttackPhase.Recovery &&
+        attack.PresentationState == AdvancedMeleeVisualState.Scheduled;
 
     public bool IsActiveBlockable(EntityUid weapon)
     {

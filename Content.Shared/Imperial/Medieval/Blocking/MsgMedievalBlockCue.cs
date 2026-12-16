@@ -15,6 +15,7 @@ public sealed class MsgMedievalBlockCue : NetMessage
     public TimeSpan Start;
     public TimeSpan End;
     public TimeSpan PublishedAt;
+    public bool Hasty;
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
@@ -23,6 +24,7 @@ public sealed class MsgMedievalBlockCue : NetMessage
         Start = TimeSpan.FromTicks(buffer.ReadInt64());
         End = TimeSpan.FromTicks(buffer.ReadInt64());
         PublishedAt = TimeSpan.FromTicks(buffer.ReadInt64());
+        Hasty = buffer.ReadBoolean();
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
@@ -32,5 +34,6 @@ public sealed class MsgMedievalBlockCue : NetMessage
         buffer.Write(Start.Ticks);
         buffer.Write(End.Ticks);
         buffer.Write(PublishedAt.Ticks);
+        buffer.Write(Hasty);
     }
 }

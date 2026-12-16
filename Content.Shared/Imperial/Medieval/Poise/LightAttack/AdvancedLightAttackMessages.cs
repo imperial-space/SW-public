@@ -61,6 +61,7 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
     public TimeSpan ServerRealSample;
     public TimeSpan ServerSimulationSample;
     public bool IsCharged;
+    public bool ParryCounterattack;
     public float? NpcHeavyArc;
     public TimeSpan ChargeEnds;
     public TimeSpan MaximumChargeEnd;
@@ -82,6 +83,7 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
         ServerRealSample = TimeSpan.FromTicks(buffer.ReadInt64());
         ServerSimulationSample = TimeSpan.FromTicks(buffer.ReadInt64());
         IsCharged = buffer.ReadBoolean();
+        ParryCounterattack = buffer.ReadBoolean();
         NpcHeavyArc = buffer.ReadBoolean() ? buffer.ReadFloat() : null;
         if (IsCharged)
         {
@@ -121,6 +123,7 @@ public sealed class MsgAdvancedLightAttackCue : NetMessage
         buffer.Write(ServerRealSample.Ticks);
         buffer.Write(ServerSimulationSample.Ticks);
         buffer.Write(IsCharged);
+        buffer.Write(ParryCounterattack);
         buffer.Write(NpcHeavyArc.HasValue);
         if (NpcHeavyArc is { } heavyArc)
             buffer.Write(heavyArc);

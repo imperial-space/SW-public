@@ -1,5 +1,6 @@
 - type: medievalBlockProfile
   id: WeaponBlockLight
+  selectionPriority: 1
   bruteResistance: 0.20
   poiseResistance: 0.30
   movementMultiplier: 0.80
@@ -8,6 +9,7 @@
 
 - type: medievalBlockProfile
   id: WeaponBlockMedium
+  selectionPriority: 2
   bruteResistance: 0.25
   poiseResistance: 0.40
   movementMultiplier: 0.65
@@ -16,6 +18,7 @@
 
 - type: medievalBlockProfile
   id: WeaponBlockHeavy
+  selectionPriority: 3
   bruteResistance: 0.35
   poiseResistance: 0.60
   movementMultiplier: 0.50
