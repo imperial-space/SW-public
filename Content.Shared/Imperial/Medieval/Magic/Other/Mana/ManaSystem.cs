@@ -331,6 +331,13 @@ public sealed partial class ManaSystem : EntitySystem
         var self = data.Consumption.Values.Where(x => x.SelfMaintained).Sum(x => x.PerSecond);
         var external = data.Consumption.Values.Where(x => !x.SelfMaintained).Sum(x => x.PerSecond);
         var examRegen = regenScale * Math.Max(0f, all.OverallRegen);
+        // Disabled mana does not accrue deferred regeneration or upkeep ticks.
+        if ((stats.MaxMana > 0f) != (capacity > 0f))
+        {
+            mana.EndTime = capacity > 0f ? _timing.CurTime + RegenInterval : TimeSpan.Zero;
+            Dirty(uid, mana);
+        }
+
         if (stats.MaxMana != capacity || stats.EffectiveRegen != regen || stats.SelfManaConsumption != self ||
             stats.ExternalManaConsumption != external || stats.EquipmentRegenScale != examRegen ||
             stats.EquipmentCapacityScale != capacityScale)
