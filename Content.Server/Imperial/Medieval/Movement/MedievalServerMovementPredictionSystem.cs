@@ -139,10 +139,10 @@ public sealed class MedievalServerMovementPredictionSystem : EntitySystem
 
         // Skill motion is a real predicted displacement, not ordinary walking lead.
         // Keep the existing owner-snapshot offset coherent; retire it through the original path later.
-        if (TryComp<EvasiveDashMotionComponent>(uid, out var dash) && dash.Active)
+        if (TryComp<SkillMovementComponent>(uid, out var dash) && dash.Active)
         {
             Remember(lead, xform, tick);
-            return "skill_dash";
+            return "skill_movement";
         }
 
         var displacement = xform.LocalPosition - lead.LastPosition;
@@ -285,7 +285,7 @@ public sealed class MedievalServerMovementPredictionSystem : EntitySystem
             return 0f;
 
         TryComp<MovementSpeedModifierComponent>(uid, out var movement);
-        var tileDef = (ContentTileDefinition) _tiles[tile.Tile.TypeId];
+        var tileDef = (ContentTileDefinition)_tiles[tile.Tile.TypeId];
         var friction = (movement?.FrictionNoInput ?? MovementSpeedModifierComponent.DefaultFrictionNoInput)
             * tileDef.Friction;
         friction = MathF.Max(friction, _minimumFriction);

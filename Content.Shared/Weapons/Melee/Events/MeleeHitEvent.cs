@@ -42,6 +42,8 @@ public sealed class MeleeHitEvent : HandledEntityEventArgs
     /// <summary>Earned stamina damage multiplier captured separately from the health damage modifier.</summary>
     public float? StaminaChargeModifierOverride { get; init; }
     public bool IsChargedAttack { get; init; }
+    /// <summary>The strike supplies its own stamina damage, including an explicit zero.</summary>
+    public bool SuppressWeaponStaminaDamage { get; init; }
     // Imperial medieval end
 
     /// <summary>
@@ -107,4 +109,3 @@ public record struct GetMeleeAttackRateEvent(EntityUid Weapon, float Rate, float
 /// </summary>
 [ByRefEvent]
 public record struct GetHeavyDamageModifierEvent(EntityUid Weapon, FixedPoint2 DamageModifier, float Multipliers, EntityUid User);
-

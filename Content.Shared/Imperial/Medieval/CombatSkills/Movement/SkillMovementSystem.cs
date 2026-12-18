@@ -1,7 +1,8 @@
 using System.Numerics;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CombatMode;
-using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Stunnable;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Imperial.Dash;
 using Content.Shared.Imperial.MedievalNotAllowDash.Components;
 using Content.Shared.Imperial.Medieval.Poise;
@@ -13,46 +14,48 @@ using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.CombatSkills;
 
-public sealed class EvasiveDashSystem : EntitySystem
+public sealed class SkillMovementSystem : EntitySystem
 {
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private readonly SharedCombatModeSystem _combat = default!;
     [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private const float Epsilon = 0.001f;
-    public readonly record struct DashPlan(EntityUid Parent, Vector2 Start, Vector2 Direction, float Distance, float Duration);
+    public readonly record struct SkillMovementPlan(EntityUid Parent, Vector2 Start, Vector2 Direction, float Distance, float Duration);
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<EvasiveDashMotionComponent, CanDashEvent>(OnNormalDashAttempt);
+        SubscribeLocalEvent<SkillMovementComponent, CanDashEvent>(OnNormalDashAttempt);
     }
 
-    private void OnNormalDashAttempt(Entity<EvasiveDashMotionComponent> ent, ref CanDashEvent args)
+    private void OnNormalDashAttempt(Entity<SkillMovementComponent> ent, ref CanDashEvent args)
     {
         if (ent.Comp.Active)
             args.Cancelled = true;
     }
 
-    public bool TryPrepare(EntityUid user, EntityCoordinates target, float maxDistance, float duration, out DashPlan plan)
+    public bool TryPrepare(EntityUid user, EntityCoordinates target, float maxDistance, float duration, out SkillMovementPlan plan, SkillMovementFlags flags = SkillMovementFlags.RequireGrounded, EntProtoId? skillId = null)
     {
         plan = default;
-        if (!target.IsValid(EntityManager) || !TryComp<PhysicsComponent>(user, out var body) ||
-            body.BodyStatus != BodyStatus.OnGround || !float.IsFinite(body.Mass) || body.Mass <= 0f ||
+        if (!float.IsFinite(maxDistance) || maxDistance <= 0f || !float.IsFinite(duration) || duration <= 0f ||
+            !target.IsValid(EntityManager) || !TryComp<PhysicsComponent>(user, out var body) ||
+            (flags.HasFlag(SkillMovementFlags.RequireGrounded) && body.BodyStatus != BodyStatus.OnGround) || !float.IsFinite(body.Mass) || body.Mass <= 0f ||
             !TryComp<InputMoverComponent>(user, out var mover) || !mover.CanMove ||
             HasComp<RelayInputMoverComponent>(user) || HasComp<MovementRelayTargetComponent>(user) ||
             CompOrNull<PullableComponent>(user)?.BeingPulled == true || !_blocker.CanMove(user) ||
             CompOrNull<StandingStateComponent>(user)?.Standing == false ||
             CompOrNull<MedievalDashComponent>(user)?.IsDashing == true ||
-            !TryComp<EvasiveDashMotionComponent>(user, out var motion) || motion.Active)
+            !TryComp<SkillMovementComponent>(user, out var motion) || motion.Active)
             return false;
 
         var xform = Transform(user);
@@ -74,15 +77,32 @@ public sealed class EvasiveDashSystem : EntitySystem
         var length = offset.Length();
         if (!float.IsFinite(length) || length <= Epsilon)
             return false;
-        plan = new DashPlan(xform.ParentUid, xform.LocalPosition, offset / length, MathF.Min(length, maxDistance), duration);
+
+        var travelDistance = MathF.Min(length, maxDistance);
+        var speed = travelDistance / duration;
+        if (!float.IsFinite(speed) || speed <= 0f)
+            return false;
+
+        plan = new SkillMovementPlan(xform.ParentUid, xform.LocalPosition, offset / length, travelDistance, duration);
         return true;
     }
 
-    public void Start(EntityUid user, EntityUid weapon, DashPlan plan)
+    public bool Start(EntityUid user, EntityUid source, SkillMovementPlan plan, SkillMovementFlags flags = SkillMovementFlags.RequireGrounded, EntProtoId? skillId = null)
     {
-        var motion = Comp<EvasiveDashMotionComponent>(user);
+        // This is a second line of defense. Core prevents another movement skill
+        // from starting during an active movement sequence; the movement executor
+        // must also never overwrite an execution started by another caller.
+        if (!TryComp<SkillMovementComponent>(user, out var motion) || motion.Active ||
+            !float.IsFinite(plan.Distance) || plan.Distance <= 0f ||
+            !float.IsFinite(plan.Duration) || plan.Duration <= 0f ||
+            !float.IsFinite(plan.Distance / plan.Duration) || plan.Distance / plan.Duration <= 0f ||
+            !float.IsFinite(plan.Direction.X) || !float.IsFinite(plan.Direction.Y))
+            return false;
+
         motion.Active = true;
-        motion.Weapon = weapon;
+        motion.Source = source;
+        motion.SkillId = skillId;
+        motion.Flags = flags;
         motion.Parent = plan.Parent;
         motion.Start = plan.Start;
         motion.LastPosition = plan.Start;
@@ -92,20 +112,27 @@ public sealed class EvasiveDashSystem : EntitySystem
         motion.RemainingSeconds = plan.Duration;
         motion.ExpectedTravel = 0f;
         Dirty(user, motion);
+        RaiseLocalEvent(user, new SkillMovementStartedEvent(source, skillId));
+        return true;
     }
+
+    public bool IsMoving(EntityUid user) => TryComp<SkillMovementComponent>(user, out var motion) && motion.Active;
 
     /// <summary>Called by the ordinary mover at the actual physics substep, not at an assumed tick rate.</summary>
     public bool TryStep(EntityUid user, TransformComponent xform, PhysicsComponent body, float dt)
     {
-        if (!TryComp<EvasiveDashMotionComponent>(user, out var motion) || !motion.Active)
+        if (!TryComp<SkillMovementComponent>(user, out var motion) || !motion.Active)
             return false;
         if (dt <= 0f)
             return true;
 
-        if (xform.ParentUid != motion.Parent || body.BodyStatus != BodyStatus.OnGround ||
-            !_combat.IsInCombatMode(user) || _hands.GetActiveItem(user) != motion.Weapon ||
-            _blocking.HasBlockCommitment(user, _timing.CurTime) || _blocking.HasStance(user) ||
-            CompOrNull<PoiseComponent>(user)?.HasPoiseBreakPenalties == true)
+        var flags = motion.Flags;
+        if (xform.ParentUid != motion.Parent || HasComp<StunnedComponent>(user) || HasComp<KnockedDownComponent>(user) || !_blocker.CanMove(user) ||
+            flags.HasFlag(SkillMovementFlags.RequireGrounded) && body.BodyStatus != BodyStatus.OnGround ||
+            flags.HasFlag(SkillMovementFlags.RequireCombatMode) && !_combat.IsInCombatMode(user) ||
+            flags.HasFlag(SkillMovementFlags.RequireHeldSource) && !_melee.IsAdvancedWeaponHeldOrSelected(user, motion.Source) ||
+            flags.HasFlag(SkillMovementFlags.CancelOnBlock) && (_blocking.HasBlockCommitment(user, _timing.CurTime) || _blocking.HasStance(user)) ||
+            flags.HasFlag(SkillMovementFlags.CancelOnPoiseBreak) && CompOrNull<PoiseComponent>(user)?.HasPoiseBreakPenalties == true)
         {
             CancelMotion(user, body);
             return true;
@@ -115,7 +142,7 @@ public sealed class EvasiveDashSystem : EntitySystem
         // Do not keep pushing against a contact or try to regain lost distance after a collision.
         if (motion.ExpectedTravel > Epsilon && stepTravel + 0.02f < motion.ExpectedTravel * 0.8f)
         {
-            CancelMotion(user, body);
+            CancelMotion(user, body, SkillMovementEndReason.Collision);
             return true;
         }
 
@@ -123,7 +150,7 @@ public sealed class EvasiveDashSystem : EntitySystem
         var remaining = motion.Distance - covered;
         if (remaining <= Epsilon || motion.RemainingSeconds <= Epsilon)
         {
-            CancelMotion(user, body);
+            CancelMotion(user, body, SkillMovementEndReason.Completed);
             return true;
         }
 
@@ -141,15 +168,17 @@ public sealed class EvasiveDashSystem : EntitySystem
         return true;
     }
 
-    public void CancelMotion(EntityUid user, PhysicsComponent? body)
+    public void CancelMotion(EntityUid user, PhysicsComponent? body = null, SkillMovementEndReason reason = SkillMovementEndReason.Cancelled)
     {
-        if (!TryComp<EvasiveDashMotionComponent>(user, out var motion) || !motion.Active)
+        if (!TryComp<SkillMovementComponent>(user, out var motion) || !motion.Active)
             return;
         motion.Active = false;
         motion.RemainingSeconds = 0f;
         motion.ExpectedTravel = 0f;
         Dirty(user, motion);
+        body ??= CompOrNull<PhysicsComponent>(user);
         if (body != null)
             _physics.SetLinearVelocity(user, Vector2.Zero, body: body);
+        RaiseLocalEvent(user, new SkillMovementEndedEvent(motion.Source, motion.SkillId, reason));
     }
 }

@@ -27,13 +27,15 @@ public sealed partial class AdvancedAttackSystem
         return RefreshDualWielding(user, null);
     }
 
+    public bool IsDualWieldWeapon(EntityUid held) => !HasComp<VirtualItemComponent>(held) &&
+        TryComp<MeleeWeaponComponent>(held, out var melee) && !melee.MustBeEquippedToUse;
+
     private bool RefreshDualWielding(EntityUid user, EntityUid? removing)
     {
         var count = 0;
         foreach (var held in _hands.EnumerateHeld(user))
         {
-            if (held != removing && !HasComp<VirtualItemComponent>(held) &&
-                TryComp<MeleeWeaponComponent>(held, out var melee) && !melee.MustBeEquippedToUse && ++count >= 2)
+            if (held != removing && IsDualWieldWeapon(held) && ++count >= 2)
                 break;
         }
 

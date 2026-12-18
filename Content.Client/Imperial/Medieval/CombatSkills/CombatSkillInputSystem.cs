@@ -2,7 +2,6 @@ using Content.Client.Weapons.Melee;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.CombatMode;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Imperial.Medieval.CombatSkills;
 using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 using Content.Shared.Input;
@@ -17,8 +16,9 @@ public sealed class CombatSkillInputSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedCombatModeSystem _combat = default!;
+    [Dependency] private readonly CombatSkillSystem _skills = default!;
+    [Dependency] private readonly CombatSkillSequenceSystem _sequences = default!;
     [Dependency] private readonly MeleeWeaponSystem _melee = default!;
     [Dependency] private readonly MeleeLockOnSystem _lockOn = default!;
 
@@ -44,17 +44,19 @@ public sealed class CombatSkillInputSystem : EntitySystem
 
     private bool TryUse(ICommonSession? session, EntityCoordinates coords, int slot)
     {
-        if (session?.AttachedEntity is not { } user || !_combat.IsInCombatMode(user))
-            return false; // preserve examine and ordinary interactions outside combat
+        if (session?.AttachedEntity is not { } user)
+            return false;
+        // Outside combat, consume the click only when the selected skill permits it.
+        if (!_combat.IsInCombatMode(user) && !CanUseOutsideCombat(user, slot))
+            return false;
         if (!_timing.IsFirstTimePredicted)
             return true;
 
         // Consume modified combat clicks even for an empty slot or a rejected action.
         _melee.SuppressTargetingMousePress();
-        if (_lockOn.IsTargeting(user) || _hands.GetActiveItem(user) is not { } weapon ||
-            !TryComp<CombatSkillComponent>(weapon, out var skills))
+        if (_lockOn.IsTargeting(user) || !TryComp<CombatSkillUserComponent>(user, out var skills))
             return true;
-        var id = slot == 1 ? skills.PrimaryActionEntity : skills.SecondaryActionEntity;
+        var id = slot == 1 ? skills.PrimaryAction : skills.SecondaryAction;
         if (_actions.GetAction(id) is not { } action || !_actions.ValidAction(action))
             return true;
 
@@ -73,5 +75,21 @@ public sealed class CombatSkillInputSystem : EntitySystem
         request.InputTick = _timing.CurTick;
         RaisePredictiveEvent(request);
         return true;
+    }
+
+    private bool CanUseOutsideCombat(EntityUid user, int slot)
+    {
+        if (!TryComp<CombatSkillUserComponent>(user, out var state))
+            return false;
+
+        var (primary, secondary) = _skills.ResolveSlots(user, state);
+        var provider = slot == 1 ? primary : secondary;
+        var action = slot == 1 ? state.PrimaryAction : state.SecondaryAction;
+        if (provider is not { } selected || action is not { } uid ||
+            _actions.GetAction(uid) is not { } act || !_actions.ValidAction(act) ||
+            MetaData(uid).EntityPrototype?.ID != selected.Skill.Id)
+            return false;
+
+        return _sequences.CanDispatchInCurrentMode(user, uid, selected.Skill);
     }
 }

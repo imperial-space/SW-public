@@ -136,6 +136,73 @@ public sealed class PoiseSystem : EntitySystem
         return TryComp<CombatModeComponent>(uid, out var combatMode) && combatMode.IsInCombatMode;
     }
 
+    /// <summary>Skill expenditure uses actual poise units, and cannot break the user's poise.</summary>
+    public bool CanSpendPoise(EntityUid uid, int amount, PoiseComponent? component = null)
+    {
+        if (amount < 0 || !Resolve(uid, ref component, false) || !CanUsePoise(uid, component) || component.PoiseBroken)
+            return false;
+        return (long)component.PoiseDamage + amount < GetEffectivePoiseThreshold(component);
+    }
+
+    public bool TrySpendPoise(EntityUid uid, int amount, PoiseComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false) || !CanSpendPoise(uid, amount, component))
+            return false;
+        if (amount > 0)
+            ApplyPoiseDamage(uid, amount, component, log: false);
+        return true;
+    }
+
+    /// <summary>A short-lived reservation for one synchronous combat-skill payment.</summary>
+    internal readonly record struct SkillPoiseReservation(
+        EntityUid Owner,
+        PoiseComponent Component,
+        int DamageBefore,
+        int DamageAfter,
+        int Cost);
+
+    internal bool TryReserveSkillPoise(
+        EntityUid uid,
+        int amount,
+        out SkillPoiseReservation reservation)
+    {
+        reservation = default;
+        if (amount <= 0 || !TryComp<PoiseComponent>(uid, out var poise) ||
+            !CanSpendPoise(uid, amount, poise))
+        {
+            return false;
+        }
+
+        var after = (long)poise.PoiseDamage + amount;
+        if (after <= poise.PoiseDamage || after >= GetEffectivePoiseThreshold(poise) || after > int.MaxValue)
+            return false;
+
+        reservation = new SkillPoiseReservation(uid, poise, poise.PoiseDamage, (int)after, amount);
+        return true;
+    }
+
+    internal bool IsSkillPoiseReservationCurrent(in SkillPoiseReservation reservation)
+    {
+        return TryComp<PoiseComponent>(reservation.Owner, out var current) &&
+               ReferenceEquals(current, reservation.Component) &&
+               current.PoiseDamage == reservation.DamageBefore &&
+               CanSpendPoise(reservation.Owner, reservation.Cost, current) &&
+               reservation.DamageAfter < GetEffectivePoiseThreshold(current);
+    }
+
+    /// <summary>Writes only the resource balance; side effects are deferred until all resources commit.</summary>
+    internal void CommitSkillPoise(in SkillPoiseReservation reservation)
+    {
+        reservation.Component.PoiseDamage = reservation.DamageAfter;
+    }
+
+    internal void FinishSkillPoise(in SkillPoiseReservation reservation)
+    {
+        EnsureComp<ActivePoiseComponent>(reservation.Owner);
+        DelayPoiseRecovery(reservation.Owner, reservation.Component.PoiseRecoveryDelay, reservation.Component);
+        Dirty(reservation.Owner, reservation.Component);
+    }
+
     public void TakePoiseDamage(
     EntityUid uid,
     int amount,

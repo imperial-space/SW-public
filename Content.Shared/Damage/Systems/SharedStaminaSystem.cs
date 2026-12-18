@@ -160,12 +160,14 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
     private void OnMeleeHit(EntityUid uid, StaminaDamageOnHitComponent component, MeleeHitEvent args)
     {
-        if (!args.IsHit ||
-            !args.HitEntities.Any() ||
-            component.Damage <= 0f)
-        {
+        if (args.SuppressWeaponStaminaDamage)
             return;
-        }
+
+        if (!args.IsHit || !args.HitEntities.Any())
+            return;
+
+        if (component.Damage <= 0f)
+            return;
 
         var ev = new BeforeStaminaDamageOnTriggerEvent();
         RaiseLocalEvent(uid, ref ev);
@@ -256,7 +258,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     }
 
     // Here so server can properly tell all clients in PVS range to start the animation
-    protected virtual void SetStaminaAnimation(Entity<StaminaComponent> entity){}
+    protected virtual void SetStaminaAnimation(Entity<StaminaComponent> entity) { }
 
     // imperial medieval statusbars start
     // private void SetStaminaAlert(EntityUid uid, StaminaComponent? component = null)
@@ -463,14 +465,14 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         if (value <= 0)
             return;
         if (log) // Imperial Medieval Stamina Log Disable
-        if (source != null)
-        {
-            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
-        }
-        else
-        {
-            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(uid):target} took {value} stamina damage");
-        }
+            if (source != null)
+            {
+                _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
+            }
+            else
+            {
+                _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(uid):target} took {value} stamina damage");
+            }
 
         if (visual)
         {
