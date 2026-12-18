@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Gameplay;
+using Content.Client.Viewport;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
 using Content.Shared.Imperial.Medieval.NPCCombat;
@@ -43,7 +44,10 @@ public sealed partial class MeleeWeaponSystem
 
     private bool TryGetAdvancedCursor(out MapCoordinates point, out EntityCoordinates location)
     {
-        point = _eyeManager.PixelToMap(_inputManager.MouseScreenPosition);
+        var screen = _inputManager.MouseScreenPosition;
+        point = screen.IsValid && _eyeManager.MainViewport is ScalingViewport { HasVisualCameraOffset: true } viewport
+            ? viewport.LogicalScreenToMap(screen.Position)
+            : _eyeManager.PixelToMap(screen);
         location = default;
         if (point.MapId == MapId.Nullspace)
             return false;

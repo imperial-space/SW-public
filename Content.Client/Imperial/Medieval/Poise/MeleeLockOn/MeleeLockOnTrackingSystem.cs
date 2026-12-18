@@ -198,10 +198,10 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
     {
         var (position, rotation) = _transforms.GetWorldPositionRotation(transform);
         if (!TryComp<SpriteComponent>(entity, out var sprite) || !sprite.Visible)
-            return screenBounds.Contains(viewport.WorldToScreen(position));
+            return screenBounds.Contains(viewport.LogicalWorldToScreen(position));
 
         var bounds = _sprites.CalculateBounds((entity, sprite), position, rotation, _eyes.CurrentEye.Rotation);
-        return screenBounds.Intersects(viewport.GetWorldToScreenMatrix().TransformBox(bounds));
+        return screenBounds.Intersects(viewport.GetLogicalWorldToScreenMatrix().TransformBox(bounds));
     }
 
     private bool TryGetViewport(out ScalingViewport viewport, out Box2 screenBounds, out Vector2 halfExtents)
@@ -224,10 +224,10 @@ public sealed class MeleeLockOnTrackingSystem : EntitySystem
 
         screenBounds = new Box2(minimum, maximum);
         var center = (minimum + maximum) / 2f;
-        var left = vp.ScreenToMap(new Vector2(minimum.X, center.Y)).Position;
-        var right = vp.ScreenToMap(new Vector2(maximum.X, center.Y)).Position;
-        var top = vp.ScreenToMap(new Vector2(center.X, minimum.Y)).Position;
-        var bottom = vp.ScreenToMap(new Vector2(center.X, maximum.Y)).Position;
+        var left = vp.LogicalScreenToMap(new Vector2(minimum.X, center.Y)).Position;
+        var right = vp.LogicalScreenToMap(new Vector2(maximum.X, center.Y)).Position;
+        var top = vp.LogicalScreenToMap(new Vector2(center.X, minimum.Y)).Position;
+        var bottom = vp.LogicalScreenToMap(new Vector2(center.X, maximum.Y)).Position;
         halfExtents = new Vector2(Vector2.Distance(left, right), Vector2.Distance(top, bottom)) / 2f;
         viewport = vp;
         return MeleeLockOnMath.ValidHalfExtents(halfExtents);

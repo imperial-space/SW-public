@@ -28,7 +28,12 @@ namespace Content.Client.Viewport
         // Internal viewport creation is deferred.
         private IClydeViewport? _viewport;
         private IEye? _eye;
+        private readonly ViewportVisualEye _visualEye = new();
+        private readonly ViewportVisualEye _logicalEye = new();
         private bool _applyingLocalEyeOffset;
+        private Vector2 _localEyeOffset;
+        private Vector2 _visualTranslation;
+        private Angle _visualRotation;
         private Vector2i _viewportSize;
         private int _curRenderScale;
         private ScalingViewportStretchMode _stretchMode = ScalingViewportStretchMode.Bilinear;
@@ -41,7 +46,42 @@ namespace Content.Client.Viewport
         public int CurrentRenderScale => _curRenderScale;
 
         /// <summary>Extra world-space offset for this viewport's rendering and cursor projection.</summary>
-        internal Vector2 LocalEyeOffset { private get; set; }
+        internal Vector2 LocalEyeOffset
+        {
+            private get => _localEyeOffset;
+            set
+            {
+                _localEyeOffset = value;
+                RefreshVisualEye();
+            }
+        }
+
+        /// <summary>True while a transient presentation-only camera transform is active.</summary>
+        public bool HasVisualCameraOffset => _visualTranslation != Vector2.Zero || _visualRotation.Theta != 0;
+
+        /// <summary>Sets a visual-only camera transform without changing the logical eye.</summary>
+        public void SetVisualCameraOffset(Vector2 translation, Angle rotation)
+        {
+            _visualTranslation = translation;
+            _visualRotation = rotation;
+            RefreshVisualEye();
+        }
+
+        private void RefreshVisualEye()
+        {
+            if (_viewport == null)
+                return;
+
+            if (_eye == null || !HasVisualCameraOffset)
+            {
+                _viewport.Eye = _eye;
+                return;
+            }
+
+            // Preserve lock-on's existing local pan while adding only the transient shake.
+            _visualEye.Sample(_eye, _localEyeOffset + _visualTranslation, _visualRotation);
+            _viewport.Eye = _visualEye;
+        }
 
         /// <summary>
         ///     The eye to render.
@@ -55,10 +95,10 @@ namespace Content.Client.Viewport
                     return;
 
                 _eye = value;
-                LocalEyeOffset = Vector2.Zero;
-
-                if (_viewport != null)
-                    _viewport.Eye = value;
+                _localEyeOffset = Vector2.Zero;
+                _visualTranslation = Vector2.Zero;
+                _visualRotation = Angle.Zero;
+                RefreshVisualEye();
             }
         }
 
@@ -155,10 +195,10 @@ namespace Content.Client.Viewport
         protected override void Draw(IRenderHandle handle)
         {
             EnsureViewportCreated();
-            using var offset = new LocalEyeOffsetScope(this);
+            RefreshVisualEye();
+            using var offset = HasVisualCameraOffset ? default : new LocalEyeOffsetScope(this);
 
             DebugTools.AssertNotNull(_viewport);
-
             _viewport!.Render();
 
             if (_queuedScreenshots.Count != 0)
@@ -194,7 +234,7 @@ namespace Content.Client.Viewport
             DebugTools.AssertNotNull(_viewport);
 
             var vpSize = _viewport!.Size;
-            var ourSize = (Vector2) PixelSize;
+            var ourSize = (Vector2)PixelSize;
 
             if (FixedStretchSize == null)
             {
@@ -217,13 +257,13 @@ namespace Content.Client.Viewport
                 // Size
                 var pos = (ourSize - size) / 2;
 
-                return (UIBox2i) UIBox2.FromDimensions(pos, size);
+                return (UIBox2i)UIBox2.FromDimensions(pos, size);
             }
             else
             {
                 // Center only, no scaling.
                 var pos = (ourSize - FixedStretchSize.Value) / 2;
-                return (UIBox2i) UIBox2.FromDimensions(pos, FixedStretchSize.Value);
+                return (UIBox2i)UIBox2.FromDimensions(pos, FixedStretchSize.Value);
             }
         }
 
@@ -233,16 +273,16 @@ namespace Content.Client.Viewport
 
             var vpSizeBase = ViewportSize;
             var ourSize = PixelSize;
-            var (ratioX, ratioY) = ourSize / (Vector2) vpSizeBase;
+            var (ratioX, ratioY) = ourSize / (Vector2)vpSizeBase;
             var ratio = Math.Min(ratioX, ratioY);
             var renderScale = 1;
             switch (_renderScaleMode)
             {
                 case ScalingViewportRenderScaleMode.CeilInt:
-                    renderScale = (int) Math.Ceiling(ratio);
+                    renderScale = (int)Math.Ceiling(ratio);
                     break;
                 case ScalingViewportRenderScaleMode.FloorInt:
-                    renderScale = (int) Math.Floor(ratio);
+                    renderScale = (int)Math.Floor(ratio);
                     break;
                 case ScalingViewportRenderScaleMode.Fixed:
                     renderScale = _fixedRenderScale;
@@ -263,7 +303,7 @@ namespace Content.Client.Viewport
 
             _viewport.RenderScale = new Vector2(renderScale, renderScale);
 
-            _viewport.Eye = _eye;
+            RefreshVisualEye();
         }
 
         protected override void Resized()
@@ -279,13 +319,41 @@ namespace Content.Client.Viewport
             _viewport = null;
         }
 
+        /// <summary>World-to-screen projection using lock-on pan but excluding transient camera shake.</summary>
+        public Matrix3x2 GetLogicalWorldToScreenMatrix()
+        {
+            EnsureViewportCreated();
+            if (_eye == null)
+                return Matrix3x2.Identity;
+
+            if (!HasVisualCameraOffset)
+                return GetWorldToScreenMatrix();
+
+            _logicalEye.Sample(_eye, _localEyeOffset, Angle.Zero);
+            return ViewportVisualEye.LogicalWorldToLocal(_logicalEye, _viewport!.RenderScale, _viewport.Size) *
+                GetLocalToScreenMatrix();
+        }
+
+        /// <summary>Converts screen coordinates using the logical camera, excluding transient shake.</summary>
+        public MapCoordinates LogicalScreenToMap(Vector2 coords)
+        {
+            if (_eye == null || !Matrix3x2.Invert(GetLogicalWorldToScreenMatrix(), out var inverse))
+                return default;
+
+            return new MapCoordinates(Vector2.Transform(coords, inverse), _eye.Position.MapId);
+        }
+
+        public Vector2 LogicalWorldToScreen(Vector2 position)
+            => Vector2.Transform(position, GetLogicalWorldToScreenMatrix());
+
         public MapCoordinates ScreenToMap(Vector2 coords)
         {
             if (_eye == null)
                 return default;
 
             EnsureViewportCreated();
-            using var offset = new LocalEyeOffsetScope(this);
+            RefreshVisualEye();
+            using var offset = HasVisualCameraOffset ? default : new LocalEyeOffsetScope(this);
 
             Matrix3x2.Invert(GetLocalToScreenMatrix(), out var matrix);
             coords = Vector2.Transform(coords, matrix);
@@ -300,7 +368,8 @@ namespace Content.Client.Viewport
                 return default;
 
             EnsureViewportCreated();
-            using var offset = new LocalEyeOffsetScope(this);
+            RefreshVisualEye();
+            using var offset = HasVisualCameraOffset ? default : new LocalEyeOffsetScope(this);
 
             Matrix3x2.Invert(GetLocalToScreenMatrix(), out var matrix);
             coords = Vector2.Transform(coords, matrix);
@@ -317,7 +386,8 @@ namespace Content.Client.Viewport
                 return default;
 
             EnsureViewportCreated();
-            using var offset = new LocalEyeOffsetScope(this);
+            RefreshVisualEye();
+            using var offset = HasVisualCameraOffset ? default : new LocalEyeOffsetScope(this);
 
             var vpLocal = _viewport!.WorldToLocal(map);
 
@@ -329,7 +399,8 @@ namespace Content.Client.Viewport
         public Matrix3x2 GetWorldToScreenMatrix()
         {
             EnsureViewportCreated();
-            using var offset = new LocalEyeOffsetScope(this);
+            RefreshVisualEye();
+            using var offset = HasVisualCameraOffset ? default : new LocalEyeOffsetScope(this);
             return _viewport!.GetWorldToLocalMatrix() * GetLocalToScreenMatrix();
         }
 
@@ -338,7 +409,7 @@ namespace Content.Client.Viewport
             EnsureViewportCreated();
 
             var drawBox = GetDrawBox();
-            var scaleFactor = drawBox.Size / (Vector2) _viewport!.Size;
+            var scaleFactor = drawBox.Size / (Vector2)_viewport!.Size;
 
             if (scaleFactor.X == 0 || scaleFactor.Y == 0)
                 // Basically a nonsense scenario, at least make sure to return something that can be inverted.

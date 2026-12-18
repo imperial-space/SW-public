@@ -74,7 +74,7 @@ public static class MeleeLockOnMath
             return remaining;
 
         var available = TimeSpan.FromTicks(Math.Max(0, capacity.Ticks)) - remaining;
-        var recoveredTicks = (now - from).Ticks * (double) recoveryRate;
-        return recoveredTicks >= available.Ticks ? remaining + available : remaining + TimeSpan.FromTicks((long) recoveredTicks);
+        var recoveredTicks = (now - from).Ticks * (double)recoveryRate;
+        return recoveredTicks >= available.Ticks ? remaining + available : remaining + TimeSpan.FromTicks((long)recoveredTicks);
     }
 }
