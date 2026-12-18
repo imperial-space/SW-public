@@ -33,7 +33,10 @@ internal readonly record struct MeleeCombatIndicator(
     int GuardWidth,
     bool Parry,
     bool ActiveGuard,
+    bool PreparingGuard,
     float DefenseProgress,
+    bool GuardPower,
+    bool DegradedGuard,
     MeleeOffBalanceArc? OffBalance,
     float? GuardCooldownRemaining,
     int AttackWidth,
@@ -77,7 +80,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     private readonly IReadOnlyList<MeleeCombatIndicator> _indicators;
     private readonly IReadOnlyList<MeleeParryTrailIndicator> _parryTrails;
     private readonly IReadOnlyList<MeleeBlockAfterimage> _blockAfterimages;
-    // A rectangle clipped against one line has at most five corners.
+    // A rectangle clipped against two lines has at most six corners.
     private static readonly Vector2[] GuardTileCorners =
     [
         GuardSpriteBounds.BottomLeft,
@@ -88,7 +91,9 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
     private static readonly double GuardTileHalfAngle =
         Math.Atan2(GuardSpriteBounds.TopRight.Y, GuardSpriteBounds.BottomLeft.X) * (180 / Math.PI);
 
-    private readonly DrawVertexUV2D[] _sliceVertices = new DrawVertexUV2D[5];
+    private readonly Vector2[] _guardClipInput = new Vector2[6];
+    private readonly Vector2[] _guardClipOutput = new Vector2[6];
+    private readonly DrawVertexUV2D[] _sliceVertices = new DrawVertexUV2D[6];
     private readonly ShaderInstance _guardArcBackfill;
 
     public MeleeCombatIndicatorOverlay(IReadOnlyList<MeleeCombatIndicator> indicators,
@@ -297,14 +302,16 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var width = offBalance?.Width ?? indicator.GuardWidth;
         var sectors = width / step;
         var gapHalfAngle = offBalance is { } draining ? width * 0.5 * draining.Progress : 0d;
-        var heading = sectors == total ? Angle.Zero : indicator.GuardHeading;
+        var centeredDrain = indicator.GuardPower && indicator.ActiveGuard && offBalance == null;
+        var fillHalfAngle = width * 0.5 * (1f - indicator.DefenseProgress);
+        var heading = sectors == total && !centeredDrain ? Angle.Zero : indicator.GuardHeading;
         var start = -sectors * 0.5;
         var end = start + sectors;
-        var last = (int) Math.Ceiling(end);
+        var last = (int)Math.Ceiling(end);
         var style = indicator.DefenseSprites;
         var active = indicator.ActiveGuard || offBalance != null;
         var sprites = offBalance?.Sprites ?? (active ? style.ActiveGuard : style.ToggleGuard);
-        var fillTint = offBalance != null ? Color.Orange : GetGuardFillTint(active);
+        var fillTint = offBalance != null || indicator.DegradedGuard ? Color.Orange : GetGuardFillTint(active);
         var guardBounds = GuardSpriteBounds;
         var radius = indicator.Height * (active ? ActiveGuardRadiusScale : 1f);
         var bounds = new Box2(
@@ -312,7 +319,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
             indicator.Center + guardBounds.TopRight * radius);
 
         (Texture Frame, Texture? Fill)? fullSector = null;
-        for (var slot = (int) Math.Floor(start); slot < last; slot++)
+        for (var slot = (int)Math.Floor(start); slot < last; slot++)
         {
             var (frame, fill) = slot < start ? SampleTile(sprites.CounterclockwiseHalf)
                 : slot + 1 > end ? SampleTile(sprites.ClockwiseHalf)
@@ -322,10 +329,13 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
             var tileBounds = new Box2Rotated(bounds, rotation, indicator.Center);
             if (offBalance != null)
                 DrawOffBalanceTile(handle, indicator, gapHalfAngle, frame, fill, fillTint, tileBounds, rotation, sectorAngle);
+            else if (centeredDrain)
+                DrawCenteredGuardTile(handle, indicator, fillHalfAngle, frame, fill, fillTint, tileBounds, rotation, sectorAngle);
             else
             {
-                handle.DrawTextureRect(frame, tileBounds);
-                if (fill != null)
+                handle.DrawTextureRect(frame, tileBounds,
+                    indicator.GuardPower && fill == null ? fillTint : Color.White);
+                if (fill != null && !indicator.PreparingGuard)
                     handle.DrawTextureRect(fill, tileBounds, fillTint);
             }
         }
@@ -337,9 +347,36 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         }
 
         Texture Sample(MeleeIndicatorFrames frames)
-            => (offBalance != null ? frames.AtProgress(1f)
+            => (offBalance != null || indicator.GuardPower ? frames.AtProgress(1f)
                 : indicator.ActiveGuard ? frames.AtProgress(indicator.DefenseProgress)
                 : frames.AtLoopTime(indicator.LoopTime)).Texture;
+    }
+
+    private void DrawCenteredGuardTile(DrawingHandleWorld handle, MeleeCombatIndicator indicator, double fillHalfAngle,
+        Texture frame, Texture? fill, Color fillTint, Box2Rotated tileBounds, Angle rotation, double sectorAngle)
+    {
+        // Keep the entire outline fixed as the timed active fill drains towards
+        // the guard heading. Preparing a hasty guard deliberately has no fill.
+        var full = !indicator.PreparingGuard && indicator.DefenseProgress <= 0f;
+        if (fill != null)
+            handle.DrawTextureRect(frame, tileBounds);
+        else if (!full)
+            DrawGuardBackfill(handle, frame, tileBounds);
+
+        if (indicator.PreparingGuard || fillHalfAngle <= 0d)
+            return;
+
+        // At the initial endpoint preserve every colored pixel of the artwork,
+        // including the edges of the outer half-sector sprites.
+        if (full)
+        {
+            handle.DrawTextureRect(fill ?? frame, tileBounds, fillTint);
+            return;
+        }
+
+        (double Cos, double Sin)? clipRotation = null;
+        DrawGuardSlice(handle, fill ?? frame, tileBounds, indicator, rotation,
+            -fillHalfAngle - sectorAngle, fillHalfAngle - sectorAngle, fillTint, ref clipRotation);
     }
 
     private void DrawOffBalanceTile(DrawingHandleWorld handle, MeleeCombatIndicator indicator, double gapHalfAngle,
@@ -348,11 +385,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         if (fill != null)
             handle.DrawTextureRect(frame, tileBounds);
         else if (gapHalfAngle > 0d)
-        {
-            handle.UseShader(_guardArcBackfill);
-            handle.DrawTextureRect(frame, tileBounds);
-            handle.UseShader(null);
-        }
+            DrawGuardBackfill(handle, frame, tileBounds);
 
         var texture = fill ?? frame;
         if (gapHalfAngle <= 0d)
@@ -361,63 +394,100 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
             return;
         }
 
+        // Legacy Off Balance drains in the opposite direction, using the same
+        // clipping routine for each remaining side of its central gap.
         (double Cos, double Sin)? clipRotation = null;
-        DrawOffBalanceSide(handle, texture, tileBounds, indicator, rotation, -gapHalfAngle - sectorAngle, -1, fillTint,
-            ref clipRotation);
-        DrawOffBalanceSide(handle, texture, tileBounds, indicator, rotation, gapHalfAngle - sectorAngle, 1, fillTint,
-            ref clipRotation);
+        DrawGuardSlice(handle, texture, tileBounds, indicator, rotation,
+            double.NegativeInfinity, -gapHalfAngle - sectorAngle, fillTint, ref clipRotation);
+        DrawGuardSlice(handle, texture, tileBounds, indicator, rotation,
+            gapHalfAngle - sectorAngle, double.PositiveInfinity, fillTint, ref clipRotation);
     }
 
-    private void DrawOffBalanceSide(DrawingHandleWorld handle, Texture texture, Box2Rotated tileBounds,
-        MeleeCombatIndicator indicator, Angle rotation, double edge, int side, Color tint,
+    private void DrawGuardBackfill(DrawingHandleWorld handle, Texture frame, Box2Rotated bounds)
+    {
+        // Custom artwork may supply a single combined frame instead of separate
+        // outline/fill layers. Reuse the legacy darkened backfill shader.
+        handle.UseShader(_guardArcBackfill);
+        handle.DrawTextureRect(frame, bounds);
+        handle.UseShader(null);
+    }
+
+    private void DrawGuardSlice(DrawingHandleWorld handle, Texture texture, Box2Rotated tileBounds,
+        MeleeCombatIndicator indicator, Angle rotation, double start, double end, Color tint,
         ref (double Cos, double Sin)? clipRotation)
     {
-        var cutoff = edge * side;
-        if (cutoff >= GuardTileHalfAngle)
+        if (start >= end || start >= GuardTileHalfAngle || end <= -GuardTileHalfAngle)
             return;
-        if (cutoff <= -GuardTileHalfAngle)
+
+        var clipStart = start > -GuardTileHalfAngle;
+        var clipEnd = end < GuardTileHalfAngle;
+        if (!clipStart && !clipEnd)
         {
             handle.DrawTextureRect(texture, tileBounds, tint);
             return;
         }
 
+        // A convex tile clipped against two rays stays convex. Do not clip at
+        // far-away angles: the local ray tests are only valid within this tile.
+        Span<Vector2> first = _guardClipInput;
+        Span<Vector2> second = _guardClipOutput;
+        GuardTileCorners.AsSpan().CopyTo(first);
+        var count = GuardTileCorners.Length;
+        if (clipStart)
+        {
+            count = ClipGuardTile(first[..count], second, start, 1);
+            second[..count].CopyTo(first);
+        }
+
+        if (clipEnd)
+        {
+            count = ClipGuardTile(first[..count], second, end, -1);
+            second[..count].CopyTo(first);
+        }
+
+        if (count < 3)
+            return;
+
         var basis = GetClipRotation(rotation, ref clipRotation);
         var (source, uvOrigin, uvScale) = GetTextureRegion(texture);
+        var uvCorner = GuardSpriteBounds.BottomLeft;
+        var uvSize = GuardSpriteBounds.TopRight - uvCorner;
+        for (var i = 0; i < count; i++)
+        {
+            var point = first[i];
+            var position = indicator.Center + RotateClippedPoint(point, basis) * (indicator.Height * ActiveGuardRadiusScale);
+            var frameUv = (point - uvCorner) / uvSize;
+            _sliceVertices[i] = new DrawVertexUV2D(position, uvOrigin + frameUv * uvScale);
+        }
 
-        // Cut along a ray from the actor so it crosses every sector at the same angle.
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, source, _sliceVertices.AsSpan(0, count), tint);
+    }
+
+    private static int ClipGuardTile(ReadOnlySpan<Vector2> input, Span<Vector2> output, double edge, int side)
+    {
+        if (input.IsEmpty)
+            return 0;
+
         var ray = Angle.FromDegrees(edge).ToVec();
-        var guardBounds = GuardSpriteBounds;
-        var uvCorner = guardBounds.BottomLeft;
-        var uvSize = guardBounds.TopRight - uvCorner;
-        var previous = GuardTileCorners[^1];
+        var previous = input[^1];
         var previousDistance = Distance(previous);
         var count = 0;
-        foreach (var corner in GuardTileCorners)
+        foreach (var corner in input)
         {
             var distance = Distance(corner);
             if ((previousDistance >= 0f) != (distance >= 0f))
-            {
-                var fraction = previousDistance / (previousDistance - distance);
-                AddVertex(Vector2.Lerp(previous, corner, fraction));
-            }
+                output[count++] = Vector2.Lerp(previous, corner, previousDistance / (previousDistance - distance));
 
             if (distance >= 0f)
-                AddVertex(corner);
+                output[count++] = corner;
+
             previous = corner;
             previousDistance = distance;
         }
 
-        if (count >= 3)
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, source, _sliceVertices.AsSpan(0, count), tint);
+        return count;
 
         float Distance(Vector2 point) => side * (ray.X * point.Y - ray.Y * point.X);
-
-        void AddVertex(Vector2 point)
-        {
-            var position = indicator.Center + RotateClippedPoint(point, basis) * (indicator.Height * ActiveGuardRadiusScale);
-            var frameUv = (point - uvCorner) / uvSize;
-            _sliceVertices[count++] = new DrawVertexUV2D(position, uvOrigin + frameUv * uvScale);
-        }
     }
 
     private static (double Cos, double Sin)? GetClipRotation(Angle rotation, ref (double Cos, double Sin)? basis)
@@ -434,8 +504,8 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
             return point;
 
         return new Vector2(
-            (float) (basis.Cos * point.X - basis.Sin * point.Y),
-            (float) (basis.Sin * point.X + basis.Cos * point.Y));
+            (float)(basis.Cos * point.X - basis.Sin * point.Y),
+            (float)(basis.Sin * point.X + basis.Cos * point.Y));
     }
 
     private static (Texture Source, Vector2 Origin, Vector2 Scale) GetTextureRegion(Texture texture)
@@ -445,7 +515,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
 
         // Primitives draw from the atlas sheet using UVs for the selected frame.
         var source = atlas.SourceTexture;
-        var size = (Vector2) source.Size;
+        var size = (Vector2)source.Size;
         var origin = new Vector2(atlas.SubRegion.Left, source.Height - atlas.SubRegion.Bottom) / size;
         return (source, origin, atlas.SubRegion.Size / size);
     }

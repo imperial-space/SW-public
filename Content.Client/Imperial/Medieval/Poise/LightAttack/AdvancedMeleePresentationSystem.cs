@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Content.Client.Imperial.Medieval.CameraShake;
+using Content.Shared.Imperial.ICCVar;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Client.Timing;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Network;
 using ClientMelee = Content.Client.Weapons.Melee.MeleeWeaponSystem;
@@ -16,10 +19,13 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
     [Dependency] private readonly IClientGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly ClientMelee _melee = default!;
+    [Dependency] private readonly CameraShakeSystem _shake = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
     private readonly Dictionary<NetEntity, AdvancedMeleePresentationTimeline> _latest = new();
     private readonly Dictionary<AdvancedMeleePresentationKey, Running> _running = new();
     private readonly List<AdvancedMeleePresentationKey> _remove = new();
     private readonly List<NetEntity> _prune = new();
+    private TimeSpan _nextSkillPredictionWarning;
     private sealed record Running(AdvancedMeleePresentationTimeline Timeline, ClientMelee.ObserverMeleeSwing Playback,
         Entity<MetaDataComponent> Attacker, Entity<MetaDataComponent> Weapon);
 
@@ -80,6 +86,16 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
 
             var message = timeline.Message!;
             var (now, defenseTime) = GetWindupTimes(message, timeline, snapshotTime, serverRealTime, inputTime);
+            if (message.Attacker != netLocal && message.SkillWindupOpen)
+            {
+                var remaining = message.Strikes - defenseTime;
+                if (remaining <= TimeSpan.Zero && _timing.RealTime >= _nextSkillPredictionWarning)
+                {
+                    _nextSkillPredictionWarning = _timing.RealTime + TimeSpan.FromSeconds(5);
+                    Log.Warning($"Skill attack {message.AttackId}: prediction might be inaccurate. " +
+                        $"The final schedule has not arrived; predicted remaining windup is {remaining.TotalMilliseconds:F0} ms.");
+                }
+            }
             // Reuse the existing scheduled observer playback. An ordinary remote strike
             // is due when the accelerated final windup reaches the defense deadline.
             // Owner confirmations, known feints and counterattacks keep the original path.
@@ -91,17 +107,30 @@ public sealed class AdvancedMeleePresentationSystem : EntitySystem
             if (GetPlaybackEntities(message) is not { } entities)
                 continue;
 
+            // Sample the incoming defense once at the same predicted strike deadline
+            // used by observer swing playback. This is cosmetic only; no attack is resolved.
+            if (predicted && !timeline.DefenseSampled)
+            {
+                timeline.DefenseSampled = true;
+                _shake.PredictDefense(message, entities.Attacker.Owner, entities.Weapon.Owner);
+            }
+
             // A revised schedule may re-arm this attack before the old animation ends.
             if (_running.Remove(timeline.Key, out var invalidated))
                 invalidated.Playback.Dispose();
             var strikeTime = predicted ? message.Strikes : message.PresentationStrike;
-            var elapsed = predicted ? MathF.Max(0f, (float) (defenseTime - strikeTime).TotalSeconds) : timeline.Elapsed(now);
+            var elapsed = predicted ? MathF.Max(0f, (float)(defenseTime - strikeTime).TotalSeconds) : timeline.Elapsed(now);
             var playback = _melee.CreateObserverMeleeSwing(entities.Attacker.Owner, entities.Weapon.Owner,
                 message.Presentation!, elapsed, strikeTime);
             if (playback == null)
                 continue;
             timeline.MarkPresented(predicted ? strikeTime : null);
             _running[timeline.Key] = new Running(timeline, playback, entities.Attacker, entities.Weapon);
+            if (predicted && _config.GetCVar(ICCVars.MeleeIndicatorRuntimeTest))
+                Log.Info($"[indicator-test] PREDICTED_SWING {timeline.Key}; rev={message.Revision} " +
+                    $"state={message.PresentationState} defenseRemaining={(message.Strikes - defenseTime).TotalMilliseconds:F1} " +
+                    $"visualRemaining={(message.Strikes - now).TotalMilliseconds:F1} " +
+                    $"snapshotRemaining={(message.Strikes - snapshotTime).TotalMilliseconds:F1} elapsed={elapsed * 1000f:F1}");
         }
         _remove.Clear();
         foreach (var (key, running) in _running)

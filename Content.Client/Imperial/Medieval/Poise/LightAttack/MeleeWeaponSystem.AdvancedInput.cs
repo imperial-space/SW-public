@@ -127,10 +127,11 @@ public sealed partial class MeleeWeaponSystem
                     var userPoint = TransformSystem.GetMapCoordinates(user);
                     if (previousPoint.MapId == point.MapId && userPoint.MapId == point.MapId)
                         significant = AdvancedLightAttackAimThrottle.IsSignificant(
-                            previousPoint.Position - userPoint.Position, point.Position - userPoint.Position, melee.Range);
+                            previousPoint.Position - userPoint.Position, point.Position - userPoint.Position,
+                            _advanced.GetAttackRange(component, melee));
                 }
             }
-            var strike = component.Phase == AdvancedLightAttackPhase.FeintPaused ? (TimeSpan?) null : component.Strikes;
+            var strike = component.Phase == AdvancedLightAttackPhase.FeintPaused ? (TimeSpan?)null : component.Strikes;
             if (!component.ClientAimThrottle.ShouldSend(component.AttackId, Timing.CurTime, strike, Timing.TickPeriod, significant))
                 continue;
             RaisePredictiveEvent(new AdvancedLightAttackAimEvent(GetNetEntity(uid), component.AttackId, netTarget, netCoordinates));

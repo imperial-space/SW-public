@@ -33,7 +33,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
 
-    private const int AttackMask = (int) (CollisionGroup.MobMask | CollisionGroup.Opaque);
+    private const int AttackMask = (int)(CollisionGroup.MobMask | CollisionGroup.Opaque);
     private readonly Stack<Strike> _strikes = new();
 
     /// <summary>
@@ -164,7 +164,7 @@ public sealed class ChargedAttackLagCompensationSystem : EntitySystem
 
         // Preserve the exact existing arc sample count and directions.
         var widthRad = arcWidth;
-        var increments = 1 + 35 * (int) Math.Ceiling(widthRad / (2 * Math.PI));
+        var increments = 1 + 35 * (int)Math.Ceiling(widthRad / (2 * Math.PI));
         var increment = widthRad / increments;
         var baseAngle = angle - widthRad / 2;
         for (var i = 0; i < increments; i++)

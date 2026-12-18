@@ -21,15 +21,39 @@ public sealed partial class AdvancedAttackSystem
 
     public bool TryFeintInput(EntityUid user, AdvancedFeintInputEvent input)
     {
-        if (!TryGetEntity(input.Weapon, out var requested) ||
-            !_melee.TryGetWeapon(user, out var weapon, out var melee) || requested != weapon ||
-            !TryComp<AdvancedLightAttackComponent>(weapon, out var attack))
+        if (!TryGetEntity(input.Weapon, out var requested))
             return false;
 
-        if (attack.Attacker != user || attack.AttackId != input.AttackId || !IsPending(attack) || attack.PrimaryHeld)
+        if (!_melee.TryGetWeapon(user, out var weapon, out var melee))
             return false;
-        if (attack.NpcHeavyStrike != null || melee.NextAttack > _timing.CurTime ||
-            !CanContinue(user, weapon, melee))
+
+        if (requested != weapon)
+            return false;
+
+        if (!TryComp<AdvancedLightAttackComponent>(weapon, out var attack))
+            return false;
+
+        if (attack.Attacker != user)
+            return false;
+
+        if (attack.AttackId != input.AttackId)
+            return false;
+
+        if (!IsPending(attack))
+            return false;
+
+        if (attack.SkillAttackSettings is { SequenceStage: > 0 })
+            return false;
+
+        if (attack.PrimaryHeld)
+            return false;
+        if (attack.NpcHeavyStrike != null)
+            return false;
+
+        if (attack.SkillAttackSettings?.BypassWeaponReadiness != true && melee.NextAttack > _timing.CurTime)
+            return false;
+
+        if (!CanContinue(user, weapon, melee, attack.SkillAttackSettings))
             return false;
 
         attack.PrimaryHeld = true;
@@ -51,8 +75,16 @@ public sealed partial class AdvancedAttackSystem
 
         // Input can arrive at the slip deadline before this tick's attack update runs.
         AdvanceFeint(user, weapon, attack);
-        if (attack.Phase != AdvancedLightAttackPhase.FeintPaused || attack.FeintPauseAt is not { } pausedAt ||
-            !_blocking.CanStartMeleeAttack(user) || !_melee.CheckAdvancedLightAttackAttempt(user, weapon))
+        if (attack.Phase != AdvancedLightAttackPhase.FeintPaused)
+            return false;
+
+        if (attack.FeintPauseAt is not { } pausedAt)
+            return false;
+
+        if (!_blocking.CanStartMeleeAttack(user))
+            return false;
+
+        if (!_melee.CheckAdvancedLightAttackAttempt(user, weapon))
             return false;
 
         var cost = attack.CommittedStamina.ActualCost;
@@ -90,8 +122,16 @@ public sealed partial class AdvancedAttackSystem
     private bool ScheduleLightFeint(AdvancedLightAttackComponent attack)
     {
         var now = _timing.CurTime;
-        if (attack.Phase is not (AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup) || now < attack.CueStarts ||
-            attack.FeintPauseAt.HasValue || attack.FeintRecommitted)
+        if (attack.Phase is not (AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup))
+            return false;
+
+        if (now < attack.CueStarts)
+            return false;
+
+        if (attack.FeintPauseAt.HasValue)
+            return false;
+
+        if (attack.FeintRecommitted)
             return false;
 
         var cap = _configuration.GetCVar(CCVars.LightFeintSlipCap);
@@ -107,8 +147,21 @@ public sealed partial class AdvancedAttackSystem
     }
 
     public static bool IsFeintPauseDue(AdvancedLightAttackComponent attack, TimeSpan now)
-        => attack.Phase == AdvancedLightAttackPhase.Windup && attack.FeintPauseAt is { } pausedAt &&
-           now >= pausedAt && (attack.IsCharged || pausedAt < attack.Strikes);
+    {
+        if (attack.Phase != AdvancedLightAttackPhase.Windup)
+            return false;
+
+        if (attack.FeintPauseAt is not { } pausedAt)
+            return false;
+
+        if (now < pausedAt)
+            return false;
+
+        if (attack.IsCharged)
+            return true;
+
+        return pausedAt < attack.Strikes;
+    }
 
     /// <summary>Advances a slip or pause and reports whether the attack should stay out of the strike update.</summary>
     private bool AdvanceFeint(EntityUid user, EntityUid weapon, AdvancedLightAttackComponent attack)
@@ -131,23 +184,42 @@ public sealed partial class AdvancedAttackSystem
         var pauseSeconds = _configuration.GetCVar(CCVars.FeintPauseDuration);
         if (!float.IsFinite(pauseSeconds))
             pauseSeconds = CCVars.FeintPauseDuration.DefaultValue;
-        var pauseDuration = TimeSpan.FromSeconds(Math.Clamp((double) pauseSeconds, 0d, int.MaxValue));
+        var pauseDuration = TimeSpan.FromSeconds(Math.Clamp((double)pauseSeconds, 0d, int.MaxValue));
         if (_timing.CurTime >= pausedAt + pauseDuration + attack.FeintPauseExtension)
             Cancel(weapon, attack);
         return true;
     }
 
-    /// <summary>Extend only the current, unexpired paused attack. Do not move the slip timestamp.</summary>
-    public bool TryExtendSkillFeint(EntityUid user, EntityUid weapon, TimeSpan extension, float damageBonus,
-        TimeSpan maxExtension, float maxDamageBonus)
+    /// <summary>Resolve the existing pause at the current tick, including its expiration.</summary>
+    public bool TryGetExtendableSkillFeint(EntityUid user, EntityUid weapon, out uint attackId)
     {
-        if (!TryComp<AdvancedLightAttackComponent>(weapon, out var attack) || attack.Attacker != user ||
-            attack.FeintRecommitted || attack.NpcHeavyStrike != null || attack.FeintPauseAt == null ||
-            !_melee.IsAdvancedWeaponHeldOrSelected(user, weapon))
+        attackId = 0;
+        if (!TryComp<AdvancedLightAttackComponent>(weapon, out var attack))
+            return false;
+        if (attack.Attacker != user || attack.FeintRecommitted)
+            return false;
+        if (attack.NpcHeavyStrike != null || attack.FeintPauseAt == null)
+            return false;
+        if (!_melee.IsAdvancedWeaponHeldOrSelected(user, weapon))
             return false;
 
         AdvanceFeint(user, weapon, attack);
         if (attack.Phase != AdvancedLightAttackPhase.FeintPaused)
+            return false;
+        attackId = attack.AttackId;
+        return attackId != 0;
+    }
+
+    /// <summary>Extend only the same unexpired paused attack. Do not move the slip timestamp.</summary>
+    public bool TryExtendSkillFeint(EntityUid user, EntityUid weapon, TimeSpan extension, float damageBonus,
+        TimeSpan maxExtension, float maxDamageBonus, uint expectedAttackId = 0, Func<bool>? commitActivation = null)
+    {
+        if (!TryGetExtendableSkillFeint(user, weapon, out var attackId))
+            return false;
+        if (expectedAttackId != 0 && expectedAttackId != attackId)
+            return false;
+        var attack = Comp<AdvancedLightAttackComponent>(weapon);
+        if (commitActivation != null && !commitActivation())
             return false;
 
         var extended = attack.FeintPauseExtension + extension;
@@ -160,10 +232,19 @@ public sealed partial class AdvancedAttackSystem
     /// <summary>Used only while executing the committed melee strike, never for previews or later hit callbacks.</summary>
     public float GetSkillFeintDamageMultiplier(EntityUid user, EntityUid weapon)
     {
-        if (TryComp<AdvancedLightAttackComponent>(weapon, out var attack) && attack.Attacker == user &&
-            attack.Phase == AdvancedLightAttackPhase.Recovery && attack.FeintRecommitted)
-            return 1f + attack.FeintRecommitDamageBonus;
-        return 1f;
+        if (!TryComp<AdvancedLightAttackComponent>(weapon, out var attack))
+            return 1f;
+
+        if (attack.Attacker != user)
+            return 1f;
+
+        if (attack.Phase != AdvancedLightAttackPhase.Recovery)
+            return 1f;
+
+        if (!attack.FeintRecommitted)
+            return 1f;
+
+        return 1f + attack.FeintRecommitDamageBonus;
     }
 
     private void RecordLightFeint(EntityUid user, EntityUid weapon, AdvancedLightAttackComponent attack, TimeSpan remaining)

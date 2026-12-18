@@ -31,7 +31,7 @@ public sealed partial class CombatStaminaComponent : Component
     public float RecoveryPerSecond = 3f;
 
     [DataField, AutoNetworkedField]
-    public float SprintMultiplier = 1.8f;
+    public float SprintMultiplier = 1.4f;
 
     [DataField, AutoNetworkedField]
     public float PoiseBreakRefund = 0.5f;

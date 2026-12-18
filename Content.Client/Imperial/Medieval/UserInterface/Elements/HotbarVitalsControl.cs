@@ -16,6 +16,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Content.Shared.Imperial.Medieval.Poise;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Imperial.Medieval.Poise.CombatStamina;
 using Content.Shared.Imperial.Medieval.Sprint;
 using Content.Shared.CombatMode;
@@ -56,6 +57,7 @@ public sealed class HotbarVitalsControl : BoxContainer
     [Dependency] private readonly IResourceCache _resourceCache = default!;
 
     private readonly PoiseStatBar _poiseBar;
+    private readonly GuardPowerFrame _guardFrame;
     private float? _displayedPoiseRatio;
 
     private readonly BoxContainer _content;
@@ -63,10 +65,12 @@ public sealed class HotbarVitalsControl : BoxContainer
     private readonly FramedStatBar _manaBar;
     private readonly FramedStatBar _staminaBar;
     private readonly FramedStatBar _hungerBar;
+    private readonly BoxContainer _lowerRow;
 
     private MobStateSystem? _mobStateSystem;
     private MobThresholdSystem? _mobThresholdSystem;
     private StaminaSystem? _staminaSystem;
+    private MedievalBlockingSystem? _blockingSystem;
 
     private EntityUid? _trackedEntity;
     private TimeSpan? _manaHideAt;
@@ -135,7 +139,9 @@ public sealed class HotbarVitalsControl : BoxContainer
             FillColor = PoiseColor,
         };
 
-        var lowerRow = new BoxContainer
+        _guardFrame = new GuardPowerFrame(_poiseBar);
+
+        _lowerRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 0,
@@ -156,13 +162,13 @@ public sealed class HotbarVitalsControl : BoxContainer
             SecondaryFillColor = CombatStaminaColor,
         };
 
-        lowerRow.AddChild(_healthBar);
-        lowerRow.AddChild(_staminaBar);
+        _lowerRow.AddChild(_healthBar);
+        _lowerRow.AddChild(_staminaBar);
 
         _content.AddChild(_hungerBar);
         _content.AddChild(_manaBar);
-        _content.AddChild(_poiseBar);
-        _content.AddChild(lowerRow);
+        _content.AddChild(_guardFrame);
+        _content.AddChild(_lowerRow);
         AddChild(_content);
 
         ResetTrackedEntity(null);
@@ -342,7 +348,30 @@ public sealed class HotbarVitalsControl : BoxContainer
 
         if (_entityManager.TryGetComponent(entity, out CombatModeComponent? combatMode)) inCombat = combatMode.IsInCombatMode;
 
-        var shouldShow = inCombat || poise.PoiseDamage > 0 || poise.PoiseBroken;
+        // The checkpoint is already predicted by the blocking system. Reading it
+        // here must never change resource state or produce a network message.
+        var current = 0f;
+        var capacity = 0f;
+        var recovering = false;
+        var guardRatio = 0f;
+        var hasGuard = (_blockingSystem != null || _entityManager.TrySystem(out _blockingSystem)) &&
+            _blockingSystem!.TryGetGuardPowerForDisplay(entity, out current, out capacity);
+        if (hasGuard)
+        {
+            guardRatio = Math.Clamp(current / capacity, 0f, 1f);
+            if (_entityManager.TryGetComponent(entity, out MedievalBlockStateComponent? block) &&
+                block.GuardPowerBroken)
+            {
+                recovering = true;
+                var (start, end) = _blockingSystem!.GetOffBalancePresentationInterval(block);
+                guardRatio = end > start
+                    ? Math.Clamp((float)((_timing.CurTime - start) / (end - start)), 0f, 1f)
+                    : 1f;
+            }
+        }
+
+        var shouldShow = inCombat || poise.PoiseDamage > 0 || poise.PoiseBroken ||
+            hasGuard && (recovering || current < capacity);
 
         if (!shouldShow)
         {
@@ -350,6 +379,8 @@ public sealed class HotbarVitalsControl : BoxContainer
             return false;
         }
 
+        SetGuardFrame(hasGuard, guardRatio, capacity, recovering);
+        _guardFrame.Visible = true;
         _poiseBar.Visible = true;
 
         var ratio = Math.Clamp(1f - (float)poise.PoiseDamage / effectivePoiseThreshold, 0f, 1f);
@@ -394,9 +425,25 @@ public sealed class HotbarVitalsControl : BoxContainer
 
     private void HidePoiseBar()
     {
+        _guardFrame.Visible = false;
+        SetGuardFrame(false);
         _poiseBar.Visible = false;
         _poiseBar.ResetState();
         _displayedPoiseRatio = null;
+    }
+
+    private void SetGuardFrame(bool enabled, float ratio = 0f, float capacity = 0f, bool recovering = false)
+    {
+        if (_guardFrame.SetState(enabled, ratio, capacity, recovering))
+        {
+            // Reserve real vertical and horizontal layout space. Keep the existing
+            // vital bars aligned with the inner gold Poise frame, not its new border.
+            var inset = enabled ? GuardPowerFrame.OutsideMargin : 0f;
+            var margin = new Thickness(inset, 0f, inset, 0f);
+            _manaBar.Margin = _hungerBar.Margin = _lowerRow.Margin = margin;
+            _appliedWidth = null;
+            UpdateWidth();
+        }
     }
 
     private bool UpdateMana(EntityUid entity, float frameTime)
@@ -488,7 +535,7 @@ public sealed class HotbarVitalsControl : BoxContainer
             return;
 
         _appliedWidth = width;
-        _content.SetWidth = width;
+        _content.SetWidth = width + (_guardFrame.HasGuardPower ? 2f * GuardPowerFrame.OutsideMargin : 0f);
         InvalidateMeasure();
         Parent?.InvalidateMeasure();
     }
@@ -504,11 +551,9 @@ public sealed class HotbarVitalsControl : BoxContainer
         _displayedCombatStaminaEndRatio = null;
         _staminaBar.SecondaryValue = 0f;
         _displayedHungerRatio = null;
-        _displayedPoiseRatio = null;
         _manaBar.Visible = false;
 
-        _poiseBar.ResetState();
-        _poiseBar.Visible = false;
+        HidePoiseBar();
     }
 
     [Virtual]
@@ -705,6 +750,103 @@ public sealed class HotbarVitalsControl : BoxContainer
             var secondaryWidth = Math.Clamp(MathF.Ceiling(_fillRegion.Size.X * _secondaryValue * UIScale) / UIScale, 0f, maxWidth);
             _secondaryFillSprite.Visible = secondaryWidth > width && _secondaryValue > 0f;
             SetMarginRight(_secondaryFillSprite, secondaryWidth);
+        }
+    }
+
+    /// <summary>Drawn behind the unchanged gold Poise bar, within its own layout space.</summary>
+    private sealed class GuardPowerFrame : LayoutContainer
+    {
+        // The outline is part of the uniform outside margin on all four sides.
+        public const float OutsideMargin = 8f;
+        private const float OutlineThickness = 2f;
+        private const float GuardPowerPerSection = 10f;
+        private static readonly Color OutlineColor = Color.FromHex("#040507");
+        private static readonly Color EmptyColor = Color.FromHex("#343841");
+        private static readonly Color GuardColor = Color.FromHex("#2F84FF");
+        private static readonly Color RecoveryColor = Color.FromHex("#EE841D");
+
+        private readonly PoiseStatBar _poise;
+        private float _ratio;
+        private float _capacity;
+        private bool _recovering;
+        public bool HasGuardPower { get; private set; }
+
+        public GuardPowerFrame(PoiseStatBar poise)
+        {
+            _poise = poise;
+            MouseFilter = MouseFilterMode.Ignore;
+            HorizontalExpand = true;
+            InheritChildMeasure = false;
+            SetHeight = VitalBarHeight;
+            SetAnchorPreset(_poise, LayoutPreset.Wide);
+            AddChild(_poise);
+        }
+
+        // Return true only when the surrounding layout needs to change.
+        public bool SetState(bool enabled, float ratio, float capacity, bool recovering)
+        {
+            _ratio = ratio;
+            _capacity = capacity;
+            _recovering = recovering;
+            UpdateDraw();
+
+            if (HasGuardPower == enabled)
+                return false;
+
+            HasGuardPower = enabled;
+            var margin = enabled ? OutsideMargin : 0f;
+            SetHeight = VitalBarHeight + 2f * margin;
+            SetMarginLeft(_poise, margin);
+            SetMarginTop(_poise, margin);
+            SetMarginRight(_poise, -margin);
+            SetMarginBottom(_poise, -margin);
+            return true;
+        }
+
+        protected override void Draw(DrawingHandleScreen handle)
+        {
+            base.Draw(handle);
+            if (!HasGuardPower)
+                return;
+
+            var outline = Math.Max(1f, MathF.Round(OutlineThickness * UIScale));
+            var left = outline;
+            var right = PixelWidth - outline;
+            var top = outline;
+            var bottom = PixelHeight - outline;
+            if (right <= left || bottom <= top)
+                return;
+
+            // Pixel-stepped outer corners, with no inner outline/gap against gold.
+            handle.DrawRect(new UIBox2(outline, 0f, right, PixelHeight), OutlineColor);
+            handle.DrawRect(new UIBox2(0f, outline, PixelWidth, bottom), OutlineColor);
+            handle.DrawRect(new UIBox2(left, top, right, bottom), EmptyColor);
+
+            var width = right - left;
+            var filledWidth = width * _ratio;
+            if (filledWidth > 0f)
+            {
+                var center = (left + right) * 0.5f;
+                handle.DrawRect(new UIBox2(center - filledWidth * 0.5f, top,
+                    center + filledWidth * 0.5f, bottom), _recovering ? RecoveryColor : GuardColor);
+            }
+
+            // Keep sections in place whilst the centered fill shrinks or grows.
+            // Use the actual equipped capacity, including any partial final section.
+            var thickness = Math.Max(1f, MathF.Round(2f * UIScale));
+            if (_capacity <= 0f)
+                return;
+
+            var sectionWidth = width * GuardPowerPerSection / _capacity;
+            if (sectionWidth < thickness)
+                return; // No resolvable separators at this scale.
+
+            for (var power = GuardPowerPerSection; power < _capacity; power += GuardPowerPerSection)
+            {
+                var x = MathF.Round(left + width * power / _capacity);
+                handle.DrawRect(new UIBox2(Math.Max(left, x - thickness * 0.5f), top,
+                    Math.Min(right, x + thickness * 0.5f), bottom), OutlineColor);
+            }
         }
     }
 

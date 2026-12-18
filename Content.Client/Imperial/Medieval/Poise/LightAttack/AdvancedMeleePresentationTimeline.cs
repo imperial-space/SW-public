@@ -12,6 +12,7 @@ public sealed class AdvancedMeleePresentationTimeline
 {
     public MsgAdvancedLightAttackCue? Message { get; private set; }
     public bool Presented { get; private set; }
+    public bool DefenseSampled { get; set; }
     private float _elapsed;
     private TimeSpan _attackTime;
     private TimeSpan _defenseTime;
@@ -28,7 +29,7 @@ public sealed class AdvancedMeleePresentationTimeline
         // Stay within the tick until another authoritative snapshot is available.
         var (baseTime, baseTick) = timing.TimeBase;
         var tickLength = timing.TickPeriod.Ticks;
-        var ticksFromBase = (long) timing.LastProcessedTick.Value - baseTick.Value;
+        var ticksFromBase = (long)timing.LastProcessedTick.Value - baseTick.Value;
         var fraction = timing.InSimulation ? 0 : Math.Min(timing.TickRemainder.Ticks, tickLength - 1);
         return baseTime + TimeSpan.FromTicks(ticksFromBase * tickLength + fraction);
     }
@@ -120,15 +121,23 @@ public sealed class AdvancedMeleePresentationTimeline
             return (1f, true, false);
 
         var elapsed = Math.Max(0d, (visualTime - starts).TotalSeconds);
-        var progress = (float) (elapsed / (elapsed + remaining.TotalSeconds));
+        var progress = (float)(elapsed / (elapsed + remaining.TotalSeconds));
         return (progress, false, remaining < parryDuration);
     }
 
     private static bool CanPredictStrike(MsgAdvancedLightAttackCue message)
-        => message.Presentation != null &&
-           message.PresentationState is AdvancedMeleeVisualState.Scheduled or AdvancedMeleeVisualState.Confirmed &&
-           message.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup or AdvancedLightAttackPhase.Recovery &&
-           !message.ParryCounterattack && !message.FeintPauseAt.HasValue;
+    {
+        // Never predict a strike using a schedule still open to skill modifications.
+        if (message.SkillWindupOpen)
+            return false;
+        if (message.Presentation == null)
+            return false;
+        if (message.PresentationState is not (AdvancedMeleeVisualState.Scheduled or AdvancedMeleeVisualState.Confirmed))
+            return false;
+        if (message.Phase is not (AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup or AdvancedLightAttackPhase.Recovery))
+            return false;
+        return !message.ParryCounterattack && !message.FeintPauseAt.HasValue;
+    }
 
     // Share the indicator's deadline, not its animation progress or parry eligibility.
     internal bool PredictedSwingDue(TimeSpan attackTime, TimeSpan defenseTime)
@@ -145,13 +154,17 @@ public sealed class AdvancedMeleePresentationTimeline
            simulationTime >= message.PresentationStrike;
 
     internal bool SwingDue(TimeSpan attackTime, TimeSpan snapshotTime)
-        => Due(attackTime) && (Message?.PresentationState != AdvancedMeleeVisualState.Scheduled || Due(snapshotTime));
+    {
+        if (Message is { SkillWindupOpen: true, PresentationState: AdvancedMeleeVisualState.Scheduled })
+            return false;
+        return Due(attackTime) && (Message?.PresentationState != AdvancedMeleeVisualState.Scheduled || Due(snapshotTime));
+    }
 
     public float Elapsed(TimeSpan simulationTime)
     {
         if (Message == null)
             return 0f;
-        var elapsed = MathF.Max(0f, (float) (simulationTime - (PredictedStrike ?? Message.PresentationStrike)).TotalSeconds);
+        var elapsed = MathF.Max(0f, (float)(simulationTime - (PredictedStrike ?? Message.PresentationStrike)).TotalSeconds);
         // Clock/confirmation adjustments never restart an already visible swing.
         if (Presented)
             _elapsed = MathF.Max(_elapsed, elapsed);
@@ -169,6 +182,7 @@ public sealed class AdvancedMeleePresentationTimeline
     private void ResetPlayback()
     {
         Presented = false;
+        DefenseSampled = false;
         PredictedStrike = null;
         _elapsed = 0f;
     }

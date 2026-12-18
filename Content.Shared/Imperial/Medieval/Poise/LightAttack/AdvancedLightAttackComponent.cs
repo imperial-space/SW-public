@@ -151,6 +151,18 @@ public sealed partial class AdvancedLightAttackComponent : Component
     [ViewVariables, AutoNetworkedField]
     public bool FeintRecommitted;
 
+    /// <summary>Non-null only while a skill-owned attack is being prepared or resolved.</summary>
+    [ViewVariables, AutoNetworkedField]
+    public AdvancedSkillAttackSettings? SkillAttackSettings;
+
+    /// <summary>Absolute multiplier from the skill's base damage; never compounded.</summary>
+    [ViewVariables, AutoNetworkedField]
+    public float SkillAttackDamageMultiplier = 1f;
+
+    /// <summary>True until the authoritative schedule no longer accepts skill windup modifications.</summary>
+    [AutoNetworkedField]
+    public bool SkillWindupOpen;
+
     // Presentation status is separate from gameplay recovery: consuming a
     // commitment does not prove that the normal swing checks succeeded.
     [ViewVariables, AutoNetworkedField]

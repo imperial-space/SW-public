@@ -50,7 +50,7 @@ public sealed partial class AdvancedAttackSystem
 
         var starts = _timing.CurTime;
         var releasesAt = starts + delay;
-        var releaseTick = _timing.CurTick + (uint) (delay.Ticks / _timing.TickPeriod.Ticks);
+        var releaseTick = _timing.CurTick + (uint)(delay.Ticks / _timing.TickPeriod.Ticks);
         var releaseCue = cue >= delay ? starts : releasesAt - cue;
         var aim = new BowAimSample(inputTick, direction.ToWorldAngle());
         var playerAim = _net.IsServer ? HasComp<ActorComponent>(user) : _players.LocalEntity == user;

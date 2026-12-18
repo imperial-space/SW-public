@@ -137,8 +137,8 @@ public sealed class MedievalCombatAimSystem : EntitySystem
         var npcWindup = UsesNpcWindupRules(user) && TryComp<NpcMeleeWindupComponent>(user, out var settings)
             ? settings
             : null;
-        var npcTurn = npcWindup == null ? (double?) null :
-            SanitizeMultiplier(_prototypes.Index(npcWindup.TurningPreset).MaxTurnSpeed / (float) BaseTurnSpeed);
+        var npcTurn = npcWindup == null ? (double?)null :
+            SanitizeMultiplier(_prototypes.Index(npcWindup.TurningPreset).MaxTurnSpeed / (float)BaseTurnSpeed);
         var now = _timing.CurTime;
         if (_blocking.GetTurningMultiplier(user, now) is { } guardTurn)
             multiplier = (npcTurn ?? 1d) * SanitizeMultiplier(guardTurn);

@@ -44,6 +44,7 @@ public sealed partial class AdvancedAttackSystem
     }
 
     private static bool CanReplaceWithCounterattack(AdvancedLightAttackComponent attack) =>
+        attack.SkillAttackSettings is not { SequenceStage: > 0 } &&
         !attack.ParryCounterattack && attack.FeintPauseAt == null && attack.PendingAttack != null &&
         attack.Phase is AdvancedLightAttackPhase.Preparing or AdvancedLightAttackPhase.Windup;
 
