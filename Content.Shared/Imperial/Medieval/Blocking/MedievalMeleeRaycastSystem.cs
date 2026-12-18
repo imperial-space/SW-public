@@ -49,10 +49,7 @@ public sealed class MedievalMeleeRaycastSystem : EntitySystem
                 var stopsRay = false;
                 if (penetrates && !rayStops.TryGetValue(target, out stopsRay))
                 {
-                    stopsRay = !HasComp<MobStateComponent>(target) ||
-                        _blocking.HasPassiveRayStop(target) ||
-                        _net.IsClient && parryAble && _parry.CoversNpcParry(target, origin) &&
-                            _parry.CheckParryable(target, out _, out _, out _, out _);
+                    stopsRay = StopsPenetratingRay(target, origin, parryAble);
                     rayStops.Add(target, stopsRay);
                 }
 
@@ -83,6 +80,18 @@ public sealed class MedievalMeleeRaycastSystem : EntitySystem
             if (stop)
                 return;
         }
+    }
+
+    private bool StopsPenetratingRay(EntityUid target, MapCoordinates origin, bool parryAble)
+    {
+        if (!HasComp<MobStateComponent>(target) || _blocking.HasPassiveRayStop(target))
+            return true;
+
+        if (!_net.IsClient || !parryAble)
+            return false;
+
+        return _parry.CoversNpcParry(target, origin) &&
+            _parry.CheckParryable(target, out _, out _, out _, out _);
     }
 
     // Freeze one contact per target after all samples have contributed, before

@@ -15,6 +15,10 @@ public sealed partial class MedievalBlockProfilePrototype : IPrototype
     [DataField] public float ElementalResistance;
     [DataField] public float ExplosionResistance;
     [DataField] public float PoiseResistance;
+
+    /// <summary>Maximum character Guard Power with this blocking preset.</summary>
+    [DataField] public float GuardPower;
+
     [DataField] public float MovementMultiplier = 1f;
     [DataField] public float TurningMultiplier = 1f;
     [DataField] public float Window = 0.8f;

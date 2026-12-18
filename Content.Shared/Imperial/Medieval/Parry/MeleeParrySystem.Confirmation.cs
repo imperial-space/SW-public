@@ -1,5 +1,6 @@
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
+using Content.Shared.Imperial.Medieval.Parry;
 using Content.Shared.Imperial.Medieval.Skills;
 using Content.Shared.MeleeParry.Components;
 using Content.Shared.Weapons.Melee;
@@ -32,18 +33,21 @@ public record struct PendingParryCounterattackEvent(EntityUid Defender, bool Wai
 
 [Serializable, NetSerializable]
 public sealed class MeleeParryImpactCueEvent(NetEntity defender, NetEntity weapon, Angle heading,
-    TimeSpan parryStart, TimeSpan impact) : EntityEventArgs
+    TimeSpan parryStart, TimeSpan impact, NetEntity? attacker = null, NetEntity? attackWeapon = null, uint attackId = 0) : EntityEventArgs
 {
     public readonly NetEntity Defender = defender;
     public readonly NetEntity Weapon = weapon;
     public readonly Angle Heading = heading;
     public readonly TimeSpan ParryStart = parryStart;
     public readonly TimeSpan Impact = impact;
+    public readonly NetEntity? Attacker = attacker;
+    public readonly NetEntity? AttackWeapon = attackWeapon;
+    public readonly uint AttackId = attackId;
 }
 
 public sealed partial class MeleeParrySystem
 {
-    private const float MaximumConfirmationSeconds = 0.1f;
+    internal const float MaximumConfirmationSeconds = 0.1f;
     private const float ParryLingerSeconds = 0.300f;
     private const int MaxLingerRefreshes = 3;
     private float _confirmationSeconds;
@@ -160,8 +164,10 @@ public sealed partial class MeleeParrySystem
     private (EntityUid Item, MeleeParryStorageComponent Storage, MeleeParryComponent Parry)?
         GetPotentialParry(EntityUid user, MapCoordinates? incoming)
     {
-        if (_blocking.HasStance(user) || _blocking.HasBlockCommitment(user, _timing.CurTime) || !HasComp<MeleeParryAbleComponent>(user) ||
-            !TryComp<MeleeParryStorageComponent>(user, out var storage))
+        if (_blocking.PreventsParry(user) || !HasComp<MeleeParryAbleComponent>(user))
+            return null;
+
+        if (!TryComp<MeleeParryStorageComponent>(user, out var storage))
             return null;
         if (incoming is { } origin && !CoversNpcParry(user, origin))
             return null;
@@ -213,7 +219,7 @@ public sealed partial class MeleeParrySystem
 
         // Inputs processed after contact in the same tick can only qualify through grace.
         bool StartedByImpact(ParryAttempt attempt) =>
-            attempt.Starts < impact || attempt.Starts == impact && attempt.Order <= inputOrder;
+            MeleeDefenseInputSystem.IsAtOrBeforeImpact(attempt.Starts, attempt.Order, impact, inputOrder);
     }
 
     public bool WouldConfirmMeleeParry(EntityUid defender, EntityUid weapon, TimeSpan impact,
@@ -227,19 +233,30 @@ public sealed partial class MeleeParrySystem
     /// </summary>
     public MeleeParryConfirmation ConfirmMeleeParry(EntityUid user, EntityUid attacker, EntityUid attackingWeapon,
         EntityUid defendingWeapon, TimeSpan impact, TimeSpan confirmationDeadline, long inputOrder, Angle incomingHeading,
-        bool defenderAttackingAtImpact)
+        bool defenderAttackingAtImpact, uint attackId = 0, bool allowPerfectParry = true,
+        bool applyParryLockout = true, bool allowParryCounterattack = true)
     {
-        if (!_netMan.IsServer ||
-            FindConfirmationAttempt(user, defendingWeapon, impact, confirmationDeadline, inputOrder, out var confirmation) is not { } attempt ||
-            !TryComp<MeleeParryComponent>(defendingWeapon, out var parry) ||
-            !TryComp<MeleeParryStorageComponent>(user, out var storage) ||
-            !TryComp<MeleeWeaponComponent>(defendingWeapon, out var defenderMelee) ||
-            !TryComp<MeleeWeaponComponent>(attackingWeapon, out var attackerMelee))
-        {
+        if (!_netMan.IsServer)
             return default;
-        }
 
-        if (attempt.PlayerInput && defenderAttackingAtImpact && confirmation.Result == MeleeParryResult.Perfect)
+        if (FindConfirmationAttempt(user, defendingWeapon, impact, confirmationDeadline, inputOrder,
+                out var confirmation) is not { } attempt)
+            return default;
+
+        if (!TryComp<MeleeParryComponent>(defendingWeapon, out var parry) ||
+            !TryComp<MeleeParryStorageComponent>(user, out var storage))
+            return default;
+
+        if (!TryComp<MeleeWeaponComponent>(defendingWeapon, out var defenderMelee) ||
+            !TryComp<MeleeWeaponComponent>(attackingWeapon, out var attackerMelee))
+            return default;
+
+        // Downgrade before updating linger or granting perfect-parry rewards.
+        // This applies to perfect linger as well as a fresh perfect window.
+        if (attempt.PlayerInput && defenderAttackingAtImpact)
+            allowPerfectParry = false;
+
+        if (!allowPerfectParry && confirmation.Result == MeleeParryResult.Perfect)
             confirmation = confirmation with { Result = MeleeParryResult.Normal };
 
         if (!attempt.Hits.Add((attacker, attackingWeapon, impact)))
@@ -258,10 +275,11 @@ public sealed partial class MeleeParrySystem
         }
 
         ApplySuccessfulParry(user, attacker, attackingWeapon, attackerMelee, defendingWeapon,
-            parry, storage, defenderMelee, impact, confirmation.Result, latestAttempt);
-        _advanced.ReplaceWithParryCounterattacks(user, attacker);
+            parry, storage, defenderMelee, impact, confirmation.Result, latestAttempt, applyParryLockout);
+        if (allowParryCounterattack)
+            _advanced.ReplaceWithParryCounterattacks(user, attacker);
         RaiseNetworkEvent(new MeleeParryImpactCueEvent(GetNetEntity(user), GetNetEntity(defendingWeapon),
-            incomingHeading, attempt.Starts, impact), Filter.Pvs(user, entityManager: EntityManager));
+            incomingHeading, attempt.Starts, impact, GetNetEntity(attacker), GetNetEntity(attackingWeapon), attackId), Filter.Pvs(user, entityManager: EntityManager));
         return confirmation;
     }
 

@@ -1,6 +1,9 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Destructible;
 using Content.Server.Effects;
+using Content.Server.Imperial.Medieval.Archery;
+using Content.Server.Imperial.Medieval.Poise;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Camera;
 using Content.Shared.Damage;
@@ -16,6 +19,9 @@ namespace Content.Server.Projectiles;
 public sealed class ProjectileSystem : SharedProjectileSystem
 {
     [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly MedievalBlockingSystem _medievalBlocking = default!;
+    [Dependency] private readonly PoiseArcherySystem _archeryPoise = default!;
+    [Dependency] private readonly PoiseImpactSystem _impactPoise = default!;
     [Dependency] private readonly ColorFlashEffectSystem _color = default!;
     [Dependency] private readonly DamageableSystem _damageableSystem = default!;
     [Dependency] private readonly DestructibleSystem _destructibleSystem = default!;
@@ -62,6 +68,10 @@ public sealed class ProjectileSystem : SharedProjectileSystem
         // imperial medieval rideable end
 
 
+        // Experimental guards resolve direct projectile poise in the same hit,
+        // after health damage, rather than waiting for a later system update.
+        _impactPoise.FlushGuardPowerHits();
+        using var guardHit = _medievalBlocking.BeginDirectGuardHit(target, component.Shooter);
         var ev = new ProjectileHitEvent(component.Damage * _damageableSystem.UniversalProjectileDamageModifier, target, component.Shooter);
         RaiseLocalEvent(uid, ref ev);
 
@@ -80,6 +90,11 @@ public sealed class ProjectileSystem : SharedProjectileSystem
         }
         // Imperial medieval end
         var modifiedDamage = _damageableSystem.TryChangeDamage(target, ev.Damage, component.IgnoreResistances, damageable: damageableComponent, origin: component.Shooter);
+        if (!TerminatingOrDeleted(target))
+        {
+            _archeryPoise.ResolveGuardPowerProjectileHit(uid, target, ev.Shooter);
+            _impactPoise.ResolveGuardPowerProjectileHit(uid, target, ev.Shooter);
+        }
         var deleted = Deleted(target);
 
         if (modifiedDamage is not null && Exists(component.Shooter))

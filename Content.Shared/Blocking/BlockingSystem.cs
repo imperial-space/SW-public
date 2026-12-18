@@ -19,6 +19,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Utility;
 using Robust.Shared.Prototypes; // Imperial medieval edit
+using Robust.Shared.Timing;
 using Content.Shared.Imperial.Medieval.Skills;  // --- IMPERIAL MEDIEVAL
 
 namespace Content.Shared.Blocking;
@@ -103,9 +104,10 @@ public sealed partial class BlockingSystem : EntitySystem
     }
 
 
-    private bool SetMedievalStance(EntityUid item, BlockingComponent component, EntityUid user, bool raised)
+    private bool SetMedievalStance(EntityUid item, BlockingComponent component, EntityUid user, bool raised,
+        GameTick inputTick = default)
     {
-        if (!_medievalBlocking.SetStance(user, item, raised))
+        if (!_medievalBlocking.SetStanceFromAction(user, item, raised, inputTick))
             return false;
 
         component.IsBlocking = raised;
@@ -138,6 +140,13 @@ public sealed partial class BlockingSystem : EntitySystem
                 CantBlockError(args.Performer);
                 return;
             }
+        }
+
+        if (component.MedievalProfile != null)
+        {
+            SetMedievalStance(uid, component, args.Performer, !component.IsBlocking, args.InputTick);
+            args.Handled = true;
+            return;
         }
 
         if (component.IsBlocking)

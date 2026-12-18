@@ -16,13 +16,13 @@ public sealed partial class GunSystem
 {
     [Dependency] private readonly SharedContainerSystem _container = default!;
 
-    private (EntityUid? Hit, EntityUid LastUser) TraceGunHitscan(EntityUid gunUid, GunComponent gun, EntityUid? user,
+    private (EntityUid? Hit, EntityUid LastUser, MapCoordinates? ReflectionOrigin) TraceGunHitscan(EntityUid gunUid, GunComponent gun, EntityUid? user,
         EntityCoordinates fromCoordinates, MapCoordinates fromMap, Vector2 mapDirection, HitscanPrototype hitscan)
     {
         var shooter = user ?? gunUid;
         var distance = mapDirection.Length();
         if (distance is not (> 0f and <= float.MaxValue))
-            return (null, shooter);
+            return (null, shooter, null);
 
         var direction = mapDirection / distance;
         var dealsDamage = hitscan.Damage?.AnyPositive() == true || hitscan.StaminaDamage > 0;
@@ -36,7 +36,7 @@ public sealed partial class GunSystem
         }
 
         var last = segments[^1];
-        return (last.Reflected ? null : last.Hit, last.Ignored);
+        return (last.Reflected ? null : last.Hit, last.Ignored, segments.Count > 1 ? last.Origin : null);
     }
 
     internal List<HitscanSegment> TraceHitscan(MapCoordinates origin, Vector2 direction, EntityUid ignored,

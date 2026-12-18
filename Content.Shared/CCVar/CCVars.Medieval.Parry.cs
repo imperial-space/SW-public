@@ -20,4 +20,3 @@ public sealed partial class CCVars
     public static readonly CVarDef<int> ParryReadySoundType =
         CVarDef.Create("parry.ready_sound_type", 0, CVar.CLIENT | CVar.ARCHIVE);
 }
-

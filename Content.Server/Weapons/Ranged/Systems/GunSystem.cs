@@ -2,6 +2,8 @@ using System.Linq;
 using System.Numerics;
 using Content.Server.Cargo.Systems;
 using Content.Server.Imperial.Medieval.Boss; // Imperial Medieval edit
+using Content.Server.Imperial.Medieval.Poise;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Server.Weapons.Ranged.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Damage;
@@ -35,6 +37,8 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly BossArenaAmmunitionSystem _arenaAmmo = default!; // Imperial Medieval edit
+    [Dependency] private readonly MedievalBlockingSystem _medievalBlocking = default!;
+    [Dependency] private readonly PoiseImpactSystem _impactPoise = default!;
 
     private const float DamagePitchVariation = 0.05f;
 
@@ -140,11 +144,15 @@ public sealed partial class GunSystem : SharedGunSystem
                     break;
                 case HitscanPrototype hitscan:
 
-                    var (lastHit, lastUser) = TraceGunHitscan(gunUid, gun, user, fromCoordinates, fromMap, mapDirection, hitscan); //Imperial medieval edit
+                    var (lastHit, lastUser, reflectionOrigin) = TraceGunHitscan(gunUid, gun, user, fromCoordinates, fromMap, mapDirection, hitscan); //Imperial medieval edit
 
                     if (lastHit != null)
                     {
                         var hitEntity = lastHit.Value;
+                        _impactPoise.FlushGuardPowerHits();
+                        using var guardHit = reflectionOrigin is { } hitOrigin
+                            ? _medievalBlocking.BeginReflectedGuardHit(hitEntity, user, lastUser, hitOrigin)
+                            : _medievalBlocking.BeginDirectGuardHit(hitEntity, user);
                         if (hitscan.StaminaDamage > 0f)
                             _stamina.TakeStaminaDamage(hitEntity, hitscan.StaminaDamage, source: user);
 

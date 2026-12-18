@@ -60,4 +60,3 @@ namespace Content.Shared.Weapons.Melee.Events
         int PoiseDamageMultiplier = 1);
     // Imperial medieval end
 }
-

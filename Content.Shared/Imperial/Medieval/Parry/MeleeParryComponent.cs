@@ -69,4 +69,3 @@ namespace Content.Shared.MeleeParry.Components
         public float ParriedTime = 0.5f;
     }
 }
-

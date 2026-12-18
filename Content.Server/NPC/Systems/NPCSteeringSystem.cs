@@ -628,6 +628,6 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
         }
 
-        return modifier.CurrentSprintSpeed;
+        return modifier.GetMovementSpeeds(_timing.CurTime).Y;
     }
 }

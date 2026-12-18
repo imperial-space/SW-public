@@ -66,11 +66,20 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
     private static readonly SoundSpecifier DefaultWeaponBlockImpactSound = new SoundCollectionSpecifier("MeleeParry");
     private TimeSpan _desyncTolerance;
     private EntityUid? _confirmedAttacker;
+    private EntityUid? _confirmedAttackWeapon;
+    private uint _confirmedAttackId;
+    private bool _directGuardHit;
+    private (EntityUid Target, EntityUid? Shooter, MapCoordinates Origin)? _reflectedGuardHit;
     private TimeSpan? _confirmedImpactTime;
     private IReadOnlyDictionary<EntityUid, MedievalBlock?>? _confirmedProfiles;
     private IReadOnlyDictionary<EntityUid, Angle>? _confirmedImpactHeadings;
     private readonly Dictionary<EntityUid, (MedievalBlockActivation Activation, TimeSpan PublishedAt)> _earlyBlockCues = new();
     private readonly List<EntityUid> _expiredBlockCues = new();
+    private readonly Dictionary<EntityUid, List<MedievalBlockInputAttempt>> _blockInputHistory = new();
+    private readonly List<EntityUid> _expiredBlockHistory = new();
+
+    /// <summary>Monotonic order of accepted block press/release inputs on the server.</summary>
+    public long BlockInputOrder { get; private set; }
 
     public TimeSpan MeleeBlockGrace =>
         AdvancedAttackSystem.TickDuration(MeleeBlockGraceSeconds, _timing.TickRate, _timing.TickPeriod);
@@ -80,18 +89,21 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeAllEvent<MedievalBlockPressedEvent>(OnBlockPressed);
+        SubscribeAllEvent<MedievalBlockReleasedEvent>(OnBlockReleased);
         SubscribeLocalEvent<MedievalBlockStateComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<MedievalBlockStateComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<MedievalBlockStateComponent, CombatModeCheck>(OnCombatModeChanged);
         SubscribeLocalEvent<MedievalBlockStateComponent, DamageModifyEvent>(OnDamage);
         SubscribeLocalEvent<MedievalBlockStateComponent, BeforeStaminaDamageEvent>(OnStamina);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<MeleeImpactSoundEvent>(OnMeleeImpactSound);
         _cueNetwork.BlockCueReceived += OnBlockCue;
         Subs.CVar(_cfg, CCVars.BlockDesyncTolerance, value =>
             _desyncTolerance = MeleeDefenseInputSystem.ClampTolerance(value), true);
+        Subs.CVar(_cfg, CCVars.GuardPowerEnabled, _ => ResetGuardPowerMode(), false);
         CommandBinds.Builder
-            .Bind(ContentKeyFunctions.MedievalBlock, InputCmdHandler.FromDelegate(PressBlock))
+            .Bind(ContentKeyFunctions.MedievalBlock, InputCmdHandler.FromDelegate(PressBlock, ReleaseBlock))
             .Register<MedievalBlockingSystem>();
     }
 
@@ -99,10 +111,34 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
     {
         _cueNetwork.BlockCueReceived -= OnBlockCue;
         _earlyBlockCues.Clear();
+        _blockInputHistory.Clear();
+        _stanceHistory.Clear();
         CommandBinds.Unregister<MedievalBlockingSystem>();
     }
 
-    private void OnRoundRestart(RoundRestartCleanupEvent args) => _earlyBlockCues.Clear();
+    private void OnRoundRestart(RoundRestartCleanupEvent args)
+    {
+        _earlyBlockCues.Clear();
+        _blockInputHistory.Clear();
+        _stanceHistory.Clear();
+        _sentBlockInput = default;
+        BlockInputOrder = 0;
+    }
+
+    private void OnPlayerDetached(PlayerDetachedEvent args)
+    {
+        if (_sentBlockInput.User == args.Entity)
+            _sentBlockInput = default;
+
+        if (!TryComp<MedievalBlockStateComponent>(args.Entity, out var state))
+            return;
+
+        CloseHeldBlockInput(args.Entity, state, _timing.CurTime, _timing.CurTime);
+        Changed(args.Entity, state);
+    }
+
+    // Physical input survives prediction rollback, including a locally rejected press.
+    private (EntityUid User, uint LastId, bool Down) _sentBlockInput;
 
     private void PressBlock(ICommonSession? session)
     {
@@ -115,13 +151,36 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         TryComp<MedievalBlockStateComponent>(user, out var state);
         var cooldown = _defenseInput.CheckCooldown(_timing.CurTime, state?.NextActiveBlockTime ?? TimeSpan.Zero,
             _desyncTolerance);
-        if (cooldown.IsOnCooldown)
+        if (cooldown.IsOnCooldown && !UsesGuardPower(user))
             return;
 
+        var lastId = state?.LastBlockInputId ?? 0;
+        if (_sentBlockInput.User == user && MeleeDefenseInputSystem.IsNewInput(_sentBlockInput.LastId, lastId))
+            lastId = _sentBlockInput.LastId;
+
+        _sentBlockInput = (user, MeleeDefenseInputSystem.NextInputId(lastId), true);
         EntityManager.RaisePredictiveEvent(new MedievalBlockPressedEvent
         {
             Item = GetNetEntity(item),
-            InputId = MeleeDefenseInputSystem.NextInputId(state?.LastBlockInputId ?? 0),
+            InputId = _sentBlockInput.LastId,
+            InputTick = _timing.CurTick,
+        });
+    }
+
+    private void ReleaseBlock(ICommonSession? session)
+    {
+        if (!_net.IsClient || session?.AttachedEntity is not { } user)
+            return;
+
+        if (_sentBlockInput.User != user || !_sentBlockInput.Down)
+            return;
+
+        var pressId = _sentBlockInput.LastId;
+        _sentBlockInput = (user, MeleeDefenseInputSystem.NextInputId(pressId), false);
+        EntityManager.RaisePredictiveEvent(new MedievalBlockReleasedEvent
+        {
+            InputId = _sentBlockInput.LastId,
+            PressInputId = pressId,
             InputTick = _timing.CurTick,
         });
     }
@@ -134,26 +193,89 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         if (!TryGetEntity(args.Item, out var item))
             return;
 
-        TryComp<MedievalBlockStateComponent>(user, out var state);
-        if (!MeleeDefenseInputSystem.IsNewInput(args.InputId, state?.LastBlockInputId ?? 0))
+        var state = EnsureComp<MedievalBlockStateComponent>(user);
+        if (!MeleeDefenseInputSystem.IsNewInput(args.InputId, state.LastBlockInputId))
             return;
 
-        if (!_defenseInput.TryGetPressTime(user, session.SenderSession, args.InputTick, out var pressTime))
+        if (!_defenseInput.TryGetInputTime(user, session.SenderSession, args.InputTick, out var pressTime))
             return;
 
-        if (!TryStartPlayerBlock(user, item.Value, pressTime, out var activation))
-            return;
+        // A new key-down necessarily follows a key-up. If that earlier release
+        // packet was delayed or lost, close the previous held interval here.
+        CloseHeldBlockInput(user, state, pressTime, _timing.CurTime);
 
-        state = Comp<MedievalBlockStateComponent>(user);
+        // Consume the sequence even when the block is no longer eligible. A later
+        // release or press must not allow this rejected input to be replayed.
         state.LastBlockInputId = args.InputId;
-        Dirty(user, state);
+        if (!TryStartPlayerBlock(user, item.Value, pressTime, out var activation, args.InputId))
+        {
+            // Closing the previous hold can change movement and the resource rate
+            // even when the new press is rejected.
+            Changed(user, state);
+            return;
+        }
+
+        // TryStartPlayerBlock records held state for both timed and passive-only presses.
         if (activation != null && (_net.IsServer || _timing.IsFirstTimePredicted))
             BlockInputExecuted?.Invoke(user, args, activation);
     }
 
-    public bool TryStartPlayerBlock(EntityUid user, EntityUid item, TimeSpan pressTime, out MedievalBlockActivation? activation)
+    private void OnBlockReleased(MedievalBlockReleasedEvent args, EntitySessionEventArgs session)
+    {
+        if (session.SenderSession.AttachedEntity is not { } user || args.PressInputId == 0)
+            return;
+
+        if (args.InputId != MeleeDefenseInputSystem.NextInputId(args.PressInputId))
+            return;
+
+        // Also consume a release received before the first press so a delayed
+        // press cannot resurrect the already released input.
+        var state = EnsureComp<MedievalBlockStateComponent>(user);
+        var isNew = MeleeDefenseInputSystem.IsNewInput(args.InputId, state.LastBlockInputId);
+        if (!isNew)
+        {
+            // An older release may correct its own history, but never the current
+            // held state. Only allow a bounded, validated original timestamp.
+            CorrectHistoricalRelease(user, args, session.SenderSession);
+            return;
+        }
+
+        if (!_defenseInput.TryGetInputTime(user, session.SenderSession, args.InputTick, out var releaseTime,
+                acceptStale: true))
+            return;
+
+        state.LastBlockInputId = args.InputId;
+        var receivedAt = _timing.CurTime;
+        RecordBlockInputRelease(user, args.PressInputId, releaseTime, receivedAt);
+
+        if (state.BlockInputHeld && state.HeldBlockInputId == args.PressInputId)
+        {
+            ClearHeldBlockInput(state);
+        }
+
+        Changed(user, state);
+    }
+
+    private void CorrectHistoricalRelease(EntityUid user, MedievalBlockReleasedEvent args, ICommonSession session)
+    {
+        if (!_net.IsServer || !_blockInputHistory.TryGetValue(user, out var attempts))
+            return;
+
+        if (!attempts.Exists(attempt => attempt.InputId == args.PressInputId && attempt.ReleaseTime == null))
+            return;
+
+        if (!_defenseInput.TryGetInputTime(user, session, args.InputTick, out var historicalTime,
+                historicalRelease: true))
+            return;
+
+        RecordBlockInputRelease(user, args.PressInputId, historicalTime, _timing.CurTime);
+    }
+
+    public bool TryStartPlayerBlock(EntityUid user, EntityUid item, TimeSpan pressTime, out MedievalBlockActivation? activation, uint inputId = 0)
     {
         activation = null;
+        if (_advancedAttack.HasCommittedSkillAttack(user))
+            return false;
         if (!SimulatesGuard(user) || GetPotentialActiveItem(user, out var weaponSource) != item)
             return false;
 
@@ -164,17 +286,27 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         TryComp<MedievalBlockStateComponent>(user, out var state);
         var cooldown = _defenseInput.CheckCooldown(pressTime, state?.NextActiveBlockTime ?? TimeSpan.Zero,
             _desyncTolerance);
-        if (cooldown.IsOnCooldown)
+        var guardPower = UsesGuardPower(user);
+        if (cooldown.IsOnCooldown && !guardPower)
             return false;
 
         state ??= EnsureComp<MedievalBlockStateComponent>(user);
         if (profile == null)
-            return SetStance(user, item, state.StanceShield != item);
+            return SetStance(user, item, state.StanceShield != item, pressTime);
+
+        // Only weapons can start passive-only guards during cooldown. A held
+        // shield must first commit to an active window.
+        if (guardPower && (pressTime < state.NextActiveBlockTime || pressTime < state.ActiveUntil))
+            return !IsMedievalShield(item) && TryStartHeldPassiveBlock(user, item, state, pressTime, inputId);
+
+        if (guardPower && state.ActiveItem != null && _timing.CurTime >= state.ActiveUntil)
+            EndBlockWindow(user, state, state.ActiveUntil);
 
         if (!CanStartActiveBlock(user, state, pressTime))
             return false;
 
-        var hasty = _advancedAttack.HasPendingMeleeAttack(user);
+        var hasty = _advancedAttack.HasPendingMeleeAttack(user) &&
+            !(guardPower && ShieldStanceEnabled(user, state));
         var window = RegularBlockWindow;
         var starts = pressTime;
         if (hasty)
@@ -186,14 +318,48 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         if (window <= TimeSpan.Zero)
             return false;
 
-        activation = BeginActiveBlock(user, item, state, profile, starts, window, ReadBlockTime(CCVars.BlockReuseInterval), hasty);
+        activation = BeginActiveBlock(user, item, state, profile, starts, window, ReadBlockTime(CCVars.BlockReuseInterval), hasty, inputId, pressTime);
+        if (inputId != 0)
+            SetHeldBlockInput(user, state, item, inputId, activation.Value.End);
         if (hasty)
             _advancedAttack.CancelPendingMeleeAttacks(user);
         return true;
     }
 
+    private bool TryStartHeldPassiveBlock(EntityUid user, EntityUid item, MedievalBlockStateComponent state,
+        TimeSpan pressTime, uint inputId)
+    {
+        if (inputId == 0 || IsOffBalanceAt(user, state, _timing.CurTime))
+            return false;
+        if (IsParryCommitted(user, pressTime))
+            return false;
+
+        var starts = pressTime < state.ActiveUntil ? state.ActiveUntil : pressTime;
+        _aim.StartGuardAim(user);
+        RecordBlockInputAttempt(user, inputId, new MedievalBlockActivation(item, starts, starts),
+            pressTime, _timing.CurTime, passiveOnly: true);
+        SetHeldBlockInput(user, state, item, inputId, starts);
+        if (!ShieldStanceEnabled(user, state))
+            _advancedAttack.CancelPendingMeleeAttacks(user);
+        return true;
+    }
+
+    private void SetHeldBlockInput(EntityUid user, MedievalBlockStateComponent state,
+        EntityUid item, uint inputId, TimeSpan passiveFrom)
+    {
+        state.BlockInputHeld = true;
+        state.HeldBlockInputId = inputId;
+        state.HeldBlockItem = item;
+        state.HeldPassiveFrom = passiveFrom;
+        if (UsesGuardPower(user))
+            Changed(user, state);
+        else
+            Dirty(user, state);
+    }
+
     private MedievalBlockActivation BeginActiveBlock(EntityUid user, EntityUid item, MedievalBlockStateComponent state,
-        MedievalBlockProfilePrototype profile, TimeSpan starts, TimeSpan window, TimeSpan reuse, bool hasty = false)
+        MedievalBlockProfilePrototype profile, TimeSpan starts, TimeSpan window, TimeSpan reuse, bool hasty = false,
+        uint inputId = 0, TimeSpan? inputTime = null)
     {
         _aim.StartGuardAim(user);
         state.ActiveItem = item;
@@ -209,10 +375,10 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         state.InterceptedAttack = false;
         state.AwaitingBlockOutcome = false;
         state.PendingMeleeContacts = 0;
-        state.LingeringAfterHit = false;
         Changed(user, state);
 
         var activation = new MedievalBlockActivation(item, state.ActiveFrom, state.ActiveUntil, state.Hasty);
+        RecordBlockInputAttempt(user, inputId, activation, inputTime ?? starts, _timing.CurTime);
         if (_net.IsServer && activation.End > activation.Start)
         {
             var message = new MsgMedievalBlockCue
@@ -233,12 +399,16 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
     private void OnBlockCue(MsgMedievalBlockCue message)
     {
-        if (!TryGetEntity(message.Defender, out var user) || SimulatesGuard(user.Value) ||
-            !TryGetEntity(message.Item, out var item) || message.End <= message.Start)
+        if (!TryGetEntity(message.Defender, out var user) || SimulatesGuard(user.Value))
             return;
 
-        if (TryComp<MedievalBlockStateComponent>(user, out var state) && message.Start <= state.ActiveFrom ||
-            _earlyBlockCues.TryGetValue(user.Value, out var current) && message.PublishedAt <= current.PublishedAt)
+        if (!TryGetEntity(message.Item, out var item) || message.End <= message.Start)
+            return;
+
+        if (TryComp<MedievalBlockStateComponent>(user, out var state) && message.Start <= state.ActiveFrom)
+            return;
+
+        if (_earlyBlockCues.TryGetValue(user.Value, out var current) && message.PublishedAt <= current.PublishedAt)
             return;
 
         _earlyBlockCues[user.Value] = (new MedievalBlockActivation(item.Value, message.Start, message.End, message.Hasty), message.PublishedAt);
@@ -260,6 +430,251 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             _earlyBlockCues.Remove(user);
     }
 
+    private void RecordBlockInputAttempt(EntityUid user, uint inputId, MedievalBlockActivation activation,
+        TimeSpan inputTime, TimeSpan receivedAt, bool passiveOnly = false)
+    {
+        if (!_net.IsServer)
+            return;
+
+        if (!_blockInputHistory.TryGetValue(user, out var attempts))
+            _blockInputHistory[user] = attempts = new();
+
+        // A new press proves the previous held input has ended even if its release
+        // packet was lost. Use the new press as a conservative upper bound; a later
+        // validated release packet may still move that endpoint earlier.
+        if (attempts.Count > 0 && attempts[^1].InputId != 0)
+            RecordBlockInputRelease(user, attempts[^1].InputId, inputTime, receivedAt, inferred: true);
+
+        var attempt = new MedievalBlockInputAttempt(inputId, activation.Item, activation.Start, activation.End,
+            activation.Hasty, receivedAt, ++BlockInputOrder, InputTime: inputTime, PassiveOnly: passiveOnly);
+        // NPCs and direct server activations have no held input to release.
+        if (inputId == 0)
+            attempt = attempt with { ReleaseTime = inputTime, ReleaseReceivedAt = receivedAt, ReleaseOrder = BlockInputOrder };
+        attempts.Add(attempt);
+    }
+
+    private void InterruptBlockAttempt(EntityUid user, EntityUid item, TimeSpan start, TimeSpan activeEnd)
+    {
+        if (!_net.IsServer || !_blockInputHistory.TryGetValue(user, out var attempts))
+            return;
+
+        for (var i = attempts.Count - 1; i >= 0; i--)
+        {
+            var attempt = attempts[i];
+            if (!attempt.MatchesActivation(item, start))
+                continue;
+
+            if (attempt.InterruptedAt == null || activeEnd < attempt.InterruptedAt.Value)
+                attempts[i] = attempt.Interrupt(activeEnd, ++BlockInputOrder);
+            return;
+        }
+    }
+
+    private void RecordBlockInputRelease(EntityUid user, uint pressInputId, TimeSpan releaseTime, TimeSpan receivedAt,
+        bool inferred = false)
+    {
+        if (!_net.IsServer || !_blockInputHistory.TryGetValue(user, out var attempts))
+            return;
+
+        for (var i = attempts.Count - 1; i >= 0; i--)
+        {
+            var attempt = attempts[i];
+            if (attempt.InputId != pressInputId)
+                continue;
+
+            if (releaseTime < (attempt.InputTime ?? attempt.Start))
+                return;
+
+            if (inferred)
+            {
+                if (attempt.InferredReleaseTime is { } existing && existing <= releaseTime)
+                    return;
+                attempts[i] = attempt with
+                {
+                    InferredReleaseTime = releaseTime,
+                    InferredReleaseReceivedAt = receivedAt,
+                    InferredReleaseOrder = ++BlockInputOrder,
+                };
+            }
+            else
+            {
+                // A real release is immutable; do not let replayed packets
+                // repeatedly move it earlier or erase an earlier receipt time.
+                if (attempt.ReleaseTime != null)
+                    return;
+
+                if (attempt.InferredReleaseTime is { } upper && releaseTime > upper)
+                    return;
+                attempts[i] = attempt with
+                {
+                    ReleaseTime = releaseTime,
+                    ReleaseReceivedAt = receivedAt,
+                    ReleaseOrder = ++BlockInputOrder,
+                };
+            }
+            return;
+        }
+    }
+
+    private void CloseHeldBlockInput(EntityUid user, MedievalBlockStateComponent state,
+        TimeSpan releaseTime, TimeSpan receivedAt)
+    {
+        if (!state.BlockInputHeld)
+            return;
+
+        RecordBlockInputRelease(user, state.HeldBlockInputId, releaseTime, receivedAt, inferred: true);
+        ClearHeldBlockInput(state);
+    }
+
+    private static void ClearHeldBlockInput(MedievalBlockStateComponent state)
+    {
+        state.BlockInputHeld = false;
+        state.HeldBlockInputId = 0;
+        state.HeldBlockItem = null;
+        state.HeldPassiveFrom = TimeSpan.Zero;
+    }
+
+    private void PruneBlockInputHistory()
+    {
+        if (!_net.IsServer)
+            return;
+
+        // Retain history for the maximum allowed delivery window, even when
+        // the confirmation CVar is changed while a hit is pending.
+        var ticks = (long)MathF.Ceiling(Content.Shared.MeleeParry.MeleeParrySystem.MaximumConfirmationSeconds * _timing.TickRate);
+        var earliest = _timing.CurTime - TimeSpan.FromTicks(ticks * _timing.TickPeriod.Ticks);
+        PruneStanceHistory(earliest);
+        _expiredBlockHistory.Clear();
+
+        foreach (var (user, attempts) in _blockInputHistory)
+        {
+            if (TerminatingOrDeleted(user))
+            {
+                _expiredBlockHistory.Add(user);
+                continue;
+            }
+
+            attempts.RemoveAll(attempt => attempt.EffectiveEnd < earliest &&
+                ((attempt.ReleaseReceivedAt is { } receivedAt && receivedAt < earliest) ||
+                 (attempt.InferredReleaseReceivedAt is { } inferredAt && inferredAt < earliest)));
+            if (attempts.Count == 0)
+                _expiredBlockHistory.Add(user);
+        }
+
+        foreach (var user in _expiredBlockHistory)
+            _blockInputHistory.Remove(user);
+    }
+
+    /// <summary>
+    /// Resolves a melee block against the original impact time and the same bounded
+    /// receipt deadline used by parry confirmation. Held passive coverage is only
+    /// enabled for characters using the Guard Power experiment.
+    /// </summary>
+    public MedievalBlock? ResolveMeleeBlockAtImpact(EntityUid defender, MedievalBlockContact contact,
+        TimeSpan impact, TimeSpan confirmationDeadline, long inputOrder,
+        out TimeSpan? activeStart)
+    {
+        var block = ResolveHistoricalMeleeBlock(defender, contact, impact, confirmationDeadline, inputOrder,
+            out activeStart);
+        var prepared = PrepareGuardForHit(defender, block, impact);
+        if (prepared == null)
+            activeStart = null;
+        return prepared;
+    }
+
+    private MedievalBlock? ResolveHistoricalMeleeBlock(EntityUid defender, MedievalBlockContact contact,
+        TimeSpan impact, TimeSpan confirmationDeadline, long inputOrder, out TimeSpan? activeStart)
+    {
+        var allowPassive = UsesGuardPower(defender);
+        activeStart = null;
+        if (_net.IsServer && _blockInputHistory.TryGetValue(defender, out var attempts))
+        {
+            MedievalBlockInputAttempt? graceAttempt = null;
+            // A captured active item can differ from the currently selected item
+            // (e.g. a hand swap). Keep the original geometry for either case.
+            for (var i = attempts.Count - 1; i >= 0; i--)
+            {
+                var attempt = attempts[i];
+                if (attempt.ReceivedAt > confirmationDeadline)
+                    continue;
+
+                if (i + 1 < attempts.Count)
+                {
+                    var next = attempts[i + 1];
+                    if (next.ReceivedAt <= confirmationDeadline &&
+                        MeleeDefenseInputSystem.IsAtOrBeforeImpact(next.Start, next.InputOrder, impact, inputOrder))
+                        continue;
+                }
+
+                var captured = attempt.MatchesActivation(contact.CapturedActiveItem, contact.ActiveStart);
+                var selected = contact.Item == attempt.Item;
+                var held = allowPassive && contact.CapturedHeldItem == attempt.Item;
+                if (!captured && !selected && !held)
+                    continue;
+
+                var profile = captured ? contact.AtImpact : selected && contact.Covers ? contact.Potential : null;
+                if (attempt.IsActiveAt(impact, confirmationDeadline, inputOrder, TimeSpan.Zero, false))
+                {
+                    // As in live Guard(), a committed active guard supersedes
+                    // stance even if this contact is outside its arc/unblockable.
+                    if (!contact.Blockable || profile == null)
+                        return null;
+                    activeStart = attempt.Start;
+                    return profile.Value with { Active = true, Hasty = attempt.Hasty, HeldInput = false };
+                }
+
+                if (allowPassive && attempt.IsPassiveAt(impact, confirmationDeadline, inputOrder) &&
+                    !IsOffBalanceAt(defender, impact))
+                {
+                    // A committed held guard owns the direction check, just as an
+                    // active guard does. Do not fall back to a different stance arc.
+                    var passive = held ? contact.HeldPotential : profile;
+                    if (passive is not { } covered)
+                        return null;
+
+                    covered = AsHeldPassive(covered);
+                    return CanInterceptMelee(covered, contact.Blockable) ? covered : null;
+                }
+
+                // An already active attempt takes priority over a later grace.
+                if (!contact.Blockable || profile == null)
+                    continue;
+
+                if (attempt.InputId == 0 && !captured)
+                    continue;
+
+                if (attempt.IsActiveAt(impact, confirmationDeadline, inputOrder, MeleeBlockGrace, true))
+                    graceAttempt = attempt;
+            }
+
+            if (graceAttempt is { } grace)
+            {
+                var profile = grace.MatchesActivation(contact.CapturedActiveItem, contact.ActiveStart)
+                    ? contact.AtImpact : contact.Potential;
+                if (profile is { } block)
+                {
+                    activeStart = grace.Start;
+                    return block with { Active = true, Hasty = grace.Hasty, HeldInput = false };
+                }
+            }
+        }
+
+        // On the server, no stale snapshot fallback: both active and stance
+        // coverage come from history. The contact only supplies frozen geometry.
+        if (_net.IsServer)
+            return ResolveStanceAtImpact(defender, contact, impact, confirmationDeadline, inputOrder);
+
+        activeStart = contact.ActiveStart;
+        return FilterConfirmedBlock(defender, contact.AtImpact, impact);
+    }
+
+    private MedievalBlock? FilterConfirmedBlock(EntityUid defender, MedievalBlock? block, TimeSpan impact) =>
+        block is { Active: false } && IsOffBalanceAt(defender, impact) ? null : block;
+
+    public bool WouldConfirmMeleeBlock(EntityUid defender, MedievalBlockContact contact,
+        TimeSpan impact, TimeSpan confirmationDeadline, long inputOrder) =>
+        ResolveMeleeBlockAtImpact(defender, contact, impact, confirmationDeadline, inputOrder, out _) != null;
+
     public EntityUid? GetPotentialActiveItem(EntityUid user) => GetPotentialActiveItem(user, out _);
 
     private EntityUid? GetPotentialActiveItem(EntityUid user, out ActiveBlockSource? weaponSource)
@@ -268,13 +683,27 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         return CanGuard(user) ? FindActiveItem(user, out weaponSource) : null;
     }
 
-    private bool CanGuard(EntityUid user) =>
-        _combat.IsInCombatMode(user) && NpcCanGuard(user) && _mobState.IsAlive(user) && _actionBlocker.CanInteract(user, null) &&
-        (!TryComp<StaminaComponent>(user, out var stamina) || !stamina.Critical);
+    private bool CanGuard(EntityUid user)
+    {
+        if (!_combat.IsInCombatMode(user) || !NpcCanGuard(user))
+            return false;
 
-    private bool CanMaintainStance(EntityUid user) =>
-        CanGuard(user) && !HasComp<StunnedComponent>(user) && !HasComp<KnockedDownComponent>(user) &&
-        (!TryComp<PoiseComponent>(user, out var poise) || !poise.HasPoiseBreakPenalties);
+        if (!_mobState.IsAlive(user) || !_actionBlocker.CanInteract(user, null))
+            return false;
+
+        return !TryComp<StaminaComponent>(user, out var stamina) || !stamina.Critical;
+    }
+
+    private bool CanMaintainStance(EntityUid user)
+    {
+        if (!CanGuard(user))
+            return false;
+
+        if (HasComp<StunnedComponent>(user) || HasComp<KnockedDownComponent>(user))
+            return false;
+
+        return !TryComp<PoiseComponent>(user, out var poise) || !poise.HasPoiseBreakPenalties;
+    }
 
     private EntityUid? FindActiveItem(EntityUid user, out ActiveBlockSource? weaponSource)
     {
@@ -332,11 +761,13 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         return null;
     }
 
-    public bool SetStance(EntityUid user, EntityUid shield, bool raised)
+    public bool SetStance(EntityUid user, EntityUid shield, bool raised, TimeSpan? inputTime = null)
     {
         if (!SimulatesGuard(user))
             return false;
         if (raised && (!CanMaintainStance(user) || !HasStanceShield(user, shield)))
+            return false;
+        if (raised && UsesGuardPower(user) && IsParryCommitted(user, _timing.CurTime))
             return false;
 
         var state = EnsureComp<MedievalBlockStateComponent>(user);
@@ -348,8 +779,10 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             _aim.StartGuardAim(user);
 
         state.StanceShield = raised ? shield : null;
+        RecordStanceTransition(user, shield, raised, inputTime ?? _timing.CurTime);
         if (!state.StanceCollisionSuspended && GetStanceProfile(user, shield)?.StanceBlocksMovement == true)
-            SetStanceCollision(user, state, raised);
+            SetStanceCollision(user, state, raised &&
+                (!UsesGuardPower(user) || !IsOffBalanceAt(user, state, _timing.CurTime)));
 
         Changed(user, state);
         return true;
@@ -381,16 +814,27 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
     public void ReleaseItem(EntityUid user, EntityUid item)
     {
-        if (!SimulatesGuard(user) || !TryComp<MedievalBlockStateComponent>(user, out var state) ||
-            (state.ActiveItem != item && state.VisualItem != item))
+        if (!SimulatesGuard(user) || !TryComp<MedievalBlockStateComponent>(user, out var state))
+            return;
+
+        if (state.ActiveItem != item && state.VisualItem != item && state.HeldBlockItem != item)
             return;
 
         if (state.ActiveItem == item)
-            EndBlockWindow(user, state, _timing.CurTime);
+            EndBlockWindow(user, state, _timing.CurTime, interrupted: true);
+        else if (state.VisualItem == item)
+            InterruptBlockAttempt(user, item, state.ActiveFrom, _timing.CurTime);
+
+        if (state.HeldBlockItem == item)
+        {
+            CloseHeldBlockInput(user, state, _timing.CurTime, _timing.CurTime);
+            Changed(user, state);
+        }
     }
 
     public override void Update(float frameTime)
     {
+        PruneBlockInputHistory();
         var query = EntityQueryEnumerator<MedievalBlockStateComponent>();
         while (query.MoveNext(out var user, out var state))
         {
@@ -398,16 +842,27 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             if (!SimulatesGuard(user))
                 continue;
 
+            UpdateGuardPower(user, state);
+
             if (state.StanceShield is { } shield && (!CanMaintainStance(user) || !HasStanceShield(user, shield)))
                 LowerStance(user, shield);
 
             UpdateOffBalance(user, state);
+
+            if (state.BlockInputHeld && (state.HeldBlockItem is not { } heldItem ||
+                !CanMaintainActiveGuard(user, heldItem)))
+            {
+                CloseHeldBlockInput(user, state, _timing.CurTime, _timing.CurTime);
+                Changed(user, state);
+            }
 
             if (state.VisualItem is not { } item)
                 continue;
 
             if (state.ActiveItem == null)
             {
+                if (state.AwaitingBlockOutcome && !CanMaintainActiveGuard(user, item))
+                    InterruptBlockAttempt(user, item, state.ActiveFrom, _timing.CurTime);
                 // The Off Balance arc continues to use this block's equipment artwork.
                 if (!state.AwaitingBlockOutcome && _timing.CurTime >= state.OffBalanceUntil &&
                     _timing.CurTime >= state.ActiveUntil + _timing.TickPeriod)
@@ -421,8 +876,8 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
             if (_timing.CurTime >= state.ActiveUntil)
                 EndBlockWindow(user, state, state.ActiveUntil);
-            else if (!IsActiveItemValid(user, item) || !CanGuard(user))
-                EndBlockWindow(user, state, _timing.CurTime);
+            else if (!CanMaintainActiveGuard(user, item))
+                EndBlockWindow(user, state, _timing.CurTime, interrupted: true);
             else if (state.ActivationPending && _timing.CurTime >= state.ActiveFrom)
             {
                 state.ActivationPending = false;
@@ -439,7 +894,10 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             return;
 
         if (state.ActiveItem != null)
-            EndBlockWindow(user, state, _timing.CurTime);
+            EndBlockWindow(user, state, _timing.CurTime, interrupted: true);
+        else if (state.VisualItem is { } item)
+            InterruptBlockAttempt(user, item, state.ActiveFrom, _timing.CurTime);
+        CloseHeldBlockInput(user, state, _timing.CurTime, _timing.CurTime);
         state.VisualItem = null;
         if (state.StanceShield is { } shield)
             LowerStance(user, shield);
@@ -454,6 +912,7 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
     private void Changed(EntityUid user, MedievalBlockStateComponent state)
     {
+        UpdateGuardPower(user, state);
         Dirty(user, state);
         _movement.RefreshMovementSpeedModifiers(user);
     }
@@ -475,7 +934,8 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
     }
 
     public bool HasStance(EntityUid user) =>
-        TryComp<MedievalBlockStateComponent>(user, out var state) && GetValidStanceShield(user, state) != null;
+        TryComp<MedievalBlockStateComponent>(user, out var state) &&
+        (UsesGuardPower(user) ? ShieldStanceEnabled(user, state) : GetValidStanceShield(user, state) != null);
 
     public MedievalBlock? GetGuard(EntityUid user, TimeSpan now) =>
         TryComp<MedievalBlockStateComponent>(user, out var state) ? Guard(user, state, now) : null;
@@ -490,14 +950,22 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             ResolveActiveBlock(user, visual.Item) is { } active)
         {
             var visible = visual.IsVisibleAt(now);
-            if (!visible && !visual.Hasty && !SimulatesGuard(user) && visual.CoversMeleeImpact(now, MeleeBlockGrace))
+            if (!visible && (visual.Hasty || !SimulatesGuard(user)) && visual.CoversMeleeImpact(now, MeleeBlockGrace))
                 visible = GetPotentialActiveItem(user) == visual.Item;
 
             if (visible)
                 return new MedievalVisualGuard(GetGuardDisplayWidth(user, active.ArcDegrees), Activation: visual);
         }
 
-        if (GetValidStanceShield(user, state) is not { } shield || GetVisualStanceArc(user, shield) is not { } arc)
+        // Use the same passive guard eligibility and priority as actual hits.
+        // The observer clock may lag behind the owner's simulation clock.
+        var guardPower = UsesGuardPower(user);
+        if (guardPower && state != null && HeldPassiveGuard(user, state, now) is { } held)
+            return new MedievalVisualGuard(GetGuardDisplayWidth(user, held.Profile.ArcDegrees),
+                HeldItem: held.Shield ?? held.Weapon);
+
+        if (GetValidStanceShield(user, state, guardPower ? now : _timing.CurTime) is not { } shield ||
+            GetVisualStanceArc(user, shield) is not { } arc)
             return null;
 
         return new MedievalVisualGuard(GetGuardDisplayWidth(user, arc), StanceShield: shield);
@@ -518,11 +986,38 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         if (!_combat.IsInCombatMode(user))
             return null;
 
-        if (state.ActiveItem is { } item && state.ActiveFrom <= now && now < state.ActiveUntil && IsActiveItemValid(user, item) &&
-            CanGuard(user) && ResolveActiveBlock(user, item) is { } active)
-            return CreateActiveBlock(user, item, active.CreateProfile(), state.Hasty);
+        if (state.ActiveItem is { } item && state.ActiveFrom <= now && now < state.ActiveUntil)
+        {
+            if (CanMaintainActiveGuard(user, item) && ResolveActiveBlock(user, item) is { } active)
+                return CreateActiveBlock(user, item, active.CreateProfile(), state.Hasty);
+        }
+
+        if (UsesGuardPower(user) && HeldPassiveGuard(user, state, now) is { } held)
+            return held;
+
         return Stance(user, state);
     }
+
+    private MedievalBlock? HeldPassiveGuard(EntityUid user, MedievalBlockStateComponent state, TimeSpan now)
+    {
+        if (!state.BlockInputHeld || now < state.HeldPassiveFrom || IsOffBalanceAt(user, state, now))
+            return null;
+        if (state.HeldBlockItem is not { } item || !CanMaintainActiveGuard(user, item))
+            return null;
+        if (ResolveActiveBlock(user, item) is not { } source)
+            return null;
+
+        return AsHeldPassive(CreateActiveBlock(user, item, source.CreateProfile()));
+    }
+
+    private static MedievalBlock AsHeldPassive(MedievalBlock block) =>
+        block with { Active = false, Hasty = false, HeldInput = true };
+
+    private static bool CanInterceptMelee(MedievalBlock block, bool blockable) =>
+        blockable || (!block.Active && block.Shield != null);
+
+    private bool ShieldStanceEnabled(EntityUid user, MedievalBlockStateComponent state) =>
+        state.StanceShield is { } shield && CanMaintainStance(user) && HasStanceShield(user, shield);
 
     private MedievalBlock? Stance(EntityUid user, MedievalBlockStateComponent state) =>
         GetValidStanceShield(user, state) is { } shield && GetStanceProfile(user, shield) is { } stance
@@ -530,8 +1025,15 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             : null;
 
     private EntityUid? GetValidStanceShield(EntityUid user, MedievalBlockStateComponent? state) =>
-        state?.StanceShield is { } shield && !IsOffBalanceAt(state, _timing.CurTime) &&
-        CanMaintainStance(user) && HasStanceShield(user, shield) ? shield : null;
+        GetValidStanceShield(user, state, _timing.CurTime);
+
+    private EntityUid? GetValidStanceShield(EntityUid user, MedievalBlockStateComponent? state, TimeSpan now)
+    {
+        if (state == null || IsOffBalanceAt(user, state, now))
+            return null;
+
+        return ShieldStanceEnabled(user, state) ? state.StanceShield : null;
+    }
 
     public bool HasPassiveRayStop(EntityUid user)
     {
@@ -553,13 +1055,26 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
     public MedievalBlock? GetBlockAgainst(EntityUid user, EntityUid? source)
     {
+        // A returning shot can still be attributed to the defender who fired it.
+        if (ReflectedGuardOrigin(user, source) != null &&
+            _confirmedProfiles?.TryGetValue(user, out var reflected) == true)
+            return reflected;
+
         if (source == null || source == user)
             return null;
         if (_confirmedAttacker == source && _confirmedProfiles?.TryGetValue(user, out var confirmed) == true)
             return confirmed;
-        if (!TryComp(source.Value, out TransformComponent? xform))
+        return GetLiveBlockAgainst(user, source.Value);
+    }
+
+    private MapCoordinates? ReflectedGuardOrigin(EntityUid target, EntityUid? source) =>
+        _reflectedGuardHit is { } hit && hit.Target == target && hit.Shooter == source ? hit.Origin : null;
+
+    private MedievalBlock? GetLiveBlockAgainst(EntityUid user, EntityUid source)
+    {
+        if (!TryComp(source, out TransformComponent? xform))
             return null;
-        return GetBlockAgainst(user, _transform.GetMapCoordinates(source.Value, xform: xform));
+        return GetBlockAgainst(user, _transform.GetMapCoordinates(source, xform: xform));
     }
 
     public MedievalBlock? GetBlockAgainst(EntityUid user, MapCoordinates source, bool blockable = true, Vector2? collisionPosition = null)
@@ -570,7 +1085,10 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             return null;
         }
 
-        return (!block.Active || blockable) && Covers(user, block.Profile, IncomingAngle(xform, source, collisionPosition)) ? block : null;
+        if (!CanInterceptMelee(block, blockable) || !Covers(user, block.Profile, IncomingAngle(xform, source, collisionPosition)))
+            return null;
+
+        return PrepareGuardForHit(user, block);
     }
 
     public MedievalBlockContact CaptureMeleeContact(EntityUid user, EntityUid source, bool blockable = true) =>
@@ -612,13 +1130,44 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
         MedievalBlock? atImpact = null;
         TimeSpan? activeStart = null;
+        EntityUid? capturedActiveItem = null;
+        EntityUid? capturedHeldItem = null;
+        MedievalBlock? heldPotential = null;
+        var allowPassive = UsesGuardPower(user);
+        List<MedievalBlock>? stanceCandidates = null;
+        if (_net.IsServer && CanMaintainStance(user))
+        {
+            foreach (var shield in _hands.EnumerateHeld(user))
+            {
+                if (IsMedievalShield(shield))
+                    CaptureStance(shield);
+            }
+            if (IsNpcIntrinsicShield(user, user))
+                CaptureStance(user);
+        }
+
+        void CaptureStance(EntityUid shield)
+        {
+            if (GetStanceProfile(user, shield) is { } stanceProfile && CoversRay(stanceProfile))
+                (stanceCandidates ??= new()).Add(new MedievalBlock(stanceProfile, false, Shield: shield));
+        }
+
         if (TryComp<MedievalBlockStateComponent>(user, out var state) &&
             Guard(user, state) is { } guard)
         {
             // An active commitment supersedes the stance even when it fails to catch the hit.
             if (guard.Active)
+            {
                 activeStart = state.ActiveFrom;
-            if ((!guard.Active || blockable) && CoversRay(guard.Profile))
+                capturedActiveItem = guard.Shield ?? guard.Weapon;
+            }
+            if (guard.HeldInput)
+            {
+                capturedHeldItem = guard.Shield ?? guard.Weapon;
+                if (CoversRay(guard.Profile))
+                    heldPotential = guard;
+            }
+            if (CanInterceptMelee(guard, blockable) && CoversRay(guard.Profile))
                 atImpact = guard;
         }
 
@@ -626,20 +1175,36 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             (weaponSource ?? ResolveActiveBlock(user, item))?.CreateProfile() is not { } profile ||
             !(profile.Window > 0f) || GetGuardArc(user, profile) == 0)
         {
-            return new(null, null, atImpact, activeStart, false, blockable);
+            return new(null, null, atImpact, activeStart, false, blockable, capturedActiveItem, stanceCandidates,
+                capturedHeldItem, heldPotential, allowPassive);
         }
 
         var active = CreateActiveBlock(user, item, profile);
-        var contact = new MedievalBlockContact(item, active, atImpact, activeStart, CoversRay(profile), blockable);
+        var contact = new MedievalBlockContact(item, active, atImpact, activeStart, CoversRay(profile), blockable,
+            capturedActiveItem, stanceCandidates, capturedHeldItem, heldPotential, allowPassive);
         var impact = _timing.CurTime;
-        if (activeStart == null && GetKnownBlockActivation(user, state) is { } known &&
-            (_net.IsClient || known.Hasty && state?.ActiveItem == known.Item && impact < known.Start && IsActiveItemValid(user, known.Item)) &&
-            AcceptsMeleeActivation(contact, known, impact) && contact.Resolve(known) is { Active: true } block)
-        {
-            return contact with { AtImpact = block, ActiveStart = known.Start };
-        }
+        if (activeStart != null || GetKnownBlockActivation(user, state) is not { } known)
+            return contact;
 
-        return contact;
+        if (!CanCaptureEarlyActivation(user, state, known, impact))
+            return contact;
+
+        if (!AcceptsMeleeActivation(contact, known, impact) || contact.Resolve(known) is not { Active: true } block)
+            return contact;
+
+        return contact with { AtImpact = block, ActiveStart = known.Start, CapturedActiveItem = known.Item };
+    }
+
+    private bool CanCaptureEarlyActivation(EntityUid user, MedievalBlockStateComponent? state,
+        MedievalBlockActivation activation, TimeSpan impact)
+    {
+        if (_net.IsClient)
+            return true;
+
+        if (!activation.Hasty || state?.ActiveItem != activation.Item)
+            return false;
+
+        return impact < activation.Start && IsActiveItemValid(user, activation.Item);
     }
 
     public bool AcceptsMeleeActivation(MedievalBlockContact contact, MedievalBlockActivation activation, TimeSpan impact) =>
@@ -691,85 +1256,171 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
         // Keep the original arc for the actual ray contact. The assistance only
         // admits close attackers slightly outside it, never flank/rear attackers.
-        return float.IsFinite(distance) && distance < CloseBlockAssistRadius &&
-            incoming <= AssistedBlockHalfAngle(widthDegrees, distance) + epsilon &&
-            contactAngle is { } contact && double.IsFinite(contact) && contact <= half + epsilon;
+        if (!float.IsFinite(distance) || distance >= CloseBlockAssistRadius)
+            return false;
+
+        if (incoming > AssistedBlockHalfAngle(widthDegrees, distance) + epsilon)
+            return false;
+
+        return contactAngle is { } contact && double.IsFinite(contact) && contact <= half + epsilon;
     }
 
     public IDisposable BeginConfirmedHit(EntityUid attacker,
         IReadOnlyDictionary<EntityUid, MedievalBlock?> profiles,
         IReadOnlyDictionary<EntityUid, Angle>? impactHeadings = null,
-        TimeSpan? impactTime = null)
+        TimeSpan? impactTime = null, EntityUid? attackWeapon = null, uint attackId = 0, bool direct = false)
     {
-        var scope = new ConfirmedHitScope(this, _confirmedAttacker, _confirmedProfiles, _confirmedImpactHeadings, _confirmedImpactTime);
+        var scope = new ConfirmedHitScope(this, _confirmedAttacker, _confirmedProfiles, _confirmedImpactHeadings,
+            _confirmedImpactTime, _confirmedAttackWeapon, _confirmedAttackId, _directGuardHit, _reflectedGuardHit);
+        _directGuardHit = direct;
+        _reflectedGuardHit = null;
         _confirmedAttacker = attacker;
+        _confirmedAttackWeapon = attackWeapon;
+        _confirmedAttackId = attackId;
         _confirmedImpactTime = impactTime;
         _confirmedProfiles = profiles;
         _confirmedImpactHeadings = impactHeadings;
         return scope;
     }
 
+    /// <summary>Freeze a direct hit's guard through health, stamina and poise without
+    /// using melee presentation, linger or a confirmation delay.</summary>
+    public IDisposable? BeginDirectGuardHit(EntityUid target, EntityUid? source)
+    {
+        if (!UsesGuardPower(target) || source is not { } attacker || attacker == target)
+            return null;
+
+        return FreezeDirectGuardHit(target, attacker, GetLiveBlockAgainst(target, attacker));
+    }
+
+    /// <summary>Share the terminal segment's guard between damage attributed to the shooter and poise attributed to the reflector.</summary>
+    public IDisposable? BeginReflectedGuardHit(EntityUid target, EntityUid? shooter, EntityUid reflector, MapCoordinates origin)
+    {
+        if (!UsesGuardPower(target))
+            return null;
+
+        var scope = FreezeDirectGuardHit(target, reflector, GetBlockAgainst(target, origin));
+        _reflectedGuardHit = (target, shooter, origin);
+        return scope;
+    }
+
+    // Deferred contact/throw poise retains its contact geometry but must still
+    // respect guard power already spent by an earlier resolved hit.
+    public IDisposable? BeginDirectGuardHit(EntityUid target, EntityUid? source, MedievalBlock? captured)
+    {
+        if (!UsesGuardPower(target) || source is not { } attacker || attacker == target)
+            return null;
+
+        return FreezeDirectGuardHit(target, attacker, PrepareGuardForHit(target, captured));
+    }
+
+    private IDisposable FreezeDirectGuardHit(EntityUid target, EntityUid attacker, MedievalBlock? block) =>
+        BeginConfirmedHit(attacker, new Dictionary<EntityUid, MedievalBlock?> { [target] = block }, direct: true);
+
     private sealed class ConfirmedHitScope(MedievalBlockingSystem owner, EntityUid? previousAttacker,
         IReadOnlyDictionary<EntityUid, MedievalBlock?>? previousProfiles,
-        IReadOnlyDictionary<EntityUid, Angle>? previousImpactHeadings, TimeSpan? previousImpactTime) : IDisposable
+        IReadOnlyDictionary<EntityUid, Angle>? previousImpactHeadings, TimeSpan? previousImpactTime,
+        EntityUid? previousAttackWeapon, uint previousAttackId, bool previousDirect,
+        (EntityUid Target, EntityUid? Shooter, MapCoordinates Origin)? previousReflected) : IDisposable
     {
         public void Dispose()
         {
+            owner._directGuardHit = previousDirect;
+            owner._reflectedGuardHit = previousReflected;
             owner._confirmedAttacker = previousAttacker;
+            owner._confirmedAttackWeapon = previousAttackWeapon;
+            owner._confirmedAttackId = previousAttackId;
             owner._confirmedImpactTime = previousImpactTime;
             owner._confirmedProfiles = previousProfiles;
             owner._confirmedImpactHeadings = previousImpactHeadings;
         }
     }
 
-    public void LingerAfterActiveHit(EntityUid user, MedievalBlock block, TimeSpan started,
+    public void LingerAfterActiveHit(EntityUid user, MedievalBlock block, TimeSpan started, TimeSpan impact,
         MedievalBlockStateComponent? state = null)
     {
-        if (!_net.IsServer || !block.Active || (block.Shield ?? block.Weapon) is not { } item)
+        if (!_net.IsServer || !block.Active || UsesGuardPower(user))
             return;
 
-        if (!Resolve(user, ref state, false) || state.ActiveFrom != started)
+        if ((block.Shield ?? block.Weapon) is not { } item || !_blockInputHistory.TryGetValue(user, out var attempts))
             return;
 
-        var firstInterception = !state.InterceptedAttack;
-        state.InterceptedAttack = true;
-        var lingered = CanGuard(user) && IsActiveItemValid(user, item) && TryStartHitLinger(state, item, started, _timing.CurTime);
-        if (firstInterception || lingered)
-            Changed(user, state);
+        for (var i = attempts.Count - 1; i >= 0; i--)
+        {
+            var attempt = attempts[i];
+            if (!attempt.MatchesActivation(item, started))
+                continue;
+
+            var updated = attempt.LingerAfterHit(impact, ActiveBlockLinger);
+            attempts[i] = updated;
+            if (!Resolve(user, ref state, false) || state.ActiveFrom != started)
+                return;
+
+            if (state.VisualItem is { } visualItem && visualItem != item)
+                return;
+
+            if (state.ActiveItem is { } activeItem && activeItem != item)
+                return;
+
+            var firstInterception = !state.InterceptedAttack;
+            state.InterceptedAttack = true;
+            var endChanged = updated.EffectiveEnd != attempt.EffectiveEnd;
+            if (endChanged)
+            {
+                var delta = updated.EffectiveEnd - state.ActiveUntil;
+                state.ActiveUntil = updated.EffectiveEnd;
+                state.NextActiveBlockTime += delta;
+                // A delayed confirmation can legitimately extend the interval
+                // beyond the current clock. Never reopen an interrupted guard.
+                if (CanReopenAfterLinger(user, state, updated, item))
+                {
+                    state.ActiveItem = item;
+                    state.VisualItem = item;
+                    state.ActivationPending = _timing.CurTime < state.ActiveFrom;
+                    state.AwaitingBlockOutcome = false;
+                }
+            }
+
+            if (state.ActiveItem != null && _timing.CurTime >= state.ActiveUntil)
+                EndBlockWindow(user, state, state.ActiveUntil);
+            else if (firstInterception || endChanged)
+                Changed(user, state);
+            return;
+        }
     }
 
-    private static bool TryStartHitLinger(MedievalBlockStateComponent state, EntityUid item, TimeSpan started, TimeSpan now)
+    private bool CanReopenAfterLinger(EntityUid user, MedievalBlockStateComponent state,
+        MedievalBlockInputAttempt attempt, EntityUid item)
     {
-        // Confirmation can arrive after the guard was dropped or a different guard was raised.
-        if (state.LingeringAfterHit || state.ActiveItem != item || state.ActiveFrom != started || now >= state.ActiveUntil)
+        if (state.ActiveItem != null || attempt.InterruptedAt != null)
             return false;
 
-        var ends = (now < state.ActiveFrom ? state.ActiveFrom : now) + ActiveBlockLinger;
-        state.NextActiveBlockTime += ends - state.ActiveUntil;
-        state.ActiveUntil = ends;
-        state.LingeringAfterHit = true;
-        return true;
+        if (_timing.CurTime >= attempt.EffectiveEnd)
+            return false;
+
+        return CanGuard(user) && IsActiveItemValid(user, item);
     }
 
     private void LingerAfterDirectHit(EntityUid user, MedievalBlockStateComponent state, MedievalBlock block, EntityUid? source)
     {
         // The deferred melee path already handled this hit with its original activation timestamp.
-        if (_confirmedAttacker != source || _confirmedProfiles?.ContainsKey(user) != true)
-            LingerAfterActiveHit(user, block, state.ActiveFrom, state);
+        if (!IsConfirmedMeleeTarget(user, source))
+            LingerAfterActiveHit(user, block, state.ActiveFrom, _timing.CurTime, state);
     }
 
     private SoundSpecifier GetWeaponBlockImpactSound(EntityUid weapon)
     {
         // Read the parry effect's sound without spawning its visual effect.
-        if (TryComp<MeleeParryComponent>(weapon, out var parry) &&
-            _prototypes.TryIndex(new EntProtoId(parry.ParryEffectSuccess), out var effect) &&
-            effect.TryGetComponent<EmitSoundOnSpawnComponent>(out var emitter, EntityManager.ComponentFactory) &&
-            emitter.Sound is { } sound)
-        {
-            return sound;
-        }
+        if (!TryComp<MeleeParryComponent>(weapon, out var parry))
+            return DefaultWeaponBlockImpactSound;
 
-        return DefaultWeaponBlockImpactSound;
+        if (!_prototypes.TryIndex(new EntProtoId(parry.ParryEffectSuccess), out var effect))
+            return DefaultWeaponBlockImpactSound;
+
+        if (!effect.TryGetComponent<EmitSoundOnSpawnComponent>(out var emitter, EntityManager.ComponentFactory))
+            return DefaultWeaponBlockImpactSound;
+
+        return emitter.Sound is { } sound ? sound : DefaultWeaponBlockImpactSound;
     }
 
     // Use the frozen melee result, not a new guard check after the confirmation delay.
@@ -777,7 +1428,7 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
     private void OnMeleeImpactSound(ref MeleeImpactSoundEvent args)
     {
         var user = args.Target;
-        if (_confirmedAttacker != args.Attacker ||
+        if (_directGuardHit || _confirmedAttacker != args.Attacker ||
             _confirmedProfiles?.TryGetValue(user, out var confirmed) != true ||
             confirmed is not { } block)
             return;
@@ -786,7 +1437,7 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         if (_net.IsServer)
         {
             if (_confirmedImpactHeadings?.TryGetValue(user, out var heading) == true)
-                PublishBlockImpact(user, block, heading);
+                PublishBlockImpact(user, block, heading, confirmedMelee: true);
 
             if (block.Shield is { } shield)
             {
@@ -803,19 +1454,22 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         }
     }
 
-    private void PublishBlockImpact(EntityUid user, MedievalBlock block, Angle heading)
+    private void PublishBlockImpact(EntityUid user, MedievalBlock block, Angle heading, bool confirmedMelee = false)
     {
         if ((block.Shield ?? block.Weapon) is not { } item || TerminatingOrDeleted(user))
             return;
 
         // The stock sprite can still play if the defending item has since been destroyed.
-        var netItem = TerminatingOrDeleted(item) ? (NetEntity?) null : GetNetEntity(item);
+        var netItem = TerminatingOrDeleted(item) ? (NetEntity?)null : GetNetEntity(item);
         RaiseNetworkEvent(new MeleeBlockImpactCueEvent(GetNetEntity(user), netItem,
-            heading, block.Active, _timing.CurTime), Filter.Pvs(user, entityManager: EntityManager));
+            heading, block.Active, confirmedMelee ? _confirmedImpactTime ?? _timing.CurTime : _timing.CurTime,
+            confirmedMelee && _confirmedAttacker is { } attacker && !TerminatingOrDeleted(attacker) ? GetNetEntity(attacker) : null,
+            confirmedMelee && _confirmedAttackWeapon is { } attackWeapon && !TerminatingOrDeleted(attackWeapon) ? GetNetEntity(attackWeapon) : null,
+            confirmedMelee ? _confirmedAttackId : 0), Filter.Pvs(user, entityManager: EntityManager));
     }
 
     private bool IsConfirmedMeleeTarget(EntityUid user, EntityUid? source) =>
-        _confirmedAttacker == source && _confirmedProfiles?.ContainsKey(user) == true;
+        !_directGuardHit && _confirmedAttacker == source && _confirmedProfiles?.ContainsKey(user) == true;
 
     private void OnDamage(EntityUid user, MedievalBlockStateComponent state, DamageModifyEvent args)
     {
@@ -843,11 +1497,9 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
             // Melee impact audio is selected by the hit resolver. Keep the old
             // damage-driven audio for direct/non-melee hits outside that scope.
             var playDirectImpact = _net.IsServer && !IsConfirmedMeleeTarget(user, args.Origin);
-            if (playDirectImpact && args.Origin is { } source &&
-                TryComp<TransformComponent>(source, out var sourceTransform) &&
+            if (playDirectImpact && GetDirectImpactOrigin(user, args.Origin) is { } sourcePosition &&
                 TryComp<TransformComponent>(user, out var defenderTransform))
             {
-                var sourcePosition = _transform.GetMapCoordinates(source, xform: sourceTransform);
                 var defenderPosition = _transform.GetMapCoordinates(user, xform: defenderTransform);
                 var delta = sourcePosition.Position - defenderPosition.Position;
                 if (sourcePosition.MapId == defenderPosition.MapId && delta.LengthSquared() >= 0.000001f)
@@ -871,6 +1523,16 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
         args.Damage = damage;
     }
 
+    private MapCoordinates? GetDirectImpactOrigin(EntityUid target, EntityUid? source)
+    {
+        if (ReflectedGuardOrigin(target, source) is { } reflected)
+            return reflected;
+
+        return source is { } attacker && TryComp<TransformComponent>(attacker, out var xform)
+            ? _transform.GetMapCoordinates(attacker, xform: xform)
+            : null;
+    }
+
     private void OnStamina(EntityUid user, MedievalBlockStateComponent state, ref BeforeStaminaDamageEvent args)
     {
         if (args.Value > 0f && GetBlockAgainst(user, args.Origin) is { } profile)
@@ -891,6 +1553,16 @@ public sealed class MedievalBlockPressedEvent : EntityEventArgs
     public GameTick InputTick;
 }
 
+[Serializable, NetSerializable]
+public sealed class MedievalBlockReleasedEvent : EntityEventArgs
+{
+    /// <summary>Monotonic sequence ID for this release transition.</summary>
+    public uint InputId;
+    /// <summary>The press transition whose held interval is being closed.</summary>
+    public uint PressInputId;
+    public GameTick InputTick;
+}
+
 public readonly record struct MedievalBlockActivation(EntityUid Item, TimeSpan Start, TimeSpan End, bool Hasty = false)
 {
     public bool IsVisibleAt(TimeSpan now) => Start <= now && now < End;
@@ -900,13 +1572,16 @@ public readonly record struct MedievalBlockActivation(EntityUid Item, TimeSpan S
 }
 
 public readonly record struct MedievalVisualGuard(int Width,
-    EntityUid? StanceShield = null, MedievalBlockActivation? Activation = null);
+    EntityUid? StanceShield = null, MedievalBlockActivation? Activation = null, EntityUid? HeldItem = null);
 
 /// <summary>Guard eligibility and directional coverage frozen at melee contact.</summary>
 public readonly record struct MedievalBlockContact(EntityUid? Item, MedievalBlock? Potential,
-    MedievalBlock? AtImpact, TimeSpan? ActiveStart, bool Covers, bool Blockable = true)
+    MedievalBlock? AtImpact, TimeSpan? ActiveStart, bool Covers, bool Blockable = true,
+    EntityUid? CapturedActiveItem = null, IReadOnlyList<MedievalBlock>? StanceCandidates = null,
+    EntityUid? CapturedHeldItem = null, MedievalBlock? HeldPotential = null, bool AllowsPassive = false)
 {
-    public bool CanChange => Item != null && (Blockable && Covers || AtImpact is { Active: false });
+    public bool CanChange => AtImpact != null || StanceCandidates is { Count: > 0 } ||
+        (Item != null && Covers && (Blockable || (AllowsPassive && Potential?.Shield != null)));
 
     internal bool AcceptsActivation(MedievalBlockActivation attempt, TimeSpan impact, TimeSpan grace)
     {
@@ -914,7 +1589,7 @@ public readonly record struct MedievalBlockContact(EntityUid? Item, MedievalBloc
             return false;
 
         // A later press can catch this hit only if the active block covers the original contact.
-        return attempt.Start < impact || ActiveStart == null && Blockable && Covers;
+        return attempt.Start < impact || (ActiveStart == null && Blockable && Covers);
     }
 
     public MedievalBlock? Resolve(MedievalBlockActivation? activation)

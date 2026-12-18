@@ -292,10 +292,9 @@ public abstract partial class SharedMoverController : VirtualController
                 && physicsComponent.BodyStatus == BodyStatus.OnGround)
                 tileDef = (ContentTileDefinition)_tileDefinitionManager[tile.Tile.TypeId];
 
-            var walkSpeed = moveSpeedComponent?.CurrentWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
-            var sprintSpeed = moveSpeedComponent?.CurrentSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
-
-            wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
+            var speeds = moveSpeedComponent?.GetMovementSpeeds(Timing.CurTime) ??
+                new Vector2(MovementSpeedModifierComponent.DefaultBaseWalkSpeed, MovementSpeedModifierComponent.DefaultBaseSprintSpeed);
+            wishDir = AssertValidWish(mover, speeds.X, speeds.Y);
 
             // imperial medieval rideable start
             var wishOverrideEvent = new WishDirOverrideEvent(uid, wishDir);

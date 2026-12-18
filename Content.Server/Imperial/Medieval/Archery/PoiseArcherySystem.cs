@@ -10,6 +10,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Content.Shared.Imperial.Medieval.Archery;
 using Content.Shared.Imperial.Medieval.Poise;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -20,6 +21,7 @@ public sealed class PoiseArcherySystem : EntitySystem
 {
     [Dependency] private readonly MedievalBowChargeSystem _bowSystem = default!;
     [Dependency] private readonly PoiseSystem _poiseSystem = default!;
+    [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
 
     // reuse normal Damage examine formatting and modifiers.
     [Dependency] private readonly DamageExamineSystem _damageExamine = default!;
@@ -150,16 +152,29 @@ public sealed class PoiseArcherySystem : EntitySystem
 
     private void OnProjectileHit(EntityUid uid, PoiseArcheryComponent arrow, ref ProjectileHitEvent args)
     {
-        if (arrow.PoiseHitApplied || arrow.FiredPoiseDamage <= 0 || !HasComp<PoiseComponent>(args.Target))
+        if (!_blocking.UsesGuardPower(args.Target))
+            ResolveProjectilePoise(uid, arrow, args.Target, args.Shooter, immediate: false);
+    }
+
+    // Called by ProjectileSystem after health damage, inside the same guard scope.
+    public void ResolveGuardPowerProjectileHit(EntityUid uid, EntityUid target, EntityUid? shooter)
+    {
+        if (_blocking.UsesGuardPower(target) && TryComp<PoiseArcheryComponent>(uid, out var arrow))
+            ResolveProjectilePoise(uid, arrow, target, shooter, immediate: true);
+    }
+
+    private void ResolveProjectilePoise(EntityUid uid, PoiseArcheryComponent arrow, EntityUid target,
+        EntityUid? shooter, bool immediate)
+    {
+        if (arrow.PoiseHitApplied || arrow.FiredPoiseDamage <= 0 || !HasComp<PoiseComponent>(target))
             return;
 
         arrow.PoiseHitApplied = true;
-
-        var weapon = TryComp<ProjectileComponent>(uid, out var projectile)
-            ? projectile.Weapon
-            : null;
-
-        _pendingPoiseHits.Add(new PendingPoiseHit(args.Target, args.Shooter, weapon, arrow.FiredPoiseDamage));
+        var weapon = TryComp<ProjectileComponent>(uid, out var projectile) ? projectile.Weapon : null;
+        if (immediate)
+            _poiseSystem.TakePoiseDamage(target, arrow.FiredPoiseDamage, source: shooter, with: weapon);
+        else
+            _pendingPoiseHits.Add(new PendingPoiseHit(target, shooter, weapon, arrow.FiredPoiseDamage));
     }
 
     public override void Update(float frameTime)

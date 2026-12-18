@@ -99,7 +99,7 @@ public sealed partial class MeleeParrySystem
     }
 
     public int GetParryArc(EntityUid user) =>
-        TryComp<NpcDefenseComponent>(user, out var npc) ? (int) Math.Clamp(npc.ParryArc, 0f, 360f) : 360;
+        TryComp<NpcDefenseComponent>(user, out var npc) ? (int)Math.Clamp(npc.ParryArc, 0f, 360f) : 360;
 
     public void ResetNpcParry(EntityUid user)
     {

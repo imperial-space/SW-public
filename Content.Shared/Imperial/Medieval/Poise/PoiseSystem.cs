@@ -80,7 +80,7 @@ public sealed class PoiseSystem : EntitySystem
         var oldPoiseDamage = component.PoiseDamage;
         if (attack.PoiseDamageOverride is > 0 and var poiseDamage)
         {
-            var scaled = (int) Math.Min((long) poiseDamage * args.PoiseDamageMultiplier, int.MaxValue);
+            var scaled = (int)Math.Min((long)poiseDamage * args.PoiseDamageMultiplier, int.MaxValue);
             TakePoiseDamage(uid, scaled, source: attack.User, with: attack.Used == attack.User ? null : attack.Used);
         }
 
@@ -224,19 +224,28 @@ public sealed class PoiseSystem : EntitySystem
         if (component.PoiseBroken)
             return;
 
-        // reduce the hit before accumulating damage or checking for a break.
+        // Guard Power intercepts the raw incoming poise before armor.
         var block = blockOrigin is { } position
             ? _medievalBlocking.GetBlockAgainst(uid, position)
             : _medievalBlocking.GetBlockAgainst(uid, source);
-        var resistedAmount = MathF.Round(amount * GetPoiseDamageCoefficient(uid) *
-            (block?.PoiseAndStaminaCoefficient ?? 1f) * _medievalBlocking.GetOffBalancePoiseMultiplier(uid, source),
+        var penalty = 0f;
+        var absorbed = block is { } guard && _medievalBlocking.TryAbsorbGuardPoise(uid, guard, amount, out penalty);
+        // A successful absorption returns zero unless this hit broke the guard.
+        // The one-time penalty gets armor protection but never the new debuff multiplier.
+        if (absorbed && penalty <= 0f)
+            return;
+
+        var raw = absorbed ? penalty : amount;
+        var coefficient = absorbed ? 1f : (block?.PoiseCoefficient ?? 1f) *
+            _medievalBlocking.GetOffBalancePoiseMultiplier(uid, source);
+        var resistedAmount = MathF.Round(raw * GetPoiseDamageCoefficient(uid) * coefficient,
             MidpointRounding.AwayFromZero);
         if (!float.IsFinite(resistedAmount) || resistedAmount <= 0f)
             return;
 
-        amount = (int) Math.Min((double) resistedAmount, int.MaxValue);
+        amount = (int)Math.Min((double)resistedAmount, int.MaxValue);
         // ordinary hits use resistance; combat-exit damage enters below it.
-        ApplyPoiseDamage(uid, amount, component, source, with, log);
+        ApplyPoiseDamage(uid, amount, component, source, with, log, allowBreak: !absorbed);
     }
 
     private void ApplyPoiseDamage(
@@ -245,12 +254,20 @@ public sealed class PoiseSystem : EntitySystem
         PoiseComponent component,
         EntityUid? source = null,
         EntityUid? with = null,
-        bool log = true)
+        bool log = true,
+        bool allowBreak = true)
     {
         var oldDamage = component.PoiseDamage;
+        var threshold = GetEffectivePoiseThreshold(component);
+        if (!allowBreak)
+        {
+            // Never lower existing damage (e.g. a changed armor threshold).
+            amount = (int)Math.Min(amount, Math.Max(0L, (long)threshold - 1 - oldDamage));
+            if (amount <= 0)
+                return;
+        }
 
-        component.PoiseDamage = (int) Math.Clamp((long) component.PoiseDamage + amount, 0,
-            GetEffectivePoiseThreshold(component));
+        component.PoiseDamage = (int)Math.Clamp((long)component.PoiseDamage + amount, 0, threshold);
 
         var actualDamage = component.PoiseDamage - oldDamage;
 
@@ -596,4 +613,3 @@ public sealed class PoiseSystem : EntitySystem
     }
 
 }
-

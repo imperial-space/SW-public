@@ -167,7 +167,12 @@ public sealed partial class MedievalBlockingSystem
         if (!TryComp<MedievalBlockStateComponent>(user, out var state))
             return;
 
+        if (state.VisualItem is { } item)
+            InterruptBlockAttempt(user, item, state.ActiveFrom, _timing.CurTime);
+        CloseHeldBlockInput(user, state, _timing.CurTime, _timing.CurTime);
         state.ActiveItem = null;
+        if (state.ActiveUntil > _timing.CurTime)
+            state.ActiveUntil = _timing.CurTime;
         state.VisualItem = null;
         if (state.StanceShield is { } shield)
             LowerStance(user, shield);
@@ -182,5 +187,5 @@ public sealed partial class MedievalBlockingSystem
     private int GetGuardDisplayWidth(EntityUid user, float arc) =>
         MedievalCombatAimSystem.GuardCoverage(HasComp<NpcDefenseComponent>(user) ? NpcGuardArc(arc) : arc);
 
-    private static int NpcGuardArc(float arc) => (int) Math.Clamp(arc, 0f, 360f);
+    private static int NpcGuardArc(float arc) => (int)Math.Clamp(arc, 0f, 360f);
 }

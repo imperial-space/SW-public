@@ -4,6 +4,7 @@ using Content.Shared.Imperial.Medieval.ArmorPiercing;
 using Content.Shared.Damage.Components;
 using Content.Shared.Imperial.Medieval.Archery;
 using Content.Shared.Imperial.Medieval.Poise;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged.Components;
@@ -21,11 +22,13 @@ namespace Content.Server.Imperial.Medieval.Poise;
 public sealed class PoiseImpactSystem : EntitySystem
 {
     [Dependency] private readonly PoiseSystem _poise = default!;
+    [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
 
     private readonly List<PendingPoiseHit> _pendingHits = new();
 
-    private readonly record struct PendingPoiseHit(EntityUid Target, EntityUid? Shooter, EntityUid? Weapon, int Damage);
+    private readonly record struct PendingPoiseHit(EntityUid Target, EntityUid? Shooter, EntityUid? Weapon, int Damage,
+        bool CapturedGuard = false, MedievalBlock? Block = null);
 
     public override void Initialize()
     {
@@ -112,7 +115,14 @@ public sealed class PoiseImpactSystem : EntitySystem
 
     private void OnProjectileHit(EntityUid uid, PoiseImpactComponent impact, ref ProjectileHitEvent args)
     {
-        QueueImpact(uid, impact, args.Target, args.Shooter);
+        if (!_blocking.UsesGuardPower(args.Target))
+            QueueImpact(uid, impact, args.Target, args.Shooter);
+    }
+
+    public void ResolveGuardPowerProjectileHit(EntityUid uid, EntityUid target, EntityUid? shooter)
+    {
+        if (_blocking.UsesGuardPower(target) && TryComp<PoiseImpactComponent>(uid, out var impact))
+            QueueImpact(uid, impact, target, shooter, immediate: true);
     }
 
     private void OnThrowHit(EntityUid uid, PoiseImpactComponent impact, ThrowDoHitEvent args)
@@ -142,7 +152,8 @@ public sealed class PoiseImpactSystem : EntitySystem
         QueueImpact(uid, impact, args.OtherEntity);
     }
 
-    private void QueueImpact(EntityUid uid, PoiseImpactComponent impact, EntityUid target, EntityUid? shooter = null)
+    private void QueueImpact(EntityUid uid, PoiseImpactComponent impact, EntityUid target,
+        EntityUid? shooter = null, bool immediate = false)
     {
         if (impact.PoiseDamage <= 0 || !HasComp<PoiseComponent>(target) || !impact.HitTargets.Add(target))
             return;
@@ -151,7 +162,16 @@ public sealed class PoiseImpactSystem : EntitySystem
         if (shooter == null && TryComp<BossAttackComponent>(uid, out var bossAttack))
             shooter = bossAttack.Boss;
 
-        _pendingHits.Add(new PendingPoiseHit(target, shooter ?? uid, impact.Weapon ?? uid, impact.PoiseDamage));
+        var hit = new PendingPoiseHit(target, shooter ?? uid, impact.Weapon ?? uid, impact.PoiseDamage);
+        if (immediate)
+        {
+            ApplyPendingHit(hit);
+            return;
+        }
+
+        if (_blocking.UsesGuardPower(target))
+            hit = hit with { CapturedGuard = true, Block = _blocking.GetBlockAgainst(target, hit.Shooter) };
+        _pendingHits.Add(hit);
     }
 
     public void OnHitscanResolved(EntityUid uid, GunComponent gunComponent, ref HitscanResolvedEvent args)
@@ -171,8 +191,14 @@ public sealed class PoiseImpactSystem : EntitySystem
 
     public void QueueHitscan(EntityUid gun, EntityUid target, EntityUid? shooter, int damage)
     {
-        if (damage > 0)
-            _pendingHits.Add(new PendingPoiseHit(target, shooter, gun, damage));
+        if (damage <= 0)
+            return;
+
+        var hit = new PendingPoiseHit(target, shooter, gun, damage);
+        if (_blocking.UsesGuardPower(target))
+            ApplyPendingHit(hit);
+        else
+            _pendingHits.Add(hit);
     }
 
     private void OnDelayedSpawned(EntityUid uid, PoiseImpactComponent component, ref DelayedSpawnedEvent args)
@@ -196,17 +222,48 @@ public sealed class PoiseImpactSystem : EntitySystem
         impact.ContactFixture ??= original.ContactFixture;
     }
 
+    private void ApplyPendingHit(PendingPoiseHit hit)
+    {
+        if (TerminatingOrDeleted(hit.Target) || !HasComp<PoiseComponent>(hit.Target))
+            return;
+
+        using var guardHit = hit.CapturedGuard
+            ? _blocking.BeginDirectGuardHit(hit.Target, hit.Shooter, hit.Block) : null;
+        _poise.TakePoiseDamage(hit.Target, hit.Damage, source: hit.Shooter, with: hit.Weapon);
+    }
+
+    // Throw/contact handlers still defer poise until their event dispatch has
+    // finished. Drain only the experimental entries before deferred melee
+    // resolution, so the legacy update order is not changed.
+    public void FlushGuardPowerHits()
+    {
+        if (!_blocking.GuardPowerEnabled)
+            return;
+
+        for (var i = 0; i < _pendingHits.Count;)
+        {
+            var hit = _pendingHits[i];
+            if (!_blocking.UsesGuardPower(hit.Target))
+            {
+                i++;
+                continue;
+            }
+
+            _pendingHits.RemoveAt(i);
+            ApplyPendingHit(hit);
+        }
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        // As with charged arrows, defer projectile/throw poise until their hit handlers finish.
-        foreach (var hit in _pendingHits)
+        // Remove before callbacks to avoid replaying an entry on a nested hit.
+        while (_pendingHits.Count > 0)
         {
-            if (!TerminatingOrDeleted(hit.Target) && HasComp<PoiseComponent>(hit.Target))
-                _poise.TakePoiseDamage(hit.Target, hit.Damage, source: hit.Shooter, with: hit.Weapon);
+            var hit = _pendingHits[0];
+            _pendingHits.RemoveAt(0);
+            ApplyPendingHit(hit);
         }
-
-        _pendingHits.Clear();
     }
 }

@@ -25,9 +25,15 @@ public sealed class MeleeDefenseInputSystem : EntitySystem
     public static bool IsNewInput(uint input, uint previous) =>
         input != 0 && (previous == 0 || unchecked((int)(input - previous)) > 0);
 
-    public bool TryGetPressTime(EntityUid user, ICommonSession session, GameTick inputTick, out TimeSpan pressTime)
+    // Simulation timestamps decide coverage; input order breaks ties within a tick.
+    // Receipt deadlines are checked separately by the caller.
+    internal static bool IsAtOrBeforeImpact(TimeSpan time, long order, TimeSpan impact, long impactOrder) =>
+        time < impact || (time == impact && order <= impactOrder);
+
+    public bool TryGetInputTime(EntityUid user, ICommonSession session, GameTick inputTick, out TimeSpan inputTime,
+        bool acceptStale = false, bool historicalRelease = false)
     {
-        pressTime = _timing.CurTime;
+        inputTime = _timing.CurTime;
         var currentTick = _timing.CurTick;
         if (inputTick == GameTick.Zero || inputTick > currentTick)
             return false;
@@ -35,19 +41,32 @@ public sealed class MeleeDefenseInputSystem : EntitySystem
         if (_net.IsClient)
         {
             var age = (currentTick.Value - (long)inputTick.Value) * _timing.TickPeriod.Ticks;
-            pressTime -= TimeSpan.FromTicks(age);
+            inputTime -= TimeSpan.FromTicks(age);
             return true;
         }
 
-        var stamp = new MeleeDefenseInputTimeEvent(session, inputTick, pressTime);
+        var stamp = new MeleeDefenseInputTimeEvent(session, inputTick, inputTime, historicalRelease);
         RaiseLocalEvent(user, ref stamp, true);
-        // An unvalidated late press cannot become ready just because it arrived late.
-        if (inputTick < currentTick && stamp.Time >= pressTime)
-            return false;
+        // An unvalidated late press cannot become valid just because it arrived late.
+        // A release is different: it must still clear the held state, but it is
+        // timestamped at receipt so it cannot retroactively change pending hits.
+        if (inputTick < currentTick && stamp.Time >= inputTime)
+        {
+            if (!acceptStale)
+                return false;
 
-        pressTime = stamp.Time;
+            inputTime = _timing.CurTime;
+            return true;
+        }
+
+        inputTime = stamp.Time;
         return true;
     }
+
+    // Kept for callers outside the shared parry/block input pipeline that still
+    // use the older press-specific name.
+    public bool TryGetPressTime(EntityUid user, ICommonSession session, GameTick inputTick, out TimeSpan pressTime) =>
+        TryGetInputTime(user, session, inputTick, out pressTime);
 }
 
 public readonly record struct DefenseCooldownCheck(TimeSpan PressTime, TimeSpan ReadyTime, TimeSpan Tolerance)
