@@ -1,0 +1,30 @@
+- type: entity
+  id: MedievalBarrierChargeEffect
+  name: arcane resonance
+  description: A brief shimmer of the ward's restored power.
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    offset: 0,0.5
+    sprite: Imperial/Medieval/Decor/barrier.rsi
+    state: barrier
+    color: "#a5fff0aa"
+  - type: TimedDespawn
+    lifetime: 0.8
+
+- type: entity
+  id: MedievalBarrierChargeSparks
+  name: arcane sparks
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Magic/MultiCurrency/WeakeningWave/icons.rsi
+    state: senior
+  - type: MedievalParticles
+    color: "#79ffe0"
+    speed: 0.8
+    particlesCount: 20
+    gravity: -0.1
+    inverted: true
+    collapseOnMinDistance: true
+  - type: TimedDespawn
+    lifetime: 1.1

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "churn by Ipno",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "churn"
+    },
+    {
+      "name": "churn-work",
+      "delays": [
+        [
+          0.186,
+          0.186,
+          0.186,
+          0.186
+        ]
+      ]
+    }
+  ]
+}

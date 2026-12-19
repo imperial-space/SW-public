@@ -2,6 +2,7 @@
 
 - type: entity
   id: MedievalProjectileCursedArrowPlayerFolloverBeginner
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -20,6 +21,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: CursedArrowImpactEffect
     damage:
       types:
@@ -30,6 +32,7 @@
 
 - type: entity
   id: MedievalProjectileCursedArrowPlayerFolloverMiddle
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -48,6 +51,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: CursedArrowImpactEffect
     damage:
       types:
@@ -58,6 +62,7 @@
 
 - type: entity
   id: MedievalProjectileCursedArrowPlayerFolloverSenior
+  categories: [ HideSpawnMenu ]
   parent: BulletRocket
   name: fireball
   description: You better GITTAH WEIGH.
@@ -76,6 +81,7 @@
     totalIntensity: 0
     maxTileBreak: 0
   - type: Projectile
+    angle: 180
     impactEffect: CursedArrowImpactEffectBig
     damage:
       types:

@@ -1,0 +1,10 @@
+medieval-barrier-ui-title = Spellward · Magic Barrier
+medieval-barrier-ui-heading = ✦ HEART OF THE WARD ✦
+medieval-barrier-ui-stable = The ward is holding
+medieval-barrier-ui-unstable = The ward is weakening
+medieval-barrier-ui-critical = Critical instability
+medieval-barrier-ui-stability = Stability: { $current } / { $max }  ·  { $percent }%
+medieval-barrier-ui-drain = Drain: { $drain } per minute
+medieval-barrier-ui-time = Time until collapse at current drain: ~{ $minutes } min
+medieval-barrier-ui-no-drain = The ward is not losing stability
+medieval-barrier-ui-threats = Cursed growths: { $growths }  ·  Rifts: { $rifts }

@@ -1003,6 +1003,12 @@
   - productEntity: MedievalStoveCraft
     cost: 50
     reputationForBuying: 1.7
+  - productEntity: MedievalMillstonesCraft
+    cost: 40
+    reputationForBuying: 1.2
+  - productEntity: MedievalChurnCraft
+    cost: 25
+    reputationForBuying: 0.8
   - productEntity: ChemistryBottleRobustHarvest
     cost: 15
     reputationForBuying: 0.5
@@ -1043,6 +1049,9 @@
     cost: 20
     reputationForBuying: 0.5
   - productEntity: WheatSeeds
+    cost: 10
+    reputationForBuying: 0.3
+  - productEntity: MedievalRyeSeeds
     cost: 10
     reputationForBuying: 0.3
   - productEntity: PotatoSeeds

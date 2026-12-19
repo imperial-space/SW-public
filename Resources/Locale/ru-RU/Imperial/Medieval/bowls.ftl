@@ -20,3 +20,5 @@ ent-MedievalFoodSoupCucumber = огуречный суп
     .desc = Лёгкий суп из огурцов с кислинкой.
 ent-MedievalFoodSoupAppleChicken = яблоки в курином бульоне
     .desc = Куриный бульон с дольками яблока и апельсина. Сладко, кисло и согревает.
+ent-MedievalFoodPorridgeMilk = молочная каша
+    .desc = Пшеница, сваренная в молоке до густоты.

@@ -191,7 +191,7 @@
     - type: MedievalUnthrowable
     - type: MeleeThrowOnHit
       distance: 7
-      speed: 12
+      speed: 7
     - type: FootstepModifier
       footstepSoundCollection:
         path: /Audio/Imperial/Witchers/FootstepWitchersVendigo.ogg

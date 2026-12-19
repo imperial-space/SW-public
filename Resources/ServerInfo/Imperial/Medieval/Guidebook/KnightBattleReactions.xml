@@ -1,0 +1,12 @@
+<Document>
+  <GuideLocalizedText Key="guide-entry-medieval-knight-reactions" Style="LabelHeadingBigger"/>
+  <GuideLocalizedText Key="medieval-knight-guide-reactions"/>
+  <GuideLocalizedText Key="medieval-knight-block" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-reaction-block"/>
+  <GuideLocalizedText Key="medieval-knight-dodge" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-reaction-dodge"/>
+  <GuideLocalizedText Key="medieval-knight-parry" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-reaction-parry"/>
+  <GuideLocalizedText Key="medieval-knight-counter" Style="LabelHeading"/>
+  <GuideLocalizedText Key="medieval-knight-guide-reaction-counter"/>
+</Document>

@@ -3191,8 +3191,8 @@
 - type: entity
   id: MedievalBarrierMagic
   parent: BaseStructure
-  name: nanotrasen banner
-  description: A banner displaying the Nanotrasen logo. It looks rather cheap.
+  name: Spellward
+  description: An ancient ward holding back the darkness. Its light fades as its stability falls.
   components:
   - type: SpriteFade
   - type: Sprite
@@ -3231,6 +3231,13 @@
     color: red
     castShadows: false
   - type: MagicBarrier
+  - type: ActivatableUI
+    key: enum.MagicBarrierUiKey.Key
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.MagicBarrierUiKey.Key:
+        type: MagicBarrierBoundUserInterface
   # Seeds sight for the Collegium watcher the way a camera does for the station AI. Unoccluded so the watcher can
   # oversee the whole hall. Only covers this grid, and only while the barrier is near the viewport.
   - type: StationAiVision
