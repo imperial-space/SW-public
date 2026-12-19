@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.CCVar;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Components;
@@ -117,12 +118,42 @@ namespace Content.Shared.Movement.Systems
             RaiseLocalEvent(uid, ev);
 
             if (MathHelper.CloseTo(ev.WalkSpeedModifier, move.WalkSpeedModifier) &&
-                MathHelper.CloseTo(ev.SprintSpeedModifier, move.SprintSpeedModifier))
+                MathHelper.CloseTo(ev.SprintSpeedModifier, move.SprintSpeedModifier) &&
+                ev.SpeedBonus == move.SpeedBonus)
                 return;
 
+            var previous = new Vector2(move.WalkSpeedModifier, move.SprintSpeedModifier) / move.SpeedBonus;
+            var target = new Vector2(ev.WalkSpeedModifier, ev.SprintSpeedModifier) / ev.SpeedBonus;
+            if (previous != target)
+                ScheduleSlowdown(move, target - previous);
+
+            move.SpeedBonus = ev.SpeedBonus;
             move.WalkSpeedModifier = ev.WalkSpeedModifier;
             move.SprintSpeedModifier = ev.SprintSpeedModifier;
             Dirty(uid, move);
+        }
+
+        private void ScheduleSlowdown(MovementSpeedModifierComponent move, Vector2 delta)
+        {
+            var now = _timing.CurTime;
+            var elapsed = now - move.LastSlowdownChange;
+            // Keep independent ramps for rapid changes. Never mutate an array
+            // that may also belong to a saved prediction snapshot.
+            var changes = new List<SlowdownChange>(move.SlowdownChanges.Length + 1);
+            foreach (var change in move.SlowdownChanges)
+            {
+                var age = change.Age + elapsed;
+                if (age == TimeSpan.Zero)
+                    delta += change.Delta;
+                else if (age < SlowdownChange.TotalTime)
+                    changes.Add(change with { Age = age });
+            }
+
+            if (delta != Vector2.Zero)
+                changes.Add(new SlowdownChange(TimeSpan.Zero, delta));
+
+            move.LastSlowdownChange = now;
+            move.SlowdownChanges = changes.ToArray();
         }
 
         public void ChangeBaseSpeed(EntityUid uid, float baseWalkSpeed, float baseSprintSpeed, float acceleration, MovementSpeedModifierComponent? move = null)
@@ -187,11 +218,13 @@ namespace Content.Shared.Movement.Systems
 
         public float WalkSpeedModifier { get; private set; } = 1.0f;
         public float SprintSpeedModifier { get; private set; } = 1.0f;
+        internal Vector2 SpeedBonus { get; private set; } = Vector2.One;
 
         public void ModifySpeed(float walk, float sprint)
         {
             WalkSpeedModifier *= walk;
             SprintSpeedModifier *= sprint;
+            SpeedBonus *= new Vector2(Math.Max(1f, walk), Math.Max(1f, sprint));
         }
 
         public void ModifySpeed(float mod)

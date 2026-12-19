@@ -27,7 +27,7 @@ ent-MedievalSteelWorkbench = steel workbench
     .desc = An advanced workbench for creating complex devices.
     .suffix = { "Medieval, Event, Scarlatto" }
 
-ent-WeaponRevolverDeckardEvent = {ent-WeaponRevolverDeckard}
+ent-MedievalRevolverDeckardScarlatto = {ent-WeaponRevolverDeckard}
     .desc = A simple revolver.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -128,7 +128,7 @@ ent-MedievalThruster_smallCraft = small engine workpiece
     .desc = Materials required to assemble a small engine.
     .suffix = { "Medieval, Event, Scarlatto" }
 
-ent-WeaponRifleM90GrenadeLauncherImperialEvent = {ent-WeaponRifleM90GrenadeLauncherImperial}
+ent-MedievalRifleM90GrenadeLauncherScarlatto = {ent-WeaponRifleM90GrenadeLauncherImperial}
     .desc = A rifle with a grenade launcher... Fireball is still stronger, but what can you do.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -148,7 +148,7 @@ ent-MedievalWindowCraft = window workpiece
     .desc = Materials required to assemble a window.
     .suffix = { "Medieval, Event, Scarlatto" }
 
-ent-MedievalCombatKnife = {ent-CombatKnife}
+ent-MedievalCombatKnifeScarlatto = {ent-CombatKnife}
     .desc = {ent-CombatKnife.desc}
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -183,7 +183,7 @@ ent-WoodRailingSideScarlatto = {ent-WoodRailingScarlatto}
     .desc = {ent-WoodRailingScarlatto.desc}
     .suffix = { "Medieval, Construction, Scarlatto" }
 
-ent-WeaponSniperHristovEvent = {ent-WeaponSniperHristov}
+ent-MedievalSniperRifleHristovScarlatto = {ent-WeaponSniperHristov}
     .desc = A heavy sniper rifle.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -228,7 +228,7 @@ ent-DiagonalWallWoodEventUndestructible = wooden wall
     .desc = A sturdy wall built from thick, fitted timbers.
     .suffix = { "INDESTRUCTIBLE, DIAGONAL, Medieval, Construction, Scarlatto" }
 
-ent-MedievalMeleeWeaponEnergy = energy sword
+ent-MedievalEnergySwordScarlatto = energy sword
     .desc = A futuristic sword with a plasma stream flowing from its hilt.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -279,7 +279,7 @@ ent-ScarlattoPlatformRound = wooden platform
     .desc = It is wooden.
     .suffix = { "LOWER, Medieval, Construction, Scarlatto" }
 
-ent-WeaponPulsePistolEvent = {ent-WeaponPulsePistol}
+ent-MedievalPulsePistolScarlatto = {ent-WeaponPulsePistol}
     .desc = A pistol that fires searing rays.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -295,7 +295,7 @@ ent-PlatformWoodCornerSmallScarlatto = {ent-ScarlattoPlatform}
     .desc = {ent-ScarlattoPlatform.desc}
     .suffix = { "UPPER, Medieval, Construction, Scarlatto" }
 
-ent-WeaponPistolViperEvent = {ent-WeaponPistolViper}
+ent-MedievalPistolViperScarlatto = {ent-WeaponPistolViper}
     .desc = A simple pistol.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -311,10 +311,10 @@ ent-MedievalDarkWallShuttleStarCorpsCraft = light reinforced wall workpiece
     .desc = Materials required to assemble a reinforced wall.
     .suffix = { "Medieval, Event, Scarlatto" }
 
-ent-MedievalHatchetEvent = {ent-MedievalHatchet}
+ent-MedievalHatchetScarlatto = {ent-MedievalHatchet}
     .desc = {ent-MedievalHatchet.desc}
 
-ent-WeaponPulseCarbineEvent = {ent-WeaponPulseCarbine}
+ent-MedievalPulseCarbineScarlatto = {ent-WeaponPulseCarbine}
     .desc = A carbine that fires searing rays.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -343,7 +343,7 @@ ent-MedievalActionPolymorphIceDragon = dragon transformation
 ent-SheetUGlass10 = {ent-SheetUGlass}
     .desc = {ent-SheetUGlass.desc}
 
-ent-WeaponAdvancedLaserEvent = {ent-WeaponAdvancedLaser}
+ent-MedievalAdvancedLaserPistolScarlatto = {ent-WeaponAdvancedLaser}
     .desc = A homemade self-recharging laser pistol.
     .suffix = { "Medieval, Event, Scarlatto" }
 
@@ -375,7 +375,7 @@ ent-MedievalItemBluespaceEssence = bluespace essence
     .desc = An essence of unknown material, vaguely resembling essences familiar to you.
     .suffix = { "Medieval, Event, Scarlatto" }
 
-ent-MedievalTruncheon = {ent-Truncheon}
+ent-MedievalTruncheonScarlatto = {ent-Truncheon}
     .desc = {ent-Truncheon.desc}
     .suffix = { "Medieval, Event, Scarlatto" }
 

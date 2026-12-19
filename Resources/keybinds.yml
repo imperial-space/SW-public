@@ -208,11 +208,19 @@ binds:
   key: MouseLeft
   mod1: Shift
   canFocus: true
+- function: MedievalCombatSkill1
+  type: State
+  key: MouseLeft
+  mod1: Shift
+  canFocus: true
+  allowSubCombs: true
+  priority: 1
 - function: ExamineEntity
   type: State
   key: MouseLeft
   canFocus: true
   mod1: Shift
+  allowSubCombs: true
 - function: ActivateItemInWorld
   type: State
   key: E
@@ -671,5 +679,18 @@ binds:
 - function: MeleeParry
   type: State
   key: F
+
+- function: RangedAttack
+  type: State
+  key: R
+  mod1: Alt
+
+- function: MedievalCombatSkill2
+  type: State
+  key: MouseRight
+  mod1: Shift
+  canFocus: true
+  allowSubCombs: true
+  priority: 1
 
 # Imperial Options End

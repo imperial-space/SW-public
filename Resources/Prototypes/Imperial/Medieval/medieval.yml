@@ -414,8 +414,8 @@
     - id: MedievalDrugChemistryBottle
     - id: FoodApple
     - id: MedievalLockpick
-    - id: MedievalDaggerT3
-    - id: MedievalPickaxe
+    - id: MedievalDaggerIron
+    - id: MedievalPickaxeIron
     - id: FoodBreadPlain
     - id: MedievalMaskFace
     - id: FoodMeatLizardCooked
@@ -1190,7 +1190,7 @@
   name: explosive bomb
   description: Grenade that creates a small but devastating explosion.
   parent: GrenadeBase
-  id: MedievalGrenade
+  id: MedievalGrenadeAlchemyT1
   components:
   - type: RDWeight
     value: 2
@@ -1225,7 +1225,7 @@
   name: mana burn bomb
   description: Grenade that creates a mana burn field.
   parent: GrenadeBase
-  id: MedievalManaBurnGrenade
+  id: MedievalGrenadeManaBurn
   components:
   - type: RDWeight
     value: 2
@@ -2916,7 +2916,7 @@
 
 - type: entity
   parent: BaseStructure
-  id: MedievalBaseWeaponTurret
+  id: MedievalBallistaTurret
   name: ballistic turret
   components:
     - type: NPCRetaliation
@@ -2984,8 +2984,8 @@
       context: "human"
 
 - type: entity
-  parent: MedievalBaseWeaponTurret
-  id: MedievalWeaponTurretSyndicate
+  parent: MedievalBallistaTurret
+  id: MedievalBallistaTurretSyndicate
   suffix: Syndicate
   components:
     - type: NpcFactionMember
@@ -2993,8 +2993,8 @@
         - Syndicate
 
 - type: entity
-  parent: MedievalBaseWeaponTurret
-  id: MedievalWeaponTurretNanoTrasen
+  parent: MedievalBallistaTurret
+  id: MedievalBallistaTurretNanoTrasen
   suffix: NanoTrasen
   components:
   - type: NpcFactionMember
@@ -3002,8 +3002,8 @@
     - NanoTrasen
 
 - type: entity
-  parent: MedievalBaseWeaponTurret
-  id: MedievalWeaponTurretHostile
+  parent: MedievalBallistaTurret
+  id: MedievalBallistaTurretHostile
   suffix: Hostile
   components:
   - type: NpcFactionMember
@@ -7734,34 +7734,6 @@
   - type: ApcPowerReceiver
     needsPower: false
 
-- type: entity
-  name: skeleton
-  parent: MedievalMobSkeletonNecro
-  id: MedievalKaravanSkeleton
-  components:
-    - type: WarningOnAttach
-      message: medieval-warning-cardef
-    - type: NpcFactionMember
-      factions:
-        - Syndicate
-    - type: Loadout
-      prototypes:
-        - SkeletonKaravanDefenderGear
-    - type: InputMover
-    - type: MobMover
-    - type: HTN
-      rootTask:
-        task: SimpleHumanoidHostileCompound
-    - type: GhostTakeoverAvailable
-    - type: GhostRole
-      makeSentient: true
-      name: Скелет защитник
-      description: Защитите корован
-      rules: Вы - скелет защитник, приставленный к этому каравану в качестве охраны. Если у телеги нет никого более 10-15 минут - вы можете отправляться на защиту некрополя. ВАЖНО!! [color=red]Вы не имеете право на РДМ кого-либо ВНЕ каравана и некрополя [/color]
-    - type: Damageable
-      damageContainer: Biological
-      damageModifierSet: Skeleton
-
 - type: startingGear
   id: SkeletonKaravanDefenderGear
   equipment:
@@ -7775,12 +7747,11 @@
     shoes: MedievalClothingFeetNecromancerLight
     #id: AgentIDCard
     #ears: ClothingHeadsetGrey
-    pocket1: MedievalRevent35
     pocket2: MedievalCursedMarkNecro
     #belt: EnergyKatana
   inhand:
-    - MedievalFalshionNecro
-    - MedievalWoodenShield
+    - MedievalLongswordDarkFollower
+    - MedievalShieldWooden
   storage:
     back: # belt holds katana so satchel has the tools for sabotaging things
     - MedievalTorch

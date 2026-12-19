@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.Imperial.Medieval.Magic.Mana;
 
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ManaComponent : Component
 {
     public const float DefaultRegenMultiplier = 10f;
@@ -37,10 +37,14 @@ public sealed partial class ManaComponent : Component
     public TimeSpan ReloadTime = TimeSpan.FromSeconds(10f);
 
 
-    [ViewVariables]
+    // Active channeled-spell reservations must be visible to the predicting client
+    // so skill payments cannot spend mana already committed to a spell.
+    [ViewVariables, AutoNetworkedField]
     public Dictionary<EntityUid, float> CastedSpells = new();
 
-    [ViewVariables]
+    // The next regeneration timestamp is simulation-time state and must reconcile
+    // with the server, including entities that are paused.
+    [ViewVariables, AutoNetworkedField, AutoPausedField]
     public TimeSpan EndTime = TimeSpan.FromSeconds(0f);
 
     [ViewVariables]

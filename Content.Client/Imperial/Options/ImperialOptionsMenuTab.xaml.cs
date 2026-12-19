@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Client.Imperial.Roadmap.UI;
 using Content.Client.Stylesheets;
@@ -135,7 +135,7 @@ public sealed partial class ImperialOptionsMenuTab : Control
                 }
             };
 
-            var optionButton = (OptionButton) hBox.GetChild(2);
+            var optionButton = (OptionButton)hBox.GetChild(2);
             optionButton.MinSize = new Vector2(300, 0);
 
             initAction(optionButton);
@@ -175,6 +175,11 @@ public sealed partial class ImperialOptionsMenuTab : Control
         AddButton(ContentKeyFunctions.MedievalDash);
 
         AddButton(ContentKeyFunctions.MedievalMeleeParry);
+        AddButton(ContentKeyFunctions.MedievalBlock);
+        AddButton(ContentKeyFunctions.MedievalMeleeQuickTarget);
+        AddButton(ContentKeyFunctions.RangedAttack);
+        AddButton(ContentKeyFunctions.MedievalCombatSkill1);
+        AddButton(ContentKeyFunctions.MedievalCombatSkill2);
         AddOptionButton(
             "ui-options-medieval-parry-sound-label",
             _cfg.GetCVar(CCVars.ParryReadySoundType),
@@ -190,6 +195,30 @@ public sealed partial class ImperialOptionsMenuTab : Control
                 opt.AddItem(Loc.GetString("ui-options-parry-sound-pop"), 2);
                 opt.AddItem(Loc.GetString("ui-options-parry-sound-tick1"), 3);
                 opt.AddItem(Loc.GetString("ui-options-parry-sound-tick2"), 4);
+            }
+        );
+
+        AddSubHeader("ui-options-medieval-camera-effects");
+        AddCheckBox("ui-options-medieval-screen-shake",
+            _cfg.GetCVar(CCVars.ScreenShakeIntensity) > 0f,
+            args =>
+            {
+                _cfg.SetCVar(CCVars.ScreenShakeIntensity, args.Pressed ? 1f : 0f);
+                _cfg.SaveToFile();
+            });
+
+        AddOptionButton(
+            "ui-options-medieval-melee-artwork",
+            _cfg.GetCVar(ICCVars.MeleeIndicatorCharacterArtwork) ? 1 : 0,
+            id =>
+            {
+                _cfg.SetCVar(ICCVars.MeleeIndicatorCharacterArtwork, id == 1);
+                _cfg.SaveToFile();
+            },
+            opt =>
+            {
+                opt.AddItem(Loc.GetString("ui-options-medieval-melee-artwork-weapon"), 0);
+                opt.AddItem(Loc.GetString("ui-options-medieval-melee-artwork-character"), 1);
             }
         );
 
@@ -467,7 +496,8 @@ public sealed partial class ImperialOptionsMenuTab : Control
                 HorizontalAlignment = HAlignment.Left
             };
 
-            SaveButton = new Button {
+            SaveButton = new Button
+            {
                 Text = Loc.GetString("ui-options-color-bind-save"),
                 StyleClasses = { StyleBase.ButtonCaution },
                 Disabled = selectedColor == _lastValidColor

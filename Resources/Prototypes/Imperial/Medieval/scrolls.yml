@@ -9,11 +9,19 @@
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_ischez_3.ogg
 
 - type: entity
-  name: draft halberd
-  parent: MedievalIronHalberdT3Steel
-  id: MedievalDraftIronHalberdT3Steel
+  name: "summoned halberd"
+  parent: MedievalHalberdSteel
+  id: MedievalHalberdSteelDraft
   description: A medieval poleaxe.
   components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Piercing: 8.1
+        Slash: 0
+        Blunt: 4.05
+  - type: PoiseDamage
+    poiseDamage: 18
   - type: Item
     size: Huge
     sprite: Imperial/Medieval/Melee/draft_halberd.rsi
@@ -38,11 +46,17 @@
       types:
         Heat: 25
     targetType: Magic
+  - type: MeleeWeapon
+    damage:
+      types:
+        Piercing: 8.5
+        Slash: 9.85
+        Heat: 9
 
 - type: entity
-  name: draft sword
-  parent: MedievalFalshionT3Steel
-  id: MedievalDraftFalshionT3Steel
+  name: "summoned longsword"
+  parent: MedievalLongswordSteel
+  id: MedievalLongswordSteelDraft
   description: An ancient war blade.
   components:
   - type: Sprite
@@ -72,11 +86,17 @@
       types:
         Heat: 18
     targetType: Magic
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 11.1
+        Piercing: 6.5
+        Heat: 7
 
 - type: entity
-  name: draft dagger
-  parent:  MedievalDaggerT3Steel
-  id: MedievalDraftDaggerT3Steel
+  name: "summoned dagger"
+  parent:  MedievalDaggerSteel
+  id: MedievalDaggerSteelDraft
   description: A deadly knife intended for melee confrontations.
   components:
   - type: Sprite
@@ -104,68 +124,34 @@
       types:
         Heat: 10
     targetType: Magic
+  - type: APDamageOnHit
+    damage:
+      types:
+        Slash: 0
+        Piercing: 0
+        Heat: 5
 
 - type: entity
-  name: MedievalDraftBaseBow
-  parent: BaseItem # imperial medieval no contraband
-  id: MedievalDraftBaseBow
+  id: MedievalShortbowImprovisedDraft
+  parent: BaseMedievalChargeBow
+  name: "summoned bow"
   description: The original rooty tooty point and shooty.
-  abstract: true
   components:
+  - type: MedievalBowCharge
+    baseBowDamage: 18
+    baseBluntImpact: 3
+    basePoiseDamage: 16
+    minChargeTime: 0.25
+    maxChargeTime: 4
+    minChargeMultiplier: 0.4
+    maxChargeMultiplier: 1.5
+    staminaDrainPerSecond: 6
+    staminaDrainInterval: 0.25
+    chargingMoveSpeedMultiplier: 0.9
+    meleeKnockback: 0
+    lastLoadedArrow: MedievalDraftArrowSteelPhysics
   - type: Sprite
     sprite: Imperial/Medieval/Gun/draft_bow.rsi
-  - type: Item
-    size: Normal
-  - type: Clothing
-    quickEquip: false
-    slots:
-      - Back
-      - suitStorage
-  - type: Wieldable
-    wieldSound:
-      path: /Audio/Items/bow_pull.ogg
-  - type: UseDelay
-    delay: 1
-  - type: GunRequiresWield
-  - type: Gun
-    minAngle: 0
-    maxAngle: 5
-    fireRate: 1
-    selectedMode: SemiAuto
-    availableModes:
-    - SemiAuto
-    soundGunshot:
-      collection: BulletMiss
-    soundEmpty: null
-  - type: ItemSlots
-    slots:
-      projectiles:
-        name: Projectiles
-        startingItem: null
-        insertSound: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
-        whitelist:
-          tags:
-          - Arrow
-          - Plunger
-  - type: ContainerContainer
-    containers:
-      projectiles: !type:ContainerSlot
-  - type: ContainerAmmoProvider
-    container: projectiles
-  - type: TimedDespawn
-    lifetime: 300    # 900 = 15 minutes
-  - type: SpawnOnDespawn
-    prototype: DraftParticles
-  - type: MedievalWeaponSkillCategory
-    skill: Bow
-
-- type: entity
-  id: MedievalDraftBowImprovised
-  parent: MedievalDraftBaseBow
-  name: draft improvised shortbow
-  description: The original rooty tooty point and shooty.
-  components:
-  - type: Sprite
     layers:
     - state: unwielded
       map: [ base ]
@@ -175,10 +161,13 @@
     - state: unwielded-plunger
       map: [ plunger ]
       visible: false
-  # to elucidate whats intended here:
-  # arrow is inserted -> ItemMapper sets layer with map `arrow` to visible
-  # bow is wielded -> generic vis sets states of layers with map `arrow` and `base`
-  # arrow is removed -> itemmapper sets layer with map `arrow` to invisible
+  - type: Wieldable
+    wieldSound:
+      path: /Audio/Items/bow_pull.ogg
+  - type: Gun
+    soundGunshot:
+      collection: BulletMiss
+    soundEmpty: null
   - type: Appearance
   - type: ItemMapper
     spriteLayers:
@@ -187,8 +176,8 @@
     mapLayers:
       arrow:
         whitelist:
-          tags:
-          - Arrow
+          components:
+          - PoiseArchery
       plunger:
         whitelist:
           tags:
@@ -210,13 +199,18 @@
     node: ImprovisedBow
   - type: RDWeight
     value: 1.5
+  - type: TimedDespawn
+    lifetime: 300    # 900 = 15 minutes
+  - type: SpawnOnDespawn
+    prototype: DraftParticles
   - type: PointLight
     radius: 1.5
     energy: 1.5
     color: "#39a1ff"
 
+
 - type: entity
-  parent: BaseArrow
+  parent: BasePoiseArrow
   id: MedievalDraftBaseArrow
   abstract: true
   components:
@@ -235,11 +229,16 @@
   name: draft arrow
   description: You can feel the power of the steppe within you.
   components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 28
-        Heat: 5
+  - type: PoiseArchery
+    damageType: Piercing
+    fixedDamage: 5
+    damageMultiplier: 1
+    bluntMultiplier: 1
+    minPoiseMultiplier: 0.25
+    maxPoiseMultiplier: 1
+    secondaryDamageType: Cold
+    secondaryFixedDamage: 2
+    secondaryDamageMultiplier: 0.25
   - type: TimedDespawn
     lifetime: 300    # 900 = 15 minutes
   - type: SpawnOnDespawn
@@ -250,9 +249,9 @@
     color: "#39a1ff"
 
 - type: entity
-  name: draft crossbow
-  parent: MedievalWeaponCrossbow
-  id: MedievalDraftWeaponCrossbow
+  name: "summoned hunting crossbow"
+  parent: MedievalCrossbow
+  id: MedievalCrossbowDraft
   description: A portable anti-armour rifle. Fires armor piercing 14.5mm shells. Uses .60 anti-material ammo.
   components:
   - type: Sprite
@@ -276,7 +275,7 @@
     radius: 1.5
     energy: 1.5
     color: "#39a1ff"
-    
+
 - type: entity
   parent: MedievalBoltSteel
   id: MedievalDraftBoltSteel
@@ -301,6 +300,11 @@
   parent: MedievalBoltBulletSteel
   noSpawn: true
   components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 35
+        Cold: 6
   - type: Sprite
     sprite: Imperial/Medieval/Gun/draft_bolt.rsi
     rotation: -135
@@ -310,12 +314,6 @@
     radius: 1.5
     energy: 1.5
     color: "#39a1ff"
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 56
-        Heat: 7
-    
 - type: entity
   parent: MedievalQuiverSteel
   id: MedievalDraftQuiverSteel
@@ -352,7 +350,7 @@
     contents:
     - id: MedievalDraftArrowSteelPhysics
       amount: 40
-      
+
 - type: entity
   parent: MedievalDraftQuiverSteel
   id: MedievalDraftQuiverSteelFullBolt
@@ -361,7 +359,7 @@
   - type: StorageFill
     contents:
     - id: MedievalDraftBoltSteel
-      amount: 40
+      amount: 20
 
 #scrolls
 - type: entity
@@ -375,7 +373,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftIronHalberdT3Steel
+    - id: MedievalHalberdSteelDraft
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_2.ogg
   - type: Appearance
@@ -395,7 +393,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftFalshionT3Steel
+    - id: MedievalLongswordSteelDraft
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_2.ogg
   - type: Appearance
@@ -415,8 +413,8 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftDaggerT3Steel
-    - id: MedievalDraftDaggerT3Steel
+    - id: MedievalDaggerSteelDraft
+    - id: MedievalDaggerSteelDraft
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_2.ogg
   - type: Appearance
@@ -436,7 +434,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftBowImprovised
+    - id: MedievalShortbowImprovisedDraft
     - id: MedievalDraftQuiverSteelFullArrow
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_1.ogg
@@ -457,7 +455,7 @@
     - 0,0,1,0
   - type: SpawnItemsOnUse
     items:
-    - id: MedievalDraftWeaponCrossbow
+    - id: MedievalCrossbowDraft
     - id: MedievalDraftQuiverSteelFullBolt
     sound:
       path: /Audio/Imperial/Medieval/scrolls/Magic_weap_sword_poyav_1.ogg

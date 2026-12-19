@@ -1,0 +1,64 @@
+- type: speechSounds
+  id: MedievalDragon
+  saySound:
+    path: /Audio/Imperial/Medieval/dragon_say.ogg
+  askSound:
+    path: /Audio/Imperial/Medieval/dragon_ask.ogg
+  exclaimSound:
+    path: /Audio/Imperial/Medieval/dragon_exclaim.ogg
+
+- type: damageModifierSet
+  id: FireDragon
+  coefficients:
+    Heat: 0
+
+- type: speechSounds
+  id: MedievalSmallDragon
+  saySound:
+    path: /Audio/Imperial/Medieval/smalldragon.ogg
+  askSound:
+    path: /Audio/Imperial/Medieval/smalldragon.ogg
+  exclaimSound:
+    path: /Audio/Imperial/Medieval/smalldragon.ogg
+
+- type: hitscan
+  id: MedievalProjectileWaterSphereBeginnerSS
+  damage:
+    types:
+      Cold: 28
+      Slash: 48
+  muzzleFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: muzzle_blue
+  travelFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: beam_blue
+  impactFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: impact_blue
+
+- type: entity
+  id: MedievalProjectileThunderDragonSS
+  parent: BaseBulletTrigger
+  name: fireball
+  description: You better GITTAH WEIGH.
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Projectile
+      damage:
+        types:
+          Shock: 75
+    - type: Sprite
+      sprite: /Textures/Imperial/Medieval/Myrmex/Structures/Turret/myrmex_acid.rsi
+      layers:
+        - state: myrmex_acid
+    - type: SingularityDistortion
+      falloffPower: 3
+      intensity: 100
+    - type: ExplodeOnTrigger
+    - type: Explosive
+      explosionType: LightningRune
+    - type: SpawnOnTrigger
+      proto: MedievalLightningEffect
+    - type: Ammo
+      muzzleFlash: null

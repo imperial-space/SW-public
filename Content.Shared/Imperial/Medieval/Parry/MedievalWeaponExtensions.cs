@@ -8,24 +8,24 @@ public static class MedievalWeaponExtensions
         return skill switch
         {
             // Булавы
-            MedievalWeaponSkillId.OneHandedBlunt => new ParryParameters(1.25f, 0.75f),
+            MedievalWeaponSkillId.OneHandedBlunt => new ParryParameters(1f, 1f),
 
             // Мечи (Сабля, Меч, Фальшион)
             MedievalWeaponSkillId.OneHandedSlashLarge => new ParryParameters(1f, 1),
 
             // Коротышы (Короткий меч, кинжалы)
-            MedievalWeaponSkillId.OneHandedSlashSmall => new ParryParameters(0.65f, 0.7f),
-            MedievalWeaponSkillId.OneHandedBluntLight => new ParryParameters(0.65f, 0.7f),
+            MedievalWeaponSkillId.OneHandedSlashSmall => new ParryParameters(1f, 1f),
+            MedievalWeaponSkillId.OneHandedBluntLight => new ParryParameters(1f, 1f),
 
             // Двуручки (Цвайхер, Клеймор)
-            MedievalWeaponSkillId.TwoHanded => new ParryParameters(1.25f, 0.5f),
+            MedievalWeaponSkillId.TwoHanded => new ParryParameters(1f, 1f),
 
             // Копья
-            MedievalWeaponSkillId.Spear => new ParryParameters(1.4f, 0.85f),
+            MedievalWeaponSkillId.Spear => new ParryParameters(1f, 1f),
 
             // Дефолт для щитов или безоружного боя
-            MedievalWeaponSkillId.Shield => new ParryParameters(0f, 0f),
-            _ => new ParryParameters(0f, 0f)
+            MedievalWeaponSkillId.Shield => new ParryParameters(1f, 1f),
+            _ => new ParryParameters(1f, 1f)
         };
     }
 }

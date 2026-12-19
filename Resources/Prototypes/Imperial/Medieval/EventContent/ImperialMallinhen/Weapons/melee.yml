@@ -1,6 +1,6 @@
 - type: entity
-  id: MedievalSabreCavalry
-  parent: MedievalFalshionT3LegionSteel
+  id: MedievalBroadswordCavalryMallinhen
+  parent: MedievalFalchionSteelLegion
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/melee/sabre_cavalry.rsi
@@ -11,8 +11,8 @@
     - CaptainSabre
 
 - type: entity
-  id: MedievalSabreInfantry
-  parent: MedievalFalshionT3LegionSteel
+  id: MedievalHangerInfantryMallinhen
+  parent: MedievalFalchionSteelLegion
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/melee/sabre_infantry.rsi
@@ -21,8 +21,8 @@
     - CaptainSabre
 
 - type: entity
-  id: MedievalSabreOfficer
-  parent: MedievalFalshionT3LegionSteel
+  id: MedievalSaberOfficerMallinhen
+  parent: MedievalFalchionSteelLegion
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/melee/sabre_officer.rsi
@@ -31,9 +31,13 @@
     - CaptainSabre
 
 - type: entity
-  id: MedievalSapperAxe
-  parent: MedievalIronHammer
+  id: MedievalSapperAxeMallinhen
+  parent: MedievalWarHammerIron
   components:
+  - type: PoiseDamage
+    poiseDamage: 25
+  - type: MeleeWeapon
+    attackRate: 0.5
   - type: Sprite
     sprite: Imperial/Medieval/Event/Weapons/melee/sapper_axe.rsi
   - type: Clothing

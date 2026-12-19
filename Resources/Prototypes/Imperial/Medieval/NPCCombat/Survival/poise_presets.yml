@@ -1,0 +1,33 @@
+# Maximum NPC poise threshold before individual overrides.
+
+- type: npcPoisePreset
+  id: OneHit
+  threshold: 1
+
+- type: npcPoisePreset
+  id: WeakI
+  threshold: 20
+
+- type: npcPoisePreset
+  id: WeakII
+  threshold: 40
+
+- type: npcPoisePreset
+  id: NormalI
+  threshold: 50
+
+- type: npcPoisePreset
+  id: NormalII
+  threshold: 65
+
+- type: npcPoisePreset
+  id: StrongI
+  threshold: 80
+
+- type: npcPoisePreset
+  id: StrongII
+  threshold: 100
+
+- type: npcPoisePreset
+  id: Elite
+  threshold: 125

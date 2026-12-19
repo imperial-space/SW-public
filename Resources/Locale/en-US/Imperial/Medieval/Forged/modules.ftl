@@ -2,7 +2,7 @@ ent-ForgedEbonitTorso = ebonite Forged torso
     .desc = Click the torso with a limb to attach it.
     .suffix = { "Medieval, Forged" }
 
-ent-ForgedArmCannon1 = magic cannon "Arrow"
+ent-ForgedArmCannonArrow = magic cannon "Arrow"
     .desc = A cheap and weak cannon, consumes 2 Forged energy.
     .suffix = { "Medieval, Forged" }
 
@@ -24,7 +24,7 @@ ent-ForgedRHandCannon4 = "Antimatter Arrow" upgrade for right arm
 
 forged-module-examine-resistance = Resistance: [color=green]{$res}%[/color]
 
-ent-ForgedArmCannon4 = magic cannon "Antimatter Arrow"
+ent-ForgedArmCannonAntimatterArrow = magic cannon "Antimatter Arrow"
     .desc = A strong cannon. Deals 2 damage types and creates a small explosion, consumes 4 Forged energy.
     .suffix = { "Medieval, Forged" }
 
@@ -32,7 +32,7 @@ ent-ForgedInvisibilityNimbus = invisibility nimbus
     .desc = Click the Forged torso with this module in your active hand to attach it. Grants the ability to become invisible.
     .suffix = { "Medieval, Forged" }
 
-ent-ForgedArmCannon3 = magic cannon "Arrow of Darkness"
+ent-ForgedArmCannonDarkArrow = magic cannon "Arrow of Darkness"
     .desc = A normal cannon. Deals 2 damage types, consumes 3 Forged energy.
     .suffix = { "Medieval, Forged" }
 
@@ -173,7 +173,7 @@ ent-ForgedGoldenLLeg = golden Forged left leg
     .desc = Click the Forged torso with this module in your active hand to attach it.
     .suffix = { "Medieval, Forged" }
 
-ent-ForgedArmCannon2 = magic cannon "Double Arrow"
+ent-ForgedArmCannonTwinArrow = magic cannon "Double Arrow"
     .desc = A cheap and weak cannon with increased ammunition, consumes 2 Forged energy.
     .suffix = { "Medieval, Forged" }
 
@@ -185,7 +185,7 @@ ent-ForgedGoldenHead = golden Forged head
     .desc = Click the Forged torso with this module in your active hand to attach it.
     .suffix = { "Medieval, Forged" }
 
-ent-ForgedArmCannon5 = magic cannon "Besieger"
+ent-ForgedArmCannonSiege = magic cannon "Besieger"
     .desc = A fearsome siege weapon. Deals heavy explosion damage, consumes 5 Forged energy.
     .suffix = { "Medieval, Forged" }
 

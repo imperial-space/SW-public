@@ -167,9 +167,16 @@ public sealed class MovementModStatusSystem : EntitySystem
         if (!Resolve(status, ref status.Comp))
             return false;
 
-        status.Comp.SprintSpeedModifier = sprintSpeedModifier;
-        status.Comp.WalkSpeedModifier = walkSpeedModifier;
+        // These fields are networked and are also used when rebuilding predicted speed.
+        if (status.Comp.SprintSpeedModifier != sprintSpeedModifier ||
+            status.Comp.WalkSpeedModifier != walkSpeedModifier)
+        {
+            status.Comp.SprintSpeedModifier = sprintSpeedModifier;
+            status.Comp.WalkSpeedModifier = walkSpeedModifier;
+            Dirty(status);
+        }
 
+        // Sprint eligibility can change even when the stamina status multiplier does not.
         _movementSpeedModifier.RefreshMovementSpeedModifiers(uid);
 
         return true;
@@ -231,7 +238,7 @@ public sealed class MovementModStatusSystem : EntitySystem
         float friction
     )
     {
-        return TryUpdateFrictionModDuration(uid,duration, friction, friction);
+        return TryUpdateFrictionModDuration(uid, duration, friction, friction);
     }
 
     /// <summary>

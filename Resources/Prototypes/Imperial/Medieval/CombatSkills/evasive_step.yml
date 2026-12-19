@@ -1,0 +1,22 @@
+- type: entity
+  parent: BaseAction
+  id: ActionCombatSkillEvasiveStepT1
+  name: Evasive Step
+  description: Dash toward the selected point and prepare a thrust. Additional dashes delay and empower the strike. During a pending feint, dashes instead extend its pause and empower the recommitment.
+  components:
+  - type: Action
+    temporary: false
+    startDelay: false
+    raiseOnUser: true
+    icon: { entity: MedievalDaggerIron }
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:CombatSkillTargetEvent
+  - type: CombatSkillSequence
+    staminaCosts: [9, 12]
+    activationInterval: 0.3
+    activationWindow: 4
+    cooldown: 10
+  - type: EvasiveStep

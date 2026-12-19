@@ -2020,7 +2020,7 @@ entities:
     - type: Transform
       pos: -2.5,25.5
       parent: 1
-- proto: MedievalIronShieldBuckler
+- proto: MedievalBucklerIron
   entities:
   - uid: 462
     components:
@@ -2102,7 +2102,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-- proto: MedievalSpearT3
+- proto: MedievalSpearIron
   entities:
   - uid: 463
     components:
@@ -2821,7 +2821,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: MedievalWoodenSword
+- proto: MedievalLongswordWoodenTraining
   entities:
   - uid: 457
     components:

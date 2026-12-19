@@ -1,0 +1,31 @@
+# Base heavy attack chance and optional guaranteed attack number.
+# None has no guarantee. Count executed normal attacks, including misses; canceled windups do not count.
+
+- type: npcHeavyChancePreset
+  id: None
+  baseChance: 0
+
+- type: npcHeavyChancePreset
+  id: Rare
+  baseChance: 0.05
+  guaranteedOn: 10
+
+- type: npcHeavyChancePreset
+  id: Low
+  baseChance: 0.1
+  guaranteedOn: 8
+
+- type: npcHeavyChancePreset
+  id: Medium
+  baseChance: 0.15
+  guaranteedOn: 6
+
+- type: npcHeavyChancePreset
+  id: High
+  baseChance: 0.25
+  guaranteedOn: 5
+
+- type: npcHeavyChancePreset
+  id: Extreme
+  baseChance: 0.35
+  guaranteedOn: 4

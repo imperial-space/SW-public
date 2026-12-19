@@ -1,4 +1,4 @@
-﻿using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.GameStates;
 
@@ -26,6 +26,10 @@ public abstract partial class SharedGunSystem
 
     private void OnBasicEntityTakeAmmo(EntityUid uid, BasicEntityAmmoProviderComponent component, TakeAmmoEvent args)
     {
+        //Imperial medieval start
+        if (!TryGetBasicEntityShotPrototype(uid, component.Proto, out var ammo))
+            return;
+        //Imperial medieval end
         for (var i = 0; i < args.Shots; i++)
         {
             if (component.Count <= 0)
@@ -36,7 +40,7 @@ public abstract partial class SharedGunSystem
                 component.Count--;
             }
 
-            var ent = Spawn(component.Proto, args.Coordinates);
+            var ent = Spawn(ammo, args.Coordinates); //Imperial medieval edit
             args.Ammo.Add((ent, EnsureShootable(ent)));
         }
 

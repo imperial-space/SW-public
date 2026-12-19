@@ -1,0 +1,26 @@
+# Normal and heavy movement slowdown fractions during windup.
+
+- type: npcWindupMovementPreset
+  id: VeryLight
+  normalPenalty: 0.1
+  heavyPenalty: 0.25
+
+- type: npcWindupMovementPreset
+  id: Light
+  normalPenalty: 0.2
+  heavyPenalty: 0.4
+
+- type: npcWindupMovementPreset
+  id: Medium
+  normalPenalty: 0.35
+  heavyPenalty: 0.55
+
+- type: npcWindupMovementPreset
+  id: Heavy
+  normalPenalty: 0.5
+  heavyPenalty: 0.75
+
+- type: npcWindupMovementPreset
+  id: Stationary
+  normalPenalty: 1.0
+  heavyPenalty: 1.0

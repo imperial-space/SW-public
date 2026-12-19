@@ -8,8 +8,8 @@
     MedievalClothingHeadHelmetCrusader: [ MedievalClothingHeadHelmetCrusaderWarhammer, MedievalClothingHeadHelmetCrusaderWarhammer2, MedievalClothingHeadHelmetCrusaderMorbius ]
     MedievalClothingOuterArmorCharmerLightIns: [MedievalClothingOuterArmorCharmerLightInsBlood]
     MedievalClothingHeadHelmetCharmerIns: [MedievalClothingHeadHelmetCharmerInsBlood]
-    MedievalFalshionT3Legion: [MedievalFalshionT3LegionChainMace, MedievalFalshionT3DarkerSword]
-    MedievalFalshionT3LegionSteel: [MedievalFalshionT3LegionSteelChainMace, MedievalFalshionT3DarkerSwordSteel]
+    MedievalFalchionIronLegion: [MedievalFlailIronLegion, MedievalSwordIronDarkBroad]
+    MedievalFalchionSteelLegion: [MedievalFlailSteelLegion, MedievalSwordSteelDarkBroad]
     MedievalClothingNeckCloakClanFox: [MedievalClothingNeckCloakKoshak]
     Log: [AhrimanStaffMedieval, MedievalMagicLightningRune]
 
@@ -45,11 +45,11 @@
     ClothingBackpackSatchelCharmerLight: [ ClothingBackpackSatchelWhiteCharmerLight ]
     ClothingOuterArmorPodWars: [ MedievalClothingOuterArmorGoblinSlayer ]
     MedievalClothingHeadHelmetHoodHelmet: [MedievalClothingHeadHelmetGoblinSlayer]
-    MedievalIronShieldBuckler: [MedievalIronShieldBucklerGoblinSlayer]
+    MedievalBucklerIron: [MedievalBucklerIronGoblinSlayer]
     MedievalIronGloves: [MedievalIronGlovesGoblinSlayer, MedievalRoyalIronGloves]
     Log: [MedievalPasportLegionCatFireBattle, MedievalClothingUniformJumpsuitShitCloth69, MedievalClothingUniformJumpsuitShitCloth67, MedievalClothingUniformJumpsuitShitCloth70, MedievalClothingHandsRoyalGloves, MedievalClothingNeckRoyalCloakAlt, MedievalClothingNeckRoyalCloak, ClothingBeltRoyalSheath, MedievalClothingRoyalBoots, MedievalClothingOuterRoyalCoat, MedievalClothingRoyalMask, MedievalClothingHeadRoyalHoop, MedievalClothingHeadRoyalHelmet, MedievalClothingHeadHatRoyalChaplain, PlushieVikta, MedievalClothingUniformJumpsuitShitCloth75, MedievalClothingRoyalChaplainBoots, MedievalClothingOuterRoyalChaplain, MedievalClothingUniformJumpsuitShitCloth76, MedievalClothingHeadHelmetLegionOpcionRoyal, MedievalClothingHeadHelmetLegionLegatRoyal, MedievalClothingHeadHelmetRoyalLegioner, MedievalClothingHeadHelmetLegionOpcionWeakRoyal]
-    MedievalFalshionT3: [MedievalIronRoyalSword]
-    MedievalFalshionT3Steel: [MedievalSteelRoyalSword]
+    MedievalLongswordIron: [MedievalSwordIronRoyal]
+    MedievalLongswordSteel: [MedievalSwordSteelRoyal]
     MedievalClothingOuterArmorCharmerLightIns: [MedievalClothingOuterAltArmorCharmerLightIns]
     MedievalClothingHeadHelmetCharmerIns: [MedievalClothingHeadAltHelmetCharmerIns]
     MedievalClothingOuterArmorCharmerLightLegion: [MedievalClothingOuterAltArmorCharmerLightLegion]
@@ -59,7 +59,7 @@
     MedievalClothingHeadHelmetLegionLegat: [MedievalClothingHeadHelmetLegionLegatRoyal]
     MedievalClothingHeadHelmetLegionLegioner: [MedievalClothingHeadHelmetRoyalLegioner]
     MedievalClothingHeadHelmetLegionRecruit: [MedievalClothingHeadHelmetRoyalLegioner]
-    MedievalShortSword: [MedievalShortSwordGoblinSlayer]
+    MedievalShortSwordIron: [MedievalShortSwordIronGoblinSlayer]
     MedievalShortSwordSteel: [MedievalShortSwordSteelGoblinSlayer]
     MedievalClothingOuterArmorUpIron: [MedievalClothingOuterRoyalArmorUpIron]
     MedievalClothingFeetSteel: [MedievalClothingRoyalFeetSteel]
@@ -75,9 +75,9 @@
     MedievalClothingOuterHorseArmorUpIron: [MedievalClothingOuterHorseRoyalArmorUpIron]
     MedievalClothingOuterArmorIronCuirassLight: [MedievalClothingOuteRoyalArmorIronCuirassLight]
     MedievalClothingOuterArmorIronCuirass: [MedievalClothingOuterRoyalArmorIronCuirass]
-    MedievalWoodenShieldKnight: [MedievalRoyalWoodenShieldKnight]
-    MedievalWoodenShield: [MedievalRoyalWoodenShield]
-    MedievalWoodenShieldBuckler: [MedievalWoodenShieldBucklerRoyal]
+    MedievalShieldWoodenKnight: [MedievalShieldWoodenKnightRoyal]
+    MedievalShieldWooden: [MedievalShieldWoodenRoyal]
+    MedievalBucklerWooden: [MedievalBucklerWoodenRoyal]
     MedievalClothingOuterArmorLeatherHeavy: [MedievalClothingOuterLeafRoyalArmorLeatherHeavy]
     MedievalClothingOuterArmorLeatherLight: [MedievalClothingOuterRoyalArmorLeatherLight]
     MedievalClothingOuterArmorStudded: [MedievalClothingOuterArmorFurRoyal]
@@ -158,10 +158,10 @@
   id: prime_mango_87673
   holder: e7fa19a3-594f-4eec-809d-d0d4e1e7fc82
   map:
-    MedievalWoodenShieldBucklerGoblin: [ MedievalWoodenShieldBucklerGoblinCross ]
-    MedievalWoodenShieldBuckler: [ MedievalWoodenShieldBucklerCross ]
-    MedievalWoodenShield: [ MedievalWoodenShieldCross ]
-    MedievalWoodenShieldKnight: [ MedievalWoodenShieldKnightCross ]
+    MedievalBucklerWoodenGoblin: [ MedievalBucklerWoodenGoblinCross ]
+    MedievalBucklerWooden: [ MedievalBucklerWoodenCross ]
+    MedievalShieldWooden: [ MedievalShieldWoodenCross ]
+    MedievalShieldWoodenKnight: [ MedievalShieldWoodenKnightCross ]
 
 - type: customization
   id: iwordoloni
@@ -184,17 +184,17 @@
     MedievalClothingFeetSteel: [ MedievalClothingFeetSteelDraconic ]
     MedievalClothingHeadHelmetCrusader: [ MedievalClothingHeadHelmetDraconic ]
     MedievalClothingOuterArmorIronCuirass: [ MedievalClothingOuterArmorIronCuirassDraconic ]
-    MedievalFalshionT3: [ MedievalFalshionT3DarkSword ]
-    MedievalFalshionT3Steel: [ MedievalFalshionT3DarkSwordSteel ]
+    MedievalLongswordIron: [ MedievalSwordIronDarkSlim ]
+    MedievalLongswordSteel: [ MedievalSwordSteelDarkSlim ]
     MedievalClothingNeckCloakClanFox: [MedievalClothingNeckCloakDarkBlueGold]
     MedievalClothingNeckCloakClanEagle: [MedievalClothingNeckCloakDarkBlueGold]
     MedievalClothingNeckCloakClanMerc: [MedievalClothingNeckCloakDarkBlueGold]
     MedievalClothingNeckCloakClanKayot: [MedievalClothingNeckCloakDarkBlueGold]
     MedievalClothingNeckCloakClanWolf: [MedievalClothingNeckCloakDarkBlueGold]
-    MedievalIronClaymore: [MedievalIronClaymoreAbibi]
-    MedievalIronClaymoreSteel: [MedievalIronClaymoreSteelAbibi]
-    MedievalIronZweihander: [MedievalIronZweihanderAbibi]
-    MedievalIronZweihanderSteel: [MedievalIronZweihanderSteelAbibi]
+    MedievalClaymoreIron: [MedievalClaymoreIronAbibi]
+    MedievalClaymoreSteel: [MedievalClaymoreSteelAbibi]
+    MedievalZweihanderIron: [MedievalZweihanderIronAbibi]
+    MedievalZweihanderSteel: [MedievalZweihanderSteelAbibi]
 
 - type: customization
   id: drgnar
@@ -202,7 +202,7 @@
   map:
     MedievalClothingOuterArmorLeatherHeavy: [MedievalClothingOuterBlackArmorLeather]
     MedievalClothingHeadHelmetShapel: [MedievalClothingHelmetBlackLeather]
-    MedievalWeaponCrossbow: [MedievalWeaponMiniCrossbow]
+    MedievalCrossbow: [MedievalCrossbowMini]
     Log: [MedievalClothingHandsBlackGloves, MedievalClothingBlackBoots]
     MedievalClothingOuterArmorCharmerLight: [MedievalClothingOuterArmorCharmerLightDrGnar]
     MedievalClothingHeadHelmetCharmerLight: [MedievalClothingHeadHelmetCharmerLightDrGnar]
@@ -261,12 +261,12 @@
     MedievalClothingUniformJumpsuitShitCloth23: [MedievalClothingUniformJumpsuitShitCloth72]
     MedievalIronGloves: [MedievalIronGlovesFichty]
     Log: [MedievalFichtyGlasses, MedievalClothingNeckCloakFitchy, MedievalClothingUniformJumpsuitShitCloth72]
-    MedievalFalshionT3Legion: [MedievalFalshionT3LegionChainMaceFitchy]
-    MedievalFalshionT3LegionGold: [MedievalFalshionT3LegionChainMaceFitchy]
-    MedievalFalshionT3: [MedievalFalshionT3Fitchy]
-    MedievalFalshionT3Gold: [MedievalFalshionT3Fitchy]
-    MedievalSaberGold: [MedievalSaberFitchy]
-    MedievalSaber: [MedievalSaberFitchy]
+    MedievalFalchionIronLegion: [MedievalFalchionLegionFitchy]
+    MedievalFalchionIronLegionGilded: [MedievalFalchionLegionFitchy]
+    MedievalLongswordIron: [MedievalLongswordFitchy]
+    MedievalLongswordIronGilded: [MedievalLongswordFitchy]
+    MedievalSaberIronGilded: [MedievalSaberFitchy]
+    MedievalSaberIron: [MedievalSaberFitchy]
     MedievalClothingNeckCloakDark: [MedievalClothingNeckCloakFitchy]
     MedievalClothingNeckCloakBrown: [MedievalClothingNeckCloakFitchy]
     MedievalClothingNeckCloakGreen: [MedievalClothingNeckCloakFitchy]
@@ -297,8 +297,8 @@
   map:
     MedievalClothingOuterArmorChainMail: [MedievalClothingOuterArmorChainMailViking]
     MedievalClothingHeadHelmetCrusader: [MedievalClothingHeadHelmetViking]
-    MedievalFalshionT3: [MedievalFalshionT3Viking]
-    MedievalFalshionT3Steel: [MedievalFalshionT3SteelViking]
+    MedievalLongswordIron: [MedievalSwordIronViking]
+    MedievalLongswordSteel: [MedievalSwordSteelViking]
     Log: [MedievalClothingNeckCloakViking, MedievalMagicCrowItem]
 
 - type: customization
@@ -312,10 +312,10 @@
   id: kosmos
   holder: efd01ecb-d2cf-4544-a0b3-b6e6c40d43b3
   map:
-    MedievalIronClaymore: [MedievalIronClaymoreKosmos]
-    MedievalIronClaymoreSteel: [MedievalIronClaymoreSteelKosmos]
-    MedievalDaggerT3: [MedievalDaggerT3Kosmos]
-    MedievalDaggerT3Steel: [MedievalDaggerT3SteelKosmos]
+    MedievalClaymoreIron: [MedievalClaymoreIronKosmos]
+    MedievalClaymoreSteel: [MedievalClaymoreSteelKosmos]
+    MedievalDaggerIron: [MedievalDaggerIronKosmos]
+    MedievalDaggerSteel: [MedievalDaggerSteelKosmos]
 
 - type: customization
   id: askal02
@@ -327,10 +327,10 @@
   id: whois
   holder: 4fedc1a9-e31c-4fcd-b770-dc30f78ead2d
   map:
-    MedievalWeaponCrossbow: [MedievalWeaponCrossbowWhois]
-    MedievalWeaponCrossbowHeavy: [MedievalWeaponCrossbowHeavyWhois]
-    MedievalWeaponBow: [MedievalWeaponBowWhois]
-    BowImprovised: [BowImprovisedWhois]
+    MedievalCrossbow: [MedievalCrossbowWhois]
+    MedievalHeavyCrossbow: [MedievalHeavyCrossbowWhois]
+    MedievalLongbow: [MedievalLongbowWhois]
+    BowImprovised: [MedievalShortbowImprovisedWhois]
     MedievalQuiver: [MedievalQuiverWhois]
     MedievalQuiverSteel: [MedievalQuiverSteelWhois]
 
@@ -367,7 +367,7 @@
     MedievalClothingHeadHelmetCollegiumPurpleHat: [MedievalClothingHeadHelmetCollegiumPurpleHatBib]
     MedievalClothingOuterArmorCharmerNeutral: [MedievalClothingOuterArmorCharmerLightBib]
     MedievalClothingHeadHelmetCharmerNeutral: [MedievalClothingHeadHelmetCharmerLightBib]
-    MedievalSpearT3: [MedievalSpearT3Bib]
+    MedievalSpearIron: [MedievalSpearIronBib]
     MedievalClothingUniformJumpsuitShitCloth23: [MedievalClothingUniformJumpsuitShitCloth78]
     MedievalShoesChamber: [MedievalShoesChamberBib]
 
@@ -375,7 +375,7 @@
   id: alaraniel
   holder: eb910132-4447-4ab4-bb06-3dc5277783f3
   map:
-    BaseBallBat: [BaseBallBatAlaraniel]
+    BaseBallBat: [MedievalBatAlaraniel]
 
 - type: customization
   id: aniot
@@ -398,7 +398,7 @@
   holder: 9bf9a5dc-697d-4fcb-8f25-cd68788771f6
   map:
     MedievalClothingUniformJumpsuitShitCloth23: [MedievalClothingUniformJumpsuitShitCloth80]
-    MedievalShortSword: [MedievalShortSwordArtur]
+    MedievalShortSwordIron: [MedievalShortSwordIronArtur]
     MedievalShortSwordSteel: [MedievalShortSwordSteelArtur]
     Log: [MedievalClothingHandsGlovesClothArtur, MedievalClothingBootsArtur, MedievalClothingNeckCloakArtur, ClothingMaskArtur]
 
@@ -406,10 +406,10 @@
   id: deimon
   holder: 360bb5a1-a446-4aa2-9e5e-efa90d1b4648
   map:
-    MedievalIronHalberdT3: [MedievalIronHalberdT3Deimon]
-    MedievalIronHalberdT3Steel: [MedievalIronHalberdT3SteelDeimon]
-    MedievalIronSekirSteel: [MedievalIronSekirSteelDeimon]
-    MedievalIronSekir: [MedievalIronSekirDeimon]
+    MedievalHalberdIron: [MedievalHalberdIronDeimon]
+    MedievalHalberdSteel: [MedievalHalberdSteelDeimon]
+    MedievalGreatAxeSteel: [MedievalGreatAxeSteelDeimon]
+    MedievalGreatAxeIron: [MedievalGreatAxeIronDeimon]
     MedievalClothingUniformJumpsuitShitCloth23: [MedievalClothingUniformJumpsuitShitCloth81]
     MedievalClothingUniformJumpsuitShitCloth91: [MedievalClothingUniformJumpsuitShitCloth81]
     MedievalClothingUniformJumpsuitShitCloth90: [MedievalClothingUniformJumpsuitShitCloth81]
@@ -519,8 +519,8 @@
     MedievalClothingOuterArmorEbonit2: [MedievalClothingOuterArmorEbonit2Foxei]
     MedievalClothingOuterArmorForstone: [MedievalClothingOuterArmorForstoneFoxei]
     ClothingOuterArmorPodWars: [ClothingOuterArmorPodWarsFoxei]
-    MedievalFalshionT3Steel: [MedievalFalshionT3SteelFoxei]
-    MedievalFalshionT3: [MedievalFalshionT3Foxei]
+    MedievalLongswordSteel: [MedievalRapierSteelFoxei]
+    MedievalLongswordIron: [MedievalRapierIronFoxei]
 
 - type: customization
   id: zakvielian
@@ -601,8 +601,8 @@
     MedievalClothingOuterArmorChainMailLight: [MedievalClothingOuterArmorChainMailLightMcDonalds]
     MedievalClothingOuterArmorIron: [MedievalClothingOuterArmorIronMcDonalds]
     ClothingOuterArmorPodWars: [ClothingOuterArmorPodWarsMcDonalds]
-    MedievalFalshionT3: [MedievalFalshionT3McDonalds]
-    MedievalFalshionT3Steel: [MedievalFalshionT3SteelMcDonalds]
+    MedievalLongswordIron: [MedievalBattleAxeIronMcDonalds]
+    MedievalLongswordSteel: [MedievalBattleAxeSteelMcDonalds]
 
 - type: customization
   id: CrookLv

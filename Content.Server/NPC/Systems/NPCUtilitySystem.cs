@@ -38,7 +38,7 @@ namespace Content.Server.NPC.Systems;
 /// <summary>
 /// Handles utility queries for NPCs.
 /// </summary>
-public sealed class NPCUtilitySystem : EntitySystem
+public sealed partial class NPCUtilitySystem : EntitySystem // Imperial medieval edit
 {
     [Dependency] private readonly IGameTiming _timing = default!; // Imperial Medieval npc-obstacle-handling
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -111,6 +111,8 @@ public sealed class NPCUtilitySystem : EntitySystem
 
         var results = new Dictionary<EntityUid, float>();
         var highestScore = 0f;
+        var poisePriority = GetMedievalMeleePriority(blackboard, proto); // Imperial medieval edit
+        var saturationOwner = GetTargetSaturationOwner(blackboard, weh); // Imperial medieval edit
 
         foreach (var ent in ents)
         {
@@ -130,7 +132,7 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 // If the score is too low OR we only care about best entity then early out.
                 // Due to the adjusted score only being able to decrease it can never exceed the highest from here.
-                if (score <= 0f || bestOnly && score <= highestScore)
+                if (score <= 0f || bestOnly && poisePriority == null && score <= highestScore) // Imperial medieval edit
                 {
                     break;
                 }
@@ -138,6 +140,12 @@ public sealed class NPCUtilitySystem : EntitySystem
 
             if (score <= 0f)
                 continue;
+
+            if (poisePriority != null) // Imperial medieval edit
+                score *= MedievalMeleePoisePriority(ent, poisePriority);
+
+            if (saturationOwner is { } owner) // Imperial medieval edit
+                score *= GetTargetSaturationMultiplier(owner, ent);
 
             highestScore = MathF.Max(score, highestScore);
             results.Add(ent, score);

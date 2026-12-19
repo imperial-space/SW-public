@@ -1,9 +1,13 @@
 using System.Linq;
+// Imperial medieval start
+using Content.Shared.Damage;
+// Imperial medieval end
 using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Imperial.Medieval.Wielding; // Imperial Medieval edit
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -39,6 +43,7 @@ public abstract class SharedWieldableSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedVirtualItemSystem _virtualItem = default!;
     [Dependency] private readonly UseDelaySystem _delay = default!;
+    [Dependency] private readonly MedievalMeleeGripSystem _medievalGrip = default!; // Imperial Medieval edit
 
     public override void Initialize()
     {
@@ -188,7 +193,7 @@ public abstract class SharedWieldableSystem : EntitySystem
 
     private void OnUseInHand(EntityUid uid, WieldableComponent component, UseInHandEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || _medievalGrip.UsesWieldVerbOnly(uid)) // Imperial Medieval edit
             return;
 
         if (!component.Wielded)
@@ -299,7 +304,29 @@ public abstract class SharedWieldableSystem : EntitySystem
             return false;
         }
 
-        if (TryComp<ItemComponent>(used, out var item))
+        // Imperial Medieval start
+        // Reserve the additional hands before enabling attacks or the wield damage bonus.
+        var virtuals = new ValueList<EntityUid>();
+        for (var i = 0; i < component.FreeHandsRequired; i++)
+        {
+            // don't show a popup when dropping items because it will overlap with the popup for wielding
+            if (_virtualItem.TrySpawnVirtualItemInHand(used, user, out var virtualItem, true, silent: true) &&
+                _hands.IsHolding(user, virtualItem.Value))
+            {
+                virtuals.Add(virtualItem.Value);
+                continue;
+            }
+
+            if (virtualItem is { } unused)
+                PredictedQueueDel(unused);
+
+            foreach (var existingVirtual in virtuals)
+                PredictedQueueDel(existingVirtual);
+
+            return false;
+        }
+
+        if (!HasComp<MedievalMeleeGripComponent>(used) && TryComp<ItemComponent>(used, out var item))
         {
             component.OldInhandPrefix = item.HeldPrefix;
             _item.SetHeldPrefix(used, component.WieldedInhandPrefix, component: item);
@@ -309,25 +336,7 @@ public abstract class SharedWieldableSystem : EntitySystem
 
         if (component.WieldSound != null)
             _audio.PlayPredicted(component.WieldSound, used, user);
-
-        //This section handles spawning the virtual item(s) to occupy the required additional hand(s).
-        var virtuals = new ValueList<EntityUid>();
-        for (var i = 0; i < component.FreeHandsRequired; i++)
-        {
-            // don't show a popup when dropping items because it will overlap with the popup for wielding
-            if (_virtualItem.TrySpawnVirtualItemInHand(used, user, out var virtualItem, true, silent: true))
-            {
-                virtuals.Add(virtualItem.Value);
-                continue;
-            }
-
-            foreach (var existingVirtual in virtuals)
-            {
-                QueueDel(existingVirtual);
-            }
-
-            return false;
-        }
+        // Imperial Medieval end
 
         var selfMessage = Loc.GetString("wieldable-component-successful-wield", ("item", used));
         var othersMessage = Loc.GetString("wieldable-component-successful-wield-other", ("user", Identity.Entity(user, EntityManager)), ("item", used));
@@ -389,11 +398,18 @@ public abstract class SharedWieldableSystem : EntitySystem
         ent.Comp.Wielded = wielded;
         Dirty(ent);
         _appearance.SetData(ent, WieldableVisuals.Wielded, wielded);
+        // Imperial Medieval start
+        if (HasComp<MedievalMeleeGripComponent>(ent))
+            _item.VisualsChanged(ent);
+        // Imperial Medieval end
     }
 
     private void OnItemUnwielded(EntityUid uid, WieldableComponent component, ItemUnwieldedEvent args)
     {
-        _item.SetHeldPrefix(uid, component.OldInhandPrefix);
+        // Imperial Medieval start
+        if (!HasComp<MedievalMeleeGripComponent>(uid))
+            _item.SetHeldPrefix(uid, component.OldInhandPrefix);
+        // Imperial Medieval end
 
         var user = args.User;
         _virtualItem.DeleteInHandsMatching(user, uid);
@@ -421,6 +437,21 @@ public abstract class SharedWieldableSystem : EntitySystem
             TryUnwield(uid, component, args.User, force: true);
     }
 
+    // Imperial Medieval start
+    /// <summary>
+    /// Replaces the two-handed damage bonus without modifying the caller's damage specifier.
+    /// </summary>
+    public void SetBonusDamage(EntityUid uid, DamageSpecifier damage, IncreaseDamageOnWieldComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false) || component.BonusDamage?.Equals(damage) == true)
+            return;
+
+        // Copy changed values so the bonus cannot mutate the durability cache.
+        component.BonusDamage = new DamageSpecifier(damage);
+        Dirty(uid, component);
+    }
+    // Imperial Medieval end
+
     private void OnGetMeleeDamage(EntityUid uid, IncreaseDamageOnWieldComponent component, ref GetMeleeDamageEvent args)
     {
         if (!TryComp<WieldableComponent>(uid, out var wield))
@@ -429,6 +460,7 @@ public abstract class SharedWieldableSystem : EntitySystem
         if (!wield.Wielded)
             return;
 
-        args.Damage += component.BonusDamage;
+        args.Damage += _medievalGrip.GetWieldBonusDamage(uid, component.BonusDamage); // Imperial Medieval edit
     }
 }
+

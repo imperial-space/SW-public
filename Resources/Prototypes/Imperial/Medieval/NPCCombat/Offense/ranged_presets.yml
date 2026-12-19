@@ -1,0 +1,109 @@
+- type: npcRangedTimingPreset
+  id: Bow
+  fireDelay: 1.3
+  recovery: 2.0
+
+- type: npcRangedDamageProfile
+  id: Arrow
+  healthDamageShares:
+    Piercing: 1.0
+  poiseShare: 0.4
+
+- type: npcProjectilePreset
+  id: Arrow
+  ammo: MedievalArrow
+  windupSound:
+    path: /Audio/Imperial/Medieval/ES_Bow_Pull_String_3_-_SFX_Producer.ogg
+  releaseSound:
+    path: /Audio/Items/bow_pull.ogg
+  rechargeSound:
+    path: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
+
+- type: npcProjectilePreset
+  id: Bolt
+  ammo: MedievalBoltWeak
+
+- type: npcRangedTimingPreset
+  id: AquaCrab
+  fireDelay: 1.5
+  recovery: 1
+
+- type: npcRangedTimingPreset
+  id: DevilCrab
+  fireDelay: 1.5
+  recovery: 1
+
+- type: npcRangedDamageProfile
+  id: ColdImpact
+  healthDamageShares:
+    Blunt: 0.3
+    Cold: 0.7
+  poiseShare: 0.15
+
+- type: npcRangedDamageProfile
+  id: BloodCurse
+  healthDamageShares:
+    Bloodloss: 0.5
+    Asphyxiation: 0.5
+  poiseShare: 0
+
+- type: npcProjectilePreset
+  id: BloodBall
+  ammo: MedievalDevilCrabProjectile
+  releaseSound:
+    path: /Audio/Weapons/Guns/Gunshots/water_spray.ogg
+
+- type: npcProjectilePreset
+  id: AquaBall
+  ammo: MedievalAquaCrabProjectile
+  releaseSound:
+    path: /Audio/Weapons/Guns/Gunshots/water_spray.ogg
+
+- type: npcProjectilePreset
+  id: Nova
+  spawnedExplosion:
+    spawnedEntity: MedievalNpcNovaEffect
+
+- type: entity
+  id: MedievalNpcNovaEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Magic/Fire/CriticalMass/effects.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: supermass_t1
+      shader: unshaded
+  - type: PointLight
+    radius: 2.5
+    energy: 0.8
+    color: "#655b9c"
+
+- type: npcRangedExplosionRadius
+  id: Small
+  radius: 2
+
+- type: npcRangedExplosionRadius
+  id: Medium
+  radius: 3
+
+- type: npcRangedExplosionRadius
+  id: Large
+  radius: 5
+
+- type: npcRangedExplosionType
+  id: Default
+  explosion: MedievalDefault
+
+- type: npcRangedExplosionType
+  id: Cryo
+  explosion: Cryo
+
+- type: npcRangedExplosionType
+  id: LightningRune
+  explosion: LightningRune
+
+- type: npcRangedExplosionType
+  id: Radioactive
+  explosion: Radioactive
