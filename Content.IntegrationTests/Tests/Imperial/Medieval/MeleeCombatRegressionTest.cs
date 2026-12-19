@@ -21,6 +21,7 @@ using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.UnitTesting;
 
@@ -29,13 +30,63 @@ namespace Content.IntegrationTests.Tests.Imperial.Medieval;
 [TestFixture]
 public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
 {
+    private static readonly ProtoId<MedievalBlockProfilePrototype> LightWeaponProfile = "WeaponBlockLight";
+    private readonly object _profileLock = new();
+    private Task<IPrototypeManager> _profiles;
+
+    private async Task<MedievalBlockProfilePrototype> GetTestProfile(ProtoId<MedievalBlockProfilePrototype> id)
+    {
+        Task<IPrototypeManager> profiles;
+        lock (_profileLock)
+        {
+            profiles = _profiles ??= LoadTestProfiles();
+        }
+
+        return (await profiles).Index(id);
+    }
+
+    private async Task<IPrototypeManager> LoadTestProfiles()
+    {
+        var server = StartCombatServer("""
+            - type: medievalBlockProfile
+              id: TestGuardCosts
+              guardPowerActiveHitCostMultiplier: 0.25
+              guardPowerPassiveHitCostMultiplier: 0.75
+              guardPowerPassiveDrain: 3
+
+            - type: medievalBlockProfile
+              id: TestGuardResistances
+              bruteResistance: 0.4
+              elementalResistance: 0.3
+              explosionResistance: 0.3
+              poiseResistance: 0.25
+              activeResistanceMultiplier: 2
+              resistanceCap: 0.9
+            """);
+        await server.WaitIdleAsync();
+        return server.ResolveDependency<IPrototypeManager>();
+    }
+
+    [Test]
+    public async Task ShieldProfileControlsGuardCostsAndPassiveDrain()
+    {
+        var profile = await GetTestProfile("TestGuardCosts");
+        var active = new MedievalBlock(profile, true, Shield: EntityUid.Invalid);
+        var passive = active with { Active = false };
+        Assert.That(GuardPowerMath.HitCost(active, 20), Is.EqualTo(5f));
+        Assert.That(GuardPowerMath.HitCost(passive, 20), Is.EqualTo(15f));
+        Assert.That(GuardPowerMath.Rate(passive, 1f, 2f, shieldStance: false), Is.EqualTo(-3f));
+        Assert.That(GuardPowerMath.Rate(passive, 1f, 2f, shieldStance: true), Is.Zero);
+    }
+
     [TestCase(true, false, 20f)]
     [TestCase(false, false, 30f)]
     [TestCase(true, true, 10f)]
     [TestCase(false, true, 20f)]
-    public void GuardPowerCostUsesRawPoise(bool active, bool shield, float expected)
+    public async Task GuardPowerCostUsesRawPoise(bool active, bool shield, float expected)
     {
-        var block = new MedievalBlock(new MedievalBlockProfilePrototype(), active,
+        var profile = await GetTestProfile(shield ? "ShieldBlockLight" : LightWeaponProfile);
+        var block = new MedievalBlock(profile, active,
             Shield: shield ? EntityUid.Invalid : null, Weapon: shield ? null : EntityUid.Invalid);
         Assert.That(GuardPowerMath.HitCost(block, 20), Is.EqualTo(expected));
     }
@@ -45,15 +96,10 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
     [TestCase(true, true, true, 0.6f, 0.7f)]
     [TestCase(true, false, false, 0.2f, 0.4f)]
     [TestCase(false, false, false, 0.6f, 0.7f)]
-    public void ShieldGuardCoefficientsPreserveElementalAndLegacyRules(bool active, bool broken, bool enabled,
+    public async Task ShieldGuardCoefficientsPreserveElementalAndLegacyRules(bool active, bool broken, bool enabled,
         float brute, float elemental)
     {
-        var profile = new MedievalBlockProfilePrototype
-        {
-            BruteResistance = 0.4f, ElementalResistance = 0.3f,
-            ExplosionResistance = 0.3f, PoiseResistance = 0.25f,
-            ActiveResistanceMultiplier = 2f, ResistanceCap = 0.9f,
-        };
+        var profile = await GetTestProfile("TestGuardResistances");
         var block = new MedievalBlock(profile, active, Shield: EntityUid.Invalid,
             GuardPowerMode: enabled, GuardBroken: broken);
         Assert.That(block.BruteCoefficient, Is.EqualTo(brute).Within(0.0001f));
@@ -148,7 +194,14 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
     [Test]
     public async Task PassiveDrainBreaksGuardWithoutPoiseDamageAndRecoversAtDebuffEnd()
     {
-        using var server = StartCombatServer();
+        using var server = StartCombatServer("""
+            - type: medievalBlockProfile
+              id: TestQuickReuse
+              guardPower: 50
+              regularDuration: 0.4
+              reuseInterval: 0.4
+              guardPowerWeaponDrain: 1.5
+            """);
         await server.WaitIdleAsync();
         var timing = server.ResolveDependency<IGameTiming>();
         var blocking = server.System<MedievalBlockingSystem>();
@@ -162,8 +215,8 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
         {
             config.SetCVar(CCVars.GuardPowerEnabled, true);
             config.SetCVar(CCVars.GuardPowerOffBalanceDuration, 1f);
-            config.SetCVar(CCVars.BlockReuseInterval, 0.6f);
             (user, sword) = SpawnFighter(server, CreateGrid(server), 1);
+            entities.GetComponent<AdvancedLightAttackComponent>(sword).BlockProfile = "TestQuickReuse";
             entities.EnsureComponent<PoiseComponent>(user).PoiseDamage = 0;
             Assert.That(blocking.TryStartPlayerBlock(user, sword, timing.CurTime, out var started, inputId: 1), Is.True);
             ticks = (int)Math.Ceiling((started!.Value.End - timing.CurTime) / timing.TickPeriod) + 1;
@@ -172,7 +225,7 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
         await server.WaitAssertion(() =>
         {
             var state = entities.GetComponent<MedievalBlockStateComponent>(user);
-            Assert.That(state.GuardPowerRate, Is.EqualTo(-0.5f));
+            Assert.That(state.GuardPowerRate, Is.EqualTo(-1.5f));
             state.GuardPowerAtCheckpoint = 0.001f;
             state.GuardPowerCheckpointTime = timing.CurTime;
         });
@@ -204,12 +257,12 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
             Assert.That(state.GuardPowerBroken, Is.False);
             Assert.That(blocking.IsOffBalanceAt(user, timing.CurTime), Is.False);
             Assert.That(blocking.TryGetGuardPower(user, out var current, out var capacity), Is.True);
-            Assert.That(config.GetCVar(CCVars.GuardPowerBreakRecoveryFraction), Is.EqualTo(1f));
-            Assert.That(current, Is.EqualTo(capacity).Within(0.05f),
+            Assert.That(state.GuardPowerBreakRecoveryFraction, Is.EqualTo(1f));
+            Assert.That(current, Is.EqualTo(capacity).Within(1.5f * (float) timing.TickPeriod.TotalSeconds + 0.001f),
                 "Guard Break restores full capacity, apart from any subsequent passive drain tick.");
             Assert.That(blocking.GetGuard(user, timing.CurTime)?.Active, Is.False);
             Assert.That(blocking.GetVisualGuard(user, timing.CurTime)?.HeldItem, Is.EqualTo(sword));
-            Assert.That(state.GuardPowerRate, Is.EqualTo(-0.5f));
+            Assert.That(state.GuardPowerRate, Is.EqualTo(-1.5f));
         });
     }
 
@@ -255,9 +308,9 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
     [TestCase(false, false, -0.5f)]
     [TestCase(true, true, 0f)]
     [TestCase(false, true, -0.5f)]
-    public void GuardPowerNaturalDrainOutsideStanceAppliesOnlyToPassiveBlocks(bool active, bool shield, float expected)
+    public async Task GuardPowerNaturalDrainOutsideStanceAppliesOnlyToPassiveBlocks(bool active, bool shield, float expected)
     {
-        var profile = new MedievalBlockProfilePrototype();
+        var profile = await GetTestProfile(shield ? "ShieldBlockLight" : LightWeaponProfile);
         var block = shield
             ? new MedievalBlock(profile, active, Shield: EntityUid.Invalid)
             : new MedievalBlock(profile, active, Weapon: EntityUid.Invalid);
@@ -425,7 +478,7 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
             Assert.That(visual?.HeldItem, Is.EqualTo(sword));
             Assert.That(visual?.Width, Is.GreaterThan(0));
             Assert.That(visual?.Activation, Is.Null, "Held passive artwork must not show an active window.");
-            Assert.That(state.GuardPowerRate, Is.EqualTo(-0.5f));
+            Assert.That(state.GuardPowerRate, Is.EqualTo(-2f));
             Assert.That(state.AwaitingBlockOutcome, Is.False);
             Assert.That(blocking.IsOffBalanceAt(user, now), Is.False);
             Assert.That(blocking.CanStartMeleeAttack(user), Is.False);
@@ -841,7 +894,8 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
             (var defender, var sword) = SpawnFighter(server, grid, 2);
             (var unrelated, _) = SpawnFighter(server, grid, 3);
             server.EntMan.GetComponent<MeleeWeaponComponent>(weapon).ParryAble = false;
-            var possible = new MedievalBlock(new MedievalBlockProfilePrototype(), true, Weapon: sword);
+            var profile = server.ResolveDependency<IPrototypeManager>().Index(LightWeaponProfile);
+            var possible = new MedievalBlock(profile, true, Weapon: sword);
             Schedule(defender, new MedievalBlockContact(sword, possible, null, null, true), 1);
             Schedule(defender, new MedievalBlockContact(sword, possible, null, null, true), 2);
             Schedule(defender, default, 3);
@@ -1331,10 +1385,11 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
         return (user, sword);
     }
 
-    private ServerIntegrationInstance StartCombatServer()
+    private ServerIntegrationInstance StartCombatServer(string extraPrototypes = null)
     {
         var options = new ServerIntegrationOptions
         {
+            ExtraPrototypes = extraPrototypes,
             Pool = false,
             ContentStart = true,
             LoadTestAssembly = false,
