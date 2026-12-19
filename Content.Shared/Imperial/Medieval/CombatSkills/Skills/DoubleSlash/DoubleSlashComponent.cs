@@ -6,8 +6,22 @@ namespace Content.Shared.Imperial.Medieval.CombatSkills;
 
 public sealed partial class DoubleSlashComponent
 {
-    [DataField, AutoNetworkedField] public DamageSpecifier FirstDamage = new() { DamageDict = new() { { "Slash", 10 } } };
-    [DataField, AutoNetworkedField] public DamageSpecifier SecondDamage = new() { DamageDict = new() { { "Slash", 14 } } };
+    [DataField, AutoNetworkedField] public DamageSpecifier FirstDamage = new()
+    {
+        DamageDict = new()
+        {
+            { "Slash", 14 },
+            { "Piercing", 3 }
+        }
+    };
+    [DataField, AutoNetworkedField] public DamageSpecifier SecondDamage = new()
+    {
+        DamageDict = new()
+        {
+            { "Slash", 16 },
+            { "Piercing", 5 }
+        }
+    };
     [DataField, AutoNetworkedField] public int FirstPoiseDamage = 5;
     [DataField, AutoNetworkedField] public int SecondPoiseDamage = 8;
     [DataField, AutoNetworkedField] public float FirstWindup = 0.45f;

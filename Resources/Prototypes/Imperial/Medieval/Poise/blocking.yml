@@ -1,6 +1,8 @@
 - type: medievalBlockProfile
   id: WeaponBlockLight
   guardPower: 40
+  guardPowerWeaponDrain: 5
+  guardPowerRecoveryPerSecond: 5
   selectionPriority: 1
   bruteResistance: 0.20
   poiseResistance: 0.30
@@ -11,6 +13,8 @@
 - type: medievalBlockProfile
   id: WeaponBlockMedium
   guardPower: 50
+  guardPowerWeaponDrain: 5
+  guardPowerRecoveryPerSecond: 5
   selectionPriority: 2
   bruteResistance: 0.25
   poiseResistance: 0.40
@@ -21,6 +25,8 @@
 - type: medievalBlockProfile
   id: WeaponBlockHeavy
   guardPower: 60
+  guardPowerWeaponDrain: 5
+  guardPowerRecoveryPerSecond: 5
   selectionPriority: 3
   bruteResistance: 0.35
   poiseResistance: 0.60
@@ -31,6 +37,8 @@
 - type: medievalBlockProfile
   id: ShieldBlockbuckler
   guardPower: 45
+  guardPowerPassiveDrain: 10
+  guardPowerRecoveryPerSecond: 10
   activeResistanceMultiplier: 8
   resistanceCap: 0.90
   bruteResistance: 0.10
@@ -44,6 +52,8 @@
 - type: medievalBlockProfile
   id: ShieldBlockLight
   guardPower: 60
+  guardPowerPassiveDrain: 5
+  guardPowerRecoveryPerSecond: 5
   activeResistanceMultiplier: 1.333333
   resistanceCap: 0.90
   bruteResistance: 0.30
@@ -57,6 +67,8 @@
 - type: medievalBlockProfile
   id: ShieldBlockMedium
   guardPower: 75
+  guardPowerPassiveDrain: 5
+  guardPowerRecoveryPerSecond: 5
   activeResistanceMultiplier: 1.5
   resistanceCap: 0.90
   stanceBlocksMovement: true
@@ -71,6 +83,8 @@
 - type: medievalBlockProfile
   id: ShieldBlockHeavy
   guardPower: 90
+  guardPowerPassiveDrain: 5
+  guardPowerRecoveryPerSecond: 5
   activeResistanceMultiplier: 1.6
   resistanceCap: 0.90
   stanceBlocksMovement: true

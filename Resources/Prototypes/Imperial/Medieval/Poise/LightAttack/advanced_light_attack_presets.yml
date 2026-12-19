@@ -22,6 +22,9 @@
 
 - type: advancedAttackPreset
   id: Sword
+  combatSkillComponents:
+  - type: CombatSkill
+    primaryAction: ActionCombatSkillDoubleSlashT1
   twoHandedDamagePercent: 30
   chargeEnabled: true
   blockProfile: WeaponBlockMedium
