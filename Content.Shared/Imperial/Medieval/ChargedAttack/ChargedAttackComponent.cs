@@ -20,11 +20,33 @@ public sealed partial class ChargedAttackComponent : Component
     [DataField, AutoNetworkedField]
     public float StaticModifier = 1.5f;
 
+    /// <summary>
+    /// Overrides the weapon's normal knockback distance for a charged hit.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float? KnockbackDistance;
+
+    /// <summary>
+    /// Overrides the weapon's normal knockback speed for a charged hit.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float? KnockbackSpeed;
+
+    // Tracks server-created charge state so removing the preset component can clean it up.
+    internal bool GrantedByPreset;
+
     [ViewVariables, AutoNetworkedField]
     public float Modifier;
 
+    [ViewVariables]
+    public float PoiseChargeRatio;
+
     [ViewVariables, AutoNetworkedField]
     public bool CurrentAttacking;
+
+    // Preserve the commitment even if the locked player leaves PVS before impact.
+    [ViewVariables, AutoNetworkedField]
+    public NetEntity? LockedPlayerTarget;
 
     [DataField, AutoNetworkedField]
     public float VectorLenght = 1f;

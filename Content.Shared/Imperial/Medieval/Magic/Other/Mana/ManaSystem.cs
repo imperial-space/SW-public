@@ -123,6 +123,7 @@ public sealed partial class ManaSystem : EntitySystem
             if (component.CanUseWithoutMana)
             {
                 manaComponent.CastedSpells.Add(uid, component.ManaDrain);
+                Dirty(args.Performer, manaComponent);
                 args.HasResourceReservation = true;
             }
             if (_timing.IsFirstTimePredicted && _net.IsServer) _popupSystem.PopupEntity(Loc.GetString(component.ManaLowMessage), args.Performer, args.Performer, PopupType.LargeCaution);
@@ -132,6 +133,7 @@ public sealed partial class ManaSystem : EntitySystem
             return;
         }
         manaComponent.CastedSpells.Add(uid, component.ManaDrain);
+        Dirty(args.Performer, manaComponent);
         args.HasResourceReservation = true;
     }
 
@@ -140,6 +142,8 @@ public sealed partial class ManaSystem : EntitySystem
         if (!TryComp<ManaComponent>(args.Performer, out var manaComponent) ||
             !manaComponent.CastedSpells.Remove(uid, out var manaDrain))
             return;
+
+        Dirty(args.Performer, manaComponent);
 
         if (manaComponent.Mana - manaDrain < 0)
             _damageableSystem.TryChangeDamage(args.Performer, component.DamageOnUseWithoutMana, true, false);
@@ -158,8 +162,9 @@ public sealed partial class ManaSystem : EntitySystem
 
     private void OnFailedCast(EntityUid uid, ManaDrainSpellComponent component, MedievalFailCastSpellEvent args)
     {
-        if (TryComp<ManaComponent>(args.Performer, out var manaComponent))
-            manaComponent.CastedSpells.Remove(uid);
+        if (TryComp<ManaComponent>(args.Performer, out var manaComponent) &&
+            manaComponent.CastedSpells.Remove(uid))
+            Dirty(args.Performer, manaComponent);
     }
 
     #region Helpers

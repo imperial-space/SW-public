@@ -910,7 +910,7 @@ entities:
     - type: Transform
       pos: 10.5,-6.5
       parent: 1
-- proto: MedievalBanjoInstrument
+- proto: MedievalBanjo
   entities:
   - uid: 230
     components:

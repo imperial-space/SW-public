@@ -23,6 +23,8 @@ namespace Content.Server.MagicBarrier.Components
         [DataField]
         public float MaxStability = 500f;
 
+        public TimeSpan NextVisualUpdate = TimeSpan.Zero;
+
         /* Current stability drain per minute. This value is calculated by MagicBarrierSystem.
          Текущий расход стабильности в минуту. Это значение рассчитывается MagicBarrierSystem. */
         [DataField]

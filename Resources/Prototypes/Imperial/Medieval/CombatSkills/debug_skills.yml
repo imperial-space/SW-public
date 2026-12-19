@@ -1,0 +1,38 @@
+- type: entity
+  parent: BaseAction
+  id: ActionCombatSkillTest1
+  name: Primary skill test
+  components:
+  - type: Action
+    temporary: false
+    startDelay: false
+    raiseOnUser: true
+    icon: { entity: MedievalDaggerIron }
+  - type: InstantAction
+    event: !type:CombatSkillInstantEvent
+  - type: CombatSkillSequence
+    cooldown: 1
+
+- type: entity
+  parent: BaseAction
+  id: ActionCombatSkillTest2
+  name: Secondary skill test
+  components:
+  - type: Action
+    temporary: false
+    startDelay: false
+    raiseOnUser: true
+    icon: { entity: MedievalDaggerSteel }
+  - type: InstantAction
+    event: !type:CombatSkillInstantEvent
+  - type: CombatSkillSequence
+    cooldown: 1
+
+- type: entity
+  parent: MedievalDaggerIron
+  id: MedievalCombatSkillTestDagger
+  name: Combat skill test dagger
+  suffix: Debug
+  components:
+  - type: AdvancedLightAttack
+    preset: DaggerSkillTest

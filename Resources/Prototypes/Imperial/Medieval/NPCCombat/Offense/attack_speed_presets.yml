@@ -1,0 +1,45 @@
+# Visible normal windup and recovery durations; network preparation is independent.
+# Heavy windup = selected heavy preset windup × 1.5; heavy recovery = normal recovery × 1.25.
+# Do not encode the tick-adaptive nominal 66 ms preparation in these presets.
+
+- type: npcAttackSpeedPreset
+  id: SuperFast
+  windup: 0.4
+  recovery: 0.4
+  nextHeavySpeed: VeryFast
+
+- type: npcAttackSpeedPreset
+  id: VeryFast
+  windup: 0.6
+  recovery: 1.1
+  nextHeavySpeed: Fast
+
+- type: npcAttackSpeedPreset
+  id: Fast
+  windup: 0.8
+  recovery: 1.25
+  nextHeavySpeed: Normal
+
+- type: npcAttackSpeedPreset
+  id: Normal
+  windup: 1
+  recovery: 1.4
+  nextHeavySpeed: Slow
+
+- type: npcAttackSpeedPreset
+  id: Slow
+  windup: 1.2
+  recovery: 1.8
+  nextHeavySpeed: VerySlow
+
+- type: npcAttackSpeedPreset
+  id: VerySlow
+  windup: 1.4
+  recovery: 2.2
+  nextHeavySpeed: ExtremelySlow
+
+- type: npcAttackSpeedPreset
+  id: ExtremelySlow
+  windup: 1.6
+  recovery: 2.6
+  nextHeavySpeed: ExtremelySlow

@@ -29,10 +29,10 @@ public sealed partial class MedievalMeleeResourceComponent : Component
     [DataField]
     public string SafeToHitGroup = "all";
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public DamageSpecifier? BaseDamage;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public DamageSpecifier? BaseWieldBonus;
 
     [DataField]

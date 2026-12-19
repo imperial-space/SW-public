@@ -1,5 +1,9 @@
+// retain charge behavior; block overlapping attack routes and parry lockout.
+using Content.Shared.Imperial.Medieval.Poise.LightAttack;
+using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 using System.Linq;
 using System.Numerics;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Hands.EntitySystems;
@@ -19,12 +23,17 @@ using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared.CombatMode;
+using Content.Shared.Imperial.Medieval.Archery;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Imperial.Medieval.Weapons;
 
 namespace Content.Shared.Imperial.Medieval.ChargedAttack;
 
 public sealed class ChargedAttackSystem : EntitySystem
 {
+    [Dependency] private readonly AdvancedAttackSystem _advanced = default!;
+    [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
+    [Dependency] private readonly MeleeLockOnSystem _lockOn = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _weaponSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
@@ -93,34 +102,59 @@ public sealed class ChargedAttackSystem : EntitySystem
 
     private void OnHit(EntityUid weapon, ChargedAttackComponent charged, MeleeHitEvent args)
     {
-        if (charged.Modifier == 0f)
+        // confirmed hits use their original charge, after StopAttacking has cleared the weapon.
+        var modifier = args.ChargeModifierOverride ?? charged.Modifier;
+        if (modifier == 0f)
             return;
 
-        var modifier = charged.Modifier;
-
-        charged.Modifier = 0f;
-        Dirty(weapon, charged);
+        // A delayed result must not clear the state of a newer charge on this weapon.
+        if (args.ChargeModifierOverride == null)
+        {
+            charged.Modifier = 0f;
+            Dirty(weapon, charged);
+        }
 
         if (!args.HitEntities.Any())
             return;
 
-        args.BonusDamage = args.BaseDamage * (modifier - 1);
+        args.BonusDamage = GetChargeBonusDamage(args.BaseDamage, modifier);
+    }
+
+    public static DamageSpecifier GetChargeBonusDamage(DamageSpecifier baseDamage, float modifier)
+    {
+        if (modifier == 0f)
+            return new DamageSpecifier();
+
+        return baseDamage * (modifier - 1f);
     }
 
     private void OnStaminaHit(EntityUid weapon, ChargedAttackComponent charged, StaminaMeleeHitEvent args)
     {
-        if (charged.Modifier == 0f)
+        var modifier = args.ChargeModifierOverride ?? GetStaminaChargeModifier(weapon, charged);
+        if (modifier == 0f)
             return;
 
-        var modifier = charged.Modifier;
+        // Captured hits can resolve while a newer charge is on the same weapon.
+        if (!args.ChargeModifierOverride.HasValue)
+        {
+            charged.Modifier = 0f;
+            Dirty(weapon, charged);
+        }
 
-        charged.Modifier = 0f;
-        Dirty(weapon, charged);
+        if (args.HitList.Count > 0)
+            args.Multiplier *= modifier;
+    }
 
-        if (!args.HitList.Any())
-            return;
+    internal float GetStaminaChargeModifier(EntityUid weapon, ChargedAttackComponent charged)
+    {
+        if (charged.Modifier == 0f || !TryComp<AdvancedLightAttackComponent>(weapon, out var attack) ||
+            !attack.IsCharged || !attack.FeintRecommitted)
+            return charged.Modifier;
 
-        args.Multiplier *= modifier;
+        // The feint penalty only applies to health damage.
+        var fractions = _advanced.GetChargeFractions(attack, attack.ChargeEnds, attack.MinimumChargeEnd,
+            attack.MaximumChargeEnd, retainFullDamageBonus: true);
+        return _advanced.GetChargeDamageMultiplier(attack, charged, fractions.Damage);
     }
 
 
@@ -148,18 +182,32 @@ public sealed class ChargedAttackSystem : EntitySystem
         }
     }
 
+
     private void OnRefreshMovespeed(EntityUid uid, HumanoidAppearanceComponent component, RefreshMovementSpeedModifiersEvent args)
     {
-        var item = _handsSystem.EnumerateHeld(uid).Where(c => HasComp<ChargedAttackComponent>(c)).FirstOrNull();
-
-        if (item == null || !TryComp<ChargedAttackComponent>(item, out var comp))
-            return;
-
-        if (comp.CurrentAttacking)
+        // Bow slowdown.
+        if (_handsSystem.TryGetActiveItem(uid, out var activeItem) && CompOrNull<MedievalBowChargeComponent>(activeItem) is { Crossbow: false, IsCharging: true } bowCharge && bowCharge.ChargingUser == uid)
         {
-            args.ModifySpeed(comp.SpeedModifer, comp.SpeedModifer);
+            args.ModifySpeed(bowCharge.ChargingMoveSpeedMultiplier, bowCharge.ChargingMoveSpeedMultiplier);
         }
+
+        // either held weapon can own a committed charge.
+        var speed = 1f;
+        var charging = false;
+        foreach (var held in _handsSystem.EnumerateHeld(uid))
+        {
+            if (!TryComp<ChargedAttackComponent>(held, out var heldCharge) || !heldCharge.CurrentAttacking)
+                continue;
+            var multiplier = TryComp<AdvancedLightAttackComponent>(held, out var advanced)
+                ? _advanced.GetChargeMoveSpeedMultiplier(advanced, heldCharge)
+                : heldCharge.SpeedModifer;
+            speed = MathF.Min(speed, multiplier);
+            charging = true;
+        }
+        if (charging)
+            args.ModifySpeed(speed, speed);
     }
+
 
     private void OnStart(ChargedAttackStart msg, EntitySessionEventArgs args)
     {
@@ -167,14 +215,26 @@ public sealed class ChargedAttackSystem : EntitySystem
             return;
 
         var weaponUid = GetEntity(msg.Weapon);
-        if (!TryComp<ChargedAttackComponent>(weaponUid, out var charged))
+        // legacy packets cannot start an alternate timer on opted-in weapons.
+        if (HasComp<AdvancedLightAttackComponent>(weaponUid))
+            return;
+        // a charge cannot replace this weapon's pending light attack.
+        if (_advanced.IsPending(weaponUid) || _advanced.IsAttackStartLocked(user))
+            return;
+
+        if (!_blocking.CanStartMeleeAttack(user))
+            return;
+
+        if (!_advanced.TryGetChargedAttack(weaponUid, out var charged))
             return;
 
         if (HasComp<MeleeSwingComponent>(weaponUid) &&
             (charged.CurrentAttacking || !EntityManager.System<MeleeSwingSystem>().CanCharge(weaponUid, user)))
             return;
 
+        _blocking.EndBlockForCounterattack(user);
         charged.AttackStart = _timing.CurTime;
+        charged.LockedPlayerTarget = _lockOn.GetChargedPlayerTarget(user);
         charged.CurrentAttacking = true;
         Dirty(weaponUid, charged);
         _modifierSystem.RefreshMovementSpeedModifiers(user);
@@ -189,8 +249,11 @@ public sealed class ChargedAttackSystem : EntitySystem
         var coordinates = GetCoordinates(msg.Coordinates);
         var weaponUid = GetEntity(msg.Weapon);
         var attackTime = msg.AttackTime;
+        // advanced strength/timing is calculated from authoritative deadlines.
+        if (HasComp<AdvancedLightAttackComponent>(weaponUid))
+            return;
 
-        if (!TryComp<ChargedAttackComponent>(weaponUid, out var charged))
+        if (!_advanced.TryGetChargedAttack(weaponUid, out var charged))
             return;
 
         if (!TryComp<MeleeWeaponComponent>(weaponUid, out var weapon))
@@ -218,14 +281,18 @@ public sealed class ChargedAttackSystem : EntitySystem
 
     private void ChargedAttack(EntityUid entity, EntityCoordinates coordinates, Entity<MeleeWeaponComponent> weapon, ChargedAttackComponent charged, TimeSpan attackTime, ICommonSession session)
     {
-        var ratio = Math.Min(attackTime.Seconds / charged.MaxAttackTime, 1f);
+        if (!charged.CurrentAttacking || !_blocking.CanStartMeleeAttack(entity))
+            return;
+
+        var ratio = Math.Min((float)attackTime.TotalSeconds / charged.MaxAttackTime, 1f);
+        charged.PoiseChargeRatio = ratio;
         charged.Modifier = charged.StaticModifier * ratio + 1f;
         Dirty(weapon.Owner, charged);
 
-        if (!_staminaSystem.TryTakeStamina(entity, charged.StaminaDamage))
+        if (!_staminaSystem.TryTakeStamina(entity, charged.StaminaDamage, out var stamina))
             return;
 
-        _weaponSystem.AttemptHeavyAttack(entity, weapon.Owner, weapon.Comp, coordinates);
+        _weaponSystem.AttemptHeavyAttack(entity, weapon.Owner, weapon.Comp, coordinates, stamina);
 
         // var direction = _transformSystem.ToMapCoordinates(coordinates).Position
         //       - _transformSystem.GetWorldPosition(entity);
@@ -260,11 +327,31 @@ public sealed class ChargedAttackSystem : EntitySystem
     }
 
 
+    // the shared timeline owns commitment; this component supplies charge-specific effects.
+    public void BeginAdvancedWindup(EntityUid weapon, EntityUid user, TimeSpan started)
+    {
+        if (!TryComp<ChargedAttackComponent>(weapon, out var charged))
+            return;
+        charged.AttackStart = started;
+        charged.CurrentAttacking = true;
+        Dirty(weapon, charged);
+        _modifierSystem.RefreshMovementSpeedModifiers(user);
+    }
+
     public void StopAttacking(EntityUid entity, ChargedAttackComponent charged, EntityUid user)
     {
+        // interruptions cancel the shared pending attack without refund.
+        if (TryComp<AdvancedLightAttackComponent>(entity, out var advanced) &&
+            advanced.IsCharged && _advanced.IsPending(entity))
+        {
+            _advanced.Cancel(entity, advanced);
+            return;
+        }
         charged.CurrentAttacking = false;
+        charged.LockedPlayerTarget = null;
         charged.AttackStart = TimeSpan.FromSeconds(0f);
         charged.Modifier = 0f;
+        charged.PoiseChargeRatio = 0f;
         _modifierSystem.RefreshMovementSpeedModifiers(user);
         EndEffect(entity, charged);
         Dirty(entity, charged);

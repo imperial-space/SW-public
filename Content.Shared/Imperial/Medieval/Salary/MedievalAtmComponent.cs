@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.Imperial.Medieval.Salary;
 
 /// <summary>
-/// Pays out the whole salary balance of whoever activates it.
+/// Stores revents and pays out a requested part of the user's balance.
 /// </summary>
 [RegisterComponent]
 public sealed partial class MedievalAtmComponent : Component

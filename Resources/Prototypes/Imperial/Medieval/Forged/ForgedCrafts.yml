@@ -246,7 +246,7 @@
   id: ForgedCrossbowRHandCraft
   result: ForgedCrossbowRHand
   entities:
-    MedievalWeaponCrossbow: 1
+    MedievalCrossbow: 1
   stacks:
     MedievalSteelIngot: 1
 
@@ -376,7 +376,7 @@
   id: ForgedCrossbowLHandCraft
   result: ForgedCrossbowLHand
   entities:
-    MedievalWeaponCrossbow: 1
+    MedievalCrossbow: 1
   stacks:
     MedievalSteelIngot: 1
 

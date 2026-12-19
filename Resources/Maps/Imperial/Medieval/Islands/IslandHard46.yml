@@ -1372,7 +1372,7 @@ entities:
       parent: 1
     - type: MedievalMobSpawner
       cooldown: -0.099201165
-- proto: MedievalDaggerT3
+- proto: MedievalDaggerIron
   entities:
   - uid: 173
     components:

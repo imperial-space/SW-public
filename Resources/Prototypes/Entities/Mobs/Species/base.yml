@@ -365,10 +365,13 @@
       Agility: 10
       Intelligence: 10
       Endurance: 10
+  - type: Poise
   - type: LastWords
   - type: MeleeParryStorage
   - type: AchievementOwner
   - type: Praise
+  - type: MeleeIndicatorStyle
+    style: MedievalPlayerIndicator
 # Imperial Medieval End
 
 - type: entity

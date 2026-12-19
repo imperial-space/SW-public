@@ -1,5 +1,5 @@
 - type: entity
-  id: MedievalBaseCannon
+  id: BaseMedievalCannon
   abstract: true
   placement:
     mode: SnapgridCenter
@@ -48,7 +48,7 @@
 
 - type: entity
   id: MedievalShipCannon
-  parent: MedievalBaseCannon
+  parent: BaseMedievalCannon
   name: ship cannon
   description: A heavy naval cannon mounted on a carriage.
   components:
@@ -74,7 +74,7 @@
 
 - type: entity
   id: MedievalFieldCannon
-  parent: MedievalBaseCannon
+  parent: BaseMedievalCannon
   name: field cannon
   description: A mobile artillery cannon on a carriage.
   components:

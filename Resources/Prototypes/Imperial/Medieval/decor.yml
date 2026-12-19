@@ -1174,7 +1174,7 @@
         prob: 0.1
       - id: MedievalRevent
         prob: 0.1
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.06
       - id: FoodCarrot
         prob: 0.06
@@ -2318,17 +2318,17 @@
       storagebase: !type:Container
   - type: StorageFill
     contents:
-      - id: MedievalFalshionRusty
+      - id: MedievalLongswordIronRusty
         prob: 0.2
-      - id: MedievalMaceRusty
+      - id: MedievalMaceIronRusty
         prob: 0.2
       #- id: MedievalSpearRusty
       #  prob: 0.18
-      - id: MedievalSaberRusty
+      - id: MedievalSaberIronRusty
         prob: 0.2
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.13
-      - id: MedievalWoodenSword
+      - id: MedievalLongswordWoodenTraining
         prob: 0.13
       - id: BaseBallBat
         prob: 0.13
@@ -3191,8 +3191,8 @@
 - type: entity
   id: MedievalBarrierMagic
   parent: BaseStructure
-  name: nanotrasen banner
-  description: A banner displaying the Nanotrasen logo. It looks rather cheap.
+  name: Spellward
+  description: An ancient ward holding back the darkness. Its light fades as its stability falls.
   components:
   - type: SpriteFade
   - type: Sprite
@@ -3231,6 +3231,13 @@
     color: red
     castShadows: false
   - type: MagicBarrier
+  - type: ActivatableUI
+    key: enum.MagicBarrierUiKey.Key
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.MagicBarrierUiKey.Key:
+        type: MagicBarrierBoundUserInterface
   # Seeds sight for the Collegium watcher the way a camera does for the station AI. Unoccluded so the watcher can
   # oversee the whole hall. Only covers this grid, and only while the barrier is near the viewport.
   - type: StationAiVision
@@ -4217,7 +4224,7 @@
         prob: 0.15
       - id: MedievalRevent
         prob: 0.15
-      - id: MedievalDaggerT3
+      - id: MedievalDaggerIron
         prob: 0.06
       - id: FoodCarrot
         prob: 0.06
@@ -4399,7 +4406,7 @@
           MedievalMedievalRevent5Spawner:
             min: 15
             max: 40
-          MedievalShortSword:
+          MedievalShortSwordIron:
             min: 2
             max: 4
           MedievalShortSwordSteel:
@@ -4423,16 +4430,16 @@
           MedievalMedievalCoalSpawner:
             min: 14
             max: 36
-          MedievalFalshionT3:
+          MedievalLongswordIron:
             min: 1
             max: 2
-          MedievalIronSekirSteel:
+          MedievalGreatAxeSteel:
             min: 0
             max: 1
-          MedievalIronHammerSteel:
+          MedievalWarHammerSteel:
             min: 0
             max: 1
-          MedievalFalshionT3Steel:
+          MedievalLongswordSteel:
             min: 0
             max: 2
           MedievalBrutepackSpawner:

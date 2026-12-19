@@ -1,0 +1,10 @@
+medieval-barrier-ui-title = Spellward · Магический барьер
+medieval-barrier-ui-heading = ✦ СЕРДЦЕ ЗАЩИТНЫХ ЧАР ✦
+medieval-barrier-ui-stable = Чары держатся крепко
+medieval-barrier-ui-unstable = Чары ослабевают
+medieval-barrier-ui-critical = Критическая нестабильность
+medieval-barrier-ui-stability = Стабильность: { $current } / { $max }  ·  { $percent }%
+medieval-barrier-ui-drain = Расход: { $drain } ед. в минуту
+medieval-barrier-ui-time = До разрушения при текущем расходе: ~{ $minutes } мин.
+medieval-barrier-ui-no-drain = Барьер не теряет стабильность
+medieval-barrier-ui-threats = Проклятые наросты: { $growths }  ·  Разломы: { $rifts }

@@ -82,7 +82,7 @@
     outerClothing: MedievalClothingOuterArmorIron
     mask: MedievalMaskFace
     jumpsuit: MedievalClothingUniformJumpsuitShitCloth3
-    back: MedievalFalshionT3LegionSteel
+    back: MedievalFalchionSteelLegion
 
 - type: startingGear
   id: MedievalRange
@@ -198,7 +198,7 @@
     back: MedievalClothingBackpackSatchelLeather
     pocket1: MedievalRevent100
     neck: MedievalClothingNeckCloakClanWolf
-    belt: MedievalFalshionT3
+    belt: MedievalLongswordIron
 
 - type: startingGear
   id: RPGMedievalFish
@@ -209,7 +209,7 @@
     back: MedievalClothingBackpackSatchelLeather
     pocket1: MedievalRevent100
     neck: MedievalClothingNeckCloakColorLightBlue
-    belt: MedievalFalshionT3
+    belt: MedievalLongswordIron
 
 - type: startingGear
   id: RPGMedievalFlame
@@ -221,11 +221,11 @@
     back: MedievalClothingBackpackSatchelLeather
     pocket1: MedievalRevent100
     neck: MedievalClothingNeckCloakClanFlame
-    suitstorage: MedievalFalshionT3Silver
+    suitstorage: MedievalLongswordSilver
     ears: MedievalInquisitorMedallion
   storage:
     back:
-    - MedievalDaggerT3Silver
+    - MedievalDaggerSilver
     - FoodGarlic
     - FoodGarlic
     - MedievalFlowerBlood
@@ -239,7 +239,7 @@
   parent: RPGMedievalFlame
   equipment:
     neck: MedievalClothingNeckCloakInqVeteran
-    suitstorage: MedievalIronClaymoreSilver
+    suitstorage: MedievalClaymoreSilver
 
 - type: startingGear
   id: RPGMedievalFlameChaplain
@@ -256,7 +256,7 @@
     back: MedievalClothingBackpackSatchelLeather
     pocket1: MedievalRevent100
     neck: MedievalClothingNeckCloakClanEagle
-    belt: MedievalFalshionT3
+    belt: MedievalLongswordIron
 
 - type: startingGear
   id: RPGMedievalLeader
@@ -267,7 +267,7 @@
     back: MedievalClothingBackpackSatchelLeather
     pocket1: MedievalRevent200
     pocket2: MedievalRevent200
-    belt: MedievalFalshionT3
+    belt: MedievalLongswordIron
 
 - type: startingGear
   id: RPGMedievalChamber
@@ -287,7 +287,7 @@
     jumpsuit: MedievalClothingUniformJumpsuitShitCloth63
     back: MedievalClothingBackpackSatchelLeather
     belt: MedievalHatchet
-    pocket1: MedievalIronSekir
+    pocket1: MedievalGreatAxeIron
   storage:
     back:
     - Brutepack
@@ -322,9 +322,9 @@
     mask: MedievalMaskFace
     jumpsuit: MedievalClothingUniformJumpsuitShitCloth10
     back: MedievalClothingBackpackSatchelLeather
-    belt: MedievalFalshionT3
+    belt: MedievalLongswordIron
   inhand:
-    - MedievalWoodenShieldKnight
+    - MedievalShieldWoodenKnight
   storage:
     back:
     - Brutepack
@@ -340,7 +340,7 @@
     outerClothing: MedievalClothingOuterArmorLeather
     jumpsuit: MedievalClothingUniformJumpsuitShitCloth16
     back: MedievalClothingBackpackSatchelLeather
-    belt: MedievalShortSword
+    belt: MedievalShortSwordIron
   inhand:
     - WoodenBuckler
   storage:

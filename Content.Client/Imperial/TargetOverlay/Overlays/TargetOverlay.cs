@@ -166,12 +166,15 @@ public sealed partial class TargetOverlay : Overlay
 
     #region Helpers
 
-    private EntityUid? GetFirstIntersectsTarget(MapId mapId, Box2Rotated bounds)
+    private EntityUid? GetFirstIntersectsTarget(MapId mapId, Box2Rotated bounds, Predicate<EntityUid>? targetFilter = null)
     {
         foreach (var ent in _lookupSystem.GetEntitiesIntersecting(mapId, bounds, LookupFlags.All))
         {
-            if (!CheckWhiteList(ent)) continue;
-            if (!CheckBlackList(ent)) continue;
+            if (targetFilter != null)
+            {
+                if (!targetFilter(ent)) continue;
+            }
+            else if (!CheckWhiteList(ent) || !CheckBlackList(ent)) continue;
 
             return ent;
         }
@@ -179,13 +182,17 @@ public sealed partial class TargetOverlay : Overlay
         return null;
     }
 
-    private EntityUid? GetClickedEntity(GameplayStateBase screen, MapCoordinates mousePosition, IEye eye)
+    private EntityUid? GetClickedEntity(GameplayStateBase screen, MapCoordinates mousePosition,
+        IEye? eye, Predicate<EntityUid>? targetFilter = null)
     {
-        var ent = screen.GetClickedEntity(mousePosition, eye);
+        var ent = eye == null ? screen.GetClickedEntity(mousePosition) : screen.GetClickedEntity(mousePosition, eye);
 
         if (ent == null) return null;
-        if (!CheckWhiteList(ent.Value)) return null;
-        if (!CheckBlackList(ent.Value)) return null;
+        if (targetFilter != null)
+        {
+            if (!targetFilter(ent.Value)) return null;
+        }
+        else if (!CheckWhiteList(ent.Value) || !CheckBlackList(ent.Value)) return null;
 
         return ent;
     }
@@ -252,6 +259,34 @@ public sealed partial class TargetOverlay : Overlay
     #endregion
 
     #region Public API
+
+    /// <summary>
+    /// Melee calls the existing clicked-entity/physics fallback and LOS checks.
+    /// Magic's original selection path and target list are not modified.
+    /// </summary>
+    public EntityUid? TryPickAtCursor(Predicate<EntityUid> targetFilter)
+    {
+        if (_stateManager.CurrentState is not GameplayStateBase screen ||
+            _playerManager.LocalEntity is not { } user)
+            return null;
+
+        var cursor = _eyeManager.PixelToMap(_inputManager.MouseScreenPosition.Position);
+        if (cursor.MapId == MapId.Nullspace || !_mapSystem.TryGetMap(cursor.MapId, out var mapUid))
+            return null;
+
+        var local = Vector2.Transform(cursor.Position, _transformSystem.GetInvWorldMatrix(mapUid.Value));
+        var rotation = -Angle.FromDegrees(_timing.CurTime.TotalMilliseconds / 20);
+        var bounds = new Box2Rotated(Box2.UnitCentered.Translated(local), rotation, local);
+        var target = GetClickedEntity(screen, cursor, null, targetFilter) ??
+                     GetFirstIntersectsTarget(cursor.MapId, bounds, targetFilter);
+        if (target is not { } entity || entity == user)
+            return null;
+
+        var from = _transformSystem.GetMapCoordinates(user);
+        var to = _transformSystem.GetMapCoordinates(entity);
+        return _examineSystem.InRangeUnOccluded(from, to,
+            SharedInteractionSystem.MaxRaycastRange, null) ? entity : null;
+    }
 
     public void AddTarget()
     {

@@ -1,0 +1,23 @@
+- type: cameraShake
+  id: MedievalBlockImpact
+  duration: 1.5
+  attackTime: 0.02
+  amplitude: 0.20
+  referenceDamage: 60
+
+- type: cameraShake
+  id: MedievalParryImpact
+  sway: true
+  duration: 1
+  amplitude: 0.06
+  rotation: 0.3
+
+- type: cameraShake
+  id: MedievalPoiseBreak
+  bounce: true
+  duration: 1
+  attackTime: 0.02
+  amplitude: 0.18
+  rotation: 0.6
+  frequency: 6
+  damping: 7

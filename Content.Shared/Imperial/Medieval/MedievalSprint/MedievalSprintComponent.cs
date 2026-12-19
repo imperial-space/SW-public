@@ -2,40 +2,40 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.Imperial.Medieval.Sprint;
 
-
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class MedievalSprintComponent : Component
 {
-    /// <summary>
-    /// Stamina damage by period
-    /// </summary>
-    [DataField]
-    public TimeSpan StaminaGainPeriod = TimeSpan.FromSeconds(0.1f);
+    [DataField, AutoNetworkedField]
+    public TimeSpan StaminaGainPeriod = TimeSpan.FromSeconds(0.1);
 
-    /// <summary>
-    /// If the damage to stamina is greater than this value, then we stop running.
-    /// </summary>
-    [DataField]
-    public float MinStaminaToSprintPrecent = 0.85f;
-
-    /// <summary>
-    /// Stamina damge for <see cref="StaminaGainPeriod" />
-    /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float StaminaDamage = 0.75f;
 
-    /// <summary>
-    /// Speed sprint if StaminaDamage less when <see cref="MinStaminaToSprintPrecent" />
-    /// </summary>
-    [DataField]
-    public float SprintSpeedModifierWhenTried = 0.5f;
+    [DataField, AutoNetworkedField]
+    public float ExhaustionThreshold = 20f;
 
+    [DataField, AutoNetworkedField]
+    public float ExhaustionRecoveryThreshold = 25f;
 
-    [ViewVariables]
-    public TimeSpan NextStaminaDamageTime = TimeSpan.Zero;
+    [DataField, AutoNetworkedField]
+    public TimeSpan SprintAccelerationTime = TimeSpan.FromSeconds(0.15);
 
-    [ViewVariables]
-    public bool Tried = false;
+    [DataField, AutoNetworkedField]
+    public TimeSpan SprintDecelerationTime = TimeSpan.FromSeconds(0.1);
 
-    public bool Sprinting = false;
+    // Paid movement time, not a wall-clock deadline. Preserve unused time on
+    // release so short bursts cannot evade payment or be charged twice.
+    [ViewVariables, AutoNetworkedField]
+    public double SprintCreditSeconds;
+
+    [ViewVariables, AutoNetworkedField]
+    public bool Exhausted;
+
+    // 0 = normal movement speed, 1 = full sprint speed.
+    [ViewVariables, AutoNetworkedField]
+    public double SprintProgress;
+
+    // A continuous sprint session. Brief loss of velocity does not end it.
+    [ViewVariables, AutoNetworkedField]
+    public bool Sprinting;
 }
