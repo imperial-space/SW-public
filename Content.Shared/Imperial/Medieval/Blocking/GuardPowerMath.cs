@@ -26,10 +26,15 @@ public static class GuardPowerMath
 
     public static float HitCost(MedievalBlock block, int poiseDamage)
     {
-        var multiplier = block.Shield != null
-            ? (block.Active ? 0.5f : 1f)
-            : (block.Active ? 1f : 1.5f);
-        return Math.Max(0, poiseDamage) * multiplier;
+        var multiplier = block.Active ? 1f : 1.5f;
+        if (block.Shield != null)
+        {
+            multiplier = block.Active
+                ? block.Profile.GuardPowerActiveHitCostMultiplier
+                : block.Profile.GuardPowerPassiveHitCostMultiplier;
+        }
+
+        return Math.Max(0, poiseDamage) * Math.Max(0f, multiplier);
     }
 
     public static float Rate(MedievalBlock? guard, float recovery, float weaponDrain, bool shieldStance)
@@ -43,6 +48,6 @@ public static class GuardPowerMath
         if (block.Shield == null)
             return -weaponDrain;
 
-        return shieldStance ? 0f : -0.5f;
+        return shieldStance ? 0f : -Math.Max(0f, block.Profile.GuardPowerPassiveDrain);
     }
 }

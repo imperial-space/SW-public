@@ -307,18 +307,18 @@ public sealed partial class MedievalBlockingSystem : EntitySystem
 
         var hasty = _advancedAttack.HasPendingMeleeAttack(user) &&
             !(guardPower && ShieldStanceEnabled(user, state));
-        var window = RegularBlockWindow;
+        var window = BlockTime(profile.RegularDuration);
         var starts = pressTime;
         if (hasty)
         {
-            window *= ReadBlockMultiplier(CCVars.HastyBlockDurationMultiplier);
+            window *= BlockMultiplier(profile.HastyDurationMultiplier, 0.75f);
             starts += AdvancedAttackSystem.TickDuration(AdvancedAttackSystem.InputDelay, _timing.TickRate, _timing.TickPeriod);
         }
 
         if (window <= TimeSpan.Zero)
             return false;
 
-        activation = BeginActiveBlock(user, item, state, profile, starts, window, ReadBlockTime(CCVars.BlockReuseInterval), hasty, inputId, pressTime);
+        activation = BeginActiveBlock(user, item, state, profile, starts, window, BlockTime(profile.ReuseInterval), hasty, inputId, pressTime);
         if (inputId != 0)
             SetHeldBlockInput(user, state, item, inputId, activation.Value.End);
         if (hasty)

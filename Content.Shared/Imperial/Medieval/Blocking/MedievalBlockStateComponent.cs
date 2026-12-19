@@ -41,4 +41,5 @@ public sealed partial class MedievalBlockStateComponent : Component
     // Separate from the time interval: recovery must run exactly once, even if
     // no blocking item is equipped when the debuff expires.
     [ViewVariables, AutoNetworkedField] public bool GuardPowerBroken;
+    [ViewVariables, AutoNetworkedField] public float GuardPowerBreakRecoveryFraction = 1f;
 }

@@ -13,20 +13,18 @@ public sealed partial class MedievalBlockingSystem
     [Dependency] private readonly CombatStaminaSystem _combatStamina = default!;
     [Dependency] private readonly AdvancedAttackSystem _advancedAttack = default!;
 
-    private TimeSpan RegularBlockWindow => ReadBlockTime(CCVars.RegularBlockDuration);
     private TimeSpan OffBalanceDuration => ReadBlockTime(CCVars.OffBalanceDuration);
 
-    private TimeSpan ReadBlockTime(CVarDef<float> setting)
-    {
-        var seconds = _cfg.GetCVar(setting);
-        return float.IsFinite(seconds) ? TimeSpan.FromSeconds(Math.Clamp((double)seconds, 0d, int.MaxValue)) : TimeSpan.Zero;
-    }
+    private TimeSpan ReadBlockTime(CVarDef<float> setting) => BlockTime(_cfg.GetCVar(setting));
 
-    private float ReadBlockMultiplier(CVarDef<float> setting)
-    {
-        var multiplier = _cfg.GetCVar(setting);
-        return float.IsFinite(multiplier) ? Math.Clamp(multiplier, 0f, 1f) : setting.DefaultValue;
-    }
+    private static TimeSpan BlockTime(float seconds) =>
+        float.IsFinite(seconds) ? TimeSpan.FromSeconds(Math.Clamp((double)seconds, 0d, int.MaxValue)) : TimeSpan.Zero;
+
+    private static float BlockMultiplier(float multiplier, float fallback) =>
+        float.IsFinite(multiplier) ? Math.Clamp(multiplier, 0f, 1f) : fallback;
+
+    private static float BlockEffectiveness(MedievalBlock block) =>
+        block.Hasty ? BlockMultiplier(block.Profile.HastyEffectMultiplier, 0.5f) : 1f;
 
     private bool CanStartActiveBlock(EntityUid user, MedievalBlockStateComponent state, TimeSpan pressTime)
     {
@@ -93,7 +91,7 @@ public sealed partial class MedievalBlockingSystem
 
     public void RewardActiveBlock(EntityUid user, MedievalBlock block, StaminaCostPaidEvent stamina)
     {
-        var effectiveness = block.Hasty ? ReadBlockMultiplier(CCVars.HastyBlockEffectMultiplier) : 1f;
+        var effectiveness = BlockEffectiveness(block);
         _combatStamina.RestorePendingAfterBlock(user, stamina.ActualCost * 0.25f * effectiveness);
         var now = _timing.CurTime;
         foreach (var held in _hands.EnumerateHeld(user))
@@ -109,7 +107,7 @@ public sealed partial class MedievalBlockingSystem
     public void PenalizeBlockedAttack(EntityUid attacker, EntityUid weapon, uint sequence, TimeSpan recovery,
         MedievalBlock block, StaminaCostPaidEvent stamina)
     {
-        var effectiveness = block.Hasty ? ReadBlockMultiplier(CCVars.HastyBlockEffectMultiplier) : 1f;
+        var effectiveness = BlockEffectiveness(block);
         _combatStamina.LosePendingAfterBlock(attacker, stamina.Refundable * 0.5f * effectiveness);
         if (!TryComp<MeleeWeaponComponent>(weapon, out var melee) || melee.RecoverySequence != sequence || recovery <= TimeSpan.Zero)
             return;
@@ -245,7 +243,7 @@ public sealed partial class MedievalBlockingSystem
 
         var speed = guard.Profile.MovementMultiplier;
         return guard.Shield != null && UsesGuardPower(user) && !ShieldStanceEnabled(user, state)
-            ? 1f - (1f - speed) * 0.5f
+            ? 1f - (1f - speed) * Math.Max(0f, guard.Profile.OutsideStanceMovementPenaltyMultiplier)
             : speed;
     }
 

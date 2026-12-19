@@ -1,7 +1,6 @@
 using Content.Shared.CCVar;
 using Content.Shared.Imperial.Medieval.NPCCombat;
 using Content.Shared.Imperial.Medieval.Poise;
-using Robust.Shared.Configuration;
 
 namespace Content.Shared.Imperial.Medieval.Blocking;
 
@@ -57,11 +56,8 @@ public sealed partial class MedievalBlockingSystem
         }
     }
 
-    private float ReadGuardPowerRate(CVarDef<float> setting)
-    {
-        var value = _cfg.GetCVar(setting);
-        return float.IsFinite(value) ? Math.Max(0f, value) : setting.DefaultValue;
-    }
+    private static float GuardRate(float value, float fallback) =>
+        float.IsFinite(value) ? Math.Max(0f, value) : fallback;
 
     /// <summary>Read the predicted resource without changing or replicating the checkpoint.</summary>
     public bool TryGetGuardPower(EntityUid user, out float current, out float maximum)
@@ -93,7 +89,7 @@ public sealed partial class MedievalBlockingSystem
 
         // First initialization uses exactly the same equipment selection and
         // capacity rule. There is no prior balance to preserve in this case.
-        maximum = GetGuardPowerCapacity(user, null, 0f);
+        maximum = GetGuardPowerProfile(user, null)?.GuardPower ?? 0f;
         current = maximum;
         return maximum > 0f;
     }
@@ -118,7 +114,8 @@ public sealed partial class MedievalBlockingSystem
             return;
 
         var guard = Guard(user, state, now);
-        var capacity = GetGuardPowerCapacity(user, guard, state.GuardPowerCapacity);
+        var profile = GetGuardPowerProfile(user, guard);
+        var capacity = profile?.GuardPower ?? state.GuardPowerCapacity;
         if (capacity <= 0f)
             return;
 
@@ -131,8 +128,8 @@ public sealed partial class MedievalBlockingSystem
             state.GuardPowerBroken = false;
             // Recovery while unguarded continues, but is unusable during the
             // debuff. The end-of-break grant never takes recovered power away.
-            current = Math.Max(current, capacity * ReadBlockMultiplier(CCVars.GuardPowerBreakRecoveryFraction));
-            SetGuardPowerCheckpoint(state, current, capacity, GuardPowerRateFor(user, state, guard), now);
+            current = Math.Max(current, capacity * state.GuardPowerBreakRecoveryFraction);
+            SetGuardPowerCheckpoint(state, current, capacity, GuardPowerRateFor(user, state, guard, profile), now);
             _movement.RefreshMovementSpeedModifiers(user);
             Dirty(user, state);
             return;
@@ -142,12 +139,12 @@ public sealed partial class MedievalBlockingSystem
         // held weapon runs out). A drain break has no incoming poise penalty.
         if (!state.GuardPowerBroken && state.GuardPowerRate < 0f && current <= 0f)
         {
-            StartGuardBreak(user, state, capacity);
+            StartGuardBreak(user, state, capacity, profile);
             Dirty(user, state);
             return;
         }
 
-        var rate = GuardPowerRateFor(user, state, guard);
+        var rate = GuardPowerRateFor(user, state, guard, profile);
         if (capacity == state.GuardPowerCapacity && rate == state.GuardPowerRate)
             return;
 
@@ -155,19 +152,24 @@ public sealed partial class MedievalBlockingSystem
         Dirty(user, state);
     }
 
-    private float GuardPowerRateFor(EntityUid user, MedievalBlockStateComponent state, MedievalBlock? guard) =>
+    private float GuardPowerRateFor(EntityUid user, MedievalBlockStateComponent state, MedievalBlock? guard,
+        MedievalBlockProfilePrototype? profile) =>
         GuardPowerMath.Rate(guard,
-            ReadGuardPowerRate(CCVars.GuardPowerRecoveryPerSecond),
-            ReadGuardPowerRate(CCVars.GuardPowerWeaponDrain),
+            GuardRate(profile?.GuardPowerRecoveryPerSecond ?? 1f, 1f),
+            GuardRate(profile?.GuardPowerWeaponDrain ?? 2f, 2f),
             guard?.Shield != null && ShieldStanceEnabled(user, state));
 
-    private void StartGuardBreak(EntityUid user, MedievalBlockStateComponent state, float capacity)
+    private void StartGuardBreak(EntityUid user, MedievalBlockStateComponent state, float capacity,
+        MedievalBlockProfilePrototype? profile)
     {
         var now = _timing.CurTime;
         state.GuardPowerBroken = true;
+        // Equipment swaps during Off Balance cannot change the pending grant.
+        var fraction = profile?.GuardPowerBreakRecoveryFraction ?? 1f;
+        state.GuardPowerBreakRecoveryFraction = float.IsFinite(fraction) ? Math.Clamp(fraction, 0f, 1f) : 1f;
         state.OffBalanceFrom = now;
         state.OffBalanceUntil = now + ReadBlockTime(CCVars.GuardPowerOffBalanceDuration);
-        SetGuardPowerCheckpoint(state, 0f, capacity, GuardPowerRateFor(user, state, Guard(user, state, now)), now);
+        SetGuardPowerCheckpoint(state, 0f, capacity, GuardPowerRateFor(user, state, Guard(user, state, now), profile), now);
         state.StanceCollisionSuspended = true;
         if (state.StanceShield is { } shield && GetStanceProfile(user, shield)?.StanceBlocksMovement == true)
             SetStanceCollision(user, state, false);
@@ -231,8 +233,9 @@ public sealed partial class MedievalBlockingSystem
         var remaining = Math.Max(0f, current - cost);
         if (remaining <= 0f)
         {
-            StartGuardBreak(user, state, capacity);
-            penalty = incoming * 0.25f;
+            StartGuardBreak(user, state, capacity, block.Profile);
+            var penaltyFraction = block.Shield != null ? block.Profile.GuardPowerBreakPoisePenalty : 0.25f;
+            penalty = incoming * Math.Max(0f, penaltyFraction);
         }
         else
             SetGuardPowerCheckpoint(state, remaining, capacity, state.GuardPowerRate, _timing.CurTime);
@@ -241,7 +244,7 @@ public sealed partial class MedievalBlockingSystem
         return true;
     }
 
-    private float GetGuardPowerCapacity(EntityUid user, MedievalBlock? guard, float previous)
+    private MedievalBlockProfilePrototype? GetGuardPowerProfile(EntityUid user, MedievalBlock? guard)
     {
         var profile = guard?.Profile;
         // Select equipment even outside combat mode so lowering a guard or
@@ -250,10 +253,9 @@ public sealed partial class MedievalBlockingSystem
             profile = (source ?? ResolveActiveBlock(user, item))?.CreateProfile();
 
         if (profile?.GuardPower is { } capacity && float.IsFinite(capacity) && capacity > 0f)
-            return capacity;
+            return profile;
 
-        // Unequipping all blocking equipment must not grant a fresh full guard.
-        return previous;
+        return null;
     }
 
     private static void SetGuardPowerCheckpoint(MedievalBlockStateComponent state,
