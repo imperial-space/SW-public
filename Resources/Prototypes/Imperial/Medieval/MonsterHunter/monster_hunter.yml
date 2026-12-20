@@ -300,6 +300,7 @@
   name: Monster Hunter Role
   components:
   - type: MindRole
+    roleType: Neutral
     antag: false
     antagPrototype: MedievalMonsterHunter
 

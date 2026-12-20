@@ -38,6 +38,7 @@ namespace Content.Client.Actions
         public event Action<EntityUid>? OnActionAdded;
         public event Action<EntityUid>? OnActionRemoved;
         public event Action? ActionsUpdated;
+        public event Action? OnActionsReordered; // Imperial Medieval: action reorder notification
         public event Action<ActionsComponent>? LinkActions;
         public event Action? UnlinkActions;
         public event Action? ClearAssignments;
@@ -177,6 +178,13 @@ namespace Content.Client.Actions
         {
             UnlinkActions?.Invoke();
         }
+
+        // Imperial Medieval: action reorder notification start
+        public void NotifyActionsReordered()
+        {
+            OnActionsReordered?.Invoke();
+        }
+        // Imperial Medieval end
 
         public void LinkAllActions(ActionsComponent? actions = null)
         {

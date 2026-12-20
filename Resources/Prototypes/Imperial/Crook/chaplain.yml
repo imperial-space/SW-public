@@ -40,12 +40,11 @@
     clothingVisuals:
       ears:
       - state: equipped-NECK
-  - type: LycantropyCrossProtection
   - type: NocturnBlockBite # imperial medieval
   - type: LycantropyCrossHunt
     pointsOnExecute: 18
     pointsOnKiss: 42
-    pointsOnInfectionAttempt: 6
+    pointsOnInfectionAttempt: 0
 
 - type: entity
   name: wood cross
@@ -68,7 +67,7 @@
   - type: LycantropyCrossHunt
     pointsOnExecute: 16
     pointsOnKiss: 32
-    pointsOnInfectionAttempt: 4
+    pointsOnInfectionAttempt: 0
 
 - type: entity
   name: icon

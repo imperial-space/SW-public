@@ -17,6 +17,9 @@ public sealed partial class WerewolfComponent : Component
     [AutoNetworkedField]
     public Dictionary<string, EntityUid> Actions = new();
 
+    [DataField]
+    public TimeSpan AuraExitRevertDelay = TimeSpan.FromSeconds(7);
+
     public TimeSpan? RevertTime;
     public TimeSpan? NextRevertPopup;
 }

@@ -2,7 +2,6 @@ using System;
 using Content.Shared.Chat;
 using Content.Shared.Imperial.Dash;
 using Content.Shared.Imperial.Medieval.Lycantropy;
-using Content.Shared.Imperial.Medieval.Plague;
 using Content.Shared.Mobs;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
@@ -43,6 +42,7 @@ public sealed partial class LycantropySystem
 
         _actions.AddAction(uid, ref comp.InfectAction, "WerewolfInfectAction");
         _actions.AddAction(uid, "LycantropyHowlAction");
+        Dirty(uid, comp);
     }
 
     private void OnWerewolfHowl(EntityUid uid, WerewolfComponent comp, WerewolfHowlActionEvent args)
@@ -65,22 +65,20 @@ public sealed partial class LycantropySystem
         var arrowColor = Color.Crimson;
         var trackDuration = TimeSpan.FromSeconds(5);
 
-        var wolfQuery = EntityQueryEnumerator<WerewolfComponent, TransformComponent>();
-        while (wolfQuery.MoveNext(out var targetUid, out _, out var targetXform))
+        TrackGridEntities<WerewolfComponent>(uid, gridUid, trackDuration, arrowColor);
+        TrackGridEntities<LycantropyComponent>(uid, gridUid, trackDuration, arrowColor);
+    }
+
+    private void TrackGridEntities<TComp>(EntityUid target, EntityUid gridUid, TimeSpan duration, Color color)
+        where TComp : IComponent
+    {
+        var query = EntityQueryEnumerator<TComp, TransformComponent>();
+        while (query.MoveNext(out var viewerUid, out _, out var viewerXform))
         {
-            if (targetUid == uid || targetXform.GridUid != gridUid)
+            if (viewerUid == target || viewerXform.GridUid != gridUid)
                 continue;
 
-            _targetTracker.StartTrackingEntity(targetUid, uid, trackDuration, arrowColor);
-        }
-
-        var humanQuery = EntityQueryEnumerator<LycantropyComponent, TransformComponent>();
-        while (humanQuery.MoveNext(out var targetUid, out _, out var targetXform))
-        {
-            if (targetUid == uid || targetXform.GridUid != gridUid)
-                continue;
-
-            _targetTracker.StartTrackingEntity(targetUid, uid, trackDuration, arrowColor);
+            _targetTracker.StartTrackingEntity(viewerUid, target, duration, color);
         }
     }
 
@@ -249,20 +247,21 @@ public sealed partial class LycantropySystem
             return;
 
         comp.SelectedForm = args.Proto;
+        Dirty(uid, comp);
 
         if (comp.Actions.TryGetValue("Form", out var ent))
             _actions.RemoveAction(uid, ent);
     }
 
-    private void OnBuyAbility(BuyLycantropyAbilityEvent args)
+    private void OnBuyAbility(BuyLycantropyAbilityEvent args, EntitySessionEventArgs session)
     {
-        var uid = GetEntity(args.Ent);
-        if (!TryComp<LycantropyComponent>(uid, out var comp))
+        if (session.SenderSession.AttachedEntity is not { } uid || GetEntity(args.Ent) != uid)
             return;
 
-        var proto = _proto.Index(args.Proto);
+        if (!TryComp<LycantropyComponent>(uid, out var comp) || comp.Abilities.Contains(args.Proto))
+            return;
 
-        if (comp.Points < proto.Cost)
+        if (!_proto.TryIndex(args.Proto, out var proto) || comp.Points < proto.Cost)
             return;
 
         _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Imperial/Medieval/Werewolf/skill.ogg"), uid);

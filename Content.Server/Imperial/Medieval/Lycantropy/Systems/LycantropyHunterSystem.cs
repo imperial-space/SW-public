@@ -183,6 +183,7 @@ public sealed class LycantropyHunterSystem : EntitySystem
             if (comp.HasSavedBalance)
             {
                 shop.Balance = comp.SavedBalance;
+                Dirty(shopUid, shop);
             }
 
             _metadata.SetEntityName(shopUid, Loc.GetString("ent-MedievalHunterShopHole"));
@@ -290,9 +291,9 @@ public sealed class LycantropyHunterSystem : EntitySystem
 
     private void PushHealthExamine(ExaminedEvent args, DamageableComponent damageable, float maxHealth)
     {
-        var maxHp = Math.Max(1, (int) MathF.Round(maxHealth));
-        var currentHp = Math.Clamp((int) MathF.Ceiling(maxHp - damageable.TotalDamage.Float()), 0, maxHp);
-        var ratio = currentHp / (float) maxHp;
+        var maxHp = Math.Max(1, (int)MathF.Round(maxHealth));
+        var currentHp = Math.Clamp((int)MathF.Ceiling(maxHp - damageable.TotalDamage.Float()), 0, maxHp);
+        var ratio = currentHp / (float)maxHp;
         var color = ratio >= 0.75f ? "green" : ratio >= 0.4f ? "yellow" : "red";
         args.PushMarkup(Loc.GetString(
             "examine-lycantropy-hunter-shop-hp",
@@ -341,7 +342,7 @@ public sealed class LycantropyHunterSystem : EntitySystem
         var curTime = _timing.CurTime;
         if (curTime < hunter.NextShopMoveTime)
         {
-            var minutesLeft = Math.Max(1, (int) Math.Ceiling((hunter.NextShopMoveTime - curTime).TotalMinutes));
+            var minutesLeft = Math.Max(1, (int)Math.Ceiling((hunter.NextShopMoveTime - curTime).TotalMinutes));
             _popup.PopupEntity(
                 Loc.GetString("popup-lycantropy-hunter-shop-move-cooldown", ("minutes", minutesLeft)),
                 uid,
@@ -507,7 +508,8 @@ public sealed class LycantropyHunterSystem : EntitySystem
         while (enumerator.MoveNext(out var slot))
         {
             if (slot.ContainedEntity is not { } item ||
-                !TryComp<LycantropyCrossHuntComponent>(item, out var cross))
+                !TryComp<LycantropyCrossHuntComponent>(item, out var cross) ||
+                cross.PointsOnInfectionAttempt <= 0)
             {
                 continue;
             }

@@ -15,6 +15,7 @@ ent-MedievalLycantropyBloomFlower = волчье лыко
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-BloomFlowerSpawnMarker = маркер спавна сумеречного цветка
+    .desc = { "" }
     .suffix = { "Средневековье, Ликантропы" }
 
 alerts-medieval-lycantropy-reveal-sight-name = взор охотника

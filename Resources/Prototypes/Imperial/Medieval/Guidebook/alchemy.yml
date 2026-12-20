@@ -1,7 +1,7 @@
 - type: guideEntry
   id: MedievalAlchemy
   name: guide-entry-medieval-alchemy
-  priority: 31
+  priority: 60
   text: "/ServerInfo/Imperial/Medieval/Guidebook/Alchemy.xml"
   children:
   - MedievalAlchemyBasics

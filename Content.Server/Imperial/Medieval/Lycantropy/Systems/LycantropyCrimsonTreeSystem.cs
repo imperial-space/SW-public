@@ -6,6 +6,7 @@ using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
 using Content.Server.Popups;
+using Content.Shared.GameTicking;
 using Content.Shared.Imperial.Medieval.Lycantropy;
 using Content.Shared.Mobs.Systems;
 using Robust.Server.GameObjects;
@@ -33,17 +34,28 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
 
     private TimeSpan _nextPointsTick = TimeSpan.Zero;
     private readonly List<(EntityUid Uid, MapId MapId, Vector2 Pos)> _lycanCache = new();
+    private readonly HashSet<EntityUid> _lycanCacheSeen = new();
+    private readonly List<EntityUid> _staleTreeSources = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
         SubscribeLocalEvent<LycantropyCrimsonTreeComponent, MapInitEvent>(OnTreeMapInit);
         SubscribeLocalEvent<LycantropyCrimsonTreeComponent, ComponentShutdown>(OnTreeShutdown);
         SubscribeLocalEvent<LycantropyCrimsonTreeComponent, StartCollideEvent>(OnTreeStartCollide);
         SubscribeLocalEvent<LycantropyCrimsonTreeComponent, EndCollideEvent>(OnTreeEndCollide);
 
         SubscribeLocalEvent<LycantropyCompassComponent, MapInitEvent>(OnCompassMapInit);
+    }
+
+    private void OnRoundCleanup(RoundRestartCleanupEvent args)
+    {
+        _nextPointsTick = TimeSpan.Zero;
+        _lycanCache.Clear();
+        _lycanCacheSeen.Clear();
+        _staleTreeSources.Clear();
     }
 
     private void OnTreeMapInit(EntityUid uid, LycantropyCrimsonTreeComponent comp, MapInitEvent args)
@@ -141,13 +153,7 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
         RemComp<LycantropyCrimsonTreeAuraComponent>(target);
         _popup.PopupEntity(Loc.GetString("popup-lycantropy-crimson-tree-aura-leave"), target, target);
 
-        if (HasComp<WerewolfComponent>(target) &&
-            !_lycantropyRule.IsNight &&
-            !_mobState.IsDead(target) &&
-            !HasComp<LycantropyProgenitorAuraComponent>(target))
-        {
-            _polymorph.Revert(target);
-        }
+        _lycantropy.ScheduleAuraExitRevert(target);
 
         _lycantropyRule.UpdateAllAlerts();
     }
@@ -179,16 +185,16 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
         var query = EntityQueryEnumerator<LycantropyCrimsonTreeComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (curTime < comp.WitherTime)
+            if (TerminatingOrDeleted(uid) || curTime < comp.WitherTime)
                 continue;
 
             var coords = Transform(uid).Coordinates;
             var witheredProto = comp.WitheredPrototype;
 
-            QueueDel(uid);
-
-            if (witheredProto != null)
+            if (witheredProto != null && coords.IsValid(EntityManager))
                 Spawn(witheredProto, coords);
+
+            QueueDel(uid);
         }
     }
 
@@ -202,21 +208,32 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
         var query = EntityQueryEnumerator<LycantropyCrimsonTreeAuraComponent>();
         while (query.MoveNext(out var uid, out var aura))
         {
-            if (aura.Sources.Count == 0 || !_mobState.IsAlive(uid))
+            if (aura.Sources.Count == 0 || TerminatingOrDeleted(uid) || !_mobState.IsAlive(uid))
                 continue;
 
             var rate = 0f;
+            _staleTreeSources.Clear();
             foreach (var treeUid in aura.Sources)
             {
-                if (TryComp<LycantropyCrimsonTreeComponent>(treeUid, out var tree))
-                    rate = Math.Max(rate, tree.PointsPerSecond);
+                if (TerminatingOrDeleted(treeUid) || !TryComp<LycantropyCrimsonTreeComponent>(treeUid, out var tree))
+                {
+                    _staleTreeSources.Add(treeUid);
+                    continue;
+                }
+
+                rate = Math.Max(rate, tree.PointsPerSecond);
+            }
+
+            foreach (var stale in _staleTreeSources)
+            {
+                aura.Sources.Remove(stale);
             }
 
             if (rate <= 0f)
                 continue;
 
             aura.AccumulatedPoints += rate * _lycantropy.GetPointsMultiplier(uid);
-            var wholePoints = (int) aura.AccumulatedPoints;
+            var wholePoints = (int)aura.AccumulatedPoints;
             if (wholePoints <= 0)
                 continue;
 
@@ -253,17 +270,20 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
 
         while (compassQuery.MoveNext(out var uid, out var comp))
         {
+            if (TerminatingOrDeleted(uid))
+                continue;
+
             if (curTime >= comp.ExpireTime)
             {
                 var coords = Transform(uid).Coordinates;
                 var parent = Transform(uid).ParentUid;
-                if (parent.IsValid())
+                if (parent.IsValid() && !TerminatingOrDeleted(parent))
                     _popup.PopupEntity(Loc.GetString("popup-lycantropy-compass-expired"), parent, parent);
 
-                QueueDel(uid);
-                if (comp.BreakPrototype != null)
+                if (comp.BreakPrototype != null && coords.IsValid(EntityManager))
                     Spawn(comp.BreakPrototype, coords);
 
+                QueueDel(uid);
                 continue;
             }
 
@@ -312,21 +332,18 @@ public sealed class LycantropyCrimsonTreeSystem : EntitySystem
     private void RebuildLycanCache()
     {
         _lycanCache.Clear();
+        _lycanCacheSeen.Clear();
 
-        var humanQuery = EntityQueryEnumerator<LycantropyComponent>();
-        while (humanQuery.MoveNext(out var uid, out _))
+        AddLivingToLycanCache<LycantropyComponent>();
+        AddLivingToLycanCache<WerewolfComponent>();
+    }
+
+    private void AddLivingToLycanCache<TComp>() where TComp : IComponent
+    {
+        var query = EntityQueryEnumerator<TComp>();
+        while (query.MoveNext(out var uid, out _))
         {
-            if (_mobState.IsDead(uid))
-                continue;
-
-            var coords = _transform.GetMapCoordinates(uid);
-            _lycanCache.Add((uid, coords.MapId, coords.Position));
-        }
-
-        var wolfQuery = EntityQueryEnumerator<WerewolfComponent>();
-        while (wolfQuery.MoveNext(out var uid, out _))
-        {
-            if (_mobState.IsDead(uid))
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid) || !_lycanCacheSeen.Add(uid))
                 continue;
 
             var coords = _transform.GetMapCoordinates(uid);

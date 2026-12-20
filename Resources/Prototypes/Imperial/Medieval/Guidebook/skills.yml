@@ -1,6 +1,7 @@
 - type: guideEntry
   id: Skills
   name: guide-entry-skills
+  priority: 20
   text: "/ServerInfo/Imperial/Medieval/Guidebook/Skills.xml"
   children:
   - Agility

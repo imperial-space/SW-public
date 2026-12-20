@@ -29,8 +29,10 @@ ent-MedievalLycantropyProgenitorLairBroken = разрушенное логово
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-LycantropyProgenitorPortMarker = маркер спавна Прародителя
+    .desc = { "" }
     .suffix = { "Средневековье, Ликантропы" }
 ent-LycantropyProgenitorLairMarker = маркер спавна логова Прародителя
+    .desc = { "" }
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalProgenitorTearingWeapon = Когти Прародителя

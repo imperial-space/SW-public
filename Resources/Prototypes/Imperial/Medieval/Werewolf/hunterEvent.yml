@@ -596,6 +596,7 @@
   components:
   - type: LycantropyHunterBriefingRole
   - type: MindRole
+    roleType: Neutral
     antag: false
     antagPrototype: MedievalMonsterHunterWerewolf
 

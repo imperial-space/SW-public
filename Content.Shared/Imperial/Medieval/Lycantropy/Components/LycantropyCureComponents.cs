@@ -46,7 +46,6 @@ public sealed partial class LycantropyCureTreatmentComponent : Component
     public FixedPoint2 DoseBuffer = FixedPoint2.Zero;
     public TimeSpan StartTime;
     public TimeSpan ExpectedEndTime;
-    public TimeSpan NextEarlyDosePopup = TimeSpan.Zero;
     public bool MidpointNotified;
     public bool FinalWindowNotified;
     public bool ProtectionDisabledByCrit;

@@ -481,7 +481,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             SetAction(dragged, swapAction, false);
 
         if (_actionsSystem != null)
+        {
             _container?.SetActionData(_actionsSystem, _actions.ToArray());
+            _actionsSystem.NotifyActionsReordered(); // Imperial Medieval: notify action reorder
+        }
 
         _menuDragHelper.EndDrag();
     }

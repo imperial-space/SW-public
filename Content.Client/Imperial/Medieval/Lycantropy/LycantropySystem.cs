@@ -20,6 +20,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IOverlayManager _overlayMan = default!;
 
+    private static readonly ProtoId<FactionIconPrototype> LycanIconId = "MedievalLycantropy";
     private static readonly ProtoId<FactionIconPrototype> HostileIconId = "MedievalLycantropyHostile";
 
     private WerewolfBloodFeelOverlay _overlay = default!;
@@ -92,9 +93,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         if (!canAlwaysSee && !comp.ShareLycanIcon)
             return;
 
-        var proto = _proto.Index<FactionIconPrototype>("MedievalLycantropy");
-
-        args.StatusIcons.Add(proto);
+        args.StatusIcons.Add(_proto.Index(LycanIconId));
     }
 
     private void OnGetHostileIcon(EntityUid uid, LycantropyHostileComponent comp, ref GetStatusIconsEvent args)
@@ -115,25 +114,46 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         args.StatusIcons.Add(_proto.Index(HostileIconId));
     }
 
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _overlayMan.RemoveOverlay(_overlay);
+    }
+
+    private void AddBloodFeelOverlay()
+    {
+        if (!_overlayMan.HasOverlay<WerewolfBloodFeelOverlay>())
+        {
+            _overlay.ResetBlur();
+            _overlayMan.AddOverlay(_overlay);
+        }
+    }
+
+    private void RemoveBloodFeelOverlay()
+    {
+        _overlayMan.RemoveOverlay(_overlay);
+        _overlay.ResetBlur();
+    }
+
     private void OnBloodFeelInit(EntityUid uid, WerewolfBloodFeelComponent component, ComponentInit args)
     {
         if (_player.LocalEntity == uid)
-            _overlayMan.AddOverlay(_overlay);
+            AddBloodFeelOverlay();
     }
 
     private void OnBloodFeelShutdown(EntityUid uid, WerewolfBloodFeelComponent component, ComponentShutdown args)
     {
         if (_player.LocalEntity == uid)
-            _overlayMan.RemoveOverlay(_overlay);
+            RemoveBloodFeelOverlay();
     }
 
     private void OnLocalPlayerAttached(EntityUid uid, WerewolfBloodFeelComponent component, LocalPlayerAttachedEvent args)
     {
-        _overlayMan.AddOverlay(_overlay);
+        AddBloodFeelOverlay();
     }
 
     private void OnLocalPlayerDetached(EntityUid uid, WerewolfBloodFeelComponent component, LocalPlayerDetachedEvent args)
     {
-        _overlayMan.RemoveOverlay(_overlay);
+        RemoveBloodFeelOverlay();
     }
 }

@@ -79,6 +79,10 @@
   id: MedievalLycantropyCureActive
   icons:
   - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
-    state: heal
+    state: heal # 0 - Обычное состояние (ожидание следующего этапа / доза принята)
+  - sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_effects.rsi
+    state: hotblood # 1 - Пора принять следующую дозу эликсира (можно заменить спрайт здесь)
+  minSeverity: 0
+  maxSeverity: 1
   name: alerts-medieval-lycantropy-cure-active-name
   description: alerts-medieval-lycantropy-cure-active-desc

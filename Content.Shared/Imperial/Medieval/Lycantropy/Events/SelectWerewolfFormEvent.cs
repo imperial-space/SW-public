@@ -2,7 +2,7 @@ using Content.Shared.Polymorph;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared.Imperial.Medieval.Plague;
+namespace Content.Shared.Imperial.Medieval.Lycantropy;
 
 [Serializable, NetSerializable]
 public sealed partial class SelectWerewolfFormEvent : EntityEventArgs

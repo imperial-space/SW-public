@@ -1,7 +1,9 @@
+using System;
+
 namespace Content.Server.Imperial.Medieval.Lycantropy;
 
 [RegisterComponent]
 public sealed partial class LycantropyInfectedComponent : Component
 {
-    public EntityUid Werewolf;
+    public TimeSpan NextUpdate = TimeSpan.Zero;
 }

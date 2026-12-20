@@ -1,9 +1,7 @@
 using System.Numerics;
-using Content.Shared.Body.Components;
 using Content.Shared.Mobs.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -18,10 +16,6 @@ public sealed class WerewolfBloodFeelOverlay : Overlay
     private readonly SharedTransformSystem _transform;
     private readonly ContainerSystem _container;
     private readonly SpriteSystem _sprite;
-
-    private readonly EntityQuery<MobStateComponent> _mob;
-    private readonly EntityQuery<SpriteComponent> _spriteQuery;
-    private readonly EntityQuery<TransformComponent> _xformQuery;
 
     private readonly ShaderInstance _blurShaderX;
     private float _blurAmount = 0f;
@@ -38,10 +32,11 @@ public sealed class WerewolfBloodFeelOverlay : Overlay
         _container = _entity.System<ContainerSystem>();
         _transform = _entity.System<SharedTransformSystem>();
         _sprite = _entity.System<SpriteSystem>();
+    }
 
-        _mob = _entity.GetEntityQuery<MobStateComponent>();
-        _spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
-        _xformQuery = _entity.GetEntityQuery<TransformComponent>();
+    public void ResetBlur()
+    {
+        _blurAmount = 0f;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -55,7 +50,7 @@ public sealed class WerewolfBloodFeelOverlay : Overlay
 
         var mapId = eye.Position.MapId;
         var eyeRot = eye.Rotation;
-        var worldBounds = args.WorldBounds;
+        var worldBounds = args.WorldBounds.Enlarged(1.5f);
         var worldHandle = args.WorldHandle;
 
         _blurShaderX.SetParameter("SCREEN_TEXTURE", ScreenTexture);
@@ -64,26 +59,21 @@ public sealed class WerewolfBloodFeelOverlay : Overlay
         worldHandle.DrawRect(args.WorldBounds, Color.White);
         worldHandle.UseShader(null);
 
-        foreach (var entity in _entity.GetEntities())
+        var query = _entity.EntityQueryEnumerator<MobStateComponent, SpriteComponent, TransformComponent>();
+        while (query.MoveNext(out var entity, out _, out var sprite, out var xform))
         {
-            if (!_mob.HasComponent(entity))
-                continue;
-
-            if (!_spriteQuery.TryGetComponent(entity, out var sprite) || sprite.DrawDepth < -3 || sprite.DrawDepth > 7)
-                continue;
-
-            if (!_xformQuery.TryGetComponent(entity, out var xform))
-                continue;
-
-            if (_container.IsEntityInContainer(entity))
+            if (sprite.DrawDepth < -3 || sprite.DrawDepth > 7)
                 continue;
 
             if (xform.MapID != mapId)
                 continue;
 
+            if (_container.IsEntityInContainer(entity))
+                continue;
+
             var worldPos = _transform.GetWorldPosition(xform);
 
-            if (!worldBounds.Enlarged(1.5f).Contains(worldPos))
+            if (!worldBounds.Contains(worldPos))
                 continue;
 
             DrawEntity((entity, sprite, xform), worldHandle, eyeRot);
@@ -111,10 +101,15 @@ public sealed class WerewolfBloodFeelOverlay : Overlay
 
         var originalColor = sprite.Color;
 
-        _sprite.SetColor(uid, Color.DarkRed.WithAlpha(190f));
-        _sprite.RenderSprite((uid, sprite), handle, eyeRot, rotation, position);
-
-        _sprite.SetColor(uid, originalColor);
-        handle.SetTransform(Vector2.Zero, Angle.Zero);
+        try
+        {
+            _sprite.SetColor(uid, Color.DarkRed.WithAlpha((byte) 190));
+            _sprite.RenderSprite((uid, sprite), handle, eyeRot, rotation, position);
+        }
+        finally
+        {
+            _sprite.SetColor(uid, originalColor);
+            handle.SetTransform(Vector2.Zero, Angle.Zero);
+        }
     }
 }

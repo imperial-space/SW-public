@@ -19,6 +19,7 @@ ent-MedievalMonsterHunterWerewolfGhostRoleSpawner = {ent-MedievalMonsterHunterGh
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-LycantropyMonsterHunterSpawnMarker = маркер спавна Охотника на монстров
+    .desc = { "" }
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-MedievalHunterShopHole = торговая яма охотника
@@ -133,9 +134,9 @@ event-shop-category-monster-hunter-armor = Броня
 event-shop-category-monster-hunter-misc = Прочее
 
 construction-recipe-chaplain-wood-cross = Деревянный крест
-construction-recipe-chaplain-wood-cross-desc = Простой деревянный крест, сдерживающий ликантропию и способный впитывать очки охоты.
+construction-recipe-chaplain-wood-cross-desc = Простой деревянный крест, способный впитывать очки охоты.
 
-guide-entry-medieval-monster-hunter-name = Руководство Охотника на монстров
+guide-entry-medieval-monster-hunter-name = Охотник на ликантропов
 
 ent-MedievalHunterGuidebook = руководство охотника на монстров
     .desc = Потёртая памятка ордена о задачах охотника, добыче очков охоты и борьбе с ликантропией.

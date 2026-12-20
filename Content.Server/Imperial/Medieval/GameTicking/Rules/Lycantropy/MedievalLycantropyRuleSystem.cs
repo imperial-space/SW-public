@@ -37,6 +37,7 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
     [Dependency] private readonly LycantropyProgenitorSystem _progenitor = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly RoleSystem _role = default!;
 
     private static readonly ProtoId<AlertPrototype> AlertMoon = "MedievalWerewolfTransformation";
     private static readonly ProtoId<LycantropyAbilityPrototype> ForceMorphAbilityId = "ForceMorph";
@@ -122,6 +123,9 @@ public sealed class MedievalLycantropyRuleSystem : GameRuleSystem<MedievalLycant
 
     private void OnGetHunterBriefing(EntityUid uid, LycantropyHunterBriefingRoleComponent comp, ref GetBriefingEvent args)
     {
+        if (_role.MindHasRole<LycantropyBriefingRoleComponent>(args.Mind.Owner))
+            return;
+
         var briefing = BuildLycantropyBriefing();
         if (!string.IsNullOrWhiteSpace(briefing))
             args.Append(briefing);

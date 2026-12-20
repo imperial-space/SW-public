@@ -12,7 +12,12 @@ namespace Content.Client.Imperial.Medieval.Lycantropy.UI;
 [GenerateTypedNameReferences]
 public sealed partial class LycantropyAbilityEntry : Control
 {
-    private bool _collapsed = true;
+    private readonly StyleBoxFlat _panelStyle = new()
+    {
+        BackgroundColor = Color.Black,
+        BorderThickness = new(1),
+    };
+
     public Action<ProtoId<LycantropyAbilityPrototype>>? BuyPressed;
     public LycantropyAbilityPrototype Proto;
 
@@ -27,30 +32,36 @@ public sealed partial class LycantropyAbilityEntry : Control
 
         BuyButton.UpdateColor();
 
+        Panel.PanelOverride = _panelStyle;
+
         AbilityName.SetMessage(Loc.GetString(item.Name));
         AbilityIcon.Texture = item.Icon.Frame0();
 
         AbilityDesc.SetMessage(Loc.GetString(item.Desc));
-        Cost.SetMarkup($"Стоит [color=crimson]{item.Cost}[/color] очков ярости");
+        Cost.SetMarkup(Loc.GetString("lycantropy-ability-cost", ("cost", item.Cost)));
 
-        BuyButton.OnPressed += args => BuyPressed?.Invoke(item.ID);
+        BuyButton.OnPressed += _ =>
+        {
+            if (BuyButton.Button.Disabled)
+                return;
+
+            BuyButton.Button.Disabled = true;
+            BuyButton.UpdateColor();
+            BuyPressed?.Invoke(item.ID);
+        };
 
         Proto = item;
     }
 
-    public void UpdateAllowance(bool unlocked, int allowedPoints)
+    public void UpdateAllowance(bool unlocked, int allowedPoints, bool pending = false)
     {
-        BuyButton.Button.Disabled = allowedPoints < Proto.Cost || unlocked;
+        BuyButton.Button.Disabled = allowedPoints < Proto.Cost || unlocked || pending;
+        BuyButton.UpdateColor();
 
         Color color = Color.LimeGreen;
         if (!unlocked)
             color = allowedPoints < Proto.Cost ? Color.Crimson : Color.Gold;
 
-        Panel.PanelOverride = new StyleBoxFlat()
-        {
-            BackgroundColor = Color.Black,
-            BorderColor = color,
-            BorderThickness = new(1),
-        };
+        _panelStyle.BorderColor = color;
     }
 }

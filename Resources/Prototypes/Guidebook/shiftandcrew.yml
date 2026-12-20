@@ -1,6 +1,10 @@
 - type: guideEntry
   id: Jobs
   name: guide-entry-jobs
+  # Imperial Medieval: hide jobs tab from guidebook start
+  hidden: true
+  priority: 92
+  # Imperial Medieval end
   text: "/ServerInfo/Guidebook/Jobs.xml"
   children:
   - Service

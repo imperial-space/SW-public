@@ -51,7 +51,7 @@ public sealed partial class LycantropyCrossHuntComponent : Component
     public int PointsOnKiss = 32;
 
     [DataField]
-    public int PointsOnInfectionAttempt = 4;
+    public int PointsOnInfectionAttempt = 0;
 
     [DataField]
     public float ExecuteDamage = 100f;
@@ -136,6 +136,9 @@ public sealed partial class LycantropyDirewolfLairComponent : Component
 
     [DataField]
     public float DetectionRadius = 35f;
+
+    [DataField]
+    public float SpawnOffsetRadius = 0.8f;
 
     [DataField]
     public TimeSpan SpawnInterval = TimeSpan.FromSeconds(15);

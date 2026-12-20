@@ -127,6 +127,7 @@ public sealed partial class LycantropySystem
             if (!comp.MidpointNotified && IsDose2Unlocked(comp, curTime))
             {
                 comp.MidpointNotified = true;
+                UpdateCureAlert(uid, comp, curTime);
                 if (comp.DosesCompleted < 2)
                     _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose2-ready"), uid, uid);
             }
@@ -134,6 +135,7 @@ public sealed partial class LycantropySystem
             if (!comp.FinalWindowNotified && IsDose3Unlocked(comp, curTime))
             {
                 comp.FinalWindowNotified = true;
+                UpdateCureAlert(uid, comp, curTime);
                 if (comp.DosesCompleted < 3)
                     _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose3-ready"), uid, uid);
             }
@@ -155,7 +157,7 @@ public sealed partial class LycantropySystem
 
     private void OnCureTreatmentStartup(EntityUid uid, LycantropyCureTreatmentComponent comp, ComponentStartup args)
     {
-        _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+        UpdateCureAlert(uid, comp, _timing.CurTime);
     }
 
     private void OnCureTreatmentShutdown(EntityUid uid, LycantropyCureTreatmentComponent comp, ComponentShutdown args)
@@ -232,26 +234,20 @@ public sealed partial class LycantropySystem
     private void HandleActiveTreatmentDose(EntityUid uid, LycantropyCureTreatmentComponent treatment, FixedPoint2 amount)
     {
         if (treatment.DosesCompleted >= 3)
-        {
-            ShowTreatmentEarlyPopup(uid, treatment, "popup-lycantropy-cure-all-doses-taken");
             return;
-        }
 
         var curTime = _timing.CurTime;
         if (treatment.DosesCompleted == 1)
         {
             if (!IsDose2Unlocked(treatment, curTime))
-            {
-                ShowTreatmentEarlyPopup(uid, treatment, "popup-lycantropy-cure-too-early-dose2");
                 return;
-            }
 
             treatment.DoseBuffer += amount;
             if (treatment.DoseBuffer >= CureDoseAmount)
             {
                 treatment.DosesCompleted = 2;
                 treatment.DoseBuffer = FixedPoint2.Zero;
-                _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose2-complete"), uid, uid);
+                UpdateCureAlert(uid, treatment, curTime);
             }
 
             return;
@@ -260,17 +256,14 @@ public sealed partial class LycantropySystem
         if (treatment.DosesCompleted == 2)
         {
             if (!IsDose3Unlocked(treatment, curTime))
-            {
-                ShowTreatmentEarlyPopup(uid, treatment, "popup-lycantropy-cure-too-early-dose3");
                 return;
-            }
 
             treatment.DoseBuffer += amount;
             if (treatment.DoseBuffer >= CureDoseAmount)
             {
                 treatment.DosesCompleted = 3;
                 treatment.DoseBuffer = FixedPoint2.Zero;
-                _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose3-complete"), uid, uid);
+                UpdateCureAlert(uid, treatment, curTime);
             }
         }
     }
@@ -318,9 +311,10 @@ public sealed partial class LycantropySystem
         treatment.ExpectedEndTime = expectedEnd;
         treatment.MidpointNotified = false;
         treatment.FinalWindowNotified = false;
+        treatment.ProtectionDisabledByCrit = false;
         treatment.UsesTimerFallback = useTimerFallback;
 
-        _alerts.ShowAlert(uid, AlertCureActive, cooldown: (treatment.StartTime, treatment.ExpectedEndTime));
+        UpdateCureAlert(uid, treatment, now);
         _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-started"), uid, uid);
     }
 
@@ -354,7 +348,7 @@ public sealed partial class LycantropySystem
 
             var (_, _, expectedEnd, _) = GetCureStageScheduleInfo(comp.TargetStage, comp.RemainingStageOccurrences);
             comp.ExpectedEndTime = expectedEnd;
-            _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+            UpdateCureAlert(uid, comp, _timing.CurTime);
 
             var midpointStage = comp.TotalStagesInCycle;
             var finalWindowStage = comp.TotalStagesInCycle + Math.Max(1, comp.TotalStagesInCycle / 2);
@@ -551,7 +545,7 @@ public sealed partial class LycantropySystem
             comp.UsesTimerFallback = true;
             comp.StartTime = now;
             comp.ExpectedEndTime = now + duration;
-            _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+            UpdateCureAlert(uid, comp, now);
             updated++;
         }
 
@@ -589,7 +583,7 @@ public sealed partial class LycantropySystem
                 comp.StartTime = now - half;
                 comp.ExpectedEndTime = comp.StartTime + total;
                 comp.MidpointNotified = true;
-                _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+                UpdateCureAlert(uid, comp, now);
 
                 if (comp.DosesCompleted < 2)
                     _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose2-ready"), uid, uid);
@@ -609,7 +603,7 @@ public sealed partial class LycantropySystem
                 comp.StartTime = now - threeQuarters;
                 comp.ExpectedEndTime = comp.StartTime + total;
                 comp.FinalWindowNotified = true;
-                _alerts.ShowAlert(uid, AlertCureActive, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+                UpdateCureAlert(uid, comp, now);
 
                 if (comp.DosesCompleted < 3)
                     _popup.PopupEntity(Loc.GetString("popup-lycantropy-cure-dose3-ready"), uid, uid);
@@ -650,6 +644,15 @@ public sealed partial class LycantropySystem
         return list;
     }
 
+    private void UpdateCureAlert(EntityUid uid, LycantropyCureTreatmentComponent comp, TimeSpan curTime)
+    {
+        var doseReady = (comp.DosesCompleted == 1 && IsDose2Unlocked(comp, curTime)) ||
+                        (comp.DosesCompleted == 2 && IsDose3Unlocked(comp, curTime));
+
+        short severity = doseReady ? (short) 1 : (short) 0;
+        _alerts.ShowAlert(uid, AlertCureActive, severity: severity, cooldown: (comp.StartTime, comp.ExpectedEndTime));
+    }
+
     private void ShowCureCooldownPopup(EntityUid uid, string locKey)
     {
         var curTime = _timing.CurTime;
@@ -657,16 +660,6 @@ public sealed partial class LycantropySystem
             return;
 
         _curePopupCooldowns[uid] = curTime + CurePopupCooldown;
-        _popup.PopupEntity(Loc.GetString(locKey), uid, uid);
-    }
-
-    private void ShowTreatmentEarlyPopup(EntityUid uid, LycantropyCureTreatmentComponent treatment, string locKey)
-    {
-        var curTime = _timing.CurTime;
-        if (curTime < treatment.NextEarlyDosePopup)
-            return;
-
-        treatment.NextEarlyDosePopup = curTime + CurePopupCooldown;
         _popup.PopupEntity(Loc.GetString(locKey), uid, uid);
     }
 }

@@ -71,13 +71,18 @@ public abstract partial class SharedLycantropySystem : EntitySystem
 
     private void OnSDashCollide(EntityUid uid, WerewolfShadowDashComponent comp, ref StartCollideEvent args)
     {
-        if (!HasComp<StaminaComponent>(args.OtherEntity) || !_timing.IsFirstTimePredicted)
+        if (TerminatingOrDeleted(uid) ||
+            TerminatingOrDeleted(args.OtherEntity) ||
+            !HasComp<StaminaComponent>(args.OtherEntity) ||
+            !_timing.IsFirstTimePredicted)
+        {
             return;
+        }
 
         if (!TryComp<MedievalDashComponent>(uid, out var dash) || !dash.IsDashing)
             return;
 
-        _stamina.TakeStaminaDamage(args.OtherEntity, 200, source: uid, ignoreResist: true);
+        _stamina.TakeStaminaDamage(args.OtherEntity, comp.StaminaDamage, source: uid, ignoreResist: true);
         RemComp<WerewolfShadowDashComponent>(uid);
     }
 

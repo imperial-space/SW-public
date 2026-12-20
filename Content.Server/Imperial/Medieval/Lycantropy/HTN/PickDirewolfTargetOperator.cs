@@ -198,6 +198,17 @@ public sealed partial class PickDirewolfTargetOperator : HTNOperator
             if (path.Result != PathResult.Path)
                 continue;
 
+            if (!_entManager.EntityExists(owner) ||
+                _entManager.Deleted(owner) ||
+                _entManager.IsQueuedForDeletion(owner) ||
+                !_entManager.EntityExists(target) ||
+                _entManager.Deleted(target) ||
+                _entManager.IsQueuedForDeletion(target) ||
+                !_mobState.IsAlive(target))
+            {
+                return (false, null);
+            }
+
             return (true, new Dictionary<string, object>
             {
                 { Key, target },

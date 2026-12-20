@@ -10,6 +10,7 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using System.Linq;
 using System.Numerics;
 
@@ -18,6 +19,9 @@ namespace Content.Client.Imperial.Medieval.Lycantropy.UI;
 [GenerateTypedNameReferences]
 public sealed partial class LycantropyProgressMenu : DefaultWindow
 {
+    private const float AbilityPositionScale = 6f;
+    private const float PendingBuyTimeout = 1.0f;
+
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public Action<ProtoId<LycantropyAbilityPrototype>>? BuyPressed;
@@ -26,6 +30,9 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
 
     private bool _draggin = false;
     private Vector2 _position = Vector2.Zero;
+    private List<ProtoId<LycantropyAbilityPrototype>> _lastUnlocked = new();
+    private readonly Dictionary<ProtoId<LycantropyAbilityPrototype>, float> _pendingPurchases = new();
+    private readonly List<ProtoId<LycantropyAbilityPrototype>> _expiredPending = new();
 
     public LycantropyProgressMenu()
     {
@@ -34,7 +41,7 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
 
         Panel.OnKeyBindDown += KeybindDown;
         Panel.OnKeyBindUp += KeybindUp;
-        Recenter.OnPressed += args =>
+        Recenter.OnPressed += _ =>
         {
             _position = Vector2.Zero;
             foreach (var item in Abilities.Children)
@@ -42,39 +49,34 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
                 if (item is not LycantropyAbilityEntry entry)
                     continue;
 
-                LayoutContainer.SetPosition(entry, entry.Proto.Position * 6 + _position);
+                LayoutContainer.SetPosition(entry, entry.Proto.Position * AbilityPositionScale + _position);
             }
         };
 
-        Info.OnPressed += args =>
+        Info.OnPressed += _ =>
         {
             var guidebookController = UserInterfaceManager.GetUIController<GuidebookUIController>();
 
-            if (_proto.TryIndex<GuideEntryPrototype>("Antagonists", out var guideRoot))
+            if (_proto.TryIndex<GuideEntryPrototype>("GameModes", out var guideRoot))
             {
-                var dict = new Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry>() { { "Antagonists", guideRoot } };
+                var dict = new Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry>() { { "GameModes", guideRoot } };
                 guidebookController.OpenGuidebook(dict, includeChildren: true, selected: "Werewolf");
             }
-
         };
     }
 
     public void Populate(List<ProtoId<LycantropyAbilityPrototype>> unlocked, int points)
     {
         Points = points;
-        PointsCounter.SetMarkup($"Очки ярости: {Points}");
+        _lastUnlocked = unlocked;
+        _pendingPurchases.Clear();
+        PointsCounter.SetMarkup(Loc.GetString("lycantropy-menu-points", ("points", Points)));
 
         var prototypes = _proto.EnumeratePrototypes<LycantropyAbilityPrototype>();
 
         if (Abilities.ChildCount > 0)
         {
-            foreach (var item in Abilities.Children)
-            {
-                if (item is not LycantropyAbilityEntry entry)
-                    continue;
-
-                entry.UpdateAllowance(unlocked.Contains(entry.Proto.ID), ReqsMet(unlocked, entry.Proto) ? points : -1);
-            }
+            RefreshEntries();
         }
         else
         {
@@ -82,12 +84,86 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
             {
                 var entry = new LycantropyAbilityEntry(item);
                 entry.UpdateAllowance(unlocked.Contains(item.ID), ReqsMet(unlocked, item) ? points : -1);
-                entry.BuyPressed += args => BuyPressed?.Invoke(args);
+                entry.BuyPressed += OnEntryBuyPressed;
 
                 Abilities.AddChild(entry);
-                LayoutContainer.SetPosition(entry, item.Position * 6 + _position);
+                LayoutContainer.SetPosition(entry, item.Position * AbilityPositionScale + _position);
             }
         }
+    }
+
+    private void OnEntryBuyPressed(ProtoId<LycantropyAbilityPrototype> id)
+    {
+        if (_lastUnlocked.Contains(id) || _pendingPurchases.ContainsKey(id))
+            return;
+
+        if (!_proto.TryIndex(id, out var proto) || !ReqsMet(_lastUnlocked, proto))
+            return;
+
+        var availablePoints = Points - GetPendingCost();
+        if (availablePoints < proto.Cost)
+        {
+            RefreshEntries();
+            return;
+        }
+
+        _pendingPurchases[id] = PendingBuyTimeout;
+        RefreshEntries();
+        BuyPressed?.Invoke(id);
+    }
+
+    private void RefreshEntries()
+    {
+        var availablePoints = Math.Max(0, Points - GetPendingCost());
+        foreach (var item in Abilities.Children)
+        {
+            if (item is not LycantropyAbilityEntry entry)
+                continue;
+
+            var unlocked = _lastUnlocked.Contains(entry.Proto.ID);
+            var pending = _pendingPurchases.ContainsKey(entry.Proto.ID);
+            entry.UpdateAllowance(unlocked, ReqsMet(_lastUnlocked, entry.Proto) ? availablePoints : -1, pending);
+        }
+    }
+
+    private int GetPendingCost()
+    {
+        var total = 0;
+        foreach (var id in _pendingPurchases.Keys)
+        {
+            if (_proto.TryIndex(id, out var proto))
+                total += proto.Cost;
+        }
+
+        return total;
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+
+        if (_pendingPurchases.Count == 0)
+            return;
+
+        _expiredPending.Clear();
+        foreach (var (id, remaining) in _pendingPurchases)
+        {
+            var next = remaining - args.DeltaSeconds;
+            if (next <= 0f)
+                _expiredPending.Add(id);
+            else
+                _pendingPurchases[id] = next;
+        }
+
+        if (_expiredPending.Count == 0)
+            return;
+
+        foreach (var id in _expiredPending)
+        {
+            _pendingPurchases.Remove(id);
+        }
+
+        RefreshEntries();
     }
 
     private bool ReqsMet(List<ProtoId<LycantropyAbilityPrototype>> unlocked, LycantropyAbilityPrototype proto)
@@ -116,6 +192,15 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
             }
         }
     }
+
+    protected override void KeyBindUp(GUIBoundKeyEventArgs args)
+    {
+        base.KeyBindUp(args);
+
+        if (args.Function == EngineKeyFunctions.Use)
+            _draggin = false;
+    }
+
     private void KeybindDown(GUIBoundKeyEventArgs args)
     {
         if (args.Function == EngineKeyFunctions.Use)
@@ -128,11 +213,9 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
             _draggin = false;
     }
 
-
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
     {
         return _draggin ? DragMode.None : base.GetDragModeFor(relativeMousePos);
     }
     #endregion
-
 }

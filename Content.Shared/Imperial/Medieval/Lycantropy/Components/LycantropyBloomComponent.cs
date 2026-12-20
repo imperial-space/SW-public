@@ -16,11 +16,6 @@ public sealed partial class LycantropyRevealSightComponent : Component
     public TimeSpan EndTime;
 }
 
-[RegisterComponent]
-public sealed partial class LycantropyFlowerSpawnerComponent : Component
-{
-}
-
 public sealed class LycantropyGrantRevealSightEvent : EntityEventArgs
 {
     public readonly TimeSpan Duration;

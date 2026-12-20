@@ -70,7 +70,15 @@ public sealed partial class LycantropySystem
             if (!HasComp<HumanoidAppearanceComponent>(item) || !_mobState.IsCritical(item))
                 continue;
 
-            if (!HasComp<LycantropyComponent>(item) && !HasComp<LycantropyInfectedComponent>(item))
+            if (HasComp<LycantropyComponent>(item) ||
+                HasComp<WerewolfComponent>(item) ||
+                HasComp<LycantropyProgenitorComponent>(item) ||
+                HasComp<LycantropyProgenitorWolfComponent>(item))
+            {
+                continue;
+            }
+
+            if (!HasComp<LycantropyInfectedComponent>(item))
                 RaiseLocalEvent(new LycantropyInfectionAttemptEvent(attacker, item));
 
             if (HasEquippedInfectionProtection(item))
@@ -86,7 +94,7 @@ public sealed partial class LycantropySystem
             EnsureComp<LycantropyComponent>(item);
 
             var infect = EnsureComp<LycantropyInfectedComponent>(item);
-            infect.Werewolf = attacker;
+            infect.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(1);
         }
     }
 
@@ -130,7 +138,7 @@ public sealed partial class LycantropySystem
                 AddPoints(entity, PointsPerInfect);
             }
 
-            if (_mind.TryGetMind(uid, out var mindId, out _))
+            if (_mind.TryGetMind(uid, out var mindId, out _) && !_role.MindHasRole<LycantropyBriefingRoleComponent>(mindId))
                 _role.MindAddRole(mindId, "MindRoleWerewolf");
 
             RemComp(uid, comp);
@@ -152,9 +160,14 @@ public sealed partial class LycantropySystem
 
     private void UpdateInfected()
     {
+        var curTime = _timing.CurTime;
         var infectedQuery = EntityQueryEnumerator<LycantropyInfectedComponent>();
-        while (infectedQuery.MoveNext(out var uid, out _))
+        while (infectedQuery.MoveNext(out var uid, out var comp))
         {
+            if (curTime < comp.NextUpdate)
+                continue;
+
+            comp.NextUpdate = curTime + TimeSpan.FromSeconds(1);
             HealTotalDamage(uid, _regenAmount);
             _blood.TryModifyBleedAmount(uid, -1);
         }

@@ -15,6 +15,7 @@ ent-MedievalLycantropyCompass = компас охотника на зверей
     .suffix = { "Средневековье, Ликантропы" }
 
 ent-LycantropyCrimsonTreeSpawnMarker = маркер спавна красного дерева
+    .desc = { "" }
     .suffix = { "Средневековье, Ликантропы" }
 
 calendar-event-lycantropy-crimson-tree-name = Кровавое древо

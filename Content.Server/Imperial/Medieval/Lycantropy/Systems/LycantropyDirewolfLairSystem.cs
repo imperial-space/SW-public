@@ -1,10 +1,13 @@
 using System;
 using Content.Shared.Humanoid;
 using Content.Shared.Imperial.Medieval.Lycantropy;
+using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Physics;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -15,7 +18,10 @@ public sealed class LycantropyDirewolfLairSystem : EntitySystem
 {
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
@@ -95,10 +101,7 @@ public sealed class LycantropyDirewolfLairSystem : EntitySystem
     private void SpawnDefender(EntityUid lairUid, LycantropyDirewolfLairComponent comp)
     {
         var baseCoords = Transform(lairUid).Coordinates;
-        var offset = new System.Numerics.Vector2(
-            _random.NextFloat(-0.8f, 0.8f),
-            _random.NextFloat(-0.8f, 0.8f));
-        var spawnCoords = new EntityCoordinates(baseCoords.EntityId, baseCoords.Position + offset);
+        var spawnCoords = FindUnblockedSpawnCoords(baseCoords, comp.SpawnOffsetRadius);
 
         var effect = Spawn(comp.SpawnEffectPrototype, spawnCoords);
         _audio.PlayPvs(comp.SpawnSound, effect, AudioParams.Default.WithVariation(0.15f));
@@ -124,5 +127,34 @@ public sealed class LycantropyDirewolfLairSystem : EntitySystem
             var wolf = Spawn(lairComp.DirewolfPrototype, spawnCoords);
             lairComp.Defenders.Add(wolf);
         });
+    }
+
+    private EntityCoordinates FindUnblockedSpawnCoords(EntityCoordinates baseCoords, float offsetRadius)
+    {
+        const CollisionGroup blockingMask = CollisionGroup.Impassable |
+                                            CollisionGroup.MidImpassable |
+                                            CollisionGroup.LowImpassable |
+                                            CollisionGroup.MachineMask;
+        const int maxAttempts = 8;
+
+        var gridUid = _transform.GetGrid(baseCoords);
+        if (gridUid is not { } validGrid || !TryComp<MapGridComponent>(validGrid, out var grid))
+            return baseCoords;
+
+        for (var i = 0; i < maxAttempts; i++)
+        {
+            var offset = new System.Numerics.Vector2(
+                _random.NextFloat(-offsetRadius, offsetRadius),
+                _random.NextFloat(-offsetRadius, offsetRadius));
+            var candidate = new EntityCoordinates(baseCoords.EntityId, baseCoords.Position + offset);
+
+            if (!_maps.TryGetTileRef(validGrid, grid, candidate, out var tileRef) || tileRef.Tile.IsEmpty)
+                continue;
+
+            if (!_turf.IsTileBlocked(tileRef, blockingMask))
+                return candidate;
+        }
+
+        return baseCoords;
     }
 }
