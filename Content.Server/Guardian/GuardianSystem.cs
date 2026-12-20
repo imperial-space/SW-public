@@ -243,6 +243,30 @@ namespace Content.Server.Guardian
                 _popupSystem.PopupEntity(Loc.GetString("guardian-created"), args.Args.Target.Value, args.Args.Target.Value);
                 // Exhaust the activator
                 component.Used = true;
+
+                // Spellward Start
+                if (component.HostAction is { } hostAction && host.Action != hostAction)
+                {
+                    if (host.ActionEntity is { } oldActionEntity)
+                    {
+                        _actionSystem.RemoveAction(args.Args.Target.Value, oldActionEntity);
+                        if (Exists(oldActionEntity) && !Terminating(oldActionEntity))
+                            QueueDel(oldActionEntity);
+                    }
+
+                    host.Action = hostAction;
+                    host.ActionEntity = null;
+                    _actionSystem.AddAction(args.Args.Target.Value, ref host.ActionEntity, host.Action);
+                }
+
+                if (component.DeleteOnUse)
+                {
+                    var effectCoords = _transform.GetMapCoordinates(uid);
+                    _audio.PlayPvs(new Robust.Shared.Audio.SoundPathSpecifier("/Audio/Effects/metal_glass_break1.ogg"), uid);
+                    Spawn("AdminInstantEffectSmoke3", effectCoords);
+                    QueueDel(uid);
+                }
+                // Spellward End
             }
             else
             {

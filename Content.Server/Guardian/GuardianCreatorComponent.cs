@@ -28,5 +28,19 @@ namespace Content.Server.Guardian
         /// </summary>
         [DataField("delay")]
         public float InjectionDelay = 5f;
+
+        // Spellward Start
+        /// <summary>
+        /// If true, the activator is destroyed after the guardian is successfully injected.
+        /// </summary>
+        [DataField("deleteOnUse")]
+        public bool DeleteOnUse;
+
+        /// <summary>
+        /// Optional action prototype overriding the toggle action granted to the host.
+        /// </summary>
+        [DataField("hostAction")]
+        public Robust.Shared.Prototypes.EntProtoId? HostAction;
+        // Spellward End
     }
 }

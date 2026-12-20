@@ -1,0 +1,56 @@
+- type: entity
+  id: ActionIfritPossession
+  name: ActionIfritPossession
+  description: Try to break free and seize your host's body.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    useDelay: 900
+    icon: Interface/Actions/firestarter.png
+  - type: InstantAction
+    event: !type:IfritGuardianPossessionActionEvent
+
+- type: entity
+  id: IfritPossessionBurnEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: IfritPossessionBurnEffect
+    explosionDelay: 3
+  - type: PointLight
+    color: "#ff6a1a"
+    energy: 6
+    radius: 5
+    castShadows: false
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/boss-stage-3.ogg
+  - type: IfritPossessed
+    radius: 1.7
+    count: 34
+    speed: 1.4
+    size: 1.5
+
+- type: entity
+  id: ActionIfritReclaimBody
+  name: ActionIfritReclaimBody
+  description: Challenge the ifrit to reclaim your body. 5 minute cooldown.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    useDelay: 300
+    icon: Interface/Actions/manifest.png
+  - type: InstantAction
+    event: !type:IfritGuardianReclaimBodyEvent
+
+- type: entity
+  parent: ActionToggleGuardian
+  id: ActionIfritSummon
+  name: ActionIfritSummon
+  description: Summon or recall the ifrit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon: Imperial/Medieval/Interface/Actions/ifrit_summon.png

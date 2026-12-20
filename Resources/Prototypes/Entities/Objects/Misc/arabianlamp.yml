@@ -5,9 +5,11 @@
   description: Why the heck won't this piece of junk open!?
   components:
   - type: Appearance
-  - type: AccessReader
-    access: [ [ "CentralCommand" ] ]
-    breakOnAccessBreaker: false
+  # Imperial Medieval Start
+  # - type: AccessReader
+    # access: [ [ "CentralCommand" ] ]
+    # breakOnAccessBreaker: false
+  # Imperial Medieval End
   - type: Lock
     lockOnClick: false
     breakOnAccessBreaker: false
