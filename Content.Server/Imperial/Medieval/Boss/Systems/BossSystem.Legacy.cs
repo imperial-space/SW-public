@@ -176,13 +176,11 @@ public sealed partial class BossSystem
                 _transform.SetCoordinates(player, coordinates);
             }
             RemComp<BossLegacyParticipantComponent>(player);
-            RemComp<BossFighterComponent>(player);
+            _bossFighterSystem.RemoveBossFighter(player, boss);
         }
+
         if (TryComp<BossComponent>(boss, out var returned))
-        {
-            returned.Players.Clear();
             returned.ReturnPlayersTime = null;
-        }
     }
 
     private void LegacyUpdateBoss()
