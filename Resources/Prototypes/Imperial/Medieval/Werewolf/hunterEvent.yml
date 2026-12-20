@@ -345,11 +345,8 @@
       reward: 100
       consumeItem: true
   - type: LycantropyHunterShop
-    ruinedPrototype: MedievalHunterShopHoleRuined
-    direwolfLairPrototype: MedievalLycantropyDirewolfLair
     placerPrototype: MedievalHunterShopPlacer
     maxDamagePerHit: 65
-    regenPerSecond: 1
     maxHealth: 300
   - type: HealthExaminable
     examinableTypes:
@@ -375,6 +372,11 @@
       behaviors:
       - !type:PlaySoundBehavior
         sound: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MedievalHunterShopHoleRuined:
+            min: 1
+            max: 1
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Physics

@@ -1,9 +1,12 @@
 using System;
 using System.Globalization;
+using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
+using Content.Shared.Database;
+using Content.Shared.Ghost;
 using Content.Shared.Imperial.Medieval.Telepathy;
 using Content.Shared.Players;
 using Content.Shared.Players.RateLimiting;
@@ -18,6 +21,7 @@ namespace Content.Server.Imperial.Medieval.Telepathy;
 
 public sealed class MedievalTelepathySystem : EntitySystem
 {
+    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
     [Dependency] private readonly IChatManager _chat = default!;
     [Dependency] private readonly ChatSystem _chatSystem = default!;
     [Dependency] private readonly IConfigurationManager _configuration = default!;
@@ -125,13 +129,25 @@ public sealed class MedievalTelepathySystem : EntitySystem
             return;
 
         var recipients = Filter.Empty();
+        var addedPlayers = new HashSet<ICommonSession>();
         var query = EntityQueryEnumerator<MedievalTelepathyComponent, ActorComponent>();
         while (query.MoveNext(out var targetUid, out var targetComp, out var actor))
         {
             if (TerminatingOrDeleted(targetUid) || !targetComp.Channels.Contains(args.ChannelId))
                 continue;
 
-            recipients.AddPlayer(actor.PlayerSession);
+            if (addedPlayers.Add(actor.PlayerSession))
+                recipients.AddPlayer(actor.PlayerSession);
+        }
+
+        var ghostQuery = EntityQueryEnumerator<GhostHearingComponent, ActorComponent>();
+        while (ghostQuery.MoveNext(out var ghostUid, out _, out var actor))
+        {
+            if (TerminatingOrDeleted(ghostUid))
+                continue;
+
+            if (addedPlayers.Add(actor.PlayerSession))
+                recipients.AddPlayer(actor.PlayerSession);
         }
 
         var escapedMessage = FormattedMessage.EscapeText(message);
@@ -162,9 +178,14 @@ public sealed class MedievalTelepathySystem : EntitySystem
             ChatChannel.Radio,
             message,
             wrappedMessage,
-            source,
+            channelProto.Anonymous ? EntityUid.Invalid : source,
             false,
-            false,
+            true,
             channelProto.ChatColor);
+
+        _adminLogger.Add(
+            LogType.Chat,
+            LogImpact.Low,
+            $"Telepathy message from {ToPrettyString(source):user} on {channelName}: {message}");
     }
 }

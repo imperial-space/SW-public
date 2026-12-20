@@ -27,12 +27,6 @@ public sealed partial class LycantropyHunterShopPlacerComponent : Component
 public sealed partial class LycantropyHunterShopComponent : Component
 {
     [DataField]
-    public EntProtoId RuinedPrototype = "MedievalHunterShopHoleRuined";
-
-    [DataField]
-    public EntProtoId DirewolfLairPrototype = "MedievalLycantropyDirewolfLair";
-
-    [DataField]
     public EntProtoId PlacerPrototype = "MedievalHunterShopPlacer";
 
     [DataField]

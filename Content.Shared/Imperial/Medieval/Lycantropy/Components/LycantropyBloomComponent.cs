@@ -44,7 +44,7 @@ public sealed class LycantropyReagentPointsEvent : EntityEventArgs
 public sealed partial class GrantLycantropyRevealSight : EntityEffect
 {
     [DataField]
-    public TimeSpan Duration = TimeSpan.FromSeconds(60);
+    public TimeSpan Duration = TimeSpan.FromSeconds(30);
 
     protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
         => Loc.GetString("reagent-effect-guidebook-lycantropy-reveal-sight");

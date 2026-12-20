@@ -79,7 +79,6 @@ public sealed class LycantropyHunterSystem : EntitySystem
 
         SubscribeLocalEvent<LycantropyHunterShopComponent, InteractUsingEvent>(OnHunterShopInteractUsing);
         SubscribeLocalEvent<LycantropyHunterShopComponent, BeforeDamageChangedEvent>(OnHunterShopBeforeDamageChanged);
-        SubscribeLocalEvent<LycantropyHunterShopComponent, DestructionEventArgs>(OnHunterShopDestroyed);
         SubscribeLocalEvent<LycantropyHunterShopComponent, ExaminedEvent>(OnHunterShopExamined);
         SubscribeLocalEvent<LycantropyHunterShopComponent, GetVerbsEvent<AlternativeVerb>>(OnHunterShopGetVerbs);
 
@@ -248,14 +247,6 @@ public sealed class LycantropyHunterSystem : EntitySystem
             if (val > FixedPoint2.Zero)
                 args.Damage.DamageDict[key] = FixedPoint2.New(MathF.Max(0.01f, val.Float() * factor));
         }
-    }
-
-    private void OnHunterShopDestroyed(
-        EntityUid uid,
-        LycantropyHunterShopComponent comp,
-        DestructionEventArgs args)
-    {
-        Spawn(comp.RuinedPrototype, Transform(uid).Coordinates);
     }
 
     private void OnRuinedShopDamageChanged(
