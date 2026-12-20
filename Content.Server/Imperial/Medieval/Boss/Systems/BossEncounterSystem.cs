@@ -33,6 +33,7 @@ public sealed partial class BossEncounterSystem : EntitySystem
     [Dependency] private readonly RejuvenateSystem _rejuvenate = default!;
     [Dependency] private readonly SharedDoAfterSystem _actions = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly BossFighterSystem _bossFighterSystem = default!;
 
     public override void Initialize()
     {
@@ -85,10 +86,10 @@ public sealed partial class BossEncounterSystem : EntitySystem
             return;
         comp.Party.Add(player);
         var encounter = Comp<BossComponent>(boss);
-        if (!encounter.Players.Contains(player)) encounter.Players.Add(player);
-        var fighting = EnsureComp<FightingBossComponent>(player);
-        fighting.Boss = GetNetEntity(boss);
-        Dirty(player, fighting);
+        if (!encounter.Players.Contains(player))
+            encounter.Players.Add(player);
+
+        _bossFighterSystem.AddBossFighter(player, boss);
     }
 
 

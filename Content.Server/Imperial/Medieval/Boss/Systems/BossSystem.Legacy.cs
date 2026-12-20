@@ -33,7 +33,7 @@ public sealed partial class BossSystem
 
         if (positions.Count == 0 || players.Count == 0) return false;
         players = players.Distinct().Where(player => Exists(player) && !HasComp<BossComponent>(player) &&
-            !HasComp<BossLegacyParticipantComponent>(player) && !HasComp<FightingBossComponent>(player) &&
+            !HasComp<BossLegacyParticipantComponent>(player) && !HasComp<BossFighterComponent>(player) &&
             !EntityManager.System<SharedBossArenaRulesSystem>().IsArena(player)).ToList();
         if (players.Count == 0) return false;
 
@@ -44,9 +44,7 @@ public sealed partial class BossSystem
             var fighting = EnsureComp<BossLegacyParticipantComponent>(player);
             fighting.Boss = boss;
             fighting.ReturnCoordinates = Transform(player).Coordinates;
-            var display = EnsureComp<FightingBossComponent>(player);
-            display.Boss = GetNetEntity(boss);
-            Dirty(player, display);
+            _bossFighterSystem.AddBossFighter(player, boss);
             _transform.SetCoordinates(player, Transform(_random.Pick(positions)).Coordinates);
         }
 
@@ -178,13 +176,11 @@ public sealed partial class BossSystem
                 _transform.SetCoordinates(player, coordinates);
             }
             RemComp<BossLegacyParticipantComponent>(player);
-            RemComp<FightingBossComponent>(player);
+            _bossFighterSystem.RemoveBossFighter(player, boss);
         }
+
         if (TryComp<BossComponent>(boss, out var returned))
-        {
-            returned.Players.Clear();
             returned.ReturnPlayersTime = null;
-        }
     }
 
     private void LegacyUpdateBoss()

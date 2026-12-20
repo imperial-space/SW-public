@@ -55,6 +55,7 @@ public sealed class MedievalPotIcons : LayoutContainer
 
     private static readonly StyleBoxFlat WaterFull = new() { BackgroundColor = MedievalUiStyle.Water };
     private static readonly StyleBoxFlat WaterEmpty = new() { BackgroundColor = MedievalUiStyle.WaterEmpty };
+    private static readonly StyleBoxFlat OtherLiquidFull = new() { BackgroundColor = MedievalUiStyle.Milk };
 
     private readonly List<Icon> _icons = new();
     private readonly List<Drop> _drops = new();
@@ -71,6 +72,7 @@ public sealed class MedievalPotIcons : LayoutContainer
     private int _portionsShown = -1;
     private float _dishAge;
     private int _waterShown = -1;
+    private int _otherShown = -1;
     private int _maxWaterShown = -1;
     private float _showTimer;
     private float _alpha;
@@ -203,9 +205,10 @@ public sealed class MedievalPotIcons : LayoutContainer
         }
     }
 
-    public void SetWater(int water, int max)
+    // water pips first, then milk and other liquids
+    public void SetWater(int water, int max, int other)
     {
-        if (water == _waterShown && max == _maxWaterShown)
+        if (water == _waterShown && max == _maxWaterShown && other == _otherShown)
             return;
 
         if (_waterShown >= 0)
@@ -213,12 +216,14 @@ public sealed class MedievalPotIcons : LayoutContainer
 
         _waterShown = water;
         _maxWaterShown = max;
+        _otherShown = other;
         max = Math.Clamp(max, 0, MaxPips);
+        var plain = water - Math.Clamp(other, 0, water);
 
         for (var i = 0; i < MaxPips; i++)
         {
             _pips[i].Visible = i < max;
-            _pips[i].PanelOverride = i < water ? WaterFull : WaterEmpty;
+            _pips[i].PanelOverride = i < plain ? WaterFull : i < water ? OtherLiquidFull : WaterEmpty;
         }
     }
 

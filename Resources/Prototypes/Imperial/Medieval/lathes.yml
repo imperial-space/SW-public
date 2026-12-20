@@ -712,6 +712,7 @@
     stackFuels:
       WoodPlank: 180
   - type: MedievalCookingPot
+    extraLiquids: [ Milk ]
     ingredientWhitelist:
       components:
       - Edible
@@ -873,6 +874,8 @@
           oven-loaf-bread: { visible: true, state: oven-loaf-bread }
           oven-loaf-burnt: { visible: true, state: oven-loaf-burnt }
           oven-loaf-dough: { visible: true, state: oven-loaf-dough }
+          oven-rye-bread: { visible: true, state: oven-rye-bread }
+          oven-rye-dough: { visible: true, state: oven-rye-dough }
           oven-tin-berry: { visible: true, state: oven-tin-berry }
           oven-tin-bread: { visible: true, state: oven-tin-bread }
           oven-tin-burnt: { visible: true, state: oven-tin-burnt }
@@ -1001,6 +1004,7 @@
     stackFuels:
       WoodPlank: 180
   - type: MedievalCookingPot
+    extraLiquids: [ Milk ]
     cookSpeed: 1.5
     iconsOffset: 0, 0.125
     waterColor: "#78a9e6"
@@ -1057,6 +1061,10 @@
         result: FoodBreadPlain
         burnt: MedievalFoodBreadBurnt
         time: 70
+      - input: MedievalFoodDoughRye
+        result: MedievalFoodBreadRye
+        burnt: MedievalFoodBreadBurnt
+        time: 90
       - input: MedievalBreadTinDough
         result: MedievalBreadTinBread
         burnt: MedievalBreadTinBurnt
@@ -1073,6 +1081,8 @@
         FoodDough: oven-loaf-dough
         FoodBreadPlain: oven-loaf-bread
         MedievalFoodBreadBurnt: oven-loaf-burnt
+        MedievalFoodDoughRye: oven-rye-dough
+        MedievalFoodBreadRye: oven-rye-bread
         MedievalBreadTinDough: oven-tin-dough
         MedievalBreadTinBerryDough: oven-tin-berry
         MedievalBreadTinBread: oven-tin-bread
@@ -1266,6 +1276,146 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalMillstones
+  name: millstones
+  description: Two stone discs that grind grain into flour.
+  components:
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Rock
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/millstones.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: millstones
+      map: [ "stones" ]
+    - state: grain-1
+      visible: false
+      map: [ "grain" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalMillVisuals.Working:
+        stones:
+          True: { state: millstones-work }
+          False: { state: millstones }
+      enum.MedievalMillVisuals.Grain:
+        grain:
+          0: { visible: false }
+          1: { visible: true, state: grain-1 }
+          2: { visible: true, state: grain-2 }
+  - type: MedievalMillstones
+    grindTimes: [ 7, 15 ]
+    grindSound:
+      path: /Audio/Ambience/Objects/crushing.ogg
+      params:
+        volume: -8
+    recipes:
+    - input: WheatBushel
+      result: MedievalFoodFlourPile
+      count: 2
+    - input: MedievalRyeBushel
+      result: MedievalFoodRyeFlourPile
+      count: 2
+  - type: ContainerContainer
+    containers:
+      millstones_grain: !type:Container
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.3"
+        density: 300
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalChurn
+  name: butter churn
+  description: A tall wooden tub with a dasher. Pour milk in and churn it into butter.
+  components:
+  - type: Anchorable
+    delay: 2
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/churn.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: churn
+      map: [ "churn" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalChurnVisuals.Working:
+        churn:
+          True: { state: churn-work }
+          False: { state: churn }
+  - type: SolutionContainerManager
+    solutions:
+      churn:
+        maxVol: 30
+  - type: RefillableSolution
+    solution: churn
+  - type: MedievalChurn
+    solution: churn
+    reagent: Milk
+    perResult: 15
+    result: FoodButter
+    churnTimes: [ 7, 15 ]
+    churnSound:
+      path: /Audio/Imperial/Medieval/Cooking/churn.ogg
+      params:
+        volume: -8
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 2
 
 - type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]

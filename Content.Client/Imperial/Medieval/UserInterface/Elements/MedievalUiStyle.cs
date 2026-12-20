@@ -38,6 +38,7 @@ public static class MedievalUiStyle
 
     public static readonly Color Water = Color.FromHex("#5b95c9");
     public static readonly Color WaterEmpty = Color.FromHex("#2f241c");
+    public static readonly Color Milk = Color.FromHex("#ece6d8");
     public static readonly Color TextShadow = Color.FromHex("#160e0a");
 
     /// <summary>Medieval lettering for titles and buttons. Small print stays in the regular font to stay readable.</summary>

@@ -23,3 +23,25 @@
   - type: MedievalAtm
     withdrawSound:
       path: /Audio/Imperial/Medieval/coin_out.ogg
+  - type: UserInterface
+    interfaces:
+      enum.MedievalAtmUiKey.Key:
+        type: MedievalAtmBoundUserInterface
+
+- type: entity
+  parent: BaseItem
+  id: MedievalTreasuryLedger
+  name: treasury ledger
+  description: A magical ledger connected to the bank vault.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Structures/treasury_ledger.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: InteractionOutline
+  - type: MedievalTreasuryLedger
+  - type: UserInterface
+    interfaces:
+      enum.MedievalTreasuryUiKey.Key:
+        type: MedievalTreasuryBoundUserInterface

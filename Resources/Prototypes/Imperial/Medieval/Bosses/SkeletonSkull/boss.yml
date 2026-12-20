@@ -52,6 +52,8 @@
     - Jitter
   - type: FloatingVisuals
     ignoreGravity: true
+  - type: BossAura
+    radius: 50
   - type: Boss
     victoryDelay: 15
     song:
@@ -226,4 +228,5 @@
               duration: 1.9
   - type: BossHealthBar
     color: "#800080"
+    showRange: 50
   #- type: Damageable

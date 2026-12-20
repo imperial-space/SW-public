@@ -243,3 +243,98 @@
   components:
   - type: Sprite
     state: bread3-burnt
+
+- type: entity
+  parent: FoodBakingBase
+  id: MedievalFoodDoughRye
+  name: rye dough
+  description: A heavy piece of dark rye dough. Bake it in an oven.
+  components:
+  - type: Item
+    size: Normal
+  - type: FlavorProfile
+    flavors:
+      - dough
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: rye-dough
+
+- type: entity
+  parent: FoodBreadPlainSlice
+  id: MedievalFoodBreadSliceButter
+  name: bread with butter
+  description: A slice of bread spread with butter.
+  components:
+  - type: Sprite
+    layers:
+    - state: bread1-slice-butter
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        bread1-slice-butter: ""
+        bread2-slice-butter: ""
+  - type: FlavorProfile
+    flavors:
+      - bread
+      - butter
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 13
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Butter
+          Quantity: 5
+
+- type: entity
+  parent: MedievalFoodBreadTinLoafSlice
+  id: MedievalFoodBreadTinLoafSliceButter
+  name: tin loaf with butter
+  description: A square slice of tin loaf spread with butter.
+  components:
+  - type: Sprite
+    state: bread3-slice-butter
+  - type: FlavorProfile
+    flavors:
+      - bread
+      - butter
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 13
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Butter
+          Quantity: 5
+
+- type: entity
+  parent: MedievalFoodBreadRyeSlice
+  id: MedievalFoodBreadRyeSliceButter
+  name: rye bread with butter
+  description: A slice of dark rye bread spread with butter.
+  components:
+  - type: Sprite
+    layers:
+    - state: rye_bread1-slice-butter
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        rye_bread1-slice-butter: ""
+        rye_bread2-slice-butter: ""
+  - type: FlavorProfile
+    flavors:
+      - bread
+      - butter
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 13
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Butter
+          Quantity: 5

@@ -1,0 +1,7 @@
+<Document>
+  <GuideLocalizedText Key="guide-entry-medieval-knight-battle" Style="LabelHeadingBigger"/>
+  <Box Orientation="Vertical">
+    <GuideLocalizedText Key="medieval-knight-guide-contents"/>
+    <GuideLocalizedText Key="medieval-knight-guide-setup"/>
+  </Box>
+</Document>

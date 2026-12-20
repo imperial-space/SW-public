@@ -12,3 +12,8 @@
   license: "CC-BY-SA-3.0"
   copyright: "Made into a loop from sizzle.ogg, recorded by deltanedas for SS14"
   source: "https://github.com/space-wizards/space-station-14/commit/0a4c16ca21e266c24243119d944cbff8084829dd"
+
+- files: ["churn.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "From Azure Peak (Roguetown based SS13), modular/Neu_Food/sound/churn.ogg. Trimmed to a loop, low end cut, converted to mono ogg"
+  source: "https://github.com/Azure-Peak/Azure-Peak/blob/main/modular/Neu_Food/sound/churn.ogg"
