@@ -1035,11 +1035,34 @@ public sealed class IfritGuardianSystem : EntitySystem
             {
                 _popup.PopupEntity(Loc.GetString("ifrit-possession-host-lost-ghost"), hostAnchor, hostSession,
                     PopupType.LargeCaution);
+            }
 
-                if (HasComp<GhostComponent>(hostAnchor))
+            // Grant the reclaim action to the actual ghost entity. The session can briefly still point at
+            // the stolen body, so prefer the ghost owned by the host's mind.
+            EntityUid? ghostAnchor = null;
+            if (hostMind?.OwnedEntity is { } ownedGhost &&
+                Exists(ownedGhost) &&
+                !Terminating(ownedGhost) &&
+                HasComp<GhostComponent>(ownedGhost))
+            {
+                ghostAnchor = ownedGhost;
+            }
+            else if (hostAnchor is { } attachedGhost &&
+                     Exists(attachedGhost) &&
+                     !Terminating(attachedGhost) &&
+                     HasComp<GhostComponent>(attachedGhost))
+            {
+                ghostAnchor = attachedGhost;
+            }
+
+            if (ghostAnchor is { } ghost && !HasActionPrototype(ghost, ReclaimActionProto))
+            {
+                EntityUid? reclaimAction = null;
+                if (_actions.AddAction(ghost, ref reclaimAction, out var reclaimActionComp, ReclaimActionProto) &&
+                    reclaimAction is { } reclaimActionUid)
                 {
-                    EntityUid? reclaimAction = null;
-                    _actions.AddAction(hostAnchor, ref reclaimAction, ReclaimActionProto);
+                    // Show the ejected host's current appearance as the reclaim action icon.
+                    _actions.SetEntityIcon((reclaimActionUid, reclaimActionComp), hostUid);
                 }
             }
         }
@@ -1047,6 +1070,23 @@ public sealed class IfritGuardianSystem : EntitySystem
         if (ifritSession != null && Exists(hostUid) && !Terminating(hostUid))
             _popup.PopupEntity(Loc.GetString("ifrit-possession-ifrit-took-body"), hostUid, ifritSession,
                 PopupType.Large);
+    }
+
+    private bool HasActionPrototype(EntityUid performer, EntProtoId actionPrototype)
+    {
+        if (!TryComp<ActionsComponent>(performer, out var actions))
+            return false;
+
+        foreach (var action in actions.Actions)
+        {
+            if (MetaData(action).EntityPrototype is { } prototype &&
+                prototype.ID == actionPrototype.Id)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void MakeIfritAntagonist(EntityUid mindId, MindComponent mind)

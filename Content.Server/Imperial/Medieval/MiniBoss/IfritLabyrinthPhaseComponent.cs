@@ -47,7 +47,7 @@ public sealed partial class IfritLabyrinthPhaseComponent : Component
     /// How long it takes the smoke to completely fill the maze, in seconds.
     /// </summary>
     [DataField]
-    public float SmokeFillDuration = 45f;
+    public float SmokeFillDuration = 120f;
 
     /// <summary>
     /// Grace period after the phase starts before smoke starts damaging players.
@@ -73,6 +73,13 @@ public sealed partial class IfritLabyrinthPhaseComponent : Component
     /// </summary>
     [DataField]
     public float PreviousPhaseCleanupRadius = 30f;
+
+    /// <summary>
+    /// Health multiplier applied to the labyrinth heart for the current participant count.
+    /// Values above 1 are used when more players are present in the encounter.
+    /// </summary>
+    [DataField]
+    public float HealthScale = 1f;
 
     [ViewVariables]
     public TimeSpan PhaseStartTime;

@@ -39,8 +39,10 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
-    itemIconStyle: BigAction
+    itemIconStyle: BigItem
     useDelay: 300
+    checkCanInteract: false
+    checkConsciousness: false
     icon: Interface/Actions/manifest.png
   - type: InstantAction
     event: !type:IfritGuardianReclaimBodyEvent

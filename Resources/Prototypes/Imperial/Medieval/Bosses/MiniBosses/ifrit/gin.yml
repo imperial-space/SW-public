@@ -220,6 +220,13 @@
     Bloodloss: 0.0
     Cellular: 0.0
 
+- type: damageModifierSet
+  id: MedievalIfritHeartResist
+  coefficients:
+    Heat: 0.0
+    Asphyxiation: 0.0
+    Poison: 0.0
+
 
 # Ifrit phase encounter
 - type: bossPhaseEncounter
@@ -237,6 +244,9 @@
   wipeDelay: 5
   centerSearchRadius: 35
   participantRadius: 20
+  healthScalingMinPlayers: 2
+  healthScalingMaxPlayers: 8
+  healthScalingMaxMultiplier: 2.5
   returnItemOnWipe: true
   deleteBossOnWipe: true
   music:
@@ -1360,7 +1370,6 @@
     encounterPrototype: IfritMiniBossEncounter
     requiredReligion: Пиркс
     requiredTrait: MedievalReligion3
-  - type: DeleteOnTrigger
   - type: TriggerOnInteractUsing
   - type: TriggerOnInteractHand
   - type: TriggerOnActivate
@@ -1494,16 +1503,15 @@
     fireStacks: 2
   - type: SpawnEntityOnTrigger
     spawnedEntitiesPrototype:
-      - FireballShockWaveEffect
+      - IfritCarpetBombShockWaveEffect
   - type: SingularityDistortion
     falloffPower: 3
     intensity: 100
-  - type: AmbientSound
-    volume: -3
-    range: 6
-    sound:
-      path: /Audio/Imperial/Medieval/fireball_inflight.ogg
-  - type: Projectile  
+  - type: FlyBySound
+    prob: 0
+  - type: Projectile
+    soundHit: null
+    forceSound: true
     damage:
       types:
         Blunt: 7 # more damage than a punch.
@@ -1513,6 +1521,21 @@
     microRadius: 0.3                  # Максимальное отклонение от прямой линии (в тайлах)
     wiggleStrength: 1                 # Сила бокового смещения (чем больше, тем резче виляет)
     wiggleInterval: 0.2              # Как часто (в секундах) снаряд меняет направление виляния
+
+- type: entity
+  id: IfritCarpetBombShockWaveEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShockWave
+    speed: 2
+  - type: ShockWaveDistortion
+    speed: 2
+    thikness: 0.1
+    distortion: 0.05
+    maxDistance: 1.3
+    disappearDistancePercentage: 0
+  - type: TimedDespawn
+    lifetime: 0.8
 
 - type: entity
   id: DraftParticlesIfritMiniBoss
@@ -1672,7 +1695,8 @@
     castShadows: false
   - type: Damageable
     damageContainer: StructuralInorganic
-  - type: BossHealthBar
+    damageModifierSet: MedievalIfritHeartResist
+  - type: IfritHeartHealthBar
     color: "#ff5a1a"
     showRange: 50
   - type: IfritLabyrinthHeart

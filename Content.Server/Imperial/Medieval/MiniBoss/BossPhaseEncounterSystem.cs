@@ -1,4 +1,11 @@
+using System.Linq;
 using System.Numerics;
+using Content.Server.Destructible;
+using Content.Server.Destructible.Thresholds.Triggers;
+using Content.Server.Imperial.Medieval.Boss;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.Ghost;
 using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Maps;
@@ -46,6 +53,9 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly SharedMindSystem _mind = default!;
     [Dependency] private readonly IServerPreferencesManager _preferences = default!;
+    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private readonly BossHealthBarServerSystem _bossHealthBars = default!;
+    [Dependency] private readonly IfritLabyrinthPhaseSystem _labyrinthPhase = default!;
 
     private static readonly Vector2i[] BfsDirections =
     {
@@ -90,8 +100,13 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
             return;
         }
 
+        if (!StartEncounter(ent.Owner, ent.Comp.EncounterPrototype))
+            return;
+
         ent.Comp.Triggered = true;
-        StartEncounter(ent.Owner, ent.Comp.EncounterPrototype);
+        // Delete the lamp only after the server accepted the activation. Leaving this to a
+        // shared DeleteOnTrigger caused unauthorized clients to predict the lamp disappearing.
+        QueueDel(ent.Owner);
     }
 
     private bool IsAuthorizedActivator(EntityUid? userId, BossPhaseEncounterTriggerComponent trigger)
@@ -132,12 +147,12 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
                string.Equals(religion.Religion.Trim(), requiredReligion, StringComparison.OrdinalIgnoreCase);
     }
 
-    private void StartEncounter(EntityUid trigger, ProtoId<BossPhaseEncounterPrototype> encounterId)
+    private bool StartEncounter(EntityUid trigger, ProtoId<BossPhaseEncounterPrototype> encounterId)
     {
         if (!_prototypes.TryIndex(encounterId, out var prototype) || prototype.Phases.Count == 0)
         {
             Log.Error($"Не удалось запустить фазовый энкаунтер {encounterId}: прототип не найден или список фаз пуст.");
-            return;
+            return false;
         }
 
         var returnMapCoordinates = _transform.GetMapCoordinates(trigger);
@@ -167,6 +182,8 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
 
         if (prototype.Music is { } music)
             StartMusic(controller, encounter, music);
+
+        return true;
     }
 
     private void StartMusic(EntityUid controller, BossPhaseEncounterComponent encounter, SoundSpecifier music)
@@ -276,6 +293,135 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
         encounter.PhaseIndex = nextIndex;
         encounter.CurrentMob = mob;
         encounter.WipeDeadline = null;
+
+        ApplyPhaseHealthScaling(mob, GetPhaseHealthScale(encounter));
+    }
+
+    private float GetPhaseHealthScale(BossPhaseEncounterComponent encounter)
+    {
+        var minPlayers = Math.Max(1, encounter.Prototype.HealthScalingMinPlayers);
+        var maxPlayers = Math.Max(minPlayers, encounter.Prototype.HealthScalingMaxPlayers);
+        var maxMultiplier = MathF.Max(1f, encounter.Prototype.HealthScalingMaxMultiplier);
+
+        if (maxPlayers <= minPlayers || maxMultiplier <= 1f)
+            return 1f;
+
+        var radius = MathF.Max(0f, encounter.Prototype.ParticipantRadius);
+        var radiusSquared = radius * radius;
+        var playerCount = 0;
+        foreach (var participant in encounter.Participants)
+        {
+            if (!Exists(participant) || Terminating(participant))
+                continue;
+
+            if (!HasComp<ActorComponent>(participant) ||
+                HasComp<GhostComponent>(participant) ||
+                !TryComp<MobStateComponent>(participant, out var mobState) ||
+                !_mobState.IsAlive(participant, mobState))
+            {
+                continue;
+            }
+
+            if (TryComp<TransformComponent>(participant, out var xform))
+            {
+                if (xform.MapID != encounter.Center.MapId ||
+                    (_transform.GetWorldPosition(xform) - encounter.Center.Position).LengthSquared() > radiusSquared)
+                {
+                    continue;
+                }
+            }
+
+            playerCount++;
+        }
+
+        if (playerCount <= minPlayers)
+            return 1f;
+
+        var t = Math.Clamp((playerCount - minPlayers) / (float)(maxPlayers - minPlayers), 0f, 1f);
+        return 1f + (maxMultiplier - 1f) * t;
+    }
+
+    private void ApplyPhaseHealthScaling(EntityUid mob, float scale)
+    {
+        if (scale <= 1.0001f)
+            return;
+
+        // Labyrinth phases are controllers without mob health; the heart is their health pool.
+        if (TryComp<IfritLabyrinthPhaseComponent>(mob, out var labyrinth))
+        {
+            _labyrinthPhase.ApplyHealthScale(mob, labyrinth, scale);
+            return;
+        }
+
+        if (TryComp<MobThresholdsComponent>(mob, out var thresholds))
+        {
+            var original = thresholds.Thresholds.ToArray();
+            FixedPoint2? scaledCritical = null;
+            FixedPoint2? scaledDead = null;
+
+            foreach (var (threshold, state) in original)
+            {
+                if (threshold <= FixedPoint2.Zero)
+                    continue;
+
+                var scaled = FixedPoint2.New(MathF.Max(1f, MathF.Round(threshold.Float() * scale)));
+                if (state == MobState.Critical)
+                    scaledCritical = scaled;
+                else if (state == MobState.Dead)
+                    scaledDead = scaled;
+
+                _mobThreshold.SetMobStateThreshold(mob, scaled, state, thresholds);
+            }
+
+            if (scaledCritical is { } critical && scaledDead is { } dead && dead <= critical)
+                _mobThreshold.SetMobStateThreshold(mob, critical + FixedPoint2.New(1), MobState.Dead, thresholds);
+        }
+
+        if (TryComp<DestructibleComponent>(mob, out var destructible))
+        {
+            foreach (var threshold in destructible.Thresholds)
+                ScaleThresholdTrigger(threshold.Trigger, scale);
+        }
+
+        if (TryComp<PassiveDamageComponent>(mob, out var passive) && passive.DamageCap > FixedPoint2.Zero)
+            passive.DamageCap = FixedPoint2.New(MathF.Max(1f, MathF.Round(passive.DamageCap.Float() * scale)));
+
+        if (TryComp<SlowOnDamageComponent>(mob, out var slow))
+        {
+            var scaledThresholds = new Dictionary<FixedPoint2, float>();
+            foreach (var (threshold, modifier) in slow.SpeedModifierThresholds)
+            {
+                var scaled = threshold <= FixedPoint2.Zero
+                    ? threshold
+                    : FixedPoint2.New(MathF.Max(1f, MathF.Round(threshold.Float() * scale)));
+                scaledThresholds[scaled] = modifier;
+            }
+
+            slow.SpeedModifierThresholds = scaledThresholds;
+        }
+
+        _bossHealthBars.SyncNonBossHealth(mob);
+    }
+
+    private static void ScaleThresholdTrigger(IThresholdTrigger? trigger, float scale)
+    {
+        switch (trigger)
+        {
+            case DamageTrigger damage:
+                damage.Damage = Math.Max(1, (int)MathF.Round(damage.Damage * scale));
+                break;
+            case DamageGroupTrigger group:
+                group.Damage = Math.Max(1, (int)MathF.Round(group.Damage * scale));
+                break;
+            case AndTrigger and:
+                foreach (var child in and.Triggers)
+                    ScaleThresholdTrigger(child, scale);
+                break;
+            case OrTrigger or:
+                foreach (var child in or.Triggers)
+                    ScaleThresholdTrigger(child, scale);
+                break;
+        }
     }
 
     private void UpdateParticipants(BossPhaseEncounterComponent encounter)

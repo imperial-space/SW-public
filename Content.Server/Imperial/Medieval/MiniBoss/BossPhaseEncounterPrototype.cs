@@ -88,4 +88,22 @@ public sealed partial class BossPhaseEncounterPrototype : IPrototype
     /// </summary>
     [DataField]
     public SoundSpecifier? Music;
+
+    /// <summary>
+    /// Number of alive participants up to which phase health stays at its base value.
+    /// </summary>
+    [DataField]
+    public int HealthScalingMinPlayers = 2;
+
+    /// <summary>
+    /// Number of alive participants at which phase health reaches <see cref="HealthScalingMaxMultiplier"/>.
+    /// </summary>
+    [DataField]
+    public int HealthScalingMaxPlayers = 8;
+
+    /// <summary>
+    /// Maximum health multiplier applied when <see cref="HealthScalingMaxPlayers"/> or more players are present.
+    /// </summary>
+    [DataField]
+    public float HealthScalingMaxMultiplier = 2.5f;
 }

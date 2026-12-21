@@ -67,6 +67,7 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
     private bool _mouseWasDown;
     private bool _suppressInputUntilInside;
     private Vector2 _lastDragMouse;
+    private TimeSpan _lastStateReceiveTime;
 
     // Local cursor prediction state. The local cursor is simulated on the client from the mouse target
     // and softly reconciled against latency-aligned server snapshots.
@@ -119,11 +120,13 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             _predictionHistory.Clear();
             RecordPredictionSample(now, _renderLocalPos);
             _lastRenderTime = now;
+            _lastStateReceiveTime = now;
             _renderInitialized = true;
             ReconcileRenderSpikes(state, reset: true);
         }
         else
         {
+            _lastStateReceiveTime = now;
             ReconcileRenderSpikes(state, reset: false);
             AdvanceLocalPrediction(state, now);
             if (state.Outcome == IfritPossessionOutcome.Ongoing)
@@ -230,6 +233,14 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
         return Vector2.Clamp(current + delta / distance * maxDelta, Vector2.Zero, Vector2.One);
     }
 
+    private float GetSpikeExtrapolationSeconds()
+    {
+        var pingSeconds = Math.Clamp(_getPingMs() / 1000f, 0f, 0.5f);
+        // A snapshot describes the server state half a round-trip ago, so extrapolate spikes
+        // by that one-way latency to align their rendered hitbox with server collision.
+        return Math.Clamp(pingSeconds * 0.5f, 0f, 0.25f);
+    }
+
     private void ReconcileRenderSpikes(IfritPossessionStateEvent state, bool reset)
     {
         var spikeCount = state.Spikes.Length / 4;
@@ -238,10 +249,12 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             : _renderSpikePositions.ToArray();
         var used = new bool[previous.Length];
         var next = new List<Vector2>(spikeCount);
+        var extrapolation = GetSpikeExtrapolationSeconds();
 
         for (var i = 0; i < spikeCount; i++)
         {
-            var target = new Vector2(state.Spikes[i * 4], state.Spikes[i * 4 + 1]);
+            var target = new Vector2(state.Spikes[i * 4], state.Spikes[i * 4 + 1]) +
+                         new Vector2(state.Spikes[i * 4 + 2], state.Spikes[i * 4 + 3]) * extrapolation;
             var best = -1;
             var bestDistanceSquared = 0.2f * 0.2f;
 
@@ -273,19 +286,25 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
         _renderSpikePositions.AddRange(next);
     }
 
-    private void SmoothRenderSpikes(IfritPossessionStateEvent state, float factor)
+    private void SmoothRenderSpikes(IfritPossessionStateEvent state, float factor, float dt)
     {
         var spikeCount = state.Spikes.Length / 4;
         if (_renderSpikePositions.Count != spikeCount)
         {
-            ReconcileRenderSpikes(state, reset: true);
+            ReconcileRenderSpikes(state, reset: false);
             return;
         }
 
+        var snapshotAge = Math.Clamp((float)(_timing.RealTime - _lastStateReceiveTime).TotalSeconds, 0f, 0.25f);
+        var extrapolation = GetSpikeExtrapolationSeconds() + snapshotAge;
+        var correction = Math.Clamp(factor * 0.5f, 0f, 1f);
+
         for (var i = 0; i < spikeCount; i++)
         {
-            var target = new Vector2(state.Spikes[i * 4], state.Spikes[i * 4 + 1]);
-            _renderSpikePositions[i] = Vector2.Lerp(_renderSpikePositions[i], target, factor);
+            var velocity = new Vector2(state.Spikes[i * 4 + 2], state.Spikes[i * 4 + 3]);
+            var target = new Vector2(state.Spikes[i * 4], state.Spikes[i * 4 + 1]) + velocity * extrapolation;
+            var predicted = _renderSpikePositions[i] + velocity * dt;
+            _renderSpikePositions[i] = Vector2.Lerp(predicted, target, correction);
         }
     }
 
@@ -401,7 +420,7 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             _lastRenderTime = renderNow;
             var factor = 1f - MathF.Exp(-25f * dt);
             _renderOpponentPos = Vector2.Lerp(_renderOpponentPos, targetOpponent, factor);
-            SmoothRenderSpikes(state, factor);
+            SmoothRenderSpikes(state, factor, dt);
         }
 
         AdvanceLocalPrediction(state, renderNow);
@@ -452,10 +471,11 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
         float boxSize)
     {
         var spikes = state.Spikes;
-        var halfLength = boxSize * 0.032f;
-        var halfWidth = boxSize * 0.010f;
-        var outlineHalfLength = halfLength + 2f;
-        var outlineHalfWidth = halfWidth + 2f;
+        // Keep the drawn spike inside the collision radius used by the server.
+        var outlineHalfLength = boxSize * IfritPossessionMinigame.SpikeRadius;
+        var halfLength = outlineHalfLength - 1.5f;
+        var halfWidth = halfLength * 0.4f;
+        var outlineHalfWidth = halfWidth + 1.5f;
 
         for (var i = 0; i + 3 < spikes.Length; i += 4)
         {
@@ -484,12 +504,12 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
         var border = local ? Color.White : Color.Black.WithAlpha(0.65f);
         var fill = color.WithAlpha(local ? 1f : 0.8f);
 
-        handle.SetTransform(Matrix3x2.CreateRotation(MathF.PI * 0.25f) * Matrix3x2.CreateTranslation(center));
-        handle.DrawRect(new UIBox2(-radius - 2.5f, -radius - 2.5f, radius + 2.5f, radius + 2.5f), border);
-        handle.DrawRect(new UIBox2(-radius, -radius, radius, radius), fill);
-        if (local)
-            handle.DrawRect(new UIBox2(-radius * 0.3f, -radius * 0.3f, radius * 0.3f, radius * 0.3f), Color.White);
+        // Draw the cursor as a circle so its visual silhouette matches the server collision circle.
         handle.SetTransform(Matrix3x2.Identity);
+        handle.DrawCircle(center, radius, border);
+        handle.DrawCircle(center, MathF.Max(0f, radius - 2.5f), fill);
+        if (local)
+            handle.DrawCircle(center, radius * 0.3f, Color.White);
     }
 
     private void DrawHud(DrawingHandleScreen handle, IfritPossessionStateEvent state, Vector2 boxOrigin, float boxSize,

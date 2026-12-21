@@ -98,6 +98,14 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
         var heart = Spawn(ent.Comp.HeartPrototype, new MapCoordinates(center.Position + heartOffset, center.MapId));
         var heartComponent = EnsureComp<IfritLabyrinthHeartComponent>(heart);
         heartComponent.Controller = ent.Owner;
+        heartComponent.DamageThreshold = MathF.Max(1f,
+            heartComponent.DamageThreshold * MathF.Max(0.1f, ent.Comp.HealthScale));
+
+        // The heart must always enter the phase undamaged, even if a lingering hazard touched it on spawn.
+        if (TryComp<DamageableComponent>(heart, out var heartDamageable))
+            _damageable.SetAllDamage(heart, heartDamageable, FixedPoint2.Zero);
+
+        UpdateHeartHealthBar(heart, heartComponent);
         ent.Comp.Heart = heart;
 
         var initialMinions = Math.Clamp(ent.Comp.InitialMinionCount, 0, Math.Max(0, ent.Comp.MaxMinions));
@@ -491,6 +499,45 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
         component.Minions.Add(minion);
     }
 
+    /// <summary>
+    /// Applies a health multiplier to the already spawned labyrinth heart and its health bar.
+    /// </summary>
+    public void ApplyHealthScale(EntityUid controller, IfritLabyrinthPhaseComponent component, float scale)
+    {
+        if (scale <= 0f)
+            return;
+
+        if (component.Heart is not { } heart || !Exists(heart) || Terminating(heart))
+        {
+            // The phase has not built its heart yet, remember the scale for OnMapInit.
+            component.HealthScale = scale;
+            return;
+        }
+
+        if (!TryComp<IfritLabyrinthHeartComponent>(heart, out var heartComponent))
+            return;
+
+        heartComponent.DamageThreshold = MathF.Max(1f, heartComponent.DamageThreshold * scale);
+        UpdateHeartHealthBar(heart, heartComponent);
+    }
+
+    private void UpdateHeartHealthBar(EntityUid heart, IfritLabyrinthHeartComponent heartComponent)
+    {
+        if (!TryComp<IfritHeartHealthBarComponent>(heart, out var bar))
+            return;
+
+        var maxHp = MathF.Max(1f, heartComponent.DamageThreshold);
+        var totalDamage = TryComp<DamageableComponent>(heart, out var damageable)
+            ? MathF.Max(0f, damageable.TotalDamage.Float())
+            : 0f;
+
+        bar.MaxHp = maxHp;
+        bar.CurrentHp = MathF.Max(0f, maxHp - totalDamage);
+        bar.Active = bar.CurrentHp > 0f;
+        bar.Visible = bar.Active;
+        Dirty(heart, bar);
+    }
+
     private void OnControllerShutdown(EntityUid uid, IfritLabyrinthPhaseComponent component, ComponentShutdown args)
     {
         Cleanup(uid, component);
@@ -514,8 +561,22 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
         {
             component.Heart = null;
             if (Exists(heart) && !Terminating(heart))
+            {
+                HideHeartBar(heart);
                 QueueDel(heart);
+            }
         }
+    }
+
+    private void HideHeartBar(EntityUid heart)
+    {
+        if (!TryComp<IfritHeartHealthBarComponent>(heart, out var bar))
+            return;
+
+        bar.Active = false;
+        bar.Visible = false;
+        bar.CurrentHp = 0f;
+        Dirty(heart, bar);
     }
 
     private void ClearWalls(IfritLabyrinthPhaseComponent component)
@@ -542,6 +603,8 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
 
     private void OnHeartDamage(Entity<IfritLabyrinthHeartComponent> ent, ref DamageChangedEvent args)
     {
+        UpdateHeartHealthBar(ent.Owner, ent.Comp);
+
         if (!args.DamageIncreased)
             return;
 
@@ -606,7 +669,10 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
         ClearMinions(phase);
 
         if (Exists(heart) && !Terminating(heart))
+        {
+            HideHeartBar(heart);
             QueueDel(heart);
+        }
 
         Spawn("AdminInstantEffectSmoke3", heartCoordinates);
         Spawn("IfritLabyrinthCollapseEffect", heartCoordinates);

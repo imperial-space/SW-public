@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.Shared.Imperial.Medieval.Boss;
 using Robust.Client.Graphics;
+using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics.RSI;
+using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -177,17 +179,28 @@ public sealed class IfritLabyrinthSmokeTimerOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
+    private const float PanelWidth = 360f;
+    private const float PanelHeight = 60f;
+    private const float ScreenMargin = 8f;
+
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
     private readonly IPlayerManager _player;
+    private readonly IInputManager _input;
     private readonly Font _boldFont;
 
+    private Vector2 _panelOffset;
+    private bool _dragging;
+    private bool _mouseWasDown;
+    private Vector2 _lastDragMouse;
+
     public IfritLabyrinthSmokeTimerOverlay(IEntityManager entities, IResourceCache resources,
-        IPlayerManager player)
+        IPlayerManager player, IInputManager input)
     {
         _entities = entities;
         _transform = entities.System<SharedTransformSystem>();
         _player = player;
+        _input = input;
         _boldFont = new VectorFont(resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Bold.ttf"), 16);
         ZIndex = 900;
     }
@@ -200,12 +213,18 @@ public sealed class IfritLabyrinthSmokeTimerOverlay : Overlay
         if (_player.LocalEntity is not { } localPlayer ||
             !_entities.TryGetComponent<TransformComponent>(localPlayer, out var playerXform))
         {
+            _dragging = false;
+            _mouseWasDown = false;
             return;
         }
 
         var playerMap = playerXform.MapID;
         if (playerMap == MapId.Nullspace)
+        {
+            _dragging = false;
+            _mouseWasDown = false;
             return;
+        }
 
         var playerPos = _transform.GetWorldPosition(playerXform);
         var found = false;
@@ -230,18 +249,57 @@ public sealed class IfritLabyrinthSmokeTimerOverlay : Overlay
         }
 
         if (!found)
+        {
+            _dragging = false;
+            _mouseWasDown = false;
             return;
+        }
 
         var viewportSize = new Vector2(args.Viewport.Size.X, args.Viewport.Size.Y);
-        const float panelWidth = 360f;
-        const float panelHeight = 60f;
-        var panelOrigin = new Vector2((viewportSize.X - panelWidth) * 0.5f, 96f);
+        var defaultOrigin = new Vector2((viewportSize.X - PanelWidth) * 0.5f, 96f);
+        var minOrigin = new Vector2(ScreenMargin, ScreenMargin);
+        var maxOrigin = new Vector2(
+            MathF.Max(minOrigin.X, viewportSize.X - PanelWidth - ScreenMargin),
+            MathF.Max(minOrigin.Y, viewportSize.Y - PanelHeight - ScreenMargin));
+        var panelOrigin = Vector2.Clamp(defaultOrigin + _panelOffset, minOrigin, maxOrigin);
+
+        var mouseValid = _input.MouseScreenPosition.IsValid;
+        var mouse = mouseValid ? _input.MouseScreenPosition.Position : _lastDragMouse;
+        var mouseDown = _input.IsKeyDown(Keyboard.Key.MouseLeft);
+        var mouseInsidePanel = mouseValid &&
+                               mouse.X >= panelOrigin.X &&
+                               mouse.X <= panelOrigin.X + PanelWidth &&
+                               mouse.Y >= panelOrigin.Y &&
+                               mouse.Y <= panelOrigin.Y + PanelHeight;
+
+        if (mouseDown && !_mouseWasDown && mouseInsidePanel)
+        {
+            _dragging = true;
+            _lastDragMouse = mouse;
+        }
+
+        if (_dragging)
+        {
+            if (!mouseDown)
+            {
+                _dragging = false;
+            }
+            else if (mouseValid)
+            {
+                panelOrigin = Vector2.Clamp(panelOrigin + (mouse - _lastDragMouse), minOrigin, maxOrigin);
+                _lastDragMouse = mouse;
+            }
+        }
+
+        _mouseWasDown = mouseDown;
+        _panelOffset = panelOrigin - defaultOrigin;
+
         var handle = args.ScreenHandle;
 
         handle.DrawRect(new UIBox2(panelOrigin.X - 3f, panelOrigin.Y - 3f,
-            panelOrigin.X + panelWidth + 3f, panelOrigin.Y + panelHeight + 3f), BorderColor.WithAlpha(0.85f));
+            panelOrigin.X + PanelWidth + 3f, panelOrigin.Y + PanelHeight + 3f), BorderColor.WithAlpha(0.85f));
         handle.DrawRect(new UIBox2(panelOrigin.X, panelOrigin.Y,
-            panelOrigin.X + panelWidth, panelOrigin.Y + panelHeight), BackgroundColor);
+            panelOrigin.X + PanelWidth, panelOrigin.Y + PanelHeight), BackgroundColor);
 
         var remaining = MathF.Max(0f, (1f - foundProgress) * foundDuration);
         var secondsTotal = (int)MathF.Ceiling(remaining);
@@ -252,12 +310,12 @@ public sealed class IfritLabyrinthSmokeTimerOverlay : Overlay
             : Loc.GetString("ifrit-labyrinth-smoke-timer", ("time", timeText), ("percent", percent));
 
         var textDim = handle.GetDimensions(_boldFont, text, 1f);
-        var textPos = new Vector2(panelOrigin.X + (panelWidth - textDim.X) * 0.5f, panelOrigin.Y + 10f);
+        var textPos = new Vector2(panelOrigin.X + (PanelWidth - textDim.X) * 0.5f, panelOrigin.Y + 10f);
         handle.DrawString(_boldFont, textPos + new Vector2(1f, 1f), text, 1f, Color.Black.WithAlpha(0.85f));
         handle.DrawString(_boldFont, textPos, text, 1f, Color.White);
 
         var barLeft = panelOrigin.X + 14f;
-        var barWidth = panelWidth - 28f;
+        var barWidth = PanelWidth - 28f;
         var barTop = panelOrigin.Y + 38f;
         const float barHeight = 9f;
         handle.DrawRect(new UIBox2(barLeft - 1f, barTop - 1f, barLeft + barWidth + 1f, barTop + barHeight + 1f),
@@ -276,9 +334,11 @@ public sealed class IfritLabyrinthSmokeTimerOverlay : Overlay
 
 public sealed class IfritLabyrinthSmokeOverlaySystem : BossOverlaySystem
 {
+    [Dependency] private readonly IInputManager _input = default!;
+
     protected override IEnumerable<Overlay> CreateOverlays()
     {
         yield return new IfritLabyrinthSmokeOverlay(EntityManager, Resources, Prototypes, Timing);
-        yield return new IfritLabyrinthSmokeTimerOverlay(EntityManager, Resources, Player);
+        yield return new IfritLabyrinthSmokeTimerOverlay(EntityManager, Resources, Player, _input);
     }
 }
