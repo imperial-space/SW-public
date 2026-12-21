@@ -6,6 +6,7 @@ public sealed partial class ManaSystem
     internal readonly record struct SkillManaReservation(
         EntityUid Owner,
         ManaComponent Component,
+        ManaStatsComponent Stats,
         float ManaBefore,
         float ManaAfter,
         float Cost);
@@ -13,86 +14,111 @@ public sealed partial class ManaSystem
     /// <summary>Returns mana not already reserved by an active channeled spell.</summary>
     public float GetAvailableMana(EntityUid uid, ManaComponent? component = null)
     {
-        return TryGetAvailableMana(uid, component, out var available) ? available : 0f;
+        if (!Resolve(uid, ref component, false) || !TryComp<ManaStatsComponent>(uid, out var stats))
+            return 0f;
+
+        return TryGetReservedMana(uid, component, stats, out var reserved)
+            ? ManaMath.Available(component.Mana, reserved)
+            : 0f;
     }
 
-    /// <summary>Checks a voluntary mana cost without changing mana or spell reservations.</summary>
     public bool CanSpendMana(EntityUid uid, float amount, ManaComponent? component = null)
     {
-        if (amount == 0f)
-            return true;
-
-        return amount > 0f && TryGetAvailableMana(uid, component, out var available) && available >= amount;
+        return amount == 0f || TryReserveSkillMana(uid, amount, out _, component);
     }
 
-    /// <summary>Spends exact mana units without touching regeneration or active spell reservations.</summary>
     public bool TrySpendMana(EntityUid uid, float amount, ManaComponent? component = null)
     {
         if (amount == 0f)
             return true;
-        if (!Resolve(uid, ref component, false) || !CanSpendMana(uid, amount, component))
+
+        if (!TryReserveSkillMana(uid, amount, out var payment, component))
             return false;
 
-        return TryChangeMana(uid, component.Mana - amount, component);
+        ApplyMana(uid, payment.Component, payment.Stats, payment.ManaAfter);
+        return true;
     }
 
+    // Prepare a positive cost without changing the balance or creating a spell reservation.
     internal bool TryReserveSkillMana(
         EntityUid uid,
         float amount,
-        out SkillManaReservation reservation)
+        out SkillManaReservation reservation,
+        ManaComponent? component = null)
     {
         reservation = default;
-        if (amount <= 0f || !TryComp<ManaComponent>(uid, out var mana) || !CanSpendMana(uid, amount, mana))
+        if (!float.IsFinite(amount) || amount <= 0f)
             return false;
 
-        var before = mana.Mana;
-        var after = before - amount;
-        if (!(after >= 0f && after < before))
+        if (!Resolve(uid, ref component, false) || !TryComp<ManaStatsComponent>(uid, out var stats))
             return false;
 
-        reservation = new SkillManaReservation(uid, mana, before, after, amount);
+        if (!CanPayCost(uid, component, stats, amount, out var reserved))
+            return false;
+
+        var before = component.Mana;
+        // Floating-point subtraction can round just below the protected balance.
+        var after = Math.Max(reserved, before - amount);
+        // Reject a cost too small to change the floating-point balance.
+        if (after >= before)
+            return false;
+
+        reservation = new SkillManaReservation(uid, component, stats, before, after, amount);
         return true;
+    }
+
+    private bool CanPayCost(EntityUid uid, ManaComponent mana, ManaStatsComponent stats, float cost, out float reserved)
+    {
+        reserved = 0f;
+        if (!CanSimulate(uid) || mana.IsManaCritical)
+            return false;
+
+        if (!TryGetReservedMana(uid, mana, stats, out reserved))
+            return false;
+
+        return ManaMath.Available(mana.Mana, reserved) >= cost;
     }
 
     internal bool IsSkillManaReservationCurrent(in SkillManaReservation reservation)
     {
-        return TryComp<ManaComponent>(reservation.Owner, out var current) &&
-               ReferenceEquals(current, reservation.Component) &&
-               current.Mana.Equals(reservation.ManaBefore) &&
-               CanSpendMana(reservation.Owner, reservation.Cost, current) &&
-               (current.Mana - reservation.Cost).Equals(reservation.ManaAfter);
+        var uid = reservation.Owner;
+        if (!TryComp<ManaComponent>(uid, out var current) || !ReferenceEquals(current, reservation.Component))
+            return false;
+
+        if (!TryComp<ManaStatsComponent>(uid, out var stats) || !ReferenceEquals(stats, reservation.Stats))
+            return false;
+
+        if (!current.Mana.Equals(reservation.ManaBefore))
+            return false;
+
+        return CanPayCost(uid, current, stats, reservation.Cost, out var reserved) &&
+               reservation.ManaAfter >= reserved;
     }
 
-    /// <summary>Writes only the mana balance; dirtying is deferred until every resource commits.</summary>
+    // Commit without callbacks until stamina and poise have also been written.
     internal void CommitSkillMana(in SkillManaReservation reservation)
     {
-        reservation.Component.Mana = reservation.ManaAfter;
+        SetBalance(reservation.Component, reservation.Stats, reservation.ManaAfter);
     }
 
     internal void FinishSkillMana(in SkillManaReservation reservation)
     {
-        Dirty(reservation.Owner, reservation.Component);
+        FinishBalanceChange(reservation.Owner, reservation.Component, reservation.Stats, true);
     }
 
-    private bool TryGetAvailableMana(EntityUid uid, ManaComponent? component, out float available)
+    private bool TryGetReservedMana(EntityUid uid, ManaComponent component, ManaStatsComponent stats, out float reserved)
     {
-        available = 0f;
-        if (!Resolve(uid, ref component, false))
+        reserved = 0f;
+        if (!(stats.MaxMana > 0f))
             return false;
 
-        if (!(component.MaxMana > 0f && component.Mana >= 0f && component.Mana <= component.MaxMana))
+        if (!(component.Mana >= 0f && component.Mana <= stats.MaxMana))
             return false;
 
-        var reserved = 0f;
-        foreach (var drain in component.CastedSpells.Values)
-        {
-            if (drain < 0f)
-                return false;
+        if (!TryComp<ManaReservationComponent>(uid, out var reservations))
+            return false;
 
-            reserved += drain;
-        }
-
-        available = component.Mana - reserved;
-        return available >= 0f;
+        reserved = Reserved(reservations);
+        return reserved >= 0f && reserved <= component.Mana;
     }
 }

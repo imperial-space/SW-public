@@ -1,6 +1,5 @@
 using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Imperial.Medieval.Magic;
-using Content.Shared.Imperial.Medieval.Magic.Mana;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -21,8 +20,6 @@ public sealed partial class MedievalMagicSystem
         if (allowed)
             return true;
 
-        if (TryComp<ManaComponent>(performer, out var mana))
-            mana.CastedSpells.Remove(action);
         RaiseLocalEvent(action, new MedievalFailCastSpellEvent { Action = action, Performer = performer });
         return false;
     }

@@ -1,3 +1,4 @@
+using Content.Shared.Imperial.Medieval.Magic.Mana;
 using System.Linq;
 using Content.Shared.Actions.Components;
 using Content.Shared.DoAfter;
@@ -82,7 +83,27 @@ public abstract partial class SharedMedievalMagicSystem : EntitySystem
             return;
         }
 
+        // Capacity reductions or a removed reservation must not permit a free completed cast.
+        var action = GetEntity(spellData.Action);
+        if (!EntityManager.EntityExists(action))
+        {
+            RaiseSpellCastFailed(action, uid);
+            return;
+        }
+
+        if (HasComp<ManaDrainSpellComponent>(action) && !HasManaReservation(uid, action))
+        {
+            RaiseSpellCastFailed(action, uid);
+            return;
+        }
+
         CastSpell(args);
+    }
+
+    private bool HasManaReservation(EntityUid uid, EntityUid action)
+    {
+        return TryComp<ManaReservationComponent>(uid, out var reservations) &&
+               reservations.CastedSpells.ContainsKey(action);
     }
 
     private void OnRefresh(EntityUid uid, MedievalSpellCasterComponent component, RefreshMovementSpeedModifiersEvent args)

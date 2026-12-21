@@ -1,52 +1,30 @@
 using Content.Shared.Alert;
+using Robust.Shared.Analyzers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Magic.Mana;
 
-
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause(Dirty = true)]
 public sealed partial class ManaComponent : Component
 {
-    public const float DefaultRegenMultiplier = 10f;
+    public const float DefaultRegenMultiplier = 1f;
 
-    [DataField]
-    public float RegenRaceModifier = 1f;
+    [DataField] public float RegenRaceModifier = 1f;
+    [DataField] public float MaxManaRaceModifier = 1f;
+    [DataField] public float EquipmentRegenRaceModifier = 1f;
+    [DataField] public float EquipmentCapacityRaceModifier = 1f;
+    [DataField] public float OverallRegenRaceModifier = 1f;
 
-    [DataField]
-    public float MaxManaRaceModifier = 1f;
+    [DataField, AutoNetworkedField] public float Mana;
 
-    [DataField, AutoNetworkedField]
-    public float Mana = 0f;
+    // Base prototype inputs only; effective state is ManaStatsComponent.
+    [DataField] public float MaxMana = 100f;
+    [DataField] public float Regen = 2.5f;
+    [DataField] public float RegenMultiplier = 1f;
+    [DataField] public ProtoId<AlertPrototype> ManaAlert = "Mana";
 
-    [DataField, AutoNetworkedField]
-    public float MaxMana = 100f;
-
-    [DataField, AutoNetworkedField]
-    public float Regen = 0.25f;
-
-    [DataField, AutoNetworkedField]
-    public float RegenMultiplier = DefaultRegenMultiplier;
-
-
-    [DataField]
-    public ProtoId<AlertPrototype> ManaAlert = "Mana";
-
-
-    [DataField("reloadTime")]
-    public TimeSpan ReloadTime = TimeSpan.FromSeconds(10f);
-
-
-    // Active channeled-spell reservations must be visible to the predicting client
-    // so skill payments cannot spend mana already committed to a spell.
-    [ViewVariables, AutoNetworkedField]
-    public Dictionary<EntityUid, float> CastedSpells = new();
-
-    // The next regeneration timestamp is simulation-time state and must reconcile
-    // with the server, including entities that are paused.
-    [ViewVariables, AutoNetworkedField, AutoPausedField]
-    public TimeSpan EndTime = TimeSpan.FromSeconds(0f);
-
-    [ViewVariables]
-    public bool ModifiersApplied = false;
+    [AutoNetworkedField, AutoPausedField] public TimeSpan EndTime;
+    [AutoNetworkedField] public bool IsManaCritical;
+    [AutoNetworkedField] public bool PredictedUpkeepStopped;
 }

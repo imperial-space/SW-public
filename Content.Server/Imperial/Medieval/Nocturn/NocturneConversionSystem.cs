@@ -18,6 +18,7 @@ public sealed class NocturneConversionSystem : EntitySystem
     [Dependency] private readonly HumanoidAppearanceSystem _humanoidAppearance = default!;
     [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly ManaSystem _manaSystem = default!;
 
     public bool TryConvertHumanToNocturne(EntityUid target, AncientNocturneComponent configuration)
     {
@@ -69,15 +70,8 @@ public sealed class NocturneConversionSystem : EntitySystem
             Dirty(target, typingIndicator);
         }
 
-        if (TryComp<ManaComponent>(target, out var mana))
-        {
-            mana.MaxManaRaceModifier = configuration.ConversionMaxManaModifier;
-            mana.RegenRaceModifier = configuration.ConversionManaRegenerationModifier;
-            mana.MaxMana *= configuration.ConversionMaxManaModifier;
-            mana.Mana = Math.Min(mana.Mana, mana.MaxMana);
-            mana.Regen *= configuration.ConversionManaRegenerationModifier;
-            Dirty(target, mana);
-        }
+        _manaSystem.SetRaceManaModifiers(target, configuration.ConversionManaRegenerationModifier,
+            configuration.ConversionMaxManaModifier);
 
         if (!TryComp<MobThresholdsComponent>(target, out var thresholds))
             return;
