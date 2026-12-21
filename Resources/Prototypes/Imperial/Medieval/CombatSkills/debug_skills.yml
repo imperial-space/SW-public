@@ -1,95 +1,86 @@
-# Copy this action to start a new instant skill. Give it a unique ID and assign
-# that ID to primaryAction or secondaryAction on the weapon's CombatSkill component.
-# Replace DebugCombatSkill with your own component and handle CombatSkillUseEvent
-# and CombatSkillSequenceOptionsEvent in its system. See DebugCombatSkillSystem.cs.
+# Combat skill test dagger / Тестовый кинжал с боевыми навыками
 #
-# Как создать мгновенный навык
-# 1. Скопируйте первый прототип целиком и задайте уникальный id. Добавьте название и описание
-#    в файлы локализации по ключу ent-<id>. Ниже показаны два варианта одного навыка.
-# 2. Замените DebugCombatSkill своим компонентом. В своей системе обработайте запрос настроек
-#    CombatSkillSequenceOptionsEvent и применение навыка CombatSkillUseEvent. См. DebugCombatSkillSystem.cs.
-# 3. Укажите id действия в primaryAction или secondaryAction компонента CombatSkill на оружии.
-#    Пример привязки — MedievalCombatSkillTestDagger в конце этого файла.
+# EN  Spawn MedievalCombatSkillTestDagger, equip it, enter combat mode and wait
+#     for the equipment cooldown. Use both slots and check the client log.
+# RU  Создайте MedievalCombatSkillTestDagger, возьмите его в руку, войдите в боевой
+#     режим и дождитесь конца перезарядки. Примените оба навыка и проверьте журнал клиента.
+#
+# EN  Copy the first action, give it a unique ID and localize ent-<id>. Replace
+#     DebugCombatSkill with your component. See DebugCombatSkillSystem.cs for
+#     CombatSkillUseEvent and CombatSkillSequenceOptionsEvent handlers.
+# RU  Скопируйте первое действие, задайте уникальный ID и добавьте перевод ent-<id>.
+#     Замените DebugCombatSkill своим компонентом. Примеры обработки CombatSkillUseEvent
+#     и CombatSkillSequenceOptionsEvent есть в DebugCombatSkillSystem.cs.
+
+# 1. Primary action — configuration reference / Основной навык — справочник настроек
+# EN  Uncomment only the overrides you need. Defaults live in the component files.
+# RU  Раскомментируйте только нужные настройки. Значения по умолчанию заданы в компонентах.
 - type: entity
-  # Базовый прототип действия. Поле name задаёт название при отсутствии перевода.
   parent: BaseAction
   id: ActionCombatSkillTest1
   name: Primary skill test
   components:
   - type: Action
-    # Не удалять сущность действия, когда оно перестаёт быть доступным персонажу.
+    # EN  Keep the action when unequipped. The skill system handles equipment cooldown.
+    # RU  Сохранять действие при смене оружия. Перезарядкой при экипировке управляет система навыков.
     temporary: false
-    # Само действие не запускает перезарядку при добавлении. При получении оружия
-    # система навыков отдельно запускает перезарядку, заданную в cooldown.
     startDelay: false
-    # Отправить событие активации персонажу, который применяет навык.
+    # EN  Send the instant action to the user and show the dagger icon.
+    # RU  Отправлять мгновенное действие персонажу и показывать значок кинжала.
     raiseOnUser: true
-    # Для значка навыка взять спрайт указанного предмета.
     icon: { entity: MedievalDaggerIron }
-  # Мгновенное действие без выбора цели. Событие передаёт нажатие в систему боевых навыков.
   - type: InstantAction
     event: !type:CombatSkillInstantEvent
-  # All settings under CombatSkillSequence and DebugCombatSkill below are defaults.
-  # Times are in seconds. An empty list costs nothing, one value repeats, and
-  # a list of maxActivations values sets a different cost for each use.
-  #
-  # Ниже для всех полей CombatSkillSequence и DebugCombatSkill указаны значения по умолчанию.
-  # Время задаётся в секундах. Пустой список означает отсутствие затрат. Одно число
-  # в списке задаёт цену каждой активации. Для разных цен укажите по числу на каждую активацию.
-  # Например, при maxActivations: 2 и staminaCosts: [8, 12] первое нажатие расходует 8 единиц
-  # выносливости, а второе — 12. Чтобы успеть нажать дважды, задайте activationInterval меньше activationWindow.
+
   - type: CombatSkillSequence
-    # Расход выносливости.
-    staminaCosts: []
-    # Урон собственной стойке. Указывайте целые числа.
-    poiseCosts: []
-    # Расход маны.
-    manaCosts: []
-    # Минимальная пауза между нажатиями в обычной серии.
-    activationInterval: 0  # Minimum delay between uses in a sequence.
-    # Общее время на серию с первого нажатия. Повторные нажатия не продлевают это окно.
-    activationWindow: 1    # Time from the first activation to finish the sequence.
-    # Перезарядка перед следующей серией. Также применяется при получении навыка от оружия.
-    cooldown: 1
-  # Для переключателей true означает «да», false — «нет».
+    # Costs per use / Затраты на каждое нажатие
+    # EN  An empty list is free. One value repeats. For two uses, [8, 12] costs 8 then 12.
+    # RU  Пустой список не задаёт затрат. Одно число повторяется. При двух нажатиях [8, 12] спишет 8 и 12.
+    # staminaCosts: []        # Stamina / Выносливость
+    # poiseCosts: []          # Integer poise damage / Урон своей стойке в целых единицах
+    # manaCosts: []           # Mana paid immediately / Мана при активации
+
+    # Timing in seconds / Время в секундах
+    # EN  Keep the interval shorter than the window for repeated uses. The first use starts the window.
+    # RU  Для повторных нажатий интервал должен быть короче окна. Окно отсчитывается от первого нажатия.
+    # activationInterval: 0   # Minimum gap / Минимальный интервал
+    # activationWindow: 1     # Total window / Общее время серии
+    # cooldown: 1             # After equipping or ending a sequence / После экипировки или завершения серии
+
   - type: DebugCombatSkill
-    # Максимальное число активаций в серии, включая первую.
-    maxActivations: 1      # Includes the first use.
-    # При сломе стойки прервать серию и запретить новую, пока действуют штрафы.
-    cancelOnPoiseBreak: false
-    # Требовать боевой режим. При выходе из него серия прерывается.
-    requireCombatMode: true
-    # Требовать запас выносливости выше критического уровня даже для бесплатного навыка.
-    requireNonCriticalStamina: false
-    # Разрешить активацию, пока оружие восстанавливается после атаки.
-    allowDuringRecovery: true
-    # Разрешить активацию во время блока.
-    allowDuringBlocking: true
-    # Разрешить активацию в защитной стойке со щитом. Проверяется отдельно от блока.
-    allowDuringShieldStance: true
-    # Разрешить активацию во время замаха. Для паузы финта есть отдельная настройка.
-    allowDuringWindup: true
-    # Разрешить активацию во время паузы финта с тем же оружием.
-    allowDuringFeint: true
+    # Sequence rules / Правила серии
+    # maxActivations: 1                # Includes the first use / Включая первое нажатие
+    # cancelOnPoiseBreak: false        # Interrupt and block during penalties / Прервать и запретить при сломе стойки
+    # requireCombatMode: true          # End on combat exit / Завершить при выходе из боевого режима
+    # requireNonCriticalStamina: false # Even for free skills / Даже для бесплатных навыков
 
-    # Attack skills must bind a pending attack for these options to work.
-    # See EvasiveStepSystem for repeated inputs that modify one strike.
-    # Следующие параметры нужны навыкам с атакой. Сам пример только пишет в журнал.
-    # Чтобы связать серию с ударом, вызовите BindPendingAttack после начала атаки, как в EvasiveStepSystem.
-    # Привязать серию к одному удару. Повторные активации изменяют уже начатую атаку.
-    useAttackBoundSequence: false
-    # За сколько секунд до удара прекратить приём изменений атаки.
-    minimumRemainingWindup: 0.25  # Stop accepting changes this long before impact.
-    # See DoubleSlashSystem for automatic follow-up strikes. Waiting for strikes
-    # requires maxActivations of 1 and useAttackBoundSequence set to false.
-    # Для автоматических ударов задайте maxActivations: 1 и useAttackBoundSequence: false.
-    # Пример обработки последующих ударов — DoubleSlashSystem.
-    # Дождаться завершения автоматических ударов, прежде чем завершить серию.
-    waitForStrikes: false
+    # Allowed states / Допустимые состояния
+    # allowDuringRecovery: true        # Attack recovery / Восстановление после удара
+    # allowDuringBlocking: true        # Blocking / Блок
+    # allowDuringShieldStance: true    # Shield stance / Защитная стойка со щитом
+    # allowDuringWindup: true          # Windup / Замах
+    # allowDuringFeint: true           # Feint pause / Пауза финта
 
-# Same behavior using the implicit defaults.
-# Второй пример показывает, какие поля можно опустить. Оба компонента нужны,
-# но без явных настроек они используют те же значения, что и в первом примере.
+    # Attack skills / Навыки с атакой
+    # EN  This debug action only logs input. For a real attack, call BindPendingAttack
+    #     as in EvasiveStepSystem. DoubleSlashSystem shows automatic follow-up strikes.
+    # RU  Этот пример только пишет в журнал. Для атаки вызовите BindPendingAttack,
+    #     как в EvasiveStepSystem. Автоматические удары показаны в DoubleSlashSystem.
+    # useAttackBoundSequence: false    # Modify one pending strike / Изменять один готовящийся удар
+    # minimumRemainingWindup: 0.25     # Cutoff before impact in seconds / За сколько секунд до удара закрыть ввод
+    # waitForStrikes: false            # Requires one use and no attack binding / Одна активация без привязки к атаке
+
+  - type: CombatSkillManaEffect
+    # EN  Optional modifiers. A multiplier of 1 leaves the value unchanged.
+    # RU  Необязательные множители. Значение 1 оставляет параметр без изменений.
+    # effects:
+    # - activation: WhileHeld
+    #   regen: 1.2                 # Natural regeneration / Естественное восстановление маны
+    #   capacity: 1.1              # Base capacity / Базовый запас маны
+    #   equipmentRegen: 1.25       # Equipment regeneration scaling / Влияние экипировки на восстановление
+    #   equipmentCapacity: 1.15    # Equipment capacity scaling / Влияние экипировки на запас маны
+
+# 2. Secondary action — working example / Дополнительный навык — рабочий пример
 - type: entity
   parent: BaseAction
   id: ActionCombatSkillTest2
@@ -102,63 +93,71 @@
     icon: { entity: MedievalDaggerSteel }
   - type: InstantAction
     event: !type:CombatSkillInstantEvent
+
   - type: CombatSkillSequence
   - type: DebugCombatSkill
+    maxActivations: 2
+  - type: CombatSkillManaEffect
+    effects:
+    # EN  Holding the dagger increases natural regeneration by 20%.
+    # RU  Кинжал в руке повышает естественное восстановление маны на 20%.
+    - activation: WhileHeld
+      regen: 1.2
 
-# Для проверки создайте MedievalCombatSkillTestDagger и возьмите его в руку.
-# В боевом режиме после перезарядки нажмите клавишу каждого навыка.
-# В журнале клиента появятся сообщения «skill 1 test» и «skill 2 test».
+    # EN  The open sequence costs 4 mana per second. Unaffordable upkeep cancels it.
+    # RU  Пока серия активна, она расходует 4 маны в секунду. При нехватке маны серия прерывается.
+    - activation: WhileActive
+      consumption: 4
+      selfMaintained: true
+
+    # EN  Each use halves total regeneration for 3 seconds. Unequipping clears the penalty.
+    # RU  Каждое нажатие вдвое снижает итоговое восстановление на 3 секунды. Смена оружия снимает штраф.
+    - activation: AfterActivation
+      duration: 3
+      overallRegen: 0.5
+      cancelOnUnequip: true
+
+# 3. Weapon and slots / Оружие и слоты
 - type: entity
-  # Урон, дальность, скорость атаки и внешний вид берём у железного кинжала.
   parent: MedievalDaggerIron
   id: MedievalCombatSkillTestDagger
   name: Combat skill test dagger
-  # Пометка для поиска тестового предмета в меню создания сущностей.
   suffix: Debug
   components:
-  # Навыки можно назначить прямо на оружии или в combatSkillComponents общего пресета.
-  # Если компонент уже есть на оружии, пресет не заменяет его и не дополняет пустые слоты.
+  # EN  Use action IDs here or in the preset's combatSkillComponents. A component
+  #     on the weapon takes precedence, including any empty slots.
+  # RU  Задайте ID действий здесь или в combatSkillComponents пресета. Компонент
+  #     на оружии имеет приоритет. Пресет не заполняет его пустые слоты.
   - type: CombatSkill
-    # Основной навык — пример со всеми настройками. Значение должно совпадать с id действия.
     primaryAction: ActionCombatSkillTest1
-    # Дополнительный навык — краткий пример. Удалите поле, если нужен только один навык.
     secondaryAction: ActionCombatSkillTest2
 
-  # Все поля AdvancedLightAttack. По умолчанию у необязательных полей значение null.
-  # Оно оставляет в силе настройки пресета или автоматический расчёт. Число 0 задаёт явное значение.
+  # EN  See Poise/LightAttack/advanced_light_attack_presets.yml. Null keeps the
+  #     preset or calculated value. Zero is an explicit override.
+  # RU  См. Poise/LightAttack/advanced_light_attack_presets.yml. Null сохраняет
+  #     настройку пресета или расчётное значение. Ноль задаёт явное значение.
   - type: AdvancedLightAttack
-    # Параметры тестового кинжала см. в Poise/LightAttack/advanced_light_attack_presets.yml.
     preset: DaggerSkillTest
-    # Профиль блока из Poise/blocking.yml. Для этого кинжала пресет задаёт WeaponBlockLight.
-    blockProfile: null
-    # Может ли обычный удар задеть цели за первой целью.
-    lightPenetrates: null
-    # Может ли заряженный удар задеть цели за первой целью.
-    chargedPenetrates: null
-    # Требуется ли держать оружие двумя руками для атаки.
-    requiresTwoHandedGrip: null
-    # Доля физического урона в процентах, доступная только при двуручном хвате.
-    twoHandedDamagePercent: null
 
-    # Уровень материала для расчёта затрат выносливости. По умолчанию берётся минимальный уровень.
-    materialTier: null
-    # Фиксированная цена обычного удара вместо расчётной. Например, 8 означает 8 единиц выносливости.
-    staminaCost: null
-    # Фиксированная цена заряженного удара независимо от длительности зарядки.
-    chargeStaminaCost: null
+    # Grip and penetration / Хват и пробитие
+    blockProfile: null           # WeaponBlockLight in Poise/blocking.yml / WeaponBlockLight из Poise/blocking.yml
+    lightPenetrates: null        # Light attack hits multiple targets / Обычный удар по нескольким целям
+    chargedPenetrates: null      # Charged attack hits multiple targets / Заряженный удар по нескольким целям
+    requiresTwoHandedGrip: null  # Require both hands / Требовать двуручный хват
+    twoHandedDamagePercent: null # Physical damage reserved for two hands / Доля физического урона только для двуручного хвата
 
-    # Замах обычного удара в секундах. В пресете кинжала — 0.4.
-    windup: null
-    # Полная ширина сектора попадания обычного удара в градусах. В пресете — 30.
-    raycastArc: null
-    # Поле для id эффекта обычного замаха. Сейчас система отображения его не использует.
-    windupEffect: null
+    # Stamina / Выносливость
+    materialTier: null           # Material tier for cost calculation / Уровень материала для расчёта затрат
+    staminaCost: null            # Fixed light attack cost / Фиксированная цена обычного удара
+    chargeStaminaCost: null      # Fixed charged attack cost / Фиксированная цена заряженного удара
 
-    # Разрешить заряженную атаку. Для этого кинжала она включена в пресете.
-    chargeEnabled: null
-    # Множитель скорости ходьбы и бега при зарядке. Например, 0.8 оставляет 80% скорости.
-    chargeMoveSpeedMultiplier: null
-    # Минимальное время зарядки в секундах. Время полной зарядки задаёт maxChargeTime в пресете.
-    chargeWindup: null
-    # Поле для id эффекта зарядки. Сейчас система отображения его не использует.
-    chargeWindupEffect: null
+    # Light attack / Обычная атака
+    windup: null                 # Windup in seconds / Замах в секундах
+    raycastArc: null             # Full hit arc in degrees / Полный сектор попадания в градусах
+    windupEffect: null           # Reserved effect ID / Зарезервированный ID эффекта замаха
+
+    # Charged attack / Заряженная атака
+    chargeEnabled: null             # Enable charging / Разрешить зарядку
+    chargeMoveSpeedMultiplier: null # Movement speed while charging / Множитель скорости при зарядке
+    chargeWindup: null              # Minimum charge time in seconds / Минимальная зарядка в секундах
+    chargeWindupEffect: null        # Reserved effect ID / Зарезервированный ID эффекта зарядки
