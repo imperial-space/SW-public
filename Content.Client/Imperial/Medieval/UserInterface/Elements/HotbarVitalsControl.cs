@@ -448,7 +448,8 @@ public sealed class HotbarVitalsControl : BoxContainer
 
     private bool UpdateMana(EntityUid entity, float frameTime)
     {
-        if (!_entityManager.TryGetComponent(entity, out ManaComponent? mana) || mana.MaxMana <= 0f)
+        if (!_entityManager.TryGetComponent(entity, out ManaComponent? mana) ||
+            !_entityManager.TryGetComponent(entity, out ManaStatsComponent? stats) || stats.MaxMana <= 0f)
         {
             _manaHideAt = null;
             _manaWasFull = false;
@@ -457,7 +458,10 @@ public sealed class HotbarVitalsControl : BoxContainer
             return false;
         }
 
-        var ratio = Math.Clamp(mana.Mana / mana.MaxMana, 0f, 1f);
+        var ratio = Math.Clamp(mana.Mana / stats.MaxMana, 0f, 1f);
+        var reserved = _entityManager.TryGetComponent(entity, out ManaReservationComponent? reservations)
+            ? Math.Clamp(ManaSystem.Reserved(reservations) / stats.MaxMana, 0f, ratio)
+            : 0f;
 
         if (_displayedManaRatio == null)
         {
@@ -473,7 +477,7 @@ public sealed class HotbarVitalsControl : BoxContainer
         }
 
         var displayedRatio = _displayedManaRatio.Value;
-        var isFull = displayedRatio >= 0.999f;
+        var isFull = displayedRatio >= 0.999f && reserved == 0f && !mana.IsManaCritical;
 
         if (!isFull)
         {
@@ -491,6 +495,7 @@ public sealed class HotbarVitalsControl : BoxContainer
         }
 
         _manaBar.Value = displayedRatio;
+        _manaBar.SetManaOverlay(reserved, mana.IsManaCritical);
         return _manaBar.Visible;
     }
 
@@ -552,6 +557,7 @@ public sealed class HotbarVitalsControl : BoxContainer
         _staminaBar.SecondaryValue = 0f;
         _displayedHungerRatio = null;
         _manaBar.Visible = false;
+        _manaBar.SetManaOverlay(0f, false);
 
         HidePoiseBar();
     }
@@ -582,6 +588,20 @@ public sealed class HotbarVitalsControl : BoxContainer
                 _secondaryValue = Math.Clamp(value, 0f, 1f);
                 UpdateFill();
             }
+        }
+
+        private readonly PanelContainer _reservedSprite;
+        private readonly PanelContainer _criticalLine;
+        private float _reserved;
+        private bool _critical;
+
+        public void SetManaOverlay(float reserved, bool critical)
+        {
+            if (_reserved == reserved && _critical == critical)
+                return;
+            _reserved = reserved;
+            _critical = critical;
+            UpdateFill();
         }
 
         public Color FillColor
@@ -734,6 +754,23 @@ public sealed class HotbarVitalsControl : BoxContainer
             _fillRegion.AddChild(_secondaryFillSprite);
             _fillRegion.AddChild(_fillSprite);
 
+            _reservedSprite = new PanelContainer
+            {
+                PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#9255D2") },
+                MouseFilter = MouseFilterMode.Ignore,
+                Visible = false,
+            };
+            _criticalLine = new PanelContainer
+            {
+                PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#DC4444") },
+                MouseFilter = MouseFilterMode.Ignore,
+                Visible = false,
+            };
+            SetAnchorPreset(_reservedSprite, LayoutPreset.LeftWide);
+            SetAnchorPreset(_criticalLine, LayoutPreset.LeftWide);
+            _fillRegion.AddChild(_reservedSprite);
+            _fillRegion.AddChild(_criticalLine);
+
             OnResized += UpdateFill;
             _fillRegion.OnResized += UpdateFill;
         }
@@ -750,6 +787,16 @@ public sealed class HotbarVitalsControl : BoxContainer
             var secondaryWidth = Math.Clamp(MathF.Ceiling(_fillRegion.Size.X * _secondaryValue * UIScale) / UIScale, 0f, maxWidth);
             _secondaryFillSprite.Visible = secondaryWidth > width && _secondaryValue > 0f;
             SetMarginRight(_secondaryFillSprite, secondaryWidth);
+
+            var reservedStart = Math.Clamp(width - maxWidth * _reserved, 0f, width);
+            _reservedSprite.Visible = _reserved > 0f && width > reservedStart;
+            SetMarginLeft(_reservedSprite, reservedStart);
+            SetMarginRight(_reservedSprite, width);
+
+            var threshold = maxWidth * ManaMath.CriticalRecoveryFraction;
+            _criticalLine.Visible = _critical;
+            SetMarginLeft(_criticalLine, Math.Max(0f, threshold - 1f));
+            SetMarginRight(_criticalLine, Math.Min(maxWidth, threshold + 1f));
         }
     }
 
