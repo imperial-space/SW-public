@@ -220,12 +220,11 @@ public sealed class CombatSkillSystem : EntitySystem
         foreach (var (skill, provider) in held)
         {
             var hasAction = state.KnownActions.TryGetValue(skill, out var action) && !Deleted(action);
-            if (hasAction && state.HeldSkills.Contains(skill))
-            {
-                var sequence = CompOrNull<CombatSkillSequenceStateComponent>(action);
-                if (sequence?.EquipmentProvider == provider)
-                    continue;
-            }
+            var previous = hasAction && state.HeldSkills.Contains(skill)
+                ? CompOrNull<CombatSkillSequenceStateComponent>(action)?.EquipmentProvider
+                : null;
+            if (previous == provider)
+                continue;
             if (!hasAction)
             {
                 if (_actions.AddAction(user, skill.Id) is not { } created)
@@ -236,7 +235,18 @@ public sealed class CombatSkillSystem : EntitySystem
                 continue;
             RaiseLocalEvent(action, new CombatSkillProviderEvent(user));
             _sequences.StartEquipmentCooldown(user, action, skill, provider, settings);
+            RaiseLocalEvent(action, new CombatSkillProviderChangedEvent(user, previous, provider));
         }
+
+        foreach (var skill in state.HeldSkills)
+        {
+            if (held.ContainsKey(skill) || !state.KnownActions.TryGetValue(skill, out var action))
+                continue;
+
+            if (TryComp<CombatSkillSequenceStateComponent>(action, out var sequence))
+                RaiseLocalEvent(action, new CombatSkillProviderChangedEvent(user, sequence.EquipmentProvider, null));
+        }
+
         state.HeldSkills.Clear();
         state.HeldSkills.UnionWith(held.Keys);
         EntityUid? availablePrimary = p is { } primarySlot && state.KnownActions.TryGetValue(primarySlot.Skill, out var pa) ? pa : null;

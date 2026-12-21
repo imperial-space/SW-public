@@ -78,3 +78,27 @@ public sealed class CombatSkillFollowupEvent(int completedStage) : EntityEventAr
     public int CompletedStage { get; } = completedStage;
     public Content.Shared.Imperial.Medieval.Poise.LightAttack.AdvancedSkillAttackSettings? Next { get; set; }
 }
+
+/// <summary>Server notification on the persistent action when its physical provider changes.</summary>
+public sealed class CombatSkillProviderChangedEvent(EntityUid user, EntityUid? previous, EntityUid? current) : EntityEventArgs
+{
+    public EntityUid User { get; } = user;
+    public EntityUid? Previous { get; } = previous;
+    public EntityUid? Current { get; } = current;
+}
+
+/// <summary>Read-only eligibility checks before any resources are spent.</summary>
+public sealed class CombatSkillBeforeActivationEvent(EntityUid user, CombatSkillResourceCost cost) : EntityEventArgs
+{
+    public EntityUid User { get; } = user;
+    public CombatSkillResourceCost Cost { get; } = cost;
+    public bool Cancelled { get; set; }
+}
+
+/// <summary>Raised on the action after payment, before even a single-use sequence ends.</summary>
+public sealed class CombatSkillActivatedEvent(EntityUid user, int index) : EntityEventArgs
+{
+    public EntityUid User { get; } = user;
+    public int ActivationIndex { get; } = index;
+    public bool Starting => ActivationIndex == 0;
+}

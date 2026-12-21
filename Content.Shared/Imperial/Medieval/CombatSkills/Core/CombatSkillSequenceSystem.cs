@@ -326,7 +326,13 @@ public sealed class CombatSkillSequenceSystem : EntitySystem
         if (!current.Settings.HasSameValues(activation.Settings))
             return false;
         var state = Comp<CombatSkillSequenceStateComponent>(current.Action);
-        if (!_resources.TryPay(current.User, current.Settings.GetCost(current.Index)))
+        var cost = current.Settings.GetCost(current.Index);
+        var check = new CombatSkillBeforeActivationEvent(current.User, cost);
+        RaiseLocalEvent(current.Action, check);
+        if (check.Cancelled)
+            return false;
+
+        if (!_resources.TryPay(current.User, cost))
             return false;
 
         var now = _timing.CurTime;
@@ -341,6 +347,7 @@ public sealed class CombatSkillSequenceSystem : EntitySystem
         }
         state.Used++;
         use.Handled = true;
+        RaiseLocalEvent(current.Action, new CombatSkillActivatedEvent(current.User, current.Index));
         if (state.Options.WaitForStrikes)
         {
             _actions.SetUseDelay(current.Action, TimeSpan.Zero);
