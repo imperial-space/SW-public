@@ -68,9 +68,7 @@ public sealed class AdvancedSkillAttackSettings : IEquatable<AdvancedSkillAttack
     {
         if (ModificationLeadSeconds is { } lead)
         {
-            if (!float.IsFinite(lead) || lead < 0f)
-                return false;
-            if (lead > int.MaxValue)
+            if (lead is not (>= 0f and <= int.MaxValue))
                 return false;
         }
 
@@ -95,16 +93,7 @@ public sealed class AdvancedSkillAttackSettings : IEquatable<AdvancedSkillAttack
         if (WindupSeconds < 0f)
             return false;
 
-        if (!float.IsFinite(RecoverySeconds))
-            return false;
-
-        if (RecoverySeconds < 0f || SequenceStage < 0)
-            return false;
-
-        if (RecoverySeconds > TimeSpan.MaxValue.TotalSeconds)
-            return false;
-
-        if (!float.IsFinite(Range))
+        if (!(RecoverySeconds >= 0f && RecoverySeconds <= TimeSpan.MaxValue.TotalSeconds) || SequenceStage < 0)
             return false;
 
         if (Range <= 0f)
@@ -113,13 +102,7 @@ public sealed class AdvancedSkillAttackSettings : IEquatable<AdvancedSkillAttack
         if (!float.IsFinite(Range * Range))
             return false;
 
-        if (!float.IsFinite(RaycastArcDegrees))
-            return false;
-
-        if (RaycastArcDegrees < 0f)
-            return false;
-
-        if (RaycastArcDegrees > 360f)
+        if (RaycastArcDegrees is not (>= 0f and <= 360f))
             return false;
 
         if (!float.IsFinite(ClickDamageModifier))
@@ -145,9 +128,6 @@ public sealed class AdvancedSkillAttackSettings : IEquatable<AdvancedSkillAttack
 
         foreach (var amount in Damage.DamageDict.Values)
         {
-            if (!float.IsFinite(amount.Float()))
-                return false;
-
             if (amount < FixedPoint2.Zero)
                 return false;
         }

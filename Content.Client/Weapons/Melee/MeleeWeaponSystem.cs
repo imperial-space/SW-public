@@ -133,21 +133,22 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             !HasComp<RangedAttackInputComponent>(weaponUid);
 
         // Imperial medieval start - primary latch is independent of the right-click charge latch.
-        if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advanced) &&
-            AdvancedAttackSystem.IsPending(advanced) && !gunUsesPrimary)
+        var advanced = CompOrNull<AdvancedLightAttackComponent>(weaponUid);
+        if (advanced != null && !gunUsesPrimary && AdvancedAttackSystem.IsPending(advanced))
         {
             if (freshPrimaryPress)
                 TrySendFeintInput(weaponUid, advanced, altDown == BoundKeyState.Down);
             return;
         }
 
-        if (advanced != null && useDown == BoundKeyState.Down && altDown != BoundKeyState.Down &&
-            !(TryComp<ChargedAttackComponent>(weaponUid, out var activeCharge) && activeCharge.CurrentAttacking) &&
-            !gunUsesPrimary)
+        var charging = CompOrNull<ChargedAttackComponent>(weaponUid)?.CurrentAttacking == true;
+        var primaryOnly = primaryDown && altDown != BoundKeyState.Down;
+        if (advanced != null && !gunUsesPrimary && primaryOnly && !charging)
         {
-            if (!_advanced.IsAttackStartLocked(entity) &&
-                weapon.NextAttack <= Timing.CurTime && (weapon.AutoAttack || !advanced.PrimaryHeld) &&
-                TryGetAdvancedCursor(out var point, out var location))
+            if (_advanced.IsAttackStartLocked(entity) || weapon.NextAttack > Timing.CurTime)
+                return;
+
+            if ((weapon.AutoAttack || !advanced.PrimaryHeld) && TryGetAdvancedCursor(out var point, out var location))
                 ClientLightAttack(entity, point, location, weaponUid, weapon);
             return;
         }
@@ -156,19 +157,19 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // Imperial medieval start - a charged press has its own latch, independent of mouse release/hand selection.
         var hasCustomSwing = HasComp<MeleeSwingComponent>(weaponUid);
         var playerNpc = weaponUid == entity ? CompOrNull<NpcPlayerCombatComponent>(entity) : null;
-        if (TryComp<AdvancedLightAttackComponent>(weaponUid, out var advancedCharge) &&
-            !hasCustomSwing &&
-            (playerNpc?.HeavyStrike != null ||
-                playerNpc == null && _advanced.TryGetChargedAttack(weaponUid, out _, advancedCharge)) &&
-            !HasComp<MedievalBowChargeComponent>(weaponUid) &&
-            !gunUsesPrimary)
+        if (advanced != null && !hasCustomSwing && !gunUsesPrimary &&
+            SupportsAdvancedCharge(weaponUid, advanced, playerNpc))
         {
-            if (altDown == BoundKeyState.Down && !advancedCharge.SecondaryHeld &&
-                !_advanced.IsPending(weaponUid) && !_advanced.IsAttackStartLocked(entity) &&
-                weapon.NextAttack <= Timing.CurTime && TryGetAdvancedCursor(out _, out var chargeCoordinates))
+            if (altDown != BoundKeyState.Down || advanced.SecondaryHeld)
+                return;
+
+            if (_advanced.IsAttackStartLocked(entity) || weapon.NextAttack > Timing.CurTime)
+                return;
+
+            if (TryGetAdvancedCursor(out _, out var chargeCoordinates))
             {
-                if (advancedCharge.Attacker == entity)
-                    _nextAdvancedAttackId = Math.Max(_nextAdvancedAttackId, advancedCharge.AttackId);
+                if (advanced.Attacker == entity)
+                    _nextAdvancedAttackId = Math.Max(_nextAdvancedAttackId, advanced.AttackId);
                 if (++_nextAdvancedAttackId == 0)
                     ++_nextAdvancedAttackId;
                 RaisePredictiveEvent(new AdvancedChargedAttackStartEvent(GetNetEntity(weaponUid),
@@ -190,7 +191,6 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         // Imperial medieval edit - preparation is never released by another click or charge.
-        var charging = CompOrNull<ChargedAttackComponent>(weaponUid)?.CurrentAttacking == true;
         if (_advanced.IsPending(weaponUid) || !charging && _advanced.IsAttackStartLocked(entity))
             return;
 
@@ -222,7 +222,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // imperial medieval start
         if (TryComp<MedievalBowChargeComponent>(weaponUid, out var bowCharge))
         {
-            if (!bowCharge.IsCharging && useDown == BoundKeyState.Down && altDown != BoundKeyState.Down)
+            if (!bowCharge.IsCharging && primaryOnly)
             {
                 ClientLightAttack(entity, mousePos, coordinates, weaponUid, weapon);
             }
@@ -257,7 +257,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         // imperial medieval charged attack start
-        if (_advanced.TryGetChargedAttack(weaponUid, out var charged, advancedCharge) &&
+        if (_advanced.TryGetChargedAttack(weaponUid, out var charged, advanced) &&
             (!hasCustomSwing ||
              EntityManager.System<MeleeSwingSystem>().CanCharge(weaponUid, entity)))
         {
@@ -366,6 +366,14 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
 
         RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coords)));
+    }
+
+    private bool SupportsAdvancedCharge(EntityUid weapon, AdvancedLightAttackComponent advanced, NpcPlayerCombatComponent? npc)
+    {
+        if (HasComp<MedievalBowChargeComponent>(weapon))
+            return false;
+
+        return npc != null ? npc.HeavyStrike != null : _advanced.TryGetChargedAttack(weapon, out _, advanced);
     }
 
     /// <summary>

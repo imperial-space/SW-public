@@ -14,11 +14,17 @@ public sealed partial class MeleeWeaponSystem
     internal MedievalMeleeRaycastContacts? PredictIncomingContact(MsgAdvancedLightAttackCue cue,
         EntityUid attacker, EntityUid weapon, EntityUid defender)
     {
-        if (cue.Presentation is not { } data || !float.IsFinite(data.ContactRange) ||
-            data.ContactRange <= 0f || !float.IsFinite(data.ContactDirection.X) ||
-            !float.IsFinite(data.ContactDirection.Y) || data.ContactDirection.LengthSquared() < 0.000001f ||
-            !double.IsFinite(data.ContactArc.Theta) || data.ContactArc.Degrees is < 0 or > 360)
+        if (cue.Presentation is not { } data)
             return null;
+
+        if (!float.IsFinite(data.ContactRange) || data.ContactRange <= 0f ||
+            data.ContactArc.Degrees is not (>= 0 and <= 360))
+            return null;
+
+        var direction = data.ContactDirection;
+        if (!float.IsFinite(direction.X) || !float.IsFinite(direction.Y) || direction.LengthSquared() < 0.000001f)
+            return null;
+
         var origin = TransformSystem.GetMapCoordinates(attacker);
         var target = TransformSystem.GetMapCoordinates(defender);
         if (origin.MapId != target.MapId ||
@@ -26,7 +32,7 @@ public sealed partial class MeleeWeaponSystem
             MathF.Pow(data.ContactRange + 1f, 2))
             return null;
         var heavy = cue.IsCharged || cue.NpcHeavyArc != null;
-        var contacts = ArcRayCast(origin.Position, data.ContactDirection.ToWorldAngle(), data.ContactArc,
+        var contacts = ArcRayCast(origin.Position, direction.ToWorldAngle(), data.ContactArc,
             data.ContactRange, origin.MapId, attacker, weapon, heavy);
         if (!contacts.Targets.Contains(defender))
             return null;

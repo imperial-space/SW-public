@@ -28,8 +28,6 @@ public sealed class AdvancedMeleeAnimationPlayback
 
     public void Sample(float elapsed)
     {
-        if (!float.IsFinite(elapsed))
-            return;
         var time = Math.Clamp(elapsed, 0f, MathF.Max(0f, Duration));
         if (_sampled && time <= _elapsed)
             return;

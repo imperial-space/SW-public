@@ -185,7 +185,7 @@ public sealed partial class MeleeWeaponSystem
 
         public bool Sample(float elapsed)
         {
-            if (_disposed || !float.IsFinite(elapsed) || _owner.TerminatingOrDeleted(User))
+            if (_disposed || _owner.TerminatingOrDeleted(User))
                 return false;
             var active = false;
             if (_lunge is { } lunge)

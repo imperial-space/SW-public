@@ -131,7 +131,7 @@ public sealed partial class AdvancedAttackSystem
 
         var ticks = (double)MathF.Ceiling(seconds * _timing.TickRate);
         var maxTicks = Math.Min(int.MaxValue, TimeSpan.MaxValue.Ticks / _timing.TickPeriod.Ticks);
-        if (!double.IsFinite(ticks) || ticks > maxTicks)
+        if (ticks > maxTicks)
             return false;
 
         duration = TickDuration(seconds, _timing.TickRate, _timing.TickPeriod);
