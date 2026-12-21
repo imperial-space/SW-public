@@ -5,14 +5,28 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Imperial.Medieval.CombatSkills;
 
 /// <summary>Per-skill sequence timing and resource configuration.</summary>
+// Временные параметры и затраты ресурсов для серии активаций навыка.
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CombatSkillSequenceComponent : Component
 {
+    /// <summary>Stamina spent per activation. Leave empty for no cost or supply one value to repeat it.</summary>
+    // Расход выносливости за активацию. Пустой массив означает отсутствие затрат, одно значение применяется ко
+    // всем активациям.
     [DataField, AutoNetworkedField] public float[] StaminaCosts = [];
+    /// <summary>Poise spent per activation, in activation order.</summary>
+    // Расход стойки для каждой активации в порядке их выполнения.
     [DataField, AutoNetworkedField] public int[] PoiseCosts = [];
+    /// <summary>Mana spent per activation, in activation order.</summary>
+    // Расход маны для каждой активации в порядке их выполнения.
     [DataField, AutoNetworkedField] public float[] ManaCosts = [];
+    /// <summary>Minimum seconds between ordinary activations in the same sequence.</summary>
+    // Минимальный интервал в секундах между обычными активациями одной серии.
     [DataField, AutoNetworkedField] public float ActivationInterval;
+    /// <summary>Seconds after an activation during which the sequence can continue.</summary>
+    // Время в секундах после активации, в течение которого можно продолжить серию.
     [DataField, AutoNetworkedField] public float ActivationWindow = 1f;
+    /// <summary>Seconds before a new sequence can start after cooldown begins.</summary>
+    // Перезарядка между сериями в секундах.
     [DataField, AutoNetworkedField] public float Cooldown = 1f;
 
     public CombatSkillSequenceSettings GetSettings() => new()
@@ -27,17 +41,32 @@ public sealed partial class CombatSkillSequenceComponent : Component
 }
 
 /// <summary>Runtime snapshot of a skill's sequence timing and resource costs.</summary>
+// Сохранённые для текущей серии интервалы времени и затраты ресурсов.
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class CombatSkillSequenceSettings
 {
+    /// <summary>Stamina spent per activation. Leave empty for no cost or supply one value to repeat it.</summary>
+    // Расход выносливости за активацию. Пустой массив означает отсутствие затрат, одно значение применяется ко
+    // всем активациям.
     [DataField] public float[] StaminaCosts = [];
+    /// <summary>Poise spent per activation, in activation order.</summary>
+    // Расход стойки для каждой активации в порядке их выполнения.
     [DataField] public int[] PoiseCosts = [];
+    /// <summary>Mana spent per activation, in activation order.</summary>
+    // Расход маны для каждой активации в порядке их выполнения.
     [DataField] public float[] ManaCosts = [];
+    /// <summary>Minimum seconds between ordinary activations in the same sequence.</summary>
+    // Минимальный интервал в секундах между обычными активациями одной серии.
     [DataField] public float ActivationInterval;
+    /// <summary>Seconds after an activation during which the sequence can continue.</summary>
+    // Время в секундах после активации, в течение которого можно продолжить серию.
     [DataField] public float ActivationWindow = 1f;
+    /// <summary>Seconds before a new sequence can start after cooldown begins.</summary>
+    // Перезарядка между сериями в секундах.
     [DataField] public float Cooldown = 1f;
 
     // Compatibility helper for tests and diagnostics that infer a count from per-use arrays.
+    // В тестах число активаций можно определить по самому длинному массиву затрат.
     public int ActivationCount => Math.Max(
         1,
         Math.Max(StaminaCosts.Length, Math.Max(PoiseCosts.Length, ManaCosts.Length)));
@@ -45,6 +74,7 @@ public sealed partial class CombatSkillSequenceSettings
     public bool IsValid() => IsValid(ActivationCount, allowRepeatedCost: false);
 
     /// <summary>Validates costs against the skill-owned activation count. A single cost may repeat for every use.</summary>
+    // Проверяет затраты для заданного навыком числа активаций. Одно значение может применяться ко всем активациям.
     public bool IsValid(int maxActivations) => IsValid(maxActivations, allowRepeatedCost: true);
 
     private bool IsValid(int maxActivations, bool allowRepeatedCost)
@@ -74,6 +104,8 @@ public sealed partial class CombatSkillSequenceSettings
 
     // The template is not mutated by simulation. Clone arrays so live prototype changes
     // cannot modify the price of a sequence already in progress.
+    // Симуляция не меняет шаблон. Копируем массивы, чтобы изменения прототипа во время игры не влияли на стоимость
+    // уже начатой серии.
     public CombatSkillSequenceSettings Snapshot()
     {
         var copy = (CombatSkillSequenceSettings)MemberwiseClone();
@@ -98,6 +130,7 @@ public sealed partial class CombatSkillSequenceSettings
 }
 
 /// <summary>Skill-owned restrictions snapshotted by Core when a sequence begins.</summary>
+// Ограничения навыка, которые модуль Core сохраняет в начале серии.
 [Serializable, NetSerializable]
 public readonly record struct CombatSkillSequenceOptions(
     int MaxActivations,
