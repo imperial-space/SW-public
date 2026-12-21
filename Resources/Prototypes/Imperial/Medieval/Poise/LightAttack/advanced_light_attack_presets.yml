@@ -88,12 +88,41 @@
 
 - type: advancedAttackPreset
   id: DaggerSkillTest
-  parent: Dagger
-  combatSkillComponents:
-  - type: CombatSkill
-    primaryAction: ActionCombatSkillTest1
-    secondaryAction: ActionCombatSkillTest2
-  - type: DebugCombatSkill
+  # Полный пример без наследования. Начальные значения соответствуют пресету Dagger.
+  # Оба навыка назначены на самом MedievalCombatSkillTestDagger в CombatSkills/debug_skills.yml.
+  # Чтобы назначить навыки всем предметам этого пресета, перенесите сюда компонент CombatSkill.
+  combatSkillComponents: []
+  # Профиль блока определяет защиту и расход силы блока.
+  blockProfile: WeaponBlockLight
+  # Обычный и заряженный удары останавливаются на первой цели.
+  lightPenetrates: false
+  chargedPenetrates: false
+  # Кинжалом можно атаковать одной рукой без потери физического урона.
+  requiresTwoHandedGrip: false
+  twoHandedDamagePercent: 0
+  # Длительность обычного замаха в секундах и полный угол попадания в градусах.
+  windup: 0.4
+  raycastArc: 30
+  # Прототип эффекта замаха. Текущий индикатор боя рисуется отдельно.
+  windupEffect: MedievalAdvancedLightAttackCue
+
+  # Разрешить зарядку и сохранить полную скорость движения во время неё.
+  chargeEnabled: true
+  chargeMoveSpeedMultiplier: 1
+  # Минимальное время зарядки и время достижения полного заряда в секундах.
+  chargeWindup: 0.2
+  maxChargeTime: 0.9
+  # Время от начала финального замаха до попадания в секундах.
+  chargeStrikeWindup: 0.6
+  # Полная ширина сектора заряженного удара в градусах.
+  chargedRaycastArc: 45
+  # Множитель урона при полном заряде.
+  chargeDamageMultiplier: 1.95
+  # Доли прибавки к урону по здоровью и стойке при минимальном заряде, от 0 до 1.
+  minimumChargeDamageFraction: 0.35
+  minimumChargePoiseFraction: 0.5
+  # Множитель времени восстановления после заряженного удара. 0.65 означает 65% обычного времени.
+  chargedRecoveryMultiplier: 0.65
 
 - type: advancedAttackPreset
   id: Rapier

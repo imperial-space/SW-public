@@ -1,18 +1,95 @@
+# Copy this action to start a new instant skill. Give it a unique ID and assign
+# that ID to primaryAction or secondaryAction on the weapon's CombatSkill component.
+# Replace DebugCombatSkill with your own component and handle CombatSkillUseEvent
+# and CombatSkillSequenceOptionsEvent in its system. See DebugCombatSkillSystem.cs.
+#
+# Как создать мгновенный навык
+# 1. Скопируйте первый прототип целиком и задайте уникальный id. Добавьте название и описание
+#    в файлы локализации по ключу ent-<id>. Ниже показаны два варианта одного навыка.
+# 2. Замените DebugCombatSkill своим компонентом. В своей системе обработайте запрос настроек
+#    CombatSkillSequenceOptionsEvent и применение навыка CombatSkillUseEvent. См. DebugCombatSkillSystem.cs.
+# 3. Укажите id действия в primaryAction или secondaryAction компонента CombatSkill на оружии.
+#    Пример привязки — MedievalCombatSkillTestDagger в конце этого файла.
 - type: entity
+  # Базовый прототип действия. Поле name задаёт название при отсутствии перевода.
   parent: BaseAction
   id: ActionCombatSkillTest1
   name: Primary skill test
   components:
   - type: Action
+    # Не удалять сущность действия, когда оно перестаёт быть доступным персонажу.
     temporary: false
+    # Само действие не запускает перезарядку при добавлении. При получении оружия
+    # система навыков отдельно запускает перезарядку, заданную в cooldown.
     startDelay: false
+    # Отправить событие активации персонажу, который применяет навык.
     raiseOnUser: true
+    # Для значка навыка взять спрайт указанного предмета.
     icon: { entity: MedievalDaggerIron }
+  # Мгновенное действие без выбора цели. Событие передаёт нажатие в систему боевых навыков.
   - type: InstantAction
     event: !type:CombatSkillInstantEvent
+  # All settings under CombatSkillSequence and DebugCombatSkill below are defaults.
+  # Times are in seconds. An empty list costs nothing, one value repeats, and
+  # a list of maxActivations values sets a different cost for each use.
+  #
+  # Ниже для всех полей CombatSkillSequence и DebugCombatSkill указаны значения по умолчанию.
+  # Время задаётся в секундах. Пустой список означает отсутствие затрат. Одно число
+  # в списке задаёт цену каждой активации. Для разных цен укажите по числу на каждую активацию.
+  # Например, при maxActivations: 2 и staminaCosts: [8, 12] первое нажатие расходует 8 единиц
+  # выносливости, а второе — 12. Чтобы успеть нажать дважды, задайте activationInterval меньше activationWindow.
   - type: CombatSkillSequence
+    # Расход выносливости.
+    staminaCosts: []
+    # Урон собственной стойке. Указывайте целые числа.
+    poiseCosts: []
+    # Расход маны.
+    manaCosts: []
+    # Минимальная пауза между нажатиями в обычной серии.
+    activationInterval: 0  # Minimum delay between uses in a sequence.
+    # Общее время на серию с первого нажатия. Повторные нажатия не продлевают это окно.
+    activationWindow: 1    # Time from the first activation to finish the sequence.
+    # Перезарядка перед следующей серией. Также применяется при получении навыка от оружия.
     cooldown: 1
+  # Для переключателей true означает «да», false — «нет».
+  - type: DebugCombatSkill
+    # Максимальное число активаций в серии, включая первую.
+    maxActivations: 1      # Includes the first use.
+    # При сломе стойки прервать серию и запретить новую, пока действуют штрафы.
+    cancelOnPoiseBreak: false
+    # Требовать боевой режим. При выходе из него серия прерывается.
+    requireCombatMode: true
+    # Требовать запас выносливости выше критического уровня даже для бесплатного навыка.
+    requireNonCriticalStamina: false
+    # Разрешить активацию, пока оружие восстанавливается после атаки.
+    allowDuringRecovery: true
+    # Разрешить активацию во время блока.
+    allowDuringBlocking: true
+    # Разрешить активацию в защитной стойке со щитом. Проверяется отдельно от блока.
+    allowDuringShieldStance: true
+    # Разрешить активацию во время замаха. Для паузы финта есть отдельная настройка.
+    allowDuringWindup: true
+    # Разрешить активацию во время паузы финта с тем же оружием.
+    allowDuringFeint: true
 
+    # Attack skills must bind a pending attack for these options to work.
+    # See EvasiveStepSystem for repeated inputs that modify one strike.
+    # Следующие параметры нужны навыкам с атакой. Сам пример только пишет в журнал.
+    # Чтобы связать серию с ударом, вызовите BindPendingAttack после начала атаки, как в EvasiveStepSystem.
+    # Привязать серию к одному удару. Повторные активации изменяют уже начатую атаку.
+    useAttackBoundSequence: false
+    # За сколько секунд до удара прекратить приём изменений атаки.
+    minimumRemainingWindup: 0.25  # Stop accepting changes this long before impact.
+    # See DoubleSlashSystem for automatic follow-up strikes. Waiting for strikes
+    # requires maxActivations of 1 and useAttackBoundSequence set to false.
+    # Для автоматических ударов задайте maxActivations: 1 и useAttackBoundSequence: false.
+    # Пример обработки последующих ударов — DoubleSlashSystem.
+    # Дождаться завершения автоматических ударов, прежде чем завершить серию.
+    waitForStrikes: false
+
+# Same behavior using the implicit defaults.
+# Второй пример показывает, какие поля можно опустить. Оба компонента нужны,
+# но без явных настроек они используют те же значения, что и в первом примере.
 - type: entity
   parent: BaseAction
   id: ActionCombatSkillTest2
@@ -26,13 +103,62 @@
   - type: InstantAction
     event: !type:CombatSkillInstantEvent
   - type: CombatSkillSequence
-    cooldown: 1
+  - type: DebugCombatSkill
 
+# Для проверки создайте MedievalCombatSkillTestDagger и возьмите его в руку.
+# В боевом режиме после перезарядки нажмите клавишу каждого навыка.
+# В журнале клиента появятся сообщения «skill 1 test» и «skill 2 test».
 - type: entity
+  # Урон, дальность, скорость атаки и внешний вид берём у железного кинжала.
   parent: MedievalDaggerIron
   id: MedievalCombatSkillTestDagger
   name: Combat skill test dagger
+  # Пометка для поиска тестового предмета в меню создания сущностей.
   suffix: Debug
   components:
+  # Навыки можно назначить прямо на оружии или в combatSkillComponents общего пресета.
+  # Если компонент уже есть на оружии, пресет не заменяет его и не дополняет пустые слоты.
+  - type: CombatSkill
+    # Основной навык — пример со всеми настройками. Значение должно совпадать с id действия.
+    primaryAction: ActionCombatSkillTest1
+    # Дополнительный навык — краткий пример. Удалите поле, если нужен только один навык.
+    secondaryAction: ActionCombatSkillTest2
+
+  # Все поля AdvancedLightAttack. По умолчанию у необязательных полей значение null.
+  # Оно оставляет в силе настройки пресета или автоматический расчёт. Число 0 задаёт явное значение.
   - type: AdvancedLightAttack
+    # Параметры тестового кинжала см. в Poise/LightAttack/advanced_light_attack_presets.yml.
     preset: DaggerSkillTest
+    # Профиль блока из Poise/blocking.yml. Для этого кинжала пресет задаёт WeaponBlockLight.
+    blockProfile: null
+    # Может ли обычный удар задеть цели за первой целью.
+    lightPenetrates: null
+    # Может ли заряженный удар задеть цели за первой целью.
+    chargedPenetrates: null
+    # Требуется ли держать оружие двумя руками для атаки.
+    requiresTwoHandedGrip: null
+    # Доля физического урона в процентах, доступная только при двуручном хвате.
+    twoHandedDamagePercent: null
+
+    # Уровень материала для расчёта затрат выносливости. По умолчанию берётся минимальный уровень.
+    materialTier: null
+    # Фиксированная цена обычного удара вместо расчётной. Например, 8 означает 8 единиц выносливости.
+    staminaCost: null
+    # Фиксированная цена заряженного удара независимо от длительности зарядки.
+    chargeStaminaCost: null
+
+    # Замах обычного удара в секундах. В пресете кинжала — 0.4.
+    windup: null
+    # Полная ширина сектора попадания обычного удара в градусах. В пресете — 30.
+    raycastArc: null
+    # Поле для id эффекта обычного замаха. Сейчас система отображения его не использует.
+    windupEffect: null
+
+    # Разрешить заряженную атаку. Для этого кинжала она включена в пресете.
+    chargeEnabled: null
+    # Множитель скорости ходьбы и бега при зарядке. Например, 0.8 оставляет 80% скорости.
+    chargeMoveSpeedMultiplier: null
+    # Минимальное время зарядки в секундах. Время полной зарядки задаёт maxChargeTime в пресете.
+    chargeWindup: null
+    # Поле для id эффекта зарядки. Сейчас система отображения его не использует.
+    chargeWindupEffect: null
