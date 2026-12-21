@@ -261,8 +261,15 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             _actionsSystem?.TriggerAction(action);
     }
 
+    // Weapon skills have their own HUD slots and input bindings.
+    private bool IsCombatSkill(EntityUid actionId) =>
+        EntityManager.HasComponent<CombatSkillSequenceComponent>(actionId);
+
     private void OnActionAdded(EntityUid actionId)
     {
+        if (IsCombatSkill(actionId))
+            return;
+
         if (_actionsSystem?.GetAction(actionId) is not { } action)
             return;
 
@@ -411,7 +418,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         var search = _window.SearchBar.Text;
         var filters = _window.FilterButton.SelectedKeys;
-        var actions = _actionsSystem.GetClientActions();
+        var actions = _actionsSystem.GetClientActions().Where(action => !IsCombatSkill(action.Owner));
 
         if (filters.Count == 0 && string.IsNullOrWhiteSpace(search))
         {
@@ -485,10 +492,16 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         EntityUid? swapAction = null;
         var currentlyHovered = UIManager.MouseGetControl(_input.MouseScreenPosition);
-        if (currentlyHovered is ActionButton button)
+        if (currentlyHovered is ActionButton button && button.Action is { } target && IsCombatSkill(target.Owner))
         {
-            swapAction = button.Action;
-            SetAction(button, action, false);
+            _menuDragHelper.EndDrag();
+            return;
+        }
+
+        if (currentlyHovered is ActionButton destination)
+        {
+            swapAction = destination.Action;
+            SetAction(destination, action, false);
         }
 
         if (dragged.Parent is ActionButtonContainer)
@@ -720,7 +733,8 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         _actions.Clear();
         foreach (var assign in assignments)
         {
-            _actions.Add(assign.ActionId);
+            if (!IsCombatSkill(assign.ActionId))
+                _actions.Add(assign.ActionId);
         }
 
         _container?.SetActionData(_actionsSystem, _actions.ToArray());
@@ -776,7 +790,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (_actionsSystem == null)
             return;
 
-        var actions = _actionsSystem.GetClientActions().Where(action => action.Comp.AutoPopulate).ToList();
+        var actions = _actionsSystem.GetClientActions().Where(action => action.Comp.AutoPopulate && !IsCombatSkill(action.Owner)).ToList();
         actions.Sort(ActionComparer);
 
         _actions.Clear();
