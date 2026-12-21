@@ -18,7 +18,7 @@ internal enum AttackCueTint : byte
 }
 
 internal readonly record struct MeleeBlockAfterimage(MapId Map, Vector2 Center, float Height, Angle Heading,
-    Texture Sprite, float Progress, Color Tint, bool Active);
+    Texture Sprite, float Progress, Color Tint);
 
 internal readonly record struct MeleeParryTrailIndicator(MapId Map, Vector2 Center, float Height, Angle Heading, Texture Sprite);
 
@@ -58,11 +58,12 @@ internal readonly record struct MeleeCombatIndicator(
 internal sealed class MeleeCombatIndicatorOverlay : Overlay
 {
     private const double AttackGap = 2;
-    private const float HandRadius = 0.58f;
-    private const float PointerRadius = 1.03f;
-    private const float ActiveGuardRadiusScale = 0.82f;
+    private const float HandRadius = 0.555f;
+    private const float PointerRadius = 1.02f;
+    // Cropped guard frames start at 0.808 body heights. The attack track ends at 0.806.
+    private const float GuardRadiusScale = 1.01f;
     // Leave room for a south-facing aim pointer while the cooldown is visible during attacks.
-    private const float GuardCooldownBarOffset = 1.16f;
+    private const float GuardCooldownBarOffset = 1.13f;
     private const float ParrySpriteSize = 2f;
     private static readonly Color StrikeCueTint = Color.FromHex("#FF4040");
     private static readonly Color ParryWindowTint = Color.FromHex("#FFFF40");
@@ -167,7 +168,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var distance = 0.018f + 0.11f * (1f - remaining * remaining);
         var offset = new Vector2(distance, 0f);
         var guardBounds = GuardSpriteBounds;
-        var radius = afterimage.Height * (afterimage.Active ? ActiveGuardRadiusScale : 1f);
+        var radius = afterimage.Height * GuardRadiusScale;
         var bounds = new Box2(
             afterimage.Center + guardBounds.BottomLeft * radius + offset * afterimage.Height,
             afterimage.Center + guardBounds.TopRight * radius + offset * afterimage.Height);
@@ -249,19 +250,20 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var halfArc = Angle.FromDegrees(width * 0.5);
         // The boundary sprite points right from the center of the same frame as the attack arc.
         var (texture, _) = frames.AtProgress(progress);
-        var size = 2f * indicator.Height;
-        DrawMirroredAttackBoundary(handle, texture, indicator.Center, size, rotation + halfArc);
-        if (width > 0f)
-            DrawSprite(handle, texture, indicator.Center, size, rotation - halfArc);
-    }
-
-    private static void DrawMirroredAttackBoundary(DrawingHandleWorld handle, Texture texture, Vector2 center, float size, Angle rotation)
-    {
+        // Shorten the marker around its root on the attack track, keeping its tip inside the guard.
+        const float root = 0.72f;
+        const float lengthScale = 0.36f;
+        var offset = new Vector2(root * (1f - lengthScale), 0f);
+        var half = new Vector2(lengthScale, 0.55f);
+        var bounds = new Box2((offset - half) * indicator.Height, (offset + half) * indicator.Height);
         var previousTransform = handle.GetTransform();
-        var half = new Vector2(size * 0.5f);
-
-        handle.SetTransform(center, rotation, new Vector2(1f, -1f));
-        handle.DrawTextureRect(texture, new Box2(-half, half));
+        handle.SetTransform(indicator.Center, rotation + halfArc, new Vector2(1f, -1f));
+        handle.DrawTextureRect(texture, bounds);
+        if (width > 0f)
+        {
+            handle.SetTransform(indicator.Center, rotation - halfArc, Vector2.One);
+            handle.DrawTextureRect(texture, bounds);
+        }
         handle.SetTransform(previousTransform);
     }
 
@@ -313,7 +315,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         var sprites = offBalance?.Sprites ?? (active ? style.ActiveGuard : style.ToggleGuard);
         var fillTint = offBalance != null || indicator.DegradedGuard ? Color.Orange : GetGuardFillTint(active);
         var guardBounds = GuardSpriteBounds;
-        var radius = indicator.Height * (active ? ActiveGuardRadiusScale : 1f);
+        var radius = indicator.Height * GuardRadiusScale;
         var bounds = new Box2(
             indicator.Center + guardBounds.BottomLeft * radius,
             indicator.Center + guardBounds.TopRight * radius);
@@ -455,7 +457,7 @@ internal sealed class MeleeCombatIndicatorOverlay : Overlay
         for (var i = 0; i < count; i++)
         {
             var point = first[i];
-            var position = indicator.Center + RotateClippedPoint(point, basis) * (indicator.Height * ActiveGuardRadiusScale);
+            var position = indicator.Center + RotateClippedPoint(point, basis) * (indicator.Height * GuardRadiusScale);
             var frameUv = (point - uvCorner) / uvSize;
             _sliceVertices[i] = new DrawVertexUV2D(position, uvOrigin + frameUv * uvScale);
         }

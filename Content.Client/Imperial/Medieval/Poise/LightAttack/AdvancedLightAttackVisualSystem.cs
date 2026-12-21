@@ -883,7 +883,7 @@ public sealed partial class AdvancedLightAttackVisualSystem : EntitySystem
                 : Color.White;
             var xform = Transform(user);
             _blockAfterimages.Add(new MeleeBlockAfterimage(xform.MapID, _transform.GetWorldPosition(xform),
-                GetBodyHeight(user, sprite), cue.Heading, texture, progress, tint, cue.Active));
+                GetBodyHeight(user, sprite), cue.Heading, texture, progress, tint));
         }
     }
 
