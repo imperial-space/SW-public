@@ -1,8 +1,8 @@
 - type: entity
   parent: BaseAction
   id: ActionCombatSkillEvasiveStepT1
-  name: Evasive Step
-  description: Dash toward the selected point and prepare a thrust. Additional dashes delay and empower the strike. During a pending feint, dashes instead extend its pause and empower the recommitment.
+  name: Dash Strike
+  description: Dash and strike. Dash again before the hit to deal more damage.
   components:
   - type: Action
     temporary: false
