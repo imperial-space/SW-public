@@ -40,6 +40,16 @@ namespace Content.Shared.CombatMode
         [DataField, AutoNetworkedField]
         public EntityUid? CombatToggleActionEntity;
 
+        [AutoNetworkedField]
+        public EntityUid? TargetedToggleActionEntity;
+
+        [AutoNetworkedField]
+        public bool IsInTargetedMode;
+
+        // Only transitions between the two combat modes can be queued.
+        [AutoNetworkedField]
+        public bool ModeSwitchPending;
+
         [ViewVariables(VVAccess.ReadWrite), DataField("isInCombatMode"), AutoNetworkedField]
         public bool IsInCombatMode;
 

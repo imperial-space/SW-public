@@ -456,6 +456,14 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
     /// Imperial medieval edit: Attempts an immediate melee swing through the normal combat checks.
     /// </summary>
     /// <returns>True if attack successful</returns>
+    protected bool CanTargetDirectly(EntityUid user, EntityUid target)
+    {
+        if (Deleted(target) || !HasComp<DamageableComponent>(target))
+            return false;
+
+        return user == target || !TryComp<MobStateComponent>(target, out var mob) || MobState.IsDead(target, mob);
+    }
+
     private bool AttemptAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon,
         AttackEvent attack, ICommonSession? session, bool completingAdvanced = false, MedievalMeleeRaycastContacts? contacts = null,
         StaminaCostPaidEvent stamina = default, bool releasingCharge = false)
@@ -480,6 +488,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         if (!CombatMode.IsInCombatMode(user) && (skillAttack?.RequireCombatMode ?? true))
             return false;
 
+        var targeted = !completingAdvanced && CombatMode.IsTargeted(user);
+        if (targeted && attack is not LightAttackEvent)
+            return false;
+
         EntityUid? target = null;
         switch (attack)
         {
@@ -494,8 +506,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
                     !Blocker.CanAttack(user, target, (weaponUid, weapon))) // Imperial medieval edit
                     return false;
 
-                // Can't self-attack if you're the weapon
-                if (weaponUid == target)
+                if (targeted && (target == null || !CanTargetDirectly(user, target.Value)))
+                    return false;
+
+                if (weaponUid == target && !(targeted && user == target))
                     return false;
 
                 break;
@@ -517,7 +531,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Imperial medieval edit - preparation is separate from strike/recovery, including for AI callers.
-        if (!completingAdvanced && attack is LightAttackEvent advanced && HasComp<AdvancedLightAttackComponent>(weaponUid))
+        if (!targeted && !completingAdvanced && attack is LightAttackEvent advanced && HasComp<AdvancedLightAttackComponent>(weaponUid))
             return _advancedAttack.TryBegin(user, weaponUid, weapon, advanced);
 
         // Imperial medieval edit - a direct heavy packet cannot bypass the charged minimum.
@@ -645,7 +659,8 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var attackEv = new MeleeAttackEvent(weaponUid);
         RaiseLocalEvent(user, ref attackEv);
 
-        weapon.Attacking = true;
+        // Direct strikes are discrete clicks. NextAttack controls repeat rate on both peers.
+        weapon.Attacking = !targeted;
         DirtyField(weaponUid, weapon, nameof(MeleeWeaponComponent.Attacking));
         return true;
     }

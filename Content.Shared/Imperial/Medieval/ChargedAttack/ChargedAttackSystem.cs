@@ -219,7 +219,7 @@ public sealed class ChargedAttackSystem : EntitySystem
         if (HasComp<AdvancedLightAttackComponent>(weaponUid))
             return;
         // a charge cannot replace this weapon's pending light attack.
-        if (_advanced.IsPending(weaponUid) || _advanced.IsAttackStartLocked(user))
+        if (EntityManager.System<SharedCombatModeSystem>().IsTargeted(user) || _advanced.IsPending(weaponUid) || _advanced.IsAttackStartLocked(user))
             return;
 
         if (!_blocking.CanStartMeleeAttack(user))

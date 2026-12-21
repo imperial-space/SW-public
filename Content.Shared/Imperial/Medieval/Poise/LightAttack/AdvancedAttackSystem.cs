@@ -441,7 +441,7 @@ public sealed partial class AdvancedAttackSystem : EntitySystem
         if (melee.NextAttack > _timing.CurTime && skillAttack?.BypassWeaponReadiness != true)
             return false;
 
-        if (IsAttackStartLocked(user))
+        if (_combat.IsTargeted(user) || IsAttackStartLocked(user))
             return false;
 
         if (!_blocking.CanStartMeleeAttack(user))

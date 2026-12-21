@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Actions;
+using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Components;
@@ -96,7 +97,7 @@ public sealed partial class MeleeLockOnSystem : EntitySystem
     private void SetMode(EntityUid user, MeleeLockOnComponent comp, bool enabled)
     {
         // Entering combat or using the hotbar must not take input from a ranged spell.
-        if (enabled && comp.RangedTargetingActive)
+        if (enabled && (comp.RangedTargetingActive || CompOrNull<CombatModeComponent>(user)?.IsInTargetedMode == true))
             return;
         if (comp.TargetingMode == enabled)
             return;

@@ -138,12 +138,12 @@ public sealed class MedievalBowChargeSystem : EntitySystem
         _handsSystem.GetActiveItem(user) == bow && CompOrNull<WieldableComponent>(bow) is { Wielded: true };
 
     internal bool CanKeepDrawing(EntityUid user, EntityUid bow) =>
-        IsWieldingBow(user, bow) && _combatMode.IsInCombatMode(user) && !_mobState.IsIncapacitated(user);
+        IsWieldingBow(user, bow) && _combatMode.IsInStandardCombat(user) && !_mobState.IsIncapacitated(user);
 
     internal bool CanUseCrossbow(EntityUid user, EntityUid bow)
     {
         if (_handsSystem.GetActiveItem(user) != bow ||
-            !_combatMode.IsInCombatMode(user) || _mobState.IsIncapacitated(user))
+            !_combatMode.IsInStandardCombat(user) || _mobState.IsIncapacitated(user))
             return false;
 
         return !HasComp<GunRequiresWieldComponent>(bow) || CompOrNull<WieldableComponent>(bow) is { Wielded: true };
@@ -273,7 +273,7 @@ public sealed class MedievalBowChargeSystem : EntitySystem
 
     internal void UpdateDraw(EntityUid bow, EntityUid user, MedievalBowChargeComponent charge)
     {
-        if (!IsWieldingBow(user, bow) || !_combatMode.IsInCombatMode(user))
+        if (!IsWieldingBow(user, bow) || !_combatMode.IsInStandardCombat(user))
         {
             CancelCharging(bow, charge);
             return;

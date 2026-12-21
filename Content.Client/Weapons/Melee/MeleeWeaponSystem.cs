@@ -113,6 +113,20 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
         }
 
+        // Held-input releases and aim updates above must still reach the committed attack.
+        if (CompOrNull<CombatModeComponent>(entity)?.ModeSwitchPending == true)
+            return;
+
+        if (CombatMode.IsTargeted(entity))
+        {
+            if (weapon.Attacking)
+                RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(weaponUid)));
+
+            if (primaryDown && weapon.NextAttack <= Timing.CurTime)
+                TryTargetedAttack(entity, weaponUid, weapon);
+            return;
+        }
+
         var useDown = primary;
         var altDown = secondary;
         var gunUsesPrimary = TryComp<GunComponent>(weaponUid, out var gun) && gun.UseKey &&
@@ -337,6 +351,22 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
     protected override void DoDamageEffect(List<EntityUid> targets, EntityUid? user, TransformComponent targetXform) { }
     // Imperial medieval end
+
+    private void TryTargetedAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon)
+    {
+        if (_advanced.IsAttackStartLocked(user) || _advanced.IsPending(weaponUid))
+            return;
+
+        if (!TryGetAdvancedCursor(out var cursor, out var coords) ||
+            _stateManager.CurrentState is not GameplayStateBase game ||
+            game.GetClickedEntity(cursor) is not { } target)
+            return;
+
+        if (!CanTargetDirectly(user, target) || !InRange(user, target, weapon.Range, _player.LocalSession))
+            return;
+
+        RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coords)));
+    }
 
     /// <summary>
     /// Raises a heavy attack event with the relevant attacked entities.

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Content.Server.Imperial.Medieval.Parry;
+using Content.Shared.Actions;
 using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
@@ -9,6 +10,7 @@ using Content.Shared.Imperial.Medieval.Additions;
 using Content.Shared.Imperial.Medieval.ArmorPiercing;
 using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
+using Content.Shared.Imperial.Medieval.CombatSkills;
 using Content.Shared.Imperial.Medieval.Poise;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
 using Content.Shared.Imperial.Medieval.Skills;
@@ -1361,6 +1363,180 @@ public sealed class MeleeCombatRegressionTest : RobustIntegrationTest
             Assert.That(attacks.TryBegin(defender, sword, melee,
                 new LightAttackEvent(null, entities.GetNetEntity(sword), aim)), Is.True);
         }
+    }
+
+    [TestCase("unarmed")]
+    [TestCase("self")]
+    [TestCase("corpse")]
+    [TestCase("advancedCorpse")]
+    [TestCase("item")]
+    [TestCase("structure")]
+    public async Task TargetedModeAttackRouting(string kind)
+    {
+        using var server = StartCombatServer();
+        await server.WaitIdleAsync();
+        var entities = server.EntMan;
+        var combat = server.System<SharedCombatModeSystem>();
+        var melee = server.System<SharedMeleeWeaponSystem>();
+        Action verifyDamage = null!;
+        await server.WaitAssertion(() =>
+        {
+            var grid = CreateGrid(server);
+            var (user, sword) = SpawnFighter(server, grid, 1);
+            var weapon = entities.GetComponent<MeleeWeaponComponent>(sword);
+            var position = new EntityCoordinates(grid, 2, 1);
+            var other = entities.SpawnEntity("MobHuman", position);
+            entities.RemoveComponent<ShieldOnStartupComponent>(other);
+            combat.SetInCombatMode(user, false);
+            void Toggle() => entities.EventBus.RaiseLocalEvent(user, new ToggleTargetedActionEvent { Performer = user });
+            Toggle();
+            Assert.That(combat.IsTargeted(user), Is.True);
+            entities.EventBus.RaiseLocalEvent(user, new ToggleCombatActionEvent { Performer = user });
+            Assert.That(combat.IsInCombatMode(user), Is.True);
+            Assert.That(combat.IsTargeted(user), Is.False);
+            Toggle();
+            Assert.That(melee.AttemptLightAttack(user, sword, weapon, other), Is.False);
+            Assert.That(melee.AttemptDisarmAttack(user, sword, weapon, other), Is.False);
+            Assert.That(melee.AttemptHeavyAttack(user, sword, weapon, position), Is.False);
+            if (kind is "corpse" or "advancedCorpse")
+                server.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(other, Content.Shared.Mobs.MobState.Dead);
+            if (kind == "advancedCorpse")
+                entities.EventBus.RaiseLocalEvent(user, new ToggleCombatActionEvent { Performer = user });
+            if (kind == "unarmed")
+            {
+                entities.DeleteEntity(sword);
+                Assert.That(melee.TryGetWeapon(user, out sword, out var unarmed), Is.True);
+                weapon = unarmed!;
+                weapon.NextAttack = server.ResolveDependency<IGameTiming>().CurTime;
+            }
+            var target = kind switch
+            {
+                "self" or "unarmed" => user,
+                "corpse" or "advancedCorpse" => other,
+                "item" => entities.SpawnEntity("MedievalBucklerIron", position),
+                _ => entities.SpawnEntity("WallSolid", position),
+            };
+            var damage = entities.GetComponent<DamageableComponent>(target);
+            var before = damage.TotalDamage;
+            Assert.That(melee.AttemptLightAttack(user, sword, weapon, target), Is.True);
+            if (kind != "advancedCorpse")
+                Assert.That(weapon.Attacking, Is.False);
+            verifyDamage = () => Assert.That(damage.TotalDamage, Is.GreaterThan(before));
+            Assert.That(melee.AttemptLightAttack(user, sword, weapon, target), Is.False);
+        });
+        await server.WaitRunTicks((int) server.ResolveDependency<IGameTiming>().TickRate);
+        await server.WaitAssertion(verifyDamage);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task TargetedModeWaitsForStrike(bool charged)
+    {
+        using var server = StartCombatServer();
+        await server.WaitIdleAsync();
+        var entities = server.EntMan;
+        var combat = server.System<SharedCombatModeSystem>();
+        var attacks = server.System<AdvancedAttackSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        EntityUid user = default;
+        EntityUid sword = default;
+        void Toggle() => entities.EventBus.RaiseLocalEvent(user, new ToggleTargetedActionEvent { Performer = user });
+        await server.WaitAssertion(() =>
+        {
+            var grid = CreateGrid(server);
+            (user, sword) = SpawnFighter(server, grid, 1);
+            var weapon = entities.GetComponent<MeleeWeaponComponent>(sword);
+            var aim = entities.GetNetCoordinates(new EntityCoordinates(grid, 3, 1));
+            Assert.That(charged
+                ? attacks.TryBeginCharged(user, sword, weapon, aim)
+                : attacks.TryBegin(user, sword, weapon, new LightAttackEvent(null, entities.GetNetEntity(sword), aim)), Is.True);
+            var mode = entities.GetComponent<CombatModeComponent>(user);
+            Toggle();
+            Assert.That(mode.ModeSwitchPending, Is.True);
+            Toggle();
+            Assert.That(mode.ModeSwitchPending, Is.False);
+            Toggle();
+            Assert.That(combat.IsTargeted(user), Is.False);
+            Assert.That(attacks.IsPending(sword), Is.True);
+            if (charged)
+            {
+                var attack = entities.GetComponent<AdvancedLightAttackComponent>(sword);
+                Assert.That(attacks.TryReleaseCharge(user,
+                    new AdvancedChargedAttackReleaseEvent(entities.GetNetEntity(sword), attack.AttackId, aim)), Is.True);
+            }
+        });
+        await server.WaitRunTicks((int) timing.TickRate * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(attacks.IsPending(sword), Is.False);
+            Assert.That(entities.GetComponent<MeleeWeaponComponent>(sword).RecoverySequence, Is.GreaterThan(0));
+            Assert.That(combat.IsTargeted(user), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task TargetedModeWaitsForOwnedSkillOutsideCurrentSlots()
+    {
+        using var server = StartCombatServer();
+        await server.WaitIdleAsync();
+        var entities = server.EntMan;
+        var combat = server.System<SharedCombatModeSystem>();
+        EntityUid user = default;
+        await server.WaitAssertion(() =>
+        {
+            var grid = CreateGrid(server);
+            (user, _) = SpawnFighter(server, grid, 1);
+            var (other, _) = SpawnFighter(server, grid, 3);
+            var action = server.System<SharedActionsSystem>().AddAction(user, "ActionCombatSkillEvasiveStepT1");
+            Assert.That(action, Is.Not.Null);
+            var skill = entities.EnsureComponent<CombatSkillSequenceStateComponent>(action!.Value);
+            skill.User = user;
+            skill.Active = true;
+            void Toggle(EntityUid fighter) =>
+                entities.EventBus.RaiseLocalEvent(fighter, new ToggleTargetedActionEvent { Performer = fighter });
+
+            Toggle(other);
+            Assert.That(combat.IsTargeted(other), Is.True);
+            Toggle(user);
+            var mode = entities.GetComponent<CombatModeComponent>(user);
+            Assert.That(mode.ModeSwitchPending, Is.True);
+            Toggle(user);
+            Assert.That(mode.ModeSwitchPending, Is.False);
+
+            skill.Active = false;
+            skill.Options = skill.Options with { UseAttackBoundSequence = true };
+            skill.OwnsPendingAttack = true;
+            skill.PendingAttackId = 1;
+            Toggle(user);
+            Assert.That(mode.ModeSwitchPending, Is.True);
+            skill.PendingAttackId = 0;
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() => Assert.That(combat.IsTargeted(user), Is.True));
+    }
+
+    [Test]
+    public async Task TargetedModePreservesGuard()
+    {
+        using var server = StartCombatServer();
+        await server.WaitIdleAsync();
+        var entities = server.EntMan;
+        var blocking = server.System<MedievalBlockingSystem>();
+        var combat = server.System<SharedCombatModeSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var (user, sword) = SpawnFighter(server, CreateGrid(server), 1);
+            var now = server.ResolveDependency<IGameTiming>().CurTime;
+            entities.EventBus.RaiseLocalEvent(user, new ToggleTargetedActionEvent { Performer = user });
+            Assert.That(combat.IsTargeted(user), Is.True);
+            Assert.That(blocking.TryStartPlayerBlock(user, sword, now, out _), Is.True);
+            Assert.That(blocking.GetGuard(user, now)?.Active, Is.True);
+            entities.EventBus.RaiseLocalEvent(user, new ToggleCombatActionEvent { Performer = user });
+            Assert.That(combat.IsTargeted(user), Is.False);
+            Assert.That(blocking.GetGuard(user, now)?.Active, Is.True);
+            entities.EventBus.RaiseLocalEvent(user, new ToggleTargetedActionEvent { Performer = user });
+            Assert.That(blocking.GetGuard(user, now)?.Active, Is.True);
+        });
     }
 
     private static EntityUid CreateGrid(ServerIntegrationInstance server)

@@ -4,7 +4,6 @@ using Content.Client.Gameplay;
 using Content.Client.Items;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared.Camera;
-using Content.Shared.CombatMode;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -162,14 +161,8 @@ public sealed partial class GunSystem : SharedGunSystem
         if (!Timing.IsFirstTimePredicted)
             return;
 
-        var entityNull = _player.LocalEntity;
-
-        if (entityNull == null || !TryComp<CombatModeComponent>(entityNull, out var combat) || !combat.IsInCombatMode)
-        {
+        if (_player.LocalEntity is not { } entity || !_combatMode.IsInStandardCombat(entity))
             return;
-        }
-
-        var entity = entityNull.Value;
 
         if (!TryGetGun(entity, out var gunUid, out var gun))
         {

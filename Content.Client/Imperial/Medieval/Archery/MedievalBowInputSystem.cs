@@ -63,7 +63,7 @@ public sealed class MedievalBowInputSystem : EntitySystem
         var justReleased = !secondaryDown && _wasSecondaryDown;
         _wasSecondaryDown = secondaryDown;
 
-        if (_player.LocalEntity is not { } user || !_combat.IsInCombatMode(user))
+        if (_player.LocalEntity is not { } user || !_combat.IsInStandardCombat(user))
             return;
 
         if (CompOrNull<RangedAttackWindupComponent>(user)?.Pending is { } intrinsic)

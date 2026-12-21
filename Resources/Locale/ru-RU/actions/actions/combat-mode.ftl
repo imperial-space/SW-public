@@ -10,3 +10,9 @@ action-description-precision = Включите точечный режим дл
 
 action-popup-precision = Точечный режим отключен!
 action-popup-precision-enabled = Точечный режим включен!
+
+action-popup-targeted-enabled = Прицельный режим включён
+ent-ActionTargetedModeToggle = Прицельный режим
+    .desc = Левой кнопкой мыши атакуйте себя, предметы, сооружения или трупы. Можно блокировать. Атаки правой кнопкой мыши отключены.
+action-popup-mode-queued = Режим сменится после завершения текущего действия.
+action-popup-mode-cancelled = Смена режима отменена.

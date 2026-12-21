@@ -20,6 +20,7 @@ public partial class ShieldOnStartupSystem : EntitySystem
         SubscribeLocalEvent<ShieldOnStartupComponent, BeforeStaminaDamageEvent>(OnBeforeStaminaDamage);
         SubscribeLocalEvent<ShieldOnStartupComponent, RejuvenateEvent>(OnRejuv);
         SubscribeLocalEvent<ShieldOnStartupComponent, ToggleCombatActionEvent>(OnCombatModeChanged);
+        SubscribeLocalEvent<ShieldOnStartupComponent, TargetedModeEnteredEvent>(OnTargetedModeEntered);
     }
 
     public void OnRejuv(EntityUid uid, ShieldOnStartupComponent component, RejuvenateEvent args)
@@ -56,6 +57,12 @@ public partial class ShieldOnStartupSystem : EntitySystem
     }
 
     private void OnCombatModeChanged(Entity<ShieldOnStartupComponent> ent, ref ToggleCombatActionEvent args)
+        => ClearSpawnProtection(ent);
+
+    private void OnTargetedModeEntered(Entity<ShieldOnStartupComponent> ent, ref TargetedModeEnteredEvent args)
+        => ClearSpawnProtection(ent);
+
+    private void ClearSpawnProtection(Entity<ShieldOnStartupComponent> ent)
     {
         _alert.ClearAlert(ent.Owner, "SpawnProtection");
         RemComp<ShieldOnStartupComponent>(ent);

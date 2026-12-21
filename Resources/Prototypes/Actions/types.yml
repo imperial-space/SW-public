@@ -236,6 +236,21 @@
     event: !type:ToggleCombatActionEvent
 
 - type: entity
+  parent: BaseMentalAction
+  id: ActionTargetedModeToggle
+  components:
+  - type: Action
+    icon:
+      sprite: Interface/Misc/crosshair_pointers.rsi
+      state: melee_sight
+    iconOn:
+      sprite: Interface/Misc/crosshair_pointers.rsi
+      state: gun_sight
+    priority: -99
+  - type: InstantAction
+    event: !type:ToggleTargetedActionEvent
+
+- type: entity
   parent: ActionCombatModeToggle
   id: ActionCombatModeToggleOff
   components:
