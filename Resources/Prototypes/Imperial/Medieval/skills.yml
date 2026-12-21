@@ -15,7 +15,7 @@
     PositiveDashCooldownBonus: -0.1
     NegativeDashCooldownBonus: 0.5
     PositiveDashDistanceBonus: 0.05
-    NegativeDashDistanceBonus: -0.09
+    NegativeDashDistanceBonus: -0.045
     PositiveClimbDelayModifier: -0.1
     NegativeClimbDelayModifier: 0.1
     PositiveLockpickChanceModifier: 0.1

@@ -3,3 +3,5 @@
   icons:
     - sprite: /Textures/Imperial/Medieval/Dash/alert.rsi
       state: dashAlert
+  name: medieval-alert-dash-name
+  description: medieval-alert-dash-desc
