@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Alert;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Friction;
 using Content.Shared.Hands.EntitySystems;
@@ -30,6 +31,7 @@ public sealed partial class MedievalDashSystem : EntitySystem
     [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] private readonly SharedStaminaSystem _staminaSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly AlertsSystem _alerts = default!;
 
     private EntityQuery<FixturesComponent> _fixturesQuery;
     private EntityQuery<MedievalNotAllowDashComponent> _notAllowDashQuery;
@@ -234,11 +236,14 @@ public sealed partial class MedievalDashSystem : EntitySystem
 
         var curTime = _timing.CurTime;
         component.DashEndTime = curTime + dashTime;
-        component.NextDash = curTime + component.DashReloadTime * MathF.Max(0f, cooldownEv.Modifier);
+        var dashCooldown = MathF.Max(0.5f, component.DashReloadTime + cooldownEv.Modifier);
+        component.NextDash = curTime + TimeSpan.FromSeconds(dashCooldown);
         component.DashButtonPressedTick = _timing.CurTick;
         component.IsDashing = true;
         component.StoppedByObstacle = false;
         Dirty(uid, component);
+
+        _alerts.ShowAlert(uid, component.DashAlert, cooldown: (curTime, component.NextDash), autoRemove: true);
 
         var startEv = new DashStartedEvent();
         RaiseLocalEvent(uid, ref startEv);

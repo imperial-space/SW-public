@@ -1,5 +1,7 @@
+using Content.Shared.Alert;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Dash;
@@ -26,7 +28,7 @@ public sealed partial class MedievalDashComponent : Component
     /// Base cooldown between dashes.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan DashReloadTime = TimeSpan.FromSeconds(2f);
+    public float DashReloadTime = 2f;
 
     /// <summary>
     /// Body statuses required to initiate a dash.
@@ -51,4 +53,7 @@ public sealed partial class MedievalDashComponent : Component
     /// </summary>
     [ViewVariables]
     public bool StoppedByObstacle;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<AlertPrototype> DashAlert = "MedievalAlertDash";
 }

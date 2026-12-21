@@ -1,0 +1,5 @@
+- type: alert
+  id: MedievalAlertDash
+  icons:
+    - sprite: /Textures/Imperial/Medieval/Dash/alert.rsi
+      state: dashAlert
