@@ -5,6 +5,7 @@ using Content.Shared.Imperial.Medieval.CombatSkills;
 using Content.Shared.Imperial.Medieval.Poise.LightAttack;
 using Robust.Shared.Player;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
+using Content.Shared.Imperial.Medieval.Poise;
 using Content.Shared.Imperial.Medieval.Poise.MeleeLockOn;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
@@ -83,6 +84,14 @@ public abstract class SharedCombatModeSystem : EntitySystem
 
         args.Handled = true;
         var exit = component.IsInCombatMode && component.IsInTargetedMode == targeted;
+        if (exit && Timing.CurTime >= component.ConfirmCombatExitUntil &&
+            TryComp<PoiseComponent>(uid, out var poise) && poise.HasCombatExitPenalty)
+        {
+            component.ConfirmCombatExitUntil = Timing.CurTime + TimeSpan.FromSeconds(3);
+            Dirty(uid, component);
+            _popup.PopupClient(Loc.GetString("action-popup-combat-exit-warning"), uid, args.Performer, PopupType.MediumCaution);
+            return;
+        }
 
         if (component.IsInCombatMode && !exit && (component.ModeSwitchPending || IsCommitted(uid)))
         {
@@ -146,6 +155,7 @@ public abstract class SharedCombatModeSystem : EntitySystem
         component.IsInTargetedMode = targeted && !exit;
         if (component.IsInCombatMode && !exit)
         {
+            component.ConfirmCombatExitUntil = TimeSpan.Zero;
             Dirty(uid, component);
             UpdateModeActions(component);
             _chargedAttackSystem.OnCombatModeChanged(uid);
@@ -192,6 +202,7 @@ public abstract class SharedCombatModeSystem : EntitySystem
         component.IsInCombatMode = value;
         if (!value)
             component.IsInTargetedMode = false;
+        component.ConfirmCombatExitUntil = TimeSpan.Zero;
         Dirty(entity, component);
 
         var ev = new CombatModeCheck(oldValue, value);// Imperial medieval edit

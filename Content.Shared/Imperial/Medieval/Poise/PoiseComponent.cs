@@ -20,6 +20,8 @@ public sealed partial class PoiseComponent : Component
     [DataField, AutoNetworkedField]
     public int PoiseDamage;
 
+    public bool HasCombatExitPenalty => !Npc && PoiseDamage > 0 && !PoiseBroken;
+
     // Количество урона по стойке, необходимое для её пробития.
     [DataField, AutoNetworkedField]
     public int PoiseThreshold = 50;

@@ -312,15 +312,14 @@ public sealed class PoiseSystem : EntitySystem
         if (component.Npc)
             return;
 
-        if (component.PoiseDamage <= 0 || component.PoiseBroken)
+        if (!component.HasCombatExitPenalty)
             return;
 
         _combatStamina.Clear(uid);
 
         component.PoiseRecoveryBlockedUntil = _timing.CurTime + TimeSpan.FromSeconds(30);
 
-        if (!component.PoiseBroken)
-            ApplyPoiseDamage(uid, 30, component);
+        ApplyPoiseDamage(uid, 30, component);
 
         if (component.PoiseBroken && component.PoiseBreakEnds < component.PoiseRecoveryBlockedUntil)
             component.PoiseBreakEnds = component.PoiseRecoveryBlockedUntil;

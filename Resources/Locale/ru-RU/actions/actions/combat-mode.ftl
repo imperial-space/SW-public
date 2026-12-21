@@ -3,6 +3,7 @@ action-description-combat = Включить боевой режим
 
 action-popup-combat-disabled = Боевой режим отключён!
 action-popup-combat-enabled = Боевой режим включён!
+action-popup-combat-exit-warning = Выйдя из боя, вы станете уязвимы. Вы уверены?
 
 
 action-name-precision = [color=yellow]Точечный режим[/color]

@@ -1,5 +1,6 @@
 action-popup-combat-disabled = Combat mode disabled
 action-popup-combat-enabled = Combat mode enabled
+action-popup-combat-exit-warning = Exiting combat leaves you exposed. Are you sure?
 
 action-popup-targeted-enabled = Targeted mode enabled
 ent-ActionTargetedModeToggle = Targeted Mode
