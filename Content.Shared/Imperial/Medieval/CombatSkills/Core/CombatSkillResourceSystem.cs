@@ -19,23 +19,38 @@ public sealed class CombatSkillResourceSystem : EntitySystem
     private readonly HashSet<EntityUid> _paying = new();
 
     /// <summary>
-    /// Reserves every requested resource first, then commits all balances without
-    /// raising callbacks between the writes. A failed reservation spends nothing.
+    /// Spend a single resource directly. Mixed costs reserve all resources before
+    /// committing any balance so a failed payment spends nothing.
     /// Due natural recovery may be settled while checking Stamina affordability.
     /// </summary>
     public bool TryPay(EntityUid user, CombatSkillResourceCost cost)
     {
-        if (!float.IsFinite(cost.Stamina) || cost.Stamina < 0f || cost.Poise < 0 ||
-            !float.IsFinite(cost.Mana) || cost.Mana < 0f || !_paying.Add(user))
-        {
+        if (!(cost.Stamina >= 0f && cost.Poise >= 0 && cost.Mana >= 0f))
             return false;
-        }
+
+        if (!_paying.Add(user))
+            return false;
 
         try
         {
             var hasStamina = cost.Stamina > 0f;
             var hasPoise = cost.Poise > 0;
             var hasMana = cost.Mana > 0f;
+
+            // Один ресурс списываем сразу. Для нескольких ресурсов сохраняем общую проверку и оплату.
+            switch (hasStamina, hasPoise, hasMana)
+            {
+                case (false, false, false):
+                    return true;
+                case (true, false, false):
+                    // TryTakeStamina can succeed without a stamina component or after cancellation.
+                    return _stamina.TryTakeStamina(user, cost.Stamina, out var paid, ignoreResist: true, log: false)
+                        && paid.ActualCost > 0f;
+                case (false, true, false):
+                    return _poise.TrySpendPoise(user, cost.Poise);
+                case (false, false, true):
+                    return _mana.TrySpendMana(user, cost.Mana);
+            }
 
             var staminaReservation = default(SharedStaminaSystem.SkillStaminaReservation);
             var poiseReservation = default(PoiseSystem.SkillPoiseReservation);

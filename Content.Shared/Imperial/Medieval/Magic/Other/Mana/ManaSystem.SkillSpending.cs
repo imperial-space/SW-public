@@ -19,19 +19,15 @@ public sealed partial class ManaSystem
     /// <summary>Checks a voluntary mana cost without changing mana or spell reservations.</summary>
     public bool CanSpendMana(EntityUid uid, float amount, ManaComponent? component = null)
     {
-        if (!float.IsFinite(amount) || amount < 0f)
-            return false;
         if (amount == 0f)
             return true;
 
-        return TryGetAvailableMana(uid, component, out var available) && available >= amount;
+        return amount > 0f && TryGetAvailableMana(uid, component, out var available) && available >= amount;
     }
 
     /// <summary>Spends exact mana units without touching regeneration or active spell reservations.</summary>
     public bool TrySpendMana(EntityUid uid, float amount, ManaComponent? component = null)
     {
-        if (!float.IsFinite(amount) || amount < 0f)
-            return false;
         if (amount == 0f)
             return true;
         if (!Resolve(uid, ref component, false) || !CanSpendMana(uid, amount, component))
@@ -46,16 +42,12 @@ public sealed partial class ManaSystem
         out SkillManaReservation reservation)
     {
         reservation = default;
-        if (!float.IsFinite(amount) || amount <= 0f ||
-            !TryComp<ManaComponent>(uid, out var mana) ||
-            !TryGetAvailableMana(uid, mana, out var available) || available < amount)
-        {
+        if (amount <= 0f || !TryComp<ManaComponent>(uid, out var mana) || !CanSpendMana(uid, amount, mana))
             return false;
-        }
 
         var before = mana.Mana;
         var after = before - amount;
-        if (!float.IsFinite(after) || after < 0f || after >= before)
+        if (!(after >= 0f && after < before))
             return false;
 
         reservation = new SkillManaReservation(uid, mana, before, after, amount);
@@ -85,25 +77,22 @@ public sealed partial class ManaSystem
     private bool TryGetAvailableMana(EntityUid uid, ManaComponent? component, out float available)
     {
         available = 0f;
-        if (!Resolve(uid, ref component, false) ||
-            !float.IsFinite(component.Mana) || component.Mana < 0f ||
-            !float.IsFinite(component.MaxMana) || component.MaxMana <= 0f || component.Mana > component.MaxMana)
-        {
+        if (!Resolve(uid, ref component, false))
             return false;
-        }
+
+        if (!(component.MaxMana > 0f && component.Mana >= 0f && component.Mana <= component.MaxMana))
+            return false;
 
         var reserved = 0f;
         foreach (var drain in component.CastedSpells.Values)
         {
-            if (!float.IsFinite(drain) || drain < 0f)
+            if (drain < 0f)
                 return false;
 
             reserved += drain;
-            if (!float.IsFinite(reserved))
-                return false;
         }
 
         available = component.Mana - reserved;
-        return float.IsFinite(available) && available >= 0f;
+        return available >= 0f;
     }
 }

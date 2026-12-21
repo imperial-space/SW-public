@@ -27,13 +27,11 @@ public abstract partial class SharedStaminaSystem
         out SkillStaminaReservation reservation)
     {
         reservation = default;
-        if (!float.IsFinite(amount) || amount <= 0f ||
-            !TryComp<StaminaComponent>(uid, out var stamina) || stamina.Critical ||
-            !float.IsFinite(stamina.StaminaDamage) || !float.IsFinite(stamina.CritThreshold) ||
-            stamina.CritThreshold <= 0f)
-        {
+        if (amount <= 0f || !TryComp<StaminaComponent>(uid, out var stamina) || stamina.Critical)
             return false;
-        }
+
+        if (stamina.CritThreshold <= 0f)
+            return false;
 
         // This raises StaminaCostCheckEvent. CombatStaminaSystem uses that hook to
         // advance recovery which is already owed; it does not restart the delay.
@@ -57,11 +55,8 @@ public abstract partial class SharedStaminaSystem
 
         var before = current.StaminaDamage;
         var after = before + amount;
-        if (!float.IsFinite(before) || before < 0f || !float.IsFinite(after) || after <= before ||
-            !float.IsFinite(current.CritThreshold) || after >= current.CritThreshold)
-        {
+        if (!(before >= 0f && after > before && after < current.CritThreshold))
             return false;
-        }
 
         reservation = new SkillStaminaReservation(uid, current, before, after, after - before);
         return true;
@@ -73,7 +68,7 @@ public abstract partial class SharedStaminaSystem
         return TryComp<StaminaComponent>(reservation.Owner, out var current) &&
                ReferenceEquals(current, reservation.Component) && !current.Critical &&
                current.StaminaDamage.Equals(reservation.DamageBefore) &&
-               float.IsFinite(current.CritThreshold) && reservation.DamageAfter < current.CritThreshold;
+               reservation.DamageAfter < current.CritThreshold;
     }
 
     /// <summary>Writes only the resource balance. No events or side effects run in this phase.</summary>

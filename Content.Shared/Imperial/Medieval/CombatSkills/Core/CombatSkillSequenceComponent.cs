@@ -125,8 +125,8 @@ public sealed partial class CombatSkillSequenceSettings
 
     private static bool ValidLength(int length, int count, bool allowRepeatedCost) =>
         length == 0 || length == count || (allowRepeatedCost && length == 1);
-    private static bool NonNegative(float value) => float.IsFinite(value) && value >= 0f;
-    internal static bool ValidSeconds(float value) => NonNegative(value) && value <= int.MaxValue;
+    private static bool NonNegative(float value) => value >= 0f;
+    internal static bool ValidSeconds(float value) => value is >= 0f and <= int.MaxValue;
 }
 
 /// <summary>Skill-owned restrictions snapshotted by Core when a sequence begins.</summary>
