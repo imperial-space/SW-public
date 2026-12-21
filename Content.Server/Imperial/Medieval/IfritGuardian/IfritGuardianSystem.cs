@@ -6,6 +6,7 @@ using Content.Server.Ghost;
 using Content.Server.Guardian;
 using Content.Server.Mind;
 using Content.Server.Popups;
+using Content.Server.Roles;
 using Content.Server.Temperature.Components;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -106,6 +107,9 @@ public sealed class IfritGuardianSystem : EntitySystem
 
     private const float OutcomeDisplayTime = 2.5f;
     private const float HitInvulnerabilityTime = 1.25f;
+    private const float HitSpikePauseTime = 3f;
+    private const float HitGracePingFraction = 0.5f;
+    private const float MaxHitGraceMilliseconds = 120f;
     private const int MaxSpikes = 60;
     private const float PossessedMaxMana = 10000f;
     private const float PossessedManaRegen = 100f;
@@ -142,6 +146,7 @@ public sealed class IfritGuardianSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
     [Dependency] private readonly RejuvenateSystem _rejuvenate = default!;
+    [Dependency] private readonly RoleSystem _roles = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
@@ -152,6 +157,7 @@ public sealed class IfritGuardianSystem : EntitySystem
         base.Initialize();
 
         SubscribeNetworkEvent<IfritPossessionInputEvent>(OnInput);
+        SubscribeLocalEvent<ActionComponent, MedievalBeforeCastSpellEvent>(OnGuardianBeforeSpellCast);
         SubscribeLocalEvent<IfritGuardianComponent, IfritGuardianPossessionActionEvent>(OnPossessionAction);
         SubscribeLocalEvent<IfritGuardianReclaimBodyEvent>(OnReclaimBodyAction);
 
@@ -159,6 +165,28 @@ public sealed class IfritGuardianSystem : EntitySystem
         SubscribeLocalEvent<IfritPossessedComponent, GetExplosionResistanceEvent>(OnPossessedExplosionResistance);
         SubscribeLocalEvent<IfritPossessedComponent, MobStateChangedEvent>(OnPossessedMobStateChanged);
         SubscribeLocalEvent<IfritPossessionBurnEffectComponent, ComponentStartup>(OnBurnEffectStartup);
+    }
+
+    private void OnGuardianBeforeSpellCast(Entity<ActionComponent> ent, ref MedievalBeforeCastSpellEvent args)
+    {
+        if (args.Cancelled)
+            return;
+
+        var performer = args.Performer;
+        if (!HasComp<IfritGuardianComponent>(performer))
+            return;
+
+        // The guardian may only cast while it is manifested outside of its host.
+        if (TryComp<GuardianComponent>(performer, out var guardian) && guardian.GuardianLoose)
+            return;
+
+        args.Cancelled = true;
+
+        if (_playerManager.TryGetSessionByEntity(performer, out var session) && session != null)
+        {
+            _popup.PopupEntity(Loc.GetString("ifrit-guardian-spells-blocked-inside-host"),
+                performer, session, PopupType.MediumCaution);
+        }
     }
 
     private void OnPossessionAction(EntityUid uid, IfritGuardianComponent component,
@@ -521,11 +549,13 @@ public sealed class IfritGuardianSystem : EntitySystem
                 for (var i = 0; i < 3; i++)
                     SpawnSpike(session, 0f);
 
+                SendSoundCueToBoth(session, IfritPossessionSoundCue.SpikeSpawn);
                 session.NextSpikeTime = now + TimeSpan.FromSeconds(1.2f);
             }
             else if (now >= session.NextSpikeTime && now < session.EndTime)
             {
                 TriggerSpikePattern(session, difficultyRamp, now);
+                SendSoundCueToBoth(session, IfritPossessionSoundCue.SpikeSpawn);
 
                 var total = MathF.Max(0.1f, (float)(session.EndTime - session.CountdownEndTime).TotalSeconds);
                 var elapsed = (float)(now - session.CountdownEndTime).TotalSeconds;
@@ -553,6 +583,16 @@ public sealed class IfritGuardianSystem : EntitySystem
         var hostCanTakeHit = session.HostLives > 0 && now >= session.HostInvulnerableUntil;
         var ifritCanTakeHit = session.IfritLives > 0 && now >= session.IfritInvulnerableUntil;
 
+        // Give each player a small latency allowance for dodges they already made on their own client.
+        var hostGrace = GetHitGraceSeconds(session.HostUser);
+        var ifritGrace = GetHitGraceSeconds(session.IfritUser);
+        var hostHitPos = hostGrace > 0f
+            ? MoveToward(hostPos, session.HostTarget, session.CursorMoveSpeed * hostGrace)
+            : hostPos;
+        var ifritHitPos = ifritGrace > 0f
+            ? MoveToward(ifritPos, session.IfritTarget, session.CursorMoveSpeed * ifritGrace)
+            : ifritPos;
+
         for (var i = session.Spikes.Count - 1; i >= 0; i--)
         {
             var spike = session.Spikes[i];
@@ -567,9 +607,9 @@ public sealed class IfritGuardianSystem : EntitySystem
             }
 
             var hostTouching = !hitHost && session.HostLives > 0 &&
-                               SweptCircleOverlap(from, to, prevHostPos, hostPos, collisionRadius);
+                               SweptCircleOverlap(from, to, prevHostPos, hostHitPos, collisionRadius);
             var ifritTouching = !hitIfrit && session.IfritLives > 0 &&
-                                SweptCircleOverlap(from, to, prevIfritPos, ifritPos, collisionRadius);
+                                SweptCircleOverlap(from, to, prevIfritPos, ifritHitPos, collisionRadius);
 
             if (hostTouching && hostCanTakeHit)
             {
@@ -616,6 +656,14 @@ public sealed class IfritGuardianSystem : EntitySystem
                 FinishSession(session, IfritPossessionOutcome.HostWon, now);
                 return;
             }
+        }
+
+        if (hitHost || hitIfrit)
+        {
+            // A successful hit clears the arena and gives both sides a short breather before the next pattern.
+            session.Spikes.Clear();
+            session.PendingSpikes.Clear();
+            session.NextSpikeTime = now + TimeSpan.FromSeconds(HitSpikePauseTime);
         }
 
         if (now >= session.EndTime)
@@ -964,7 +1012,10 @@ public sealed class IfritGuardianSystem : EntitySystem
         }
 
         if (ifritMindUid is { } ifritMindEntity && ifritMind != null)
+        {
             _mind.TransferTo(ifritMindEntity, hostUid, mind: ifritMind);
+            MakeIfritAntagonist(ifritMindEntity, ifritMind);
+        }
 
         // Seizing the body fully restores it: wounds, blood loss, stamina and status effects are cleared.
         _rejuvenate.PerformRejuvenate(hostUid);
@@ -996,6 +1047,12 @@ public sealed class IfritGuardianSystem : EntitySystem
         if (ifritSession != null && Exists(hostUid) && !Terminating(hostUid))
             _popup.PopupEntity(Loc.GetString("ifrit-possession-ifrit-took-body"), hostUid, ifritSession,
                 PopupType.Large);
+    }
+
+    private void MakeIfritAntagonist(EntityUid mindId, MindComponent mind)
+    {
+        _roles.MindAddRole(mindId, "MindRoleIfrit", mind: mind);
+        _mind.TryAddObjective(mindId, mind, "IfritDestroyWorldObjective");
     }
 
     private void RestoreHostBody(IfritPossessionSession session)
@@ -1278,6 +1335,7 @@ public sealed class IfritGuardianSystem : EntitySystem
             TimeLeft = MathF.Max(0f, (float)(session.EndTime - _timing.CurTime).TotalSeconds),
             Countdown = MathF.Max(0f, (float)(session.CountdownEndTime - _timing.CurTime).TotalSeconds),
             Difficulty = GetDifficultyRamp(session, _timing.CurTime),
+            CursorMoveSpeed = session.CursorMoveSpeed,
             Outcome = session.Outcome,
             Advantage = session.Advantage,
         };
@@ -1285,11 +1343,41 @@ public sealed class IfritGuardianSystem : EntitySystem
         RaiseNetworkEvent(ev, playerSession);
     }
 
+    private float GetHitGraceSeconds(NetUserId? userId)
+    {
+        if (userId is not { } user ||
+            !_playerManager.TryGetSessionById(user, out var playerSession) ||
+            playerSession == null)
+        {
+            return 0f;
+        }
+
+        var pingMs = Math.Max(0, (int)playerSession.Ping);
+        var graceMs = Math.Min(pingMs * HitGracePingFraction, MaxHitGraceMilliseconds);
+        return graceMs / 1000f;
+    }
+
     private void SendInactive(IfritPossessionSession session)
     {
         var ev = new IfritPossessionStateEvent { Active = false };
         SendInactiveToUser(session.HostUser, ev);
         SendInactiveToUser(session.IfritUser, ev);
+    }
+
+    private void SendSoundCueToBoth(IfritPossessionSession session, byte cue)
+    {
+        var ev = new IfritPossessionSoundEvent { Cue = cue };
+        SendSoundCueToUser(session.HostUser, ev);
+        SendSoundCueToUser(session.IfritUser, ev);
+    }
+
+    private void SendSoundCueToUser(NetUserId? userId, IfritPossessionSoundEvent ev)
+    {
+        if (userId is not { } user)
+            return;
+
+        if (_playerManager.TryGetSessionById(user, out var playerSession) && playerSession != null)
+            RaiseNetworkEvent(ev, playerSession);
     }
 
     private void SendInactiveToUser(NetUserId? userId, IfritPossessionStateEvent ev)

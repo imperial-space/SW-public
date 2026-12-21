@@ -1,3 +1,4 @@
+using Content.Shared.Traits;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Imperial.Medieval.MiniBoss;
@@ -16,6 +17,12 @@ public sealed partial class BossPhaseEncounterTriggerComponent : Component
     /// </summary>
     [DataField]
     public string? RequiredReligion;
+
+    /// <summary>
+    /// Optional trait that also allows activating this trigger (for example a lobby trait).
+    /// </summary>
+    [DataField]
+    public ProtoId<TraitPrototype>? RequiredTrait;
 
     [ViewVariables]
     public bool Triggered;

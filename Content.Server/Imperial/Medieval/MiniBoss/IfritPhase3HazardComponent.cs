@@ -12,10 +12,19 @@ public sealed partial class IfritPhase3HazardComponent : Component
     public EntProtoId EffectPrototype = "MedievalEffectCriticalMassSenior";
 
     [DataField]
-    public float InitialDelay = 2f;
+    public float InitialDelay = 0.5f;
 
     [DataField]
-    public float Interval = 3.5f;
+    public float Interval = 0.35f;
+
+    /// <summary>
+    /// Random +/- variation added to <see cref="Interval"/> between explosion spawns.
+    /// </summary>
+    [DataField]
+    public float IntervalVariance = 0.25f;
+
+    [DataField]
+    public float MinInterval = 0.15f;
 
     [DataField]
     public float Radius = 9.5f;

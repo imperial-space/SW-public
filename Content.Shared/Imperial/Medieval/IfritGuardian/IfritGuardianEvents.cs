@@ -28,6 +28,11 @@ public static class IfritPossessionAdvantage
     public const int Ifrit = 2;
 }
 
+public static class IfritPossessionSoundCue
+{
+    public const byte SpikeSpawn = 0;
+}
+
 /// <summary>
 /// Server -> client snapshot of the ifrit possession minigame for one of its two participants.
 /// All positions are normalized to the 0..1 minigame box.
@@ -59,8 +64,18 @@ public sealed class IfritPossessionStateEvent : EntityEventArgs
     /// Current spike acceleration/difficulty ramp, from 0 to 1.
     /// </summary>
     public float Difficulty;
+    public float CursorMoveSpeed;
     public int Outcome;
     public int Advantage;
+}
+
+/// <summary>
+/// Server -> client one-shot sound cue for the ifrit possession minigame.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class IfritPossessionSoundEvent : EntityEventArgs
+{
+    public byte Cue;
 }
 
 /// <summary>

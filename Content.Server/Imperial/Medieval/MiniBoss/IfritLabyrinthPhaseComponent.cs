@@ -43,6 +43,46 @@ public sealed partial class IfritLabyrinthPhaseComponent : Component
     [DataField]
     public float MinionSpawnRadius = 0.78f;
 
+    /// <summary>
+    /// How long it takes the smoke to completely fill the maze, in seconds.
+    /// </summary>
+    [DataField]
+    public float SmokeFillDuration = 45f;
+
+    /// <summary>
+    /// Grace period after the phase starts before smoke starts damaging players.
+    /// </summary>
+    [DataField]
+    public float SmokeDamageDelay = 10f;
+
+    [DataField]
+    public float SmokeDamageMin = 0.35f;
+
+    [DataField]
+    public float SmokeDamageMax = 2.5f;
+
+    [DataField]
+    public float SmokeTickInterval = 1f;
+
+    [DataField]
+    public float SmokeBoundsPadding = 0.5f;
+
+    /// <summary>
+    /// Radius around the arena center in which leftovers from the previous phase
+    /// (projectiles, fire walls and lingering explosions) are removed on phase start.
+    /// </summary>
+    [DataField]
+    public float PreviousPhaseCleanupRadius = 30f;
+
+    [ViewVariables]
+    public TimeSpan PhaseStartTime;
+
+    [ViewVariables]
+    public TimeSpan NextSmokeDamageTime;
+
+    [ViewVariables]
+    public TimeSpan NextSmokeSyncTime;
+
     [ViewVariables]
     public EntityUid? Heart;
 

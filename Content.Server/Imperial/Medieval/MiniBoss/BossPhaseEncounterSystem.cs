@@ -2,15 +2,20 @@ using System.Numerics;
 using Content.Shared.Ghost;
 using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Maps;
+using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
+using Content.Shared.Preferences;
 using Content.Shared.Popups;
 using Content.Shared.Religion.Components;
 using Content.Server.Popups;
+using Content.Server.Preferences.Managers;
+using Content.Shared.Traits;
 using Content.Shared.Trigger;
 using Robust.Server.Audio;
+using Robust.Server.Player;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -38,6 +43,9 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
     [Dependency] private readonly BossPhaseArenaSystem _arenaSystem = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly SharedMindSystem _mind = default!;
+    [Dependency] private readonly IServerPreferencesManager _preferences = default!;
 
     private static readonly Vector2i[] BfsDirections =
     {
@@ -59,15 +67,11 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
 
     private void OnTriggerAttempt(Entity<BossPhaseEncounterTriggerComponent> ent, ref AttemptTriggerEvent args)
     {
-        if (string.IsNullOrEmpty(ent.Comp.RequiredReligion))
+        if (string.IsNullOrEmpty(ent.Comp.RequiredReligion) && ent.Comp.RequiredTrait is null)
             return;
 
-        if (args.User is { } user &&
-            TryComp<ReligionMemberComponent>(user, out var religion) &&
-            string.Equals(religion.Religion, ent.Comp.RequiredReligion, StringComparison.Ordinal))
-        {
+        if (IsAuthorizedActivator(args.User, ent.Comp))
             return;
-        }
 
         args.Cancelled = true;
 
@@ -80,16 +84,52 @@ public sealed class BossPhaseEncounterSystem : EntitySystem
         if (ent.Comp.Triggered)
             return;
 
-        if (!string.IsNullOrEmpty(ent.Comp.RequiredReligion) &&
-            (args.User is not { } user ||
-             !TryComp<ReligionMemberComponent>(user, out var religion) ||
-             !string.Equals(religion.Religion, ent.Comp.RequiredReligion, StringComparison.Ordinal)))
+        if ((!string.IsNullOrEmpty(ent.Comp.RequiredReligion) || ent.Comp.RequiredTrait is not null) &&
+            !IsAuthorizedActivator(args.User, ent.Comp))
         {
             return;
         }
 
         ent.Comp.Triggered = true;
         StartEncounter(ent.Owner, ent.Comp.EncounterPrototype);
+    }
+
+    private bool IsAuthorizedActivator(EntityUid? userId, BossPhaseEncounterTriggerComponent trigger)
+    {
+        if (userId is not { } user)
+            return false;
+
+        // Admin ghosts have CanGhostInteract enabled and are always allowed to activate the spawn.
+        if (TryComp<GhostComponent>(user, out var ghost) && ghost.CanGhostInteract)
+            return true;
+
+        if (!string.IsNullOrEmpty(trigger.RequiredReligion))
+        {
+            var requiredReligion = trigger.RequiredReligion.Trim();
+            if (HasMatchingReligion(user, requiredReligion))
+                return true;
+
+            if (_mind.TryGetMind(user, out var mindId, out _) && HasMatchingReligion(mindId, requiredReligion))
+                return true;
+        }
+
+        if (trigger.RequiredTrait is { } requiredTrait &&
+            _playerManager.TryGetSessionByEntity(user, out var session) &&
+            session != null &&
+            _preferences.GetPreferencesOrNull(session.UserId)?.SelectedCharacter is HumanoidCharacterProfile profile &&
+            profile.TraitPreferences.Contains(requiredTrait))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool HasMatchingReligion(EntityUid uid, string requiredReligion)
+    {
+        return TryComp<ReligionMemberComponent>(uid, out var religion) &&
+               !string.IsNullOrEmpty(religion.Religion) &&
+               string.Equals(religion.Religion.Trim(), requiredReligion, StringComparison.OrdinalIgnoreCase);
     }
 
     private void StartEncounter(EntityUid trigger, ProtoId<BossPhaseEncounterPrototype> encounterId)

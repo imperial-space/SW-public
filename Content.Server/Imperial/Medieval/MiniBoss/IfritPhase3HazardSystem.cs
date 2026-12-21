@@ -36,7 +36,9 @@ public sealed class IfritPhase3HazardSystem : EntitySystem
             if (now < nextSpawn)
                 continue;
 
-            component.NextSpawnTime = now + TimeSpan.FromSeconds(MathF.Max(0.25f, component.Interval));
+            var variance = MathF.Max(0f, component.IntervalVariance);
+            var nextInterval = component.Interval + _random.NextFloat(-variance, variance);
+            component.NextSpawnTime = now + TimeSpan.FromSeconds(MathF.Max(component.MinInterval, nextInterval));
 
             var center = GetArenaCenter(uid);
             var radius = MathF.Max(0f, component.Radius);

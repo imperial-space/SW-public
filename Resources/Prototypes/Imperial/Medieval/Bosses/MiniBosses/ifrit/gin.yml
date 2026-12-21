@@ -249,6 +249,8 @@
   id: MedievalIfritMiniBoss
   parent: SimpleMobBaseNoFood
   components:
+  - type: NameIdentifier
+    group: null
   - type: Sprite
     drawdepth: Mobs
     scale: 1.5, 1.5
@@ -366,7 +368,9 @@
         Burn: -3
         Airloss: -1
         Toxin: -1
-  # - type: BossHealthBar
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
   - type: MeleeThrowOnHit
     distance: 3
     speed: 7
@@ -498,6 +502,8 @@
   id: MedievalIfritMiniBoss2
   parent: SimpleMobBaseNoFood
   components:
+  - type: NameIdentifier
+    group: null
   - type: Sprite
     drawdepth: Mobs
     scale: 1.5, 1.5
@@ -607,7 +613,9 @@
         Burn: -3
         Airloss: -1
         Toxin: -1
-  # - type: BossHealthBar
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
   - type: MeleeThrowOnHit
     distance: 4
     speed: 7
@@ -739,6 +747,8 @@
   id: MedievalIfritMiniBoss25
   parent: SimpleMobBaseNoFood
   components:
+  - type: NameIdentifier
+    group: null
   - type: Sprite
     drawdepth: Mobs
     scale: 1.5, 1.5
@@ -850,7 +860,9 @@
         Burn: -3
         Airloss: -1
         Toxin: -1
-  # - type: BossHealthBar
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
   - type: MeleeThrowOnHit
     distance: 4
     speed: 7
@@ -939,6 +951,11 @@
   id: MedievalIfritMiniBoss3
   parent: SimpleMobBaseNoFood
   components:
+  - type: NameIdentifier
+    group: null
+  - type: IfritPhase3FiringRest
+    fireDuration: 5
+    restDuration: 5
   - type: Sprite
     drawdepth: Mobs
     sprite: Imperial/Medieval/Mobs/ifrit.rsi
@@ -999,8 +1016,10 @@
       - Xeno
   - type: IfritPhase3Hazard
     effectPrototype: MedievalEffectCriticalMassSenior
-    initialDelay: 2
-    interval: 3.5
+    initialDelay: 0.5
+    interval: 0.35
+    intervalVariance: 0.25
+    minInterval: 0.15
     radius: 9.5
   - type: MobMover
   - type: IgnoreSpiderWeb
@@ -1061,7 +1080,9 @@
         Burn: -3
         Airloss: -3
         Toxin: -3
-  # - type: BossHealthBar
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
   - type: MeleeThrowOnHit
     distance: 3
     speed: 7
@@ -1338,6 +1359,7 @@
   - type: BossPhaseEncounterTrigger
     encounterPrototype: IfritMiniBossEncounter
     requiredReligion: Пиркс
+    requiredTrait: MedievalReligion3
   - type: DeleteOnTrigger
   - type: TriggerOnInteractUsing
   - type: TriggerOnInteractHand
@@ -1609,6 +1631,12 @@
     maxMinions: 4
     minionSpawnInterval: 8
     minionSpawnRadius: 0.78
+    smokeFillDuration: 120
+    smokeDamageDelay: 10
+    smokeDamageMin: 0.35
+    smokeDamageMax: 2.5
+    smokeTickInterval: 1
+    smokeBoundsPadding: 0.5
 
 - type: entity
   parent: BaseStructure
@@ -1644,6 +1672,9 @@
     castShadows: false
   - type: Damageable
     damageContainer: StructuralInorganic
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
   - type: IfritLabyrinthHeart
     damageThreshold: 100
 

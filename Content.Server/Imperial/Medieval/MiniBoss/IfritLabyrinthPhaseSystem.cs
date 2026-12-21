@@ -1,9 +1,15 @@
 using System.Numerics;
+using Content.Server.Atmos.Components;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.Ghost;
+using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Projectiles;
 using Robust.Shared.Map;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -20,8 +26,11 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
 
     private readonly List<Vector2> _blockedPositions = new();
+    private readonly HashSet<EntityUid> _cleanupEntities = new();
 
     public override void Initialize()
     {
@@ -46,6 +55,8 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
             if (component.Finished || component.Cleaned)
                 continue;
 
+            UpdateSmoke(uid, component, now);
+
             if (now < component.NextMinionSpawnTime)
                 continue;
 
@@ -66,7 +77,21 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
         if (ent.Comp.Finished || ent.Comp.Cleaned)
             return;
 
-        BuildMaze(ent.Owner, ent.Comp, out var center, out _, out _, out _, out _);
+        var arenaCenter = _transform.GetMapCoordinates(ent.Owner);
+        ClearPreviousPhaseHazards(ent.Owner, arenaCenter, MathF.Max(1f, ent.Comp.PreviousPhaseCleanupRadius));
+
+        BuildMaze(ent.Owner, ent.Comp, out var center, out var cells, out var cellSize, out _, out _);
+        ent.Comp.PhaseStartTime = _timing.CurTime;
+        ent.Comp.NextSmokeDamageTime = ent.Comp.PhaseStartTime +
+                                       TimeSpan.FromSeconds(MathF.Max(0.2f, ent.Comp.SmokeTickInterval));
+        ent.Comp.NextSmokeSyncTime = ent.Comp.PhaseStartTime;
+
+        var smoke = EnsureComp<IfritLabyrinthSmokeComponent>(ent.Owner);
+        smoke.HalfExtent = cells * cellSize * 0.5f;
+        smoke.FillDuration = MathF.Max(0.1f, ent.Comp.SmokeFillDuration);
+        smoke.Progress = 0f;
+        Dirty(ent.Owner, smoke);
+
         var heartOffset = PickHeartOffset(ent.Comp, center, avoidCurrentCell: false);
         ent.Comp.HeartOffset = heartOffset;
 
@@ -81,6 +106,117 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
 
         ent.Comp.NextMinionSpawnTime = _timing.CurTime +
                                        TimeSpan.FromSeconds(MathF.Max(1f, ent.Comp.MinionSpawnInterval));
+    }
+
+    private void ClearPreviousPhaseHazards(EntityUid controller, MapCoordinates center, float radius)
+    {
+        _cleanupEntities.Clear();
+        _lookup.GetEntitiesInRange(center.MapId, center.Position, radius, _cleanupEntities,
+            LookupFlags.Uncontained | LookupFlags.Sensors);
+
+        foreach (var entity in _cleanupEntities)
+        {
+            if (entity == controller || !Exists(entity) || Terminating(entity))
+                continue;
+
+            if (!ShouldClearPreviousPhaseEntity(entity))
+                continue;
+
+            QueueDel(entity);
+        }
+
+        _cleanupEntities.Clear();
+    }
+
+    private bool ShouldClearPreviousPhaseEntity(EntityUid uid)
+    {
+        // Remove every projectile left over from the previous boss phase.
+        if (HasComp<ProjectileComponent>(uid))
+            return true;
+
+        // Never remove the permanent arena border or the newly built labyrinth walls.
+        if (HasComp<IfritLabyrinthWallFireComponent>(uid))
+            return false;
+
+        if (MetaData(uid).EntityPrototype is { } prototype)
+        {
+            var id = prototype.ID;
+            if (id == "MedievalFireWallSuperIfrit")
+                return false;
+
+            if (id.Contains("FireWall", StringComparison.Ordinal))
+                return true;
+
+            if (id.StartsWith("MedievalEffectCriticalMass", StringComparison.Ordinal))
+                return true;
+        }
+
+        // Catch any other lingering burning hazard on the ground (fire wall clones/variants).
+        return HasComp<DamageContactsComponent>(uid) && HasComp<IgniteOnCollideComponent>(uid);
+    }
+
+    private void UpdateSmoke(EntityUid controller, IfritLabyrinthPhaseComponent component, TimeSpan now)
+    {
+        var elapsed = MathF.Max(0f, (float)(now - component.PhaseStartTime).TotalSeconds);
+        var fillDuration = MathF.Max(0.1f, component.SmokeFillDuration);
+        var progress = Math.Clamp(elapsed / fillDuration, 0f, 1f);
+
+        if (now >= component.NextSmokeSyncTime)
+        {
+            component.NextSmokeSyncTime = now + TimeSpan.FromSeconds(0.1f);
+            if (TryComp<IfritLabyrinthSmokeComponent>(controller, out var smoke))
+            {
+                smoke.Progress = progress;
+                Dirty(controller, smoke);
+            }
+        }
+
+        if (now < component.NextSmokeDamageTime)
+            return;
+
+        component.NextSmokeDamageTime = now + TimeSpan.FromSeconds(MathF.Max(0.2f, component.SmokeTickInterval));
+
+        if (elapsed < component.SmokeDamageDelay)
+            return;
+
+        var rampDuration = MathF.Max(0.1f, fillDuration - component.SmokeDamageDelay);
+        var ramp = Math.Clamp((elapsed - component.SmokeDamageDelay) / rampDuration, 0f, 1f);
+        var damage = Lerp(component.SmokeDamageMin, component.SmokeDamageMax, ramp);
+        ApplySmokeDamage(controller, component, damage);
+    }
+
+    private void ApplySmokeDamage(EntityUid controller, IfritLabyrinthPhaseComponent component, float damage)
+    {
+        if (damage <= 0f)
+            return;
+
+        var center = _transform.GetMapCoordinates(controller);
+        var halfExtent = Math.Clamp(component.MazeCells, 2, 8) * Math.Clamp(component.CellSize, 2, 6) * 0.5f +
+                         MathF.Max(0f, component.SmokeBoundsPadding);
+        var query = EntityQueryEnumerator<ActorComponent, TransformComponent, DamageableComponent>();
+
+        while (query.MoveNext(out var uid, out _, out var xform, out var damageable))
+        {
+            if (xform.MapID != center.MapId || HasComp<GhostComponent>(uid))
+                continue;
+
+            if (!TryComp<MobStateComponent>(uid, out var mobState) || !_mobState.IsAlive(uid, mobState))
+                continue;
+
+            var position = _transform.GetWorldPosition(xform);
+            var delta = position - center.Position;
+            if (MathF.Abs(delta.X) > halfExtent || MathF.Abs(delta.Y) > halfExtent)
+                continue;
+
+            var spec = new DamageSpecifier
+            {
+                DamageDict = new()
+                {
+                    { "Asphyxiation", FixedPoint2.New(damage) },
+                },
+            };
+            _damageable.TryChangeDamage(uid, spec, damageable: damageable, origin: controller);
+        }
     }
 
     private void BuildMaze(EntityUid controller, IfritLabyrinthPhaseComponent component,
@@ -476,4 +612,6 @@ public sealed class IfritLabyrinthPhaseSystem : EntitySystem
         Spawn("IfritLabyrinthCollapseEffect", heartCoordinates);
         QueueDel(controller);
     }
+
+    private static float Lerp(float a, float b, float t) => a + (b - a) * t;
 }

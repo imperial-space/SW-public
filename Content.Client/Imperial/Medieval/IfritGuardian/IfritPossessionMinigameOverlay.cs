@@ -26,6 +26,22 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
 
     private const float DragHeaderHeight = 34f;
     private const float DragBorderWidth = 10f;
+    private const float LocalPredictionCorrectionRate = 22f;
+    private const float LocalPredictionMaxError = 0.45f;
+    private const float LocalPredictionDeadZone = 0.012f;
+    private const float PredictionHistoryDuration = 1.5f;
+
+    private readonly struct PredictionSample
+    {
+        public readonly TimeSpan Time;
+        public readonly Vector2 Position;
+
+        public PredictionSample(TimeSpan time, Vector2 position)
+        {
+            Time = time;
+            Position = position;
+        }
+    }
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
@@ -34,6 +50,7 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
     private readonly Font _titleFont;
     private readonly Font _font;
     private readonly Action<Vector2> _sendInput;
+    private readonly Func<float> _getPingMs;
 
     private IfritPossessionStateEvent? _state;
     private TimeSpan _nextInputTime;
@@ -51,12 +68,20 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
     private bool _suppressInputUntilInside;
     private Vector2 _lastDragMouse;
 
+    // Local cursor prediction state. The local cursor is simulated on the client from the mouse target
+    // and softly reconciled against latency-aligned server snapshots.
+    private Vector2 _predictedLocalTarget;
+    private Vector2 _localCorrectionError;
+    private TimeSpan _lastPredictionTime;
+    private readonly List<PredictionSample> _predictionHistory = new();
+
     public IfritPossessionMinigameOverlay(IInputManager input, IGameTiming timing, IResourceCache resources,
-        Action<Vector2> sendInput)
+        Action<Vector2> sendInput, Func<float> getPingMs)
     {
         _input = input;
         _timing = timing;
         _sendInput = sendInput;
+        _getPingMs = getPingMs;
 
         var regular = resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf");
         var bold = resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Bold.ttf");
@@ -72,6 +97,8 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             _state = null;
             _renderInitialized = false;
             _renderSpikePositions.Clear();
+            _predictionHistory.Clear();
+            _localCorrectionError = Vector2.Zero;
             _lastSentInput = new Vector2(-1f, -1f);
             _dragging = false;
             _mouseWasDown = false;
@@ -86,6 +113,11 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
         {
             _renderLocalPos = new Vector2(state.LocalX, state.LocalY);
             _renderOpponentPos = new Vector2(state.OpponentX, state.OpponentY);
+            _predictedLocalTarget = _renderLocalPos;
+            _localCorrectionError = Vector2.Zero;
+            _lastPredictionTime = now;
+            _predictionHistory.Clear();
+            RecordPredictionSample(now, _renderLocalPos);
             _lastRenderTime = now;
             _renderInitialized = true;
             ReconcileRenderSpikes(state, reset: true);
@@ -93,7 +125,109 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
         else
         {
             ReconcileRenderSpikes(state, reset: false);
+            AdvanceLocalPrediction(state, now);
+            if (state.Outcome == IfritPossessionOutcome.Ongoing)
+                ReconcileLocalPrediction(state, now);
         }
+    }
+
+    private void ReconcileLocalPrediction(IfritPossessionStateEvent state, TimeSpan now)
+    {
+        var serverLocal = new Vector2(state.LocalX, state.LocalY);
+        var pingSeconds = Math.Clamp(_getPingMs() / 1000f, 0f, 0.5f);
+        // A server snapshot reflects the cursor as it was roughly one round-trip ago:
+        // half for our input to reach the server and half for the snapshot to come back.
+        var sampleTime = now - TimeSpan.FromSeconds(pingSeconds);
+        var predictedAtSnapshot = SamplePredictionHistory(sampleTime, serverLocal);
+        var error = serverLocal - predictedAtSnapshot;
+
+        if (error.LengthSquared() < LocalPredictionDeadZone * LocalPredictionDeadZone)
+            return;
+
+        if (error.LengthSquared() > LocalPredictionMaxError * LocalPredictionMaxError)
+            error = Vector2.Normalize(error) * LocalPredictionMaxError;
+
+        // Blend with the previous correction rather than snapping every snapshot.
+        _localCorrectionError = Vector2.Lerp(_localCorrectionError, error, 0.5f);
+    }
+
+    private Vector2 SamplePredictionHistory(TimeSpan time, Vector2 fallback)
+    {
+        if (_predictionHistory.Count == 0)
+            return fallback;
+
+        if (time <= _predictionHistory[0].Time)
+            return _predictionHistory[0].Position;
+
+        var last = _predictionHistory[^1];
+        if (time >= last.Time)
+            return last.Position;
+
+        for (var i = _predictionHistory.Count - 1; i > 0; i--)
+        {
+            var newer = _predictionHistory[i];
+            var older = _predictionHistory[i - 1];
+            if (time < older.Time)
+                continue;
+
+            var span = (float)(newer.Time - older.Time).TotalSeconds;
+            var t = span > 0.00001f
+                ? (float)(time - older.Time).TotalSeconds / span
+                : 1f;
+            return Vector2.Lerp(older.Position, newer.Position, Math.Clamp(t, 0f, 1f));
+        }
+
+        return _predictionHistory[0].Position;
+    }
+
+    private void RecordPredictionSample(TimeSpan now, Vector2 position)
+    {
+        _predictionHistory.Add(new PredictionSample(now, position));
+
+        var cutoff = now - TimeSpan.FromSeconds(PredictionHistoryDuration);
+        var remove = 0;
+        while (remove + 1 < _predictionHistory.Count && _predictionHistory[remove].Time < cutoff)
+            remove++;
+
+        if (remove > 0)
+            _predictionHistory.RemoveRange(0, remove);
+    }
+
+    private void AdvanceLocalPrediction(IfritPossessionStateEvent state, TimeSpan now)
+    {
+        var dt = Math.Clamp((float)(now - _lastPredictionTime).TotalSeconds, 0f, 0.1f);
+        _lastPredictionTime = now;
+
+        if (state.Outcome != IfritPossessionOutcome.Ongoing)
+        {
+            _localCorrectionError = Vector2.Zero;
+            var alignFactor = 1f - MathF.Exp(-25f * dt);
+            _renderLocalPos = Vector2.Lerp(_renderLocalPos, new Vector2(state.LocalX, state.LocalY), alignFactor);
+            return;
+        }
+
+        if (_localCorrectionError.LengthSquared() > 0.0000001f)
+        {
+            var correctionFactor = 1f - MathF.Exp(-LocalPredictionCorrectionRate * dt);
+            var correctionStep = _localCorrectionError * correctionFactor;
+            _renderLocalPos += correctionStep;
+            _localCorrectionError -= correctionStep;
+        }
+
+        var moveSpeed = MathF.Max(0.1f, state.CursorMoveSpeed);
+        _renderLocalPos = MoveToward(Vector2.Clamp(_renderLocalPos, Vector2.Zero, Vector2.One),
+            _predictedLocalTarget, moveSpeed * dt);
+        RecordPredictionSample(now, _renderLocalPos);
+    }
+
+    private static Vector2 MoveToward(Vector2 current, Vector2 target, float maxDelta)
+    {
+        var delta = target - current;
+        var distance = delta.Length();
+        if (distance <= maxDelta || distance <= 0.000001f)
+            return Vector2.Clamp(target, Vector2.Zero, Vector2.One);
+
+        return Vector2.Clamp(current + delta / distance * maxDelta, Vector2.Zero, Vector2.One);
     }
 
     private void ReconcileRenderSpikes(IfritPossessionStateEvent state, bool reset)
@@ -225,6 +359,7 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             if (now >= _nextInputTime || (localMouseNorm - _lastSentInput).LengthSquared() > 0.00004f)
             {
                 _sendInput(localMouseNorm);
+                _predictedLocalTarget = localMouseNorm;
                 _nextInputTime = now + TimeSpan.FromSeconds(0.016f);
                 _lastSentInput = localMouseNorm;
             }
@@ -245,13 +380,17 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             boxOrigin.X + boxSize,
             boxOrigin.Y + boxSize), BoxBackgroundColor);
 
-        var targetLocal = new Vector2(state.LocalX, state.LocalY);
         var targetOpponent = new Vector2(state.OpponentX, state.OpponentY);
         var renderNow = _timing.RealTime;
         if (!_renderInitialized)
         {
-            _renderLocalPos = targetLocal;
+            _renderLocalPos = new Vector2(state.LocalX, state.LocalY);
+            _predictedLocalTarget = _renderLocalPos;
+            _localCorrectionError = Vector2.Zero;
             _renderOpponentPos = targetOpponent;
+            _lastPredictionTime = renderNow;
+            _predictionHistory.Clear();
+            RecordPredictionSample(renderNow, _renderLocalPos);
             _lastRenderTime = renderNow;
             _renderInitialized = true;
             ReconcileRenderSpikes(state, reset: true);
@@ -261,10 +400,11 @@ public sealed class IfritPossessionMinigameOverlay : Overlay
             var dt = Math.Clamp((float)(renderNow - _lastRenderTime).TotalSeconds, 0f, 0.1f);
             _lastRenderTime = renderNow;
             var factor = 1f - MathF.Exp(-25f * dt);
-            _renderLocalPos = Vector2.Lerp(_renderLocalPos, targetLocal, factor);
             _renderOpponentPos = Vector2.Lerp(_renderOpponentPos, targetOpponent, factor);
             SmoothRenderSpikes(state, factor);
         }
+
+        AdvanceLocalPrediction(state, renderNow);
 
         var localPos = Vector2.Clamp(_renderLocalPos, Vector2.Zero, Vector2.One);
         var opponentPos = Vector2.Clamp(_renderOpponentPos, Vector2.Zero, Vector2.One);

@@ -68,3 +68,12 @@ ent-MedievalMobFireHostile = malevolent spark
     .desc = A spark born from the ifrit's wicked heart. It attacks anyone who enters the labyrinth.
 
 ifrit-boss-requires-pirks-follower = Only a follower of Pirks can awaken the ifrit.
+
+ifrit-guardian-spells-blocked-inside-host = You cannot cast spells while inside your host.
+roles-antag-ifrit-name = Ifrit
+roles-antag-ifrit-objective = Destroy the world.
+objective-issuer-ifrit = [color=#ff5a1a]Ifrit[/color]
+ent-IfritDestroyWorldObjective = Destroy the world
+    .desc = You are an ancient fire spirit in a stolen body. Your goal is to destroy this world.
+ifrit-labyrinth-smoke-timer = Smoke fill: { $time } ({ $percent }%)
+ifrit-labyrinth-smoke-filled = The labyrinth is filled with smoke

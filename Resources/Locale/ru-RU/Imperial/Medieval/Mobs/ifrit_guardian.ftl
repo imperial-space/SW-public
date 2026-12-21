@@ -68,3 +68,12 @@ ent-MedievalMobFireHostile = злой огонёк
     .desc = Огонёк, рождённый злым сердцем ифрита. Нападает на всех, кто осмелился войти в лабиринт.
 
 ifrit-boss-requires-pirks-follower = Пробудить ифрита может только последователь Пиркса.
+
+ifrit-guardian-spells-blocked-inside-host = Вы не можете применять заклинания, пока находитесь внутри хозяина.
+roles-antag-ifrit-name = Ифрит
+roles-antag-ifrit-objective = Уничтожить мир.
+objective-issuer-ifrit = [color=#ff5a1a]Ифрит[/color]
+ent-IfritDestroyWorldObjective = Уничтожить мир
+    .desc = Вы — древний дух пламени в чужом теле. Ваша цель — уничтожить этот мир.
+ifrit-labyrinth-smoke-timer = Заполнение дыма: { $time } ({ $percent }%)
+ifrit-labyrinth-smoke-filled = Лабиринт заполнен дымом

@@ -4,6 +4,7 @@ using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Projectiles;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -119,5 +120,7 @@ public sealed class ProjectileTimerSystem : EntitySystem
 
         // Стреляем в случайном направлении
         _gunSystem.ShootProjectile(ent, direction, Vector2.Zero, uid, uid, speed);
+        // The fireball sprite is authored facing backwards; rotate it 180 degrees so the thin end leads.
+        _xform.SetWorldRotation(ent, _xform.GetWorldRotation(ent) + Angle.FromDegrees(180));
     }
 }
