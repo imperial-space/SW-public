@@ -16,11 +16,7 @@
           MagicMedievalLight: 1
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 10
   - type: SpellCastEffect
     effectProto: FlashSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -58,11 +54,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 10
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 12

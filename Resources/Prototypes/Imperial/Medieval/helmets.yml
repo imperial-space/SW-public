@@ -2118,7 +2118,7 @@
     # mirror the intact integrity value
     damageCoefficient: 1
   - type: ManaRegen
-    regen: 0.7
+    manaRegenMultiplier: 1.28
   - type: Tag
     tags:
     - HidesHair
@@ -2268,7 +2268,7 @@
     # mirror the intact integrity value
     damageCoefficient: 1
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
   - type: Tag
     tags:
     - HidesHair
@@ -2983,7 +2983,7 @@
     # mirror the intact integrity value
     damageCoefficient: 1
   - type: ManaRegen
-    regen: 0.25
+    manaRegenMultiplier: 1.1
   - type: Tag
     tags:
     - HidesHair
@@ -5389,7 +5389,7 @@
     # mirror the intact integrity value
     damageCoefficient: 1
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
   # saved helmet poise
   - type: PoiseArmor
     armorClass: Light

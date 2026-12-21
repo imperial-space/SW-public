@@ -2099,9 +2099,9 @@
     - type: MedievalSalaryReceiver
       roleType: MedievalChaplain
       paymentAmount: 15
-    - type: Mana
-      maxMana: 150
-      regen: 1.2
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.5
+      regenJobModifier: 4.8
     - type: WarningOnAttach
       message: medieval-warning-base
     - type: BibleUser #Lets them heal with bibles
@@ -2314,9 +2314,9 @@
     components:
     - type: WarningOnAttach
       message: medieval-warning-mag
-    - type: Mana
-      maxMana: 140
-      regen: 0.4
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.4
+      regenJobModifier: 1.6
     - type: MedievalJobSpawn
       spawnType: Default
     - type: MagicRuneKnowledge
@@ -3197,9 +3197,9 @@
       paymentAmount: 30
     - type: WarningOnAttach
       message: medieval-warning-leg-mag
-    - type: Mana
-      maxMana: 140
-      regen: 0.4
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.4
+      regenJobModifier: 1.6
     - type: MedievalFactionMember
       faction: Legion
       factionMenuAction: LegionFactionMenuAction
@@ -3860,9 +3860,9 @@
     components:
     - type: WarningOnAttach
       message: medieval-warning-ins-mag
-    - type: Mana
-      maxMana: 140
-      regen: 0.4
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.4
+      regenJobModifier: 1.6
     - type: MedievalFactionMember
       faction: Insurgency
       factionMenuAction: InsurgencyFactionMenuAction
@@ -4735,9 +4735,9 @@
       paymentAmount: 10
     - type: WarningOnAttach
       message: medieval-warning-coll
-    - type: Mana
-      maxMana: 120
-      regen: 0.325
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.2
+      regenJobModifier: 1.3
     - type: MedievalFactionMember
       faction: Collegium
       factionMenuAction: CollegiumFactionMenuAction
@@ -4819,9 +4819,9 @@
       paymentAmount: 20
     - type: WarningOnAttach
       message: medieval-warning-coll
-    - type: Mana
-      maxMana: 150
-      regen: 0.475
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.5
+      regenJobModifier: 1.9
     - type: MedievalFactionMember
       faction: Collegium
       factionMenuAction: CollegiumFactionMenuAction
@@ -4907,9 +4907,9 @@
       paymentAmount: 50
     - type: WarningOnAttach
       message: medieval-warning-coll
-    - type: Mana
-      maxMana: 180
-      regen: 0.5
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.8
+      regenJobModifier: 2
     - type: MedievalFactionMember
       faction: Collegium
       factionMenuAction: CollegiumFactionMenuAction
@@ -5062,9 +5062,9 @@
     components:
     - type: WarningOnAttach
       message: medieval-warning-tribe
-    - type: Mana
-      maxMana: 180
-      regen: 0.65
+    - type: ManaJobModifier
+      maxManaJobModifier: 1.8
+      regenJobModifier: 2.6
     #- type: GigaMonkeyAccent
     - type: MedievalFactionMember
       faction: Tribe

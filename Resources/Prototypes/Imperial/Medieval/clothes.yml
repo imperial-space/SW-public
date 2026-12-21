@@ -293,7 +293,7 @@
     sprite: Imperial/Medieval/Clothing/ShitCloth/shit_cloth_91.rsi
   - type: Insulated
   - type: ManaRegen
-    regen: 0.6
+    manaRegenMultiplier: 1.24
 
 - type: entity
   parent: ClothingUniformBase
@@ -331,7 +331,7 @@
     sprite: Imperial/Medieval/Clothing/ShitCloth/shit_cloth_23.rsi
   - type: Insulated
   - type: ManaRegen
-    regen: 0.6
+    manaRegenMultiplier: 1.24
 
 - type: entity
   parent: MedievalClothingUniformJumpsuitShitCloth23
@@ -428,7 +428,7 @@
     sprite: Imperial/Medieval/Clothing/ShitCloth/shit_cloth_30.rsi
   - type: Insulated
   - type: ManaRegen
-    regen: 0.6
+    manaRegenMultiplier: 1.24
 
 - type: entity
   parent: ClothingUniformBase
@@ -1368,7 +1368,7 @@
   - type: Item
     size: Normal
   - type: ManaRegen
-    regen: 0.25
+    manaRegenMultiplier: 1.1
 
 - type: entity
   parent: MedievalShoesChamber
@@ -2697,7 +2697,7 @@
     sprite: Imperial/Medieval/Clothing/ShitCloth/shit_cloth_89.rsi
   - type: Insulated
   - type: ManaRegen
-    regen: 0.6
+    manaRegenMultiplier: 1.24
 
 - type: entity
   parent: ClothingUniformBase
@@ -2711,7 +2711,7 @@
     sprite: Imperial/Medieval/Clothing/ShitCloth/shit_cloth_90.rsi
   - type: Insulated
   - type: ManaRegen
-    regen: 0.6
+    manaRegenMultiplier: 1.24
 
 - type: entity
   parent: ClothingUniformBase

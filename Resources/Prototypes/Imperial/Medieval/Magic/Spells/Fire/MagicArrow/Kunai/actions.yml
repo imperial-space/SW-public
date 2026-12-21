@@ -8,11 +8,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 20
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 4
@@ -77,11 +73,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 30
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 5
@@ -147,11 +139,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: MedievalTargetSpell
   - type: CastTraining
     trainingResults:

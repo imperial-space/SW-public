@@ -16,11 +16,7 @@
           MagicMedievalFire: 1
   - type: ManaDrainSpell
     manaDrain: 30
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: SpellCastEffect
     effectProto: FireWallSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -79,11 +75,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: SpellCastEffect
     effectProto: FireWallSpellCastEffectMiddle
   - type: MedievalTargetSpell
@@ -137,11 +129,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 55
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: SpellCastEffect
     effectProto: FireWallSpellCastEffectSenior
   - type: Action

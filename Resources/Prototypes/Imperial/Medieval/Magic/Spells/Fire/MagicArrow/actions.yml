@@ -7,11 +7,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 15
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 5
   - type: SpellCastEffect
     effectProto: MagicArrowSpellCastEffectBeginner
   - type: MedievalTargetSpell

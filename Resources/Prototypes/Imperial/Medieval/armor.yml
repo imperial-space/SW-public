@@ -99,7 +99,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.95
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: PoiseArmor
     armorClass: Light
     multiplierOverride: 1.25
@@ -163,7 +163,7 @@
     unequipDelay: 2
     sprite: Imperial/Medieval/Clothing/Armor/studder_armor.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
@@ -271,7 +271,7 @@
     unequipDelay: 2
     sprite: Imperial/Medieval/Clothing/Armor/livsey.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
@@ -309,7 +309,7 @@
     unequipDelay: 2
     sprite: Imperial/Medieval/Clothing/Armor/ship_cap.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
@@ -351,7 +351,7 @@
     unequipDelay: 2.4
     sprite: Imperial/Medieval/Clothing/Armor/leather_armor.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
@@ -462,7 +462,7 @@
     unequipDelay: 2.4
     sprite: Imperial/Medieval/Clothing/Armor/leather_armor2.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
@@ -574,7 +574,7 @@
     unequipDelay: 2.4
     sprite: Imperial/Medieval/Clothing/Armor/leather_armor_light.rsi
   - type: ManaRegen
-    regen: -0.8
+    manaRegenMultiplier: 0.68
   - type: Armor
     modifiers:
       coefficients:
@@ -708,7 +708,7 @@
     unequipDelay: 2.4
     sprite: Imperial/Medieval/Clothing/Armor/chainmail_armor.rsi
   - type: ManaRegen
-    regen: -0.8
+    manaRegenMultiplier: 0.68
   - type: Armor
     modifiers:
       coefficients:
@@ -807,7 +807,7 @@
     unequipDelay: 2.4
     sprite: Imperial/Medieval/Clothing/Armor/chainmail_armor_light.rsi
   - type: ManaRegen
-    regen: -0.8
+    manaRegenMultiplier: 0.68
   - type: Armor
     modifiers:
       coefficients:
@@ -917,7 +917,7 @@
     unequipDelay: 3
     sprite: Imperial/Medieval/Clothing/Armor/leather_armor_heavy.rsi
   - type: ManaRegen
-    regen: -0.8
+    manaRegenMultiplier: 0.68
   - type: Armor
     modifiers:
       coefficients:
@@ -1072,7 +1072,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -1.5
+    manaRegenMultiplier: 0.4
   - type: Armor
     modifiers:
       coefficients:
@@ -1210,7 +1210,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -1.5
+    manaRegenMultiplier: 0.4
   - type: Armor
     modifiers:
       coefficients:
@@ -1337,7 +1337,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -2.2
+    manaRegenMultiplier: 0.12
   - type: Armor
     modifiers:
       coefficients:
@@ -1454,7 +1454,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -5
+    manaRegenMultiplier: 0
   - type: Armor
     modifiers:
       coefficients:
@@ -1700,7 +1700,7 @@
       types:
         Blunt: 7.5
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
@@ -2038,7 +2038,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.95
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.1
   - type: PoiseArmor
     armorClass: Light
     multiplierOverride: 1.25
@@ -2169,7 +2169,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Insulated
   - type: Armor
     modifiers:
@@ -2628,7 +2628,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -1.5
+    manaRegenMultiplier: 0.4
   - type: Armor
     modifiers:
       coefficients:
@@ -3046,7 +3046,7 @@
     # mirror the intact integrity value
     damageCoefficient: 0.95
   - type: ManaRegen
-    regen: 2.2
+    manaRegenMultiplier: 1.88
   - type: SoulboundTrigger
   - type: ExplodeOnTrigger
     keysIn:
@@ -3389,7 +3389,7 @@
     # mirror the intact integrity value
     damageCoefficient: 0.95
   - type: ManaRegen
-    regen: 1.2
+    manaRegenMultiplier: 1.48
   - type: PoiseArmor
     armorClass: Light
     multiplierOverride: 1.25
@@ -3886,7 +3886,7 @@
     # mirror the intact integrity value
     damageCoefficient: 0.95
   - type: ManaRegen
-    regen: 0.7
+    manaRegenMultiplier: 1.28
   - type: PoiseArmor
     armorClass: Light
     multiplierOverride: 1.25
@@ -3992,7 +3992,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -2.5
+    manaRegenMultiplier: 0
   - type: Armor
     modifiers:
       coefficients:
@@ -4109,7 +4109,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -10
+    manaRegenMultiplier: 0
   - type: Armor
     modifiers:
       coefficients:
@@ -4237,7 +4237,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
   - type: ManaRegen
-    regen: -1
+    manaRegenMultiplier: 0.6
   - type: Insulated
   - type: Armor
     modifiers:
@@ -4441,7 +4441,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_shoes_eqiped.ogg
   - type: ManaRegen
-    regen: -1
+    manaRegenMultiplier: 0.6
   - type: MeleeWeapon
     attackRate: 1
     damage:
@@ -4651,7 +4651,7 @@
     unequipSound:
       path: /Audio/Imperial/Medieval/iron_armor_eqiped.ogg
   - type: ManaRegen
-    regen: -1.5
+    manaRegenMultiplier: 0.4
   - type: Armor
     modifiers:
       coefficients:
@@ -5617,7 +5617,7 @@
     slots: [feet]
     sprite: Imperial/Medieval/Clothing/Shoes/northern.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Insulated
   - type: Armor
     modifiers:
@@ -6357,7 +6357,7 @@
     unequipDelay: 2
     sprite: Imperial/Medieval/Clothing/Armor/gambeson_armor.rsi
   - type: ManaRegen
-    regen: -0.5
+    manaRegenMultiplier: 0.8
   - type: Armor
     modifiers:
       coefficients:
