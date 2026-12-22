@@ -17,13 +17,11 @@ namespace Content.Client.Imperial.Medieval.Diet;
 public sealed partial class MedievalDietWindow : MedievalWindow
 {
     [Dependency] private readonly IResourceCache _resCache = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
 
     private static readonly Vector2 IconSize = new(32, 32);
 
     private readonly Dictionary<ProtoId<MedievalFoodGroupPrototype>, MedievalDietBar> _bars = new();
     private readonly List<(MedievalFoodGroupPrototype Group, MedievalDietBonus Bonus, Label Label)> _bonusLabels = new();
-    private readonly List<string> _fatigued = new();
     private int _shownLevel = -1;
     private bool _shownHungry;
 
@@ -129,7 +127,6 @@ public sealed partial class MedievalDietWindow : MedievalWindow
 
         UpdateBonuses(diet, hungry);
         UpdateHealthBonuses(diet, hungry);
-        UpdateFatigue(diet);
 
         if (diet.Level == _shownLevel && hungry == _shownHungry)
             return;
@@ -181,19 +178,5 @@ public sealed partial class MedievalDietWindow : MedievalWindow
             ? Loc.GetString("medieval-diet-bonus-inactive", ("name", name))
             : Loc.GetString("medieval-diet-bonus-active", ("name", name), ("value", (value * 100f).ToString("+0.#;-0.#;0")));
         label.FontColorOverride = value == 0f ? MedievalUiStyle.TextFaded : MedievalUiStyle.GoldBright;
-    }
-
-    private void UpdateFatigue(MedievalDietComponent diet)
-    {
-        _fatigued.Clear();
-        foreach (var (food, count) in diet.Fatigue)
-        {
-            if (count >= 2f && _proto.TryIndex(food, out var proto))
-                _fatigued.Add(proto.Name);
-        }
-
-        FatigueLabel.Visible = _fatigued.Count > 0;
-        if (_fatigued.Count > 0)
-            FatigueLabel.SetMessage(Loc.GetString("medieval-diet-fatigue-list", ("foods", string.Join(", ", _fatigued))), defaultColor: MedievalUiStyle.TextFaded);
     }
 }

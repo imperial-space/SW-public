@@ -96,6 +96,7 @@ public sealed class MedievalDietSystem : EntitySystem
         if (TryComp<HungerComponent>(ent, out var hunger))
             ent.Comp.LastHunger = _hunger.GetHunger(hunger);
 
+        ent.Comp.LastFatigueUpdate = _timing.CurTime;
         ent.Comp.NextUpdate = _timing.CurTime + ent.Comp.UpdateInterval;
         _alerts.ShowAlert(ent.Owner, ent.Comp.Alert, (short) ent.Comp.Level);
     }
@@ -222,16 +223,19 @@ public sealed class MedievalDietSystem : EntitySystem
         return total;
     }
 
-    // the same food eaten again in a row gives less
     private float NextFatigueScale(Entity<MedievalDietComponent> ent, EntityUid food)
     {
         var diet = ent.Comp;
-        if (MetaData(food).EntityPrototype is not { } proto || diet.FatigueSteps.Count == 0)
+        if (MetaData(food).EntityPrototype is not { } proto || diet.FatigueSteps.Count <= 1 || diet.FatigueDecayTime <= TimeSpan.Zero)
             return 1f;
 
-        var count = diet.Fatigue.GetValueOrDefault(proto.ID);
-        var step = Math.Min((int) count, diet.FatigueSteps.Count - 1);
-        diet.Fatigue[proto.ID] = count + 1;
+        DecayFatigue(diet, _timing.CurTime);
+        var remaining = diet.Fatigue.GetValueOrDefault(proto.ID);
+        var maxStep = diet.FatigueSteps.Count - 1;
+        var step = Math.Min((int) Math.Ceiling(remaining / diet.FatigueDecayTime), maxStep);
+        var next = remaining + diet.FatigueDecayTime;
+        var maximum = diet.FatigueDecayTime * maxStep;
+        diet.Fatigue[proto.ID] = next < maximum ? next : maximum;
 
         if (step > 0)
             _popup.PopupEntity(Loc.GetString("medieval-diet-fatigue-popup", ("food", food)), ent, ent);
@@ -260,6 +264,7 @@ public sealed class MedievalDietSystem : EntitySystem
                 continue;
 
             diet.NextUpdate = now + diet.UpdateInterval;
+            DecayFatigue(diet, now);
             var drained = Drain(diet, hunger);
             var levelChanged = UpdateLevel((uid, diet), hunger);
             if (drained || levelChanged)
@@ -267,13 +272,13 @@ public sealed class MedievalDietSystem : EntitySystem
         }
     }
 
-    // bars and fatigue go down only while hunger is spent
+    // bars go down only while hunger is spent
     private bool Drain(MedievalDietComponent diet, HungerComponent hunger)
     {
         var current = _hunger.GetHunger(hunger);
         var spent = diet.LastHunger - current;
         diet.LastHunger = current;
-        if (spent <= 0 || (diet.Fill.Count == 0 && diet.Fatigue.Count == 0))
+        if (spent <= 0 || diet.Fill.Count == 0)
             return false;
 
         var loss = spent / diet.UnitsPerBar;
@@ -289,18 +294,32 @@ public sealed class MedievalDietSystem : EntitySystem
                 diet.Fill[group.ID] = fill;
         }
 
+        return true;
+    }
+
+    private void DecayFatigue(MedievalDietComponent diet, TimeSpan now)
+    {
+        var elapsed = now - diet.LastFatigueUpdate;
+        diet.LastFatigueUpdate = now;
+        if (elapsed <= TimeSpan.Zero || diet.Fatigue.Count == 0)
+            return;
+
+        if (diet.FatigueDecayTime <= TimeSpan.Zero)
+        {
+            diet.Fatigue.Clear();
+            return;
+        }
+
         _fatigueKeys.Clear();
         _fatigueKeys.AddRange(diet.Fatigue.Keys);
         foreach (var food in _fatigueKeys)
         {
-            var fatigue = diet.Fatigue[food] - spent / diet.HungerPerFatigue;
-            if (fatigue <= 0)
+            var fatigue = diet.Fatigue[food] - elapsed;
+            if (fatigue <= TimeSpan.Zero)
                 diet.Fatigue.Remove(food);
             else
                 diet.Fatigue[food] = fatigue;
         }
-
-        return true;
     }
 
     private bool UpdateLevel(Entity<MedievalDietComponent> ent, HungerComponent? hunger = null)

@@ -18,7 +18,6 @@ medieval-diet-status-1 = Not bad, but it could be more varied
 medieval-diet-status-2 = A varied diet
 medieval-diet-status-hungry = Eat something to feel well fed again
 medieval-diet-fatigue-popup = You are tired of { $food }, it fills you less
-medieval-diet-fatigue-list = Tired of: { $foods }
 
 medieval-diet-bonus-melee-damage = Melee damage
 medieval-diet-bonus-sprint-cost = Sprint stamina cost

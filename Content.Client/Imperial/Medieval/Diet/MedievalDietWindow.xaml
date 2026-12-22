@@ -10,7 +10,6 @@
     <BoxContainer Orientation="Vertical" SetWidth="320" Margin="4">
         <Label Name="LevelLabel" />
         <Label Name="StatusLabel" StyleClasses="LabelSubText" />
-        <RichTextLabel Name="FatigueLabel" Visible="False" />
 
         <controls:HLine Color="{x:Static style:MedievalUiStyle.Border}" Thickness="1" Margin="0 6 0 6" />
 

@@ -34,9 +34,9 @@ public sealed partial class MedievalDietComponent : Component
     [DataField]
     public float ReagentSatiety = 1.5f;
 
-    // times each food was eaten lately
-    [DataField, AutoNetworkedField]
-    public Dictionary<EntProtoId, float> Fatigue = new();
+    // time until each food is fresh again
+    [ViewVariables]
+    public Dictionary<EntProtoId, TimeSpan> Fatigue = new();
 
     // fill share for the first, second, third... repeat
     [DataField]
@@ -46,7 +46,10 @@ public sealed partial class MedievalDietComponent : Component
     public float MinSatiety = 0.5f;
 
     [DataField]
-    public float HungerPerFatigue = 30f;
+    public TimeSpan FatigueDecayTime = TimeSpan.FromMinutes(3);
+
+    [AutoPausedField]
+    public TimeSpan LastFatigueUpdate;
 
     [ViewVariables]
     public EntityUid? LastFood;

@@ -18,7 +18,6 @@ medieval-diet-status-1 = Рацион неплохой, но можно разн
 medieval-diet-status-2 = Рацион разнообразный
 medieval-diet-status-hungry = Поешьте, чтобы вернуть сытость
 medieval-diet-fatigue-popup = Приелось: { $food }. Насыщает хуже
-medieval-diet-fatigue-list = Приелось: { $foods }
 
 medieval-diet-bonus-melee-damage = Урон в ближнем бою
 medieval-diet-bonus-sprint-cost = Расход на спринт
