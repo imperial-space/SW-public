@@ -239,7 +239,7 @@ public sealed class MedievalDietSystem : EntitySystem
         }
 
         if (scale < 1f)
-            ReduceSatiety(args.Split, Math.Max(scale, diet.MinSatiety), rawGroup == null ? null : diet.RawProtein);
+            ReduceSatiety(args.Split, Math.Max(scale, diet.MinSatiety), rawGroup == null ? (ProtoId<ReagentPrototype>?)null : diet.RawProtein);
 
         _gained.Clear();
         if (food != null)
