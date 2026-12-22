@@ -79,6 +79,26 @@
         - !type:HTNCompoundTask
           task: IdleCompound
 
+# Imperial Medieval start
+- type: htnCompound
+  id: NpcRangedHostileCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: NearbyMeleeTargets
+        - !type:HTNPrimitiveTask
+          operator: !type:IntrinsicRangedCombatOperator
+          services:
+            - !type:UtilityService
+              id: IntrinsicCombatTarget
+              proto: NearbyMeleeTargets
+              key: Target
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+# Imperial Medieval stop
+
 - type: htnCompound
   id: SimpleHumanoidHostileCompound
   branches:

@@ -25,6 +25,8 @@ using Content.Shared.GameTicking;
 using Content.Server.Cult.Components;
 using Content.Server.GameTicking;
 using Robust.Server.Player;
+using Robust.Server.GameObjects;
+using Content.Shared.Imperial.Medieval.Barrier;
 
 namespace Content.Server.MagicBarrier
 {
@@ -44,6 +46,8 @@ namespace Content.Server.MagicBarrier
         [Dependency] private readonly AncientNocturneSpawnRuleSystem _ancientNocturne = default!;
         [Dependency] private readonly BlackSpireSpawnRuleSystem _blackSpire = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;
+        [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
+        [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
         public static bool IsBarrierActive = true;
         private static readonly string[] ElementalRiftPrototypes =
@@ -130,6 +134,9 @@ namespace Content.Server.MagicBarrier
             if (TryComp<MagicBarrierComponent>(target, out var barrier))
             {
                 barrier.Stability += comp.Power;
+                Spawn("MedievalBarrierChargeEffect", Transform(target.Value).Coordinates);
+                Spawn("MedievalBarrierChargeSparks", Transform(target.Value).Coordinates);
+                UpdatePresentation(target.Value, barrier);
 
                 _audio.PlayPvs(
                 new SoundPathSpecifier(barrier.EffectSoundOnScrollAdd),
@@ -164,6 +171,7 @@ namespace Content.Server.MagicBarrier
 
         public void OnStart(EntityUid uid, MagicBarrierComponent component, ComponentStartup args)
         {
+            UpdatePresentation(uid, component);
             var necrobookspawners = EntityManager.AllEntities<NecroBookSpawnComponent>().ToArray();
             if (component.ElementalRiftNextSpawnTime == TimeSpan.Zero)
                 component.ElementalRiftNextSpawnTime = _timing.CurTime + GetNextRiftSpawnDelay(component);
@@ -215,6 +223,23 @@ namespace Content.Server.MagicBarrier
             comp.Lose = MagicBarrierDrainCalculator.Calculate(comp, growthCount, riftCount, _playerManager.PlayerCount);
             comp.LastLoseCalculateTime = _timing.CurTime;
         }
+
+        private void UpdatePresentation(EntityUid uid, MagicBarrierComponent comp)
+        {
+            var ratio = Math.Clamp(comp.Stability / Math.Max(1f, comp.MaxStability), 0f, 1f);
+            var light = _pointLight.EnsureLight(uid);
+            _pointLight.SetColor(uid, Color.InterpolateBetween(Color.FromHex("#e34867"), Color.FromHex("#7debd4"), ratio), light);
+            _pointLight.SetRadius(uid, 3f + ratio * 4.5f, light);
+            _pointLight.SetEnergy(uid, 3f + ratio * 12f, light);
+
+            _ui.SetUiState(uid, MagicBarrierUiKey.Key, new MagicBarrierUiState(
+                comp.Stability,
+                comp.MaxStability,
+                comp.Lose,
+                EntityQuery<MagicBarrierCurseComponent>().Count(),
+                EntityQuery<MagicBarrierRiftComponent>().Count()));
+        }
+
         private void OnExamine(EntityUid uid, MagicBarrierComponent component, ExaminedEvent args)
         {    /* TimeSpan.FromSeconds(5) is the time bettween every check to prevent spamming
                 TimeSpan.FromSeconds(5) — интервал между проверками, чтобы предотвратить спам */
@@ -361,6 +386,11 @@ namespace Content.Server.MagicBarrier
             base.Update(frameTime);
             foreach (var comp in EntityManager.EntityQuery<MagicBarrierComponent>())
             {
+                if (_timing.CurTime >= comp.NextVisualUpdate)
+                {
+                    UpdatePresentation(comp.Owner, comp);
+                    comp.NextVisualUpdate = _timing.CurTime + TimeSpan.FromSeconds(2);
+                }
                 if (_timing.CurTime > comp.EndTime)
                 {
                     comp.StartTime = _timing.CurTime;

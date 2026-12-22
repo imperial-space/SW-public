@@ -314,7 +314,7 @@
   - type: ExplosionResistance
     damageCoefficient: 0.95
   - type: ManaRegen
-    regen: 0.25
+    manaRegenMultiplier: 1.1
 
 - type: entity
   parent: ClothingOuterBase

@@ -1,5 +1,6 @@
 //Imperial medieval start
 using Content.Client.Imperial.Medieval.Items;
+using Content.Shared.CombatMode;
 //Imperial medieval stop
 using System.Linq;
 using System.Numerics;
@@ -34,6 +35,7 @@ namespace Content.Client.Examine
         [Dependency] private readonly IEyeManager _eyeManager = default!;
         [Dependency] private readonly VerbSystem _verbSystem = default!;
         [Dependency] private readonly SpriteSystem _sprite = default!;
+        [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;//Imperial medieval edit
 
         private List<Verb> _verbList = new();
 
@@ -112,6 +114,10 @@ namespace Content.Client.Examine
         private bool HandleExamine(in PointerInputCmdHandler.PointerInputCmdArgs args)
         {
             var entity = args.EntityUid;
+
+            // In combat, let the ordinary Use binding receive this click instead.
+            if (_combatMode.IsInCombatMode(_playerManager.LocalEntity))//Imperial medieval edit
+                return false;
 
             if (!args.EntityUid.IsValid() || !Exists(entity))
             {

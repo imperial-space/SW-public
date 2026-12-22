@@ -1,0 +1,33 @@
+# Full sweep angle, in degrees, not half-angle.
+
+- type: npcAttackArcPreset
+  id: NarrowI
+  arcDegrees: 15
+
+- type: npcAttackArcPreset
+  id: NarrowII
+  arcDegrees: 30
+
+- type: npcAttackArcPreset
+  id: NarrowIII
+  arcDegrees: 45
+
+- type: npcAttackArcPreset
+  id: Normal
+  arcDegrees: 60
+
+- type: npcAttackArcPreset
+  id: WideI
+  arcDegrees: 90
+
+- type: npcAttackArcPreset
+  id: WideII
+  arcDegrees: 120
+
+- type: npcAttackArcPreset
+  id: Half
+  arcDegrees: 180
+
+- type: npcAttackArcPreset
+  id: Full
+  arcDegrees: 360

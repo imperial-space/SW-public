@@ -16,11 +16,7 @@
           MagicMedievalDarkness: 1
   - type: ManaDrainSpell
     manaDrain: 30
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: SpellCastEffect
     effectProto: TentaclesSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -77,11 +73,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: Action
     useDelay: 50
     itemIconStyle: BigAction
@@ -117,11 +109,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 55
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: Action
     useDelay: 60
     itemIconStyle: BigAction

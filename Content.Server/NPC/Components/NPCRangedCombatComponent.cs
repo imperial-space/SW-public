@@ -9,6 +9,12 @@ namespace Content.Server.NPC.Components;
 [RegisterComponent]
 public sealed partial class NPCRangedCombatComponent : Component
 {
+    // Imperial Medieval start
+    public bool IntrinsicShotCompleted;
+    public bool IntrinsicHybrid;
+    internal bool? IntrinsicRangedChoice;
+    // Imperial Medieval stop
+
     [ViewVariables]
     public EntityUid Target;
 

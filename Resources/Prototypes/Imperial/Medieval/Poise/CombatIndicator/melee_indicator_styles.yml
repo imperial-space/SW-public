@@ -1,0 +1,11 @@
+- type: meleeIndicatorStyle
+  id: MedievalPlayerIndicator
+  sprite: Imperial/Medieval/CombatIndicator/player.rsi
+
+- type: meleeIndicatorStyle
+  id: MedievalSkeletonIndicator
+  sprite: Imperial/Medieval/CombatIndicator/skeleton.rsi
+
+- type: meleeIndicatorStyle
+  id: MedievalGoldIndicator
+  sprite: Imperial/Medieval/CombatIndicator/HeraldicGold.rsi

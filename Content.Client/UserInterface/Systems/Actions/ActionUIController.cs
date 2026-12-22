@@ -11,10 +11,13 @@ using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Actions.Windows;
 using Content.Client.UserInterface.Systems.Gameplay;
+using Content.Client.Weapons.Melee;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Input;
+using Content.Shared.Imperial.Medieval.CombatSkills;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -51,6 +54,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     [UISystemDependency] private readonly InteractionOutlineSystem? _interactionOutline = default;
     [UISystemDependency] private readonly TargetOutlineSystem? _targetOutline = default;
     [UISystemDependency] private readonly SpriteSystem _spriteSystem = default!;
+    [UISystemDependency] private readonly MeleeWeaponSystem? _melee = default;
 
     private ActionButtonContainer? _container;
     private readonly List<EntityUid?> _actions = new();
@@ -92,7 +96,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
     private void OnScreenLoad()
     {
-       LoadGui();
+        LoadGui();
     }
 
     private void OnScreenUnload()
@@ -146,9 +150,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             return false;
 
         // only do something for actual target-based actions
-        if (SelectingTargetFor == null)
+        if (SelectingTargetFor is not { } action)
             return false;
 
+        SuppressRangedTargetingClick(action);
         StopTargeting();
         return true;
     }
@@ -161,13 +166,15 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (!_timing.IsFirstTimePredicted || _actionsSystem == null || SelectingTargetFor is not { } actionId)
             return false;
 
+        SuppressRangedTargetingClick(actionId);
+
         if (_playerManager.LocalEntity is not { } user)
             return false;
 
         if (!EntityManager.TryGetComponent<ActionsComponent>(user, out var comp))
             return false;
 
-        if (_actionsSystem.GetAction(actionId) is not {} action ||
+        if (_actionsSystem.GetAction(actionId) is not { } action ||
             !EntityManager.TryGetComponent<TargetActionComponent>(action, out var target))
         {
             return false;
@@ -194,6 +201,13 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             StopTargeting();
 
         return true;
+    }
+
+    private void SuppressRangedTargetingClick(EntityUid action)
+    {
+        if (EntityManager.TryGetComponent<WorldTargetActionComponent>(action, out var target) &&
+            target.Event is RangedAttackInputEvent or CombatSkillTargetEvent)
+            _melee?.SuppressTargetingMousePress();
     }
 
     public void UnloadButton()
@@ -235,7 +249,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     private void TriggerAction(int index)
     {
         if (!_actions.TryGetValue(index, out var actionId) ||
-            _actionsSystem?.GetAction(actionId) is not {} action)
+            _actionsSystem?.GetAction(actionId) is not { } action)
         {
             return;
         }
@@ -247,9 +261,16 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             _actionsSystem?.TriggerAction(action);
     }
 
+    // Weapon skills have their own HUD slots and input bindings.
+    private bool IsCombatSkill(EntityUid actionId) =>
+        EntityManager.HasComponent<CombatSkillSequenceComponent>(actionId);
+
     private void OnActionAdded(EntityUid actionId)
     {
-        if (_actionsSystem?.GetAction(actionId) is not {} action)
+        if (IsCombatSkill(actionId))
+            return;
+
+        if (_actionsSystem?.GetAction(actionId) is not { } action)
             return;
 
         // TODO: event
@@ -364,7 +385,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
                 continue;
             }
 
-            var button = new ActionButton(EntityManager, _spriteSystem, this) {Locked = true};
+            var button = new ActionButton(EntityManager, _spriteSystem, this) { Locked = true };
             button.ActionPressed += OnWindowActionPressed;
             button.ActionUnpressed += OnWindowActionUnPressed;
             button.ActionFocusExited += OnWindowActionFocusExisted;
@@ -397,7 +418,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         var search = _window.SearchBar.Text;
         var filters = _window.FilterButton.SelectedKeys;
-        var actions = _actionsSystem.GetClientActions();
+        var actions = _actionsSystem.GetClientActions().Where(action => !IsCombatSkill(action.Owner));
 
         if (filters.Count == 0 && string.IsNullOrWhiteSpace(search))
         {
@@ -463,7 +484,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
     private void DragAction()
     {
-        if (_menuDragHelper.Dragged is not {Action: {} action} dragged)
+        if (_menuDragHelper.Dragged is not { Action: { } action } dragged)
         {
             _menuDragHelper.EndDrag();
             return;
@@ -471,10 +492,16 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         EntityUid? swapAction = null;
         var currentlyHovered = UIManager.MouseGetControl(_input.MouseScreenPosition);
-        if (currentlyHovered is ActionButton button)
+        if (currentlyHovered is ActionButton button && button.Action is { } target && IsCombatSkill(target.Owner))
         {
-            swapAction = button.Action;
-            SetAction(button, action, false);
+            _menuDragHelper.EndDrag();
+            return;
+        }
+
+        if (currentlyHovered is ActionButton destination)
+        {
+            swapAction = destination.Action;
+            SetAction(destination, action, false);
         }
 
         if (dragged.Parent is ActionButtonContainer)
@@ -579,7 +606,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         _menuDragHelper.EndDrag();
 
-        if (button.Action is not {} action)
+        if (button.Action is not { } action)
             return;
 
         // TODO: make this an event
@@ -602,14 +629,14 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         // TODO ACTIONS
         // The dragging icon shuld be based on the entity's icon style. I.e. if the action has a large icon texture,
         // and a small item/provider sprite, then the dragged icon should be the big texture, not the provider.
-        if (_menuDragHelper.Dragged?.Action is {} action)
+        if (_menuDragHelper.Dragged?.Action is { } action)
         {
             if (EntityManager.TryGetComponent(action.Comp.EntityIcon, out SpriteComponent? sprite)
-                && sprite.Icon?.GetFrame(RsiDirection.South, 0) is {} frame)
+                && sprite.Icon?.GetFrame(RsiDirection.South, 0) is { } frame)
             {
                 _dragShadow.Texture = frame;
             }
-            else if (action.Comp.Icon is {} icon)
+            else if (action.Comp.Icon is { } icon)
             {
                 _dragShadow.Texture = _spriteSystem.Frame0(icon);
             }
@@ -706,7 +733,8 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         _actions.Clear();
         foreach (var assign in assignments)
         {
-            _actions.Add(assign.ActionId);
+            if (!IsCombatSkill(assign.ActionId))
+                _actions.Add(assign.ActionId);
         }
 
         _container?.SetActionData(_actionsSystem, _actions.ToArray());
@@ -736,7 +764,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     public override void FrameUpdate(FrameEventArgs args)
     {
         _menuDragHelper.Update(args.DeltaSeconds);
-        if (_window is {UpdateNeeded: true})
+        if (_window is { UpdateNeeded: true })
             SearchAndDisplay();
     }
 
@@ -762,7 +790,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (_actionsSystem == null)
             return;
 
-        var actions = _actionsSystem.GetClientActions().Where(action => action.Comp.AutoPopulate).ToList();
+        var actions = _actionsSystem.GetClientActions().Where(action => action.Comp.AutoPopulate && !IsCombatSkill(action.Owner)).ToList();
         actions.Sort(ActionComparer);
 
         _actions.Clear();

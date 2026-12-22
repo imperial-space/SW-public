@@ -1,0 +1,114 @@
+- type: entity
+  parent: MedievalMobCrab
+  id: MedievalMobCrabAqua
+  name: aqua crab
+  description: A blue lake crab that spits globes of icy water.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/crab_aqua.rsi
+  - type: NpcHealth
+    healthPreset: WeakIII
+  - type: NpcSurvival
+    poisePreset: WeakI
+    physicalResistance: Hardened
+    magicalResistance: Aqua
+  - type: NpcTactics
+    retreat: None
+    prioritizeHighPoise: false
+  - type: NpcMeleeAttack
+    specialDamageShares:
+      Cold: 0.1
+  - type: NpcRangedAttack
+    projectilePreset: AquaBall
+    damageBudgetPreset: WeakIII
+    damageProfile: ColdImpact
+    timingPreset: AquaCrab
+    windupAnimation: Biological
+    windupMovementMultiplier: 0.3
+    rechargeCooldown: 1
+    ai:
+      priority: Ranged
+      maintainDistance: 10
+      minimumShootDistance: 5
+  - type: HTN
+    rootTask:
+      task: NpcRangedHostileCompound
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootCrabAqua
+      amount: 1
+
+- type: entity
+  parent: BaseItem
+  id: MedievalLootCrabAqua
+  name: aqua crab claws
+  description: A pair of blue claws from an aqua crab.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/crab_aqua_loot.rsi
+    state: acrab
+  - type: Tag
+    tags:
+    - MonsterLoot
+
+- type: entity
+  id: MedievalAquaCrabProjectile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Effects/aqua_projectile.rsi
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - state: flight
+  - type: Physics
+    bodyType: Dynamic
+    linearDamping: 0
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape: !type:PhysShapeCircle
+          # Detect wall contact while the projectile center is still over the floor.
+          radius: 0.3
+        hard: false
+        mask:
+        - Impassable
+        - BulletImpassable
+  - type: Projectile
+    damage: {}
+    onlyCollideWhenShot: true
+    impactEffect: MedievalAquaCrabProjectileImpact
+    forwardVelocityInheritance: 0
+    strafeVelocityInheritance: 0
+    forceSound: true
+  - type: TimedDespawn
+    lifetime: 10
+  - type: SolutionContainerManager
+    solutions:
+      payload:
+        maxVol: 30
+        reagents:
+        - ReagentId: Water
+          Quantity: 30
+  # Reuse the chemical projectile's impact spill with its payload already filled.
+  - type: DualChamberArrow
+    reactionSolutionName: payload
+    breakSound:
+      path: /Audio/Effects/Fluids/splat.ogg
+
+- type: entity
+  id: MedievalAquaCrabProjectileImpact
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    layers:
+    - map: ["enum.EffectLayers.Unshaded"]
+      sprite: Imperial/Medieval/Effects/aqua_projectile.rsi
+      state: impact
+  - type: TimedDespawn
+    lifetime: 0.31
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu

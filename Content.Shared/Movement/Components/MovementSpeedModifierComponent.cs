@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.GameStates;
 
@@ -7,8 +8,8 @@ namespace Content.Shared.Movement.Components
     /// Applies basic movement speed and movement modifiers for an entity.
     /// If this is not present on the entity then they will use defaults for movement.
     /// </summary>
-    [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-    [Access(typeof(MovementSpeedModifierSystem))]
+    [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+    [Access(typeof(MovementSpeedModifierSystem), Other = AccessPermissions.ReadExecute)]
     public sealed partial class MovementSpeedModifierComponent : Component
     {
         #region defaults
@@ -95,6 +96,30 @@ namespace Content.Shared.Movement.Components
 
         [AutoNetworkedField, ViewVariables]
         public float SprintSpeedModifier = 1.0f;
+
+        // The ordinary modifiers remain the final targets. Only changes in penalties
+        // pass through the delay, so a speed bonus still takes effect immediately.
+        [AutoNetworkedField]
+        public Vector2 SpeedBonus = Vector2.One;
+
+        [AutoNetworkedField, AutoPausedField]
+        public TimeSpan LastSlowdownChange;
+
+        [AutoNetworkedField]
+        public SlowdownChange[] SlowdownChanges = [];
+
+        public Vector2 GetMovementSpeeds(TimeSpan now)
+        {
+            var modifiers = new Vector2(WalkSpeedModifier, SprintSpeedModifier);
+            var elapsed = now - LastSlowdownChange;
+            if (elapsed < SlowdownChange.TotalTime)
+            {
+                foreach (var change in SlowdownChanges)
+                    modifiers -= SpeedBonus * change.PendingDelta(elapsed);
+            }
+
+            return Vector2.Max(Vector2.Zero, modifiers) * new Vector2(BaseWalkSpeed, BaseSprintSpeed);
+        }
 
         #endregion
 

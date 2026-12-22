@@ -102,7 +102,7 @@
 
 - type: listing
   id: MdvInsMedievalMaceT3
-  productEntity: MedievalMaceT3
+  productEntity: MedievalMaceIron
   cost:
     MedalIns: 1
   categories:
@@ -110,7 +110,7 @@
 
 - type: listing
   id: MdvInsMedievalSpearT3
-  productEntity: MedievalSpearT3
+  productEntity: MedievalSpearIron
   cost:
     MedalIns: 2
   categories:
@@ -118,7 +118,7 @@
 
 - type: listing
   id: MdvInsMedievalSpearSulica
-  productEntity: MedievalSpearSulica
+  productEntity: MedievalSulica
   cost:
     MedalIns: 2
   categories:
@@ -126,7 +126,7 @@
 
 - type: listing
   id: MdvInsMedievalIronHammer
-  productEntity: MedievalIronHammer
+  productEntity: MedievalWarHammerIron
   cost:
     MedalIns: 3
   categories:
@@ -134,7 +134,7 @@
 
 - type: listing
   id: MdvInsMedievalWoodenShieldBuckler
-  productEntity: MedievalWoodenShieldBuckler
+  productEntity: MedievalBucklerWooden
   cost:
     MedalIns: 1
   categories:
@@ -142,7 +142,7 @@
 
 - type: listing
   id: MdvInsMedievalWoodenShield
-  productEntity: MedievalWoodenShield
+  productEntity: MedievalShieldWooden
   cost:
     MedalIns: 2
   categories:
@@ -150,7 +150,7 @@
 
 - type: listing
   id: MdvInsMedievalWoodenShieldKnight
-  productEntity: MedievalWoodenShieldKnight
+  productEntity: MedievalShieldWoodenKnight
   cost:
     MedalIns: 3
   categories:
@@ -158,7 +158,7 @@
 
 - type: listing
   id: MdvInsMedievalMaceT3Steel
-  productEntity: MedievalMaceT3Steel
+  productEntity: MedievalMaceSteel
   cost:
     MedalIns: 6
   categories:
@@ -166,7 +166,7 @@
 
 - type: listing
   id: MdvInsMedievalSpearT3Steel
-  productEntity: MedievalSpearT3Steel
+  productEntity: MedievalSpearSteel
   cost:
     MedalIns: 6
   categories:
@@ -174,7 +174,7 @@
 
 - type: listing
   id: MdvInsMedievalIronHammerSteel
-  productEntity: MedievalIronHammerSteel
+  productEntity: MedievalWarHammerSteel
   cost:
     MedalIns: 8
   categories:
@@ -190,7 +190,7 @@
 
 - type: listing
   id: MdvInsMedievalWeaponCrossbow
-  productEntity: MedievalWeaponCrossbow
+  productEntity: MedievalCrossbow
   cost:
     MedalIns: 5
   categories:
@@ -198,7 +198,7 @@
 
 - type: listing
   id: MdvInsMedievalWeaponCrossbowHeavy
-  productEntity: MedievalWeaponCrossbowHeavy
+  productEntity: MedievalHeavyCrossbow
   cost:
     MedalLegion: 13
   categories:
@@ -238,7 +238,7 @@
 
 - type: listing
   id: MdvInsMedievalPalice
-  productEntity: MedievalPalice
+  productEntity: MedievalClubIron
   cost:
     MedalIns: 1
   categories:
@@ -246,7 +246,7 @@
 
 - type: listing
   id: MdvInsMedievalPaliceSteel
-  productEntity: MedievalPaliceSteel
+  productEntity: MedievalClubSteel
   cost:
     MedalIns: 6
   categories:
@@ -254,7 +254,7 @@
 
 - type: listing
   id: MdvInsMedievalFalshionT3Fox
-  productEntity: MedievalFalshionT3Fox
+  productEntity: MedievalBattleAxeIronFox
   cost:
     MedalIns: 1
   categories:
@@ -262,7 +262,7 @@
 
 - type: listing
   id: MdvInsMedievalFalshionT3FoxSteel
-  productEntity: MedievalFalshionT3FoxSteel
+  productEntity: MedievalBattleAxeSteelFox
   cost:
     MedalIns: 7
   categories:
@@ -270,7 +270,7 @@
 
 - type: listing
   id: MdvInsMedievalIronClaymore
-  productEntity: MedievalIronClaymore
+  productEntity: MedievalClaymoreIron
   cost:
     MedalIns: 4
   categories:
@@ -278,7 +278,7 @@
 
 - type: listing
   id: MdvInsMedievalIronClaymoreSteel
-  productEntity: MedievalIronClaymoreSteel
+  productEntity: MedievalClaymoreSteel
   cost:
     MedalIns: 10
   categories:
@@ -286,7 +286,7 @@
 
 - type: listing
   id: MdvInsMedievalIronZweihander
-  productEntity: MedievalIronZweihander
+  productEntity: MedievalZweihanderIron
   cost:
     MedalIns: 4
   categories:
@@ -294,7 +294,7 @@
 
 - type: listing
   id: MdvInsMedievalIronZweihanderSteel
-  productEntity: MedievalIronZweihanderSteel
+  productEntity: MedievalZweihanderSteel
   cost:
     MedalIns: 10
   categories:
@@ -302,7 +302,7 @@
 
 - type: listing
   id: MdvInsMedievalIronSekir
-  productEntity: MedievalIronSekir
+  productEntity: MedievalGreatAxeIron
   cost:
     MedalIns: 4
   categories:
@@ -310,7 +310,7 @@
 
 - type: listing
   id: MdvInsMedievalIronSekirSteel
-  productEntity: MedievalIronSekirSteel
+  productEntity: MedievalGreatAxeSteel
   cost:
     MedalIns: 9
   categories:
@@ -326,7 +326,7 @@
 
 - type: listing
   id: MdvInsMedievalKnut
-  productEntity: MedievalKnut
+  productEntity: MedievalWhip
   cost:
     MedalIns: 1
   categories:
@@ -342,7 +342,7 @@
 
 - type: listing
   id: MdvInsMedievalCavalerySpearT3
-  productEntity: MedievalCavalerySpearT3
+  productEntity: MedievalLance
   cost:
     MedalIns: 5
   categories:

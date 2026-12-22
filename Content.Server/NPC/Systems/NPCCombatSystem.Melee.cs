@@ -14,13 +14,14 @@ public sealed partial class NPCCombatSystem
 
     private void InitializeMelee()
     {
+        InitializeMedievalMelee(); // Imperial medieval edit
         SubscribeLocalEvent<NPCMeleeCombatComponent, ComponentStartup>(OnMeleeStartup);
         SubscribeLocalEvent<NPCMeleeCombatComponent, ComponentShutdown>(OnMeleeShutdown);
     }
 
     private void OnMeleeShutdown(EntityUid uid, NPCMeleeCombatComponent component, ComponentShutdown args)
     {
-        if (TryComp<CombatModeComponent>(uid, out var combatMode))
+        if (!IsIntrinsicHybridCombat(uid) && TryComp<CombatModeComponent>(uid, out var combatMode)) // Imperial Medieval edit
         {
             _combat.SetInCombatMode(uid, false, combatMode);
         }
@@ -46,6 +47,11 @@ public sealed partial class NPCCombatSystem
 
         while (query.MoveNext(out var uid, out var comp, out _))
         {
+            // Imperial Medieval start
+            if (IsIntrinsicHybridCombat(uid))
+                continue;
+            // Imperial Medieval stop
+
             if (!combatQuery.TryGetComponent(uid, out var combat) || !combat.IsInCombatMode)
             {
                 RemComp<NPCMeleeCombatComponent>(uid);
@@ -59,6 +65,8 @@ public sealed partial class NPCCombatSystem
     private void Attack(EntityUid uid, NPCMeleeCombatComponent component, TimeSpan curTime, EntityQuery<PhysicsComponent> physicsQuery, EntityQuery<TransformComponent> xformQuery)
     {
         component.Status = CombatStatus.Normal;
+        if (UpdateMedievalMeleeAim(uid, component, xformQuery)) // Imperial medieval edit
+            return;
 
         if (!_melee.TryGetWeapon(uid, out var weaponUid, out var weapon))
         {
@@ -86,14 +94,15 @@ public sealed partial class NPCCombatSystem
         }
 
         if (TryComp<NPCSteeringComponent>(uid, out var steering) &&
-            steering.Status == SteeringStatus.NoPath)
+            steering.Status == SteeringStatus.NoPath && !IsMedievalManeuver(uid, steering)) // Imperial medieval edit
         {
             component.Status = CombatStatus.TargetUnreachable;
             return;
         }
 
         // TODO: When I get parallel operators move this as NPC combat shouldn't be handling this.
-        _steering.Register(uid, new EntityCoordinates(component.Target, Vector2.Zero), steering);
+        if (PositionMedievalMelee(uid, component, weaponUid, weapon, steering, distance, curTime)) // Imperial medieval edit
+            return;
 
         if (distance > weapon.Range)
         {
@@ -112,6 +121,9 @@ public sealed partial class NPCCombatSystem
             return;
         }
         // Imperial Medieval npc-obstacle-handling End
+
+        if (TryStartMedievalMelee(uid, component, weaponUid, weapon)) // Imperial medieval edit
+            return;
 
         if (_random.Prob(component.MissChance) &&
             physicsQuery.TryGetComponent(component.Target, out var targetPhysics) &&

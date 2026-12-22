@@ -1,0 +1,1358 @@
+- type: entity
+  parent: SimpleMobBaseNoFood
+  id: MobDohodyagaScarlatto
+  name: Urist McDohodyaga
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Stamina
+    critThreshold: 600
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: SpawnOnTrigger
+    proto: MedievalTeleportEffect
+  - type: DeleteOnTrigger
+  - type: Sprite
+    sprite: Imperial/Medieval/EventContent/Scarlatto/mobs/parts.rsi
+    state: icon
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: NpcFactionMember
+    factions:
+    - Syndicate
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: MeleeWeapon
+    attackRate: 0.7
+    hidden: true
+    angle: 0
+    animation: WeaponArcPunch
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    damage:
+      types:
+        Blunt: 1
+        Radiation: 8
+  - type: MedievalUnthrowable
+
+- type: entity
+  name: dark mage
+  id: MedievalMobDarkMage
+  parent: SimpleMobBase
+  description: old dark power
+  components:
+  - type: NpcFactionMember
+    factions:
+      - Syndicate
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/dark_mage.rsi
+    layers:
+      - map: [ "enum.DamageStateVisualLayers.Base" ]
+        state: darkmage
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      515: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.2
+    baseSprintSpeed: 4.2
+  - type: Tag
+    tags:
+      - FootstepSound
+  - type: CombatMode
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1.5
+    rechargeSound:
+      path: /Audio/Imperial/Medieval/magic-shipenie.ogg
+  - type: BasicEntityAmmoProvider
+    proto: MedievalProjectileMagicArrowPlayerFolloverMiddle
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 8
+    fireRate: 0.22
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot: /Audio/Imperial/Medieval/magic-power.ogg
+  - type: DarkMage
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 515
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MedievalEssence:
+            min: 4
+            max: 7
+
+- type: entity
+  name: hog
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobAngryGhost
+  description: They're a hog.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 8
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Ghosts/ghost_human.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: animated
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: animated
+      Dead:
+        Base: animated
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  #- type: ReplacementAccent
+  #  accent: agressive
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      types:
+        Radiation: 19
+    range: 1.6
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      355: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1: 25
+      10: 25
+      20: 25
+      30: 25
+      220: 23
+      300: 20
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Stealth
+  - type: StealthOnMove
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MedievalEssence:
+            min: 3
+            max: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 0.4
+    baseSprintSpeed: 0.4
+  - type: WarpPoint
+    follow: true
+    location: Medieval boss ghost
+  - type: LanguageSpeaker
+    languages:
+      Common: Speak
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      Cursed: Speak
+      #Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+
+- type: entity
+  name: monkey
+  id: MedievalMobGoblin
+
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood, StripableInventoryBase ]
+  description: uga buga
+  components:
+  - type: PoiseDamage
+    poiseDamage: 3
+  - type: CombatMode
+    disarm: null
+  - type: Inventory
+    templateId: goblin
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      2: 1
+      15: 0.85
+      28: 0.7
+      40: 0.6
+      430: 0.5
+  - type: InventorySlots
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 130
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Strippable
+  - type: UserInterface
+    interfaces:
+      enum.StrippingUiKey.Key:
+        type: StrippableBoundUserInterface
+  - type: ComplexInteraction
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: monkey
+      sprite: Imperial/Medieval/Mobs/goblin.rsi
+  - type: Hands
+  - type: Body
+    prototype: Reptilian
+    requiredLegs: 2
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: monkey
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: Appearance
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Monkey_burning
+  - type: Puller
+    needsHands: true
+  - type: CanHostGuardian
+  - type: Thieving
+    stripTimeReduction: 3
+    stealthy: true
+  - type: Stripping
+  - type: SSDFree
+  - type: MobsterAccent
+  - type: GhostTakeoverAvailable
+  - type: WarningOnAttach
+    message: medieval-warning-goblin
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-goblin-name
+    description: ghost-role-information-goblin-description
+    rules: ghost-role-information-goblin-rules
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Critical
+      140: Dead
+  #- type: InventorySlots
+  - type: AreaMarkerInvoker
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootGoblin
+      amount: 1
+    - id: MedievalLeather1
+      amount: 1
+    - id: MedievalLootgoblin2
+      amount: 2
+      prob: 0.7
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: Access
+    tags:
+    - Maintenance
+  - type: Speech
+    speechSounds: Goblin
+    allowedEmotes: ['Scream', 'Laugh', 'Cough', 'Sigh', 'Warcry', 'PainScream', 'PassiveScream']
+  - type: Vocal
+    sounds:
+      Male: Goblins
+      Female: Goblins
+      Unsexed: Goblins
+  - type: MedievalDash
+    force: 715
+  - type: SoftCritEmotes
+    minDamage: 45
+    emotes:
+    - PainScream
+    - Sigh
+    - Cough
+  - type: MedievalMobTrigger
+    fixtureId: "medieval-spawner"
+  - type: Mana
+    maxMana: 35
+    regen: 0.2
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - CanPilot
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.6
+    baseSprintSpeed: 3.62
+  - type: IgnitPocketFlames
+  - type: MeleeParryAble
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+  - type: RandomSteal # imperial medieval
+  - type: StealChanceIncreaser
+    bonus: 45
+  #- type: Identity
+  - type: TakeName
+  #- type: IdentityFaction
+  #  faction: "гоблины"
+  - type: LanguageSpeaker
+    languages:
+      Goblin: Speak
+      Common: Understand
+  - type: WhitelistClothing
+    whitelist: GoblinArmor
+    whitelistState: humanoid
+  - type: AllergySpreader
+    id: Goblin
+
+- type: entity
+  name: giga monkey
+  id: MedievalMobHobGoblin
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  description: uga buga
+  components:
+  - type: PoiseDamage
+    poiseDamage: 10
+  - type: CombatMode
+    disarm: null
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      2: 1
+      15: 0.85
+      28: 0.7
+      40: 0.6
+      430: 0.5
+  - type: InventorySlots
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 130
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Strippable
+  - type: UserInterface
+    interfaces:
+      enum.StrippingUiKey.Key:
+        type: StrippableBoundUserInterface
+  - type: ComplexInteraction
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: hobgoblin
+      sprite: Imperial/Medieval/Mobs/hobgoblin.rsi
+  - type: Body
+    prototype: Reptilian
+    requiredLegs: 2
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+  - type: Appearance
+  - type: Puller
+  - type: CanHostGuardian
+  - type: MeleeWeapon
+    range: 2.25
+    attackRate: 0.7
+    hidden: true
+    angle: 0
+    animation: WeaponArcPunch
+    damage:
+      groups:
+        Brute: 12
+  - type: Thieving
+    stripTimeReduction: 3
+    stealthy: true
+  - type: Stripping
+  - type: SSDFree
+  - type: MobsterAccent
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-hobgoblin-name
+    description: ghost-role-information-hobgoblin-description
+    rules: ghost-role-information-goblin-rules
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  #- type: InventorySlots
+  - type: AreaMarkerInvoker
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootGoblin
+      amount: 2
+    - id: MedievalLeather1
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: Access
+    tags:
+    - Maintenance
+  - type: Speech
+    speechSounds: Goblin
+    allowedEmotes: ['Scream', 'Laugh', 'Cough', 'Sigh', 'Warcry', 'PainScream', 'PassiveScream']
+  - type: Vocal
+    sounds:
+      Male: Goblins
+      Female: Goblins
+      Unsexed: Goblins
+  - type: MedievalDash
+    force: 715
+  - type: SoftCritEmotes
+    minDamage: 90
+    emotes:
+    - PainScream
+    - Sigh
+    - Cough
+  - type: MedievalMobTrigger
+    fixtureId: "medieval-spawner"
+  - type: Mana
+    maxMana: 50
+    regen: 0.2
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - CanPilot
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 3
+  - type: IgnitPocketFlames
+  - type: MeleeParryAble
+  - type: NocturnBadFood
+    timesCanBeBiten: 2
+  - type: RandomSteal # imperial medieval
+  - type: StealChanceIncreaser
+    bonus: 45
+  #- type: Identity
+  - type: TakeName
+  #- type: IdentityFaction
+  #  faction: "гоблины"
+  - type: LanguageSpeaker
+    languages:
+      Goblin: Speak
+      Common: Speak
+
+- type: entity
+  name: rabbit
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobDruid
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 35
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/druid.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: golem
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.85
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 2.85
+    attackRate: 0.5
+    animation: WeaponArcFist
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 78
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      450: Dead
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MedievalAdam:
+            min: 1
+            max: 4
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.8
+    baseSprintSpeed: 1.8
+  - type: PointLight
+    color: green
+    energy: 1
+    radius: 4.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      100: 0.8
+      250: 0.7
+      300: 0.6
+      350: 0.5
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-druid-name
+    description: ghost-role-information-druid-description
+    rules: Вы - энт. Вас разозлили люди, ломающие лес. Отомстите им
+
+# ===========================
+
+- type: entity
+  name: MedievalMobHunter
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobHunter
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 12
+  - type: MedievalTimedDespawn
+    lifetime: 780
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/hunter.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    range: 1.4
+    attackRate: 0.50
+    hidden: true
+    angle: 0
+    soundHit:
+      path: /Audio/Imperial/Medieval/hunter_atack.ogg
+    damage:
+      groups:
+        Brute: 6
+        Airloss: 2
+      types:
+        Bloodloss: 3
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      95: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 3
+  - type: PointLight
+    color: red
+    energy: 0.1
+    radius: 1.3
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      20: 1
+      35: 0.8
+      50: 0.7
+      70: 0.6
+      85: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootHunter
+      amount: 1
+    - id: MedievalLoothunter2
+      amount: 2
+      prob: 0.1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.15
+  - type: IgnoreSpiderWeb
+  - type: StaminaDamageOnHit
+    damage: 10
+  - type: Stealth
+    minVisibility: -0.2
+  - type: StealthOnMove
+    movementVisibilityRate: -0.2
+    passiveVisibilityRate: 0.2
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/footstep_hunter.ogg
+      params:
+        variation: 0.125
+  - type: LocalLight
+    energy: 0.4
+    radius: 4.5
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 95
+    damage:
+      groups:
+        Brute: -0.8
+        Burn: -0.5
+        Airloss: -0.5
+        Toxin: -0.5
+      types:
+        Bloodloss: -0.5
+        Cellular: -0.5
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+
+- type: entity
+  name: fox
+  parent: MedievalMobHunter
+  id: MedievalMobHunterGhost
+  description: They're a fox.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-hunter-name
+    description: ghost-role-information-hunter-description
+    rules: Вы - хантер. Выжидайте, охотьтесь, нападайте, выживайте.
+
+- type: entity
+  name: vengido
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobVendigo
+  description: They're a Vegnida.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 30
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/vendigo.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: vendigo
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: vendigo
+      Dead:
+        Base: vendigo_dead
+  - type: Bloodstream
+    bloodMaxVolume: 900
+  - type: MeleeWeapon
+    range: 2.25
+    attackRate: 1
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 45
+      types:
+        Structural: 160
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+    - Vendigo
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1410: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5.0
+    baseSprintSpeed: 2.5
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      100: 1
+      450: 0.95
+      650: 0.9
+      850: 0.85
+      900: 0.7
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: Vocal
+    sounds:
+      Unsexed: MedievalVendigo
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/vendigo_stepsound.ogg
+      params:
+        variation: 0.125
+  - type: StaminaDamageOnHit
+    damage: 500
+  - type: Stamina
+    excess: 10000
+#  - type: CustomStealth
+
+- type: emoteSounds
+  id: MedievalVendigo
+  sound:
+    path: /Audio/Imperial/Medieval/vendigo_scream.ogg
+    params:
+      variation: 0.125
+
+- type: entity
+  name: nasty growth
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobNastyGrowth
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 2
+    rangedPoiseDamage: 5
+  - type: MedievalTimedDespawn
+    lifetime: 180
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/nasty_growth.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: Puller
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      125: Dead
+  - type: Damageable
+    damageModifierSet: MedievalRespawn
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.3
+    baseSprintSpeed: 2.3
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1: 1
+      50: 0.5
+      90: 0.9
+  - type: IgnoreSpiderWeb
+  - type: Thirst
+    baseDecayRate: 0
+  - type: Hunger
+    baseDecayRate: 0
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1
+    rechargeSound:
+      path: /Audio/Imperial/Medieval/chainmail_hit.ogg
+  - type: BasicEntityAmmoProvider
+    proto: MedievalAmmoSpike
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 8
+    fireRate: 0.8
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot: /Audio/Imperial/Medieval/hunter_atack.ogg
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootNastyGrowth
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.3
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+
+- type: entity
+  name: shield-slug
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobShieldSlug
+  description: They're a slug.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 15
+  - type: MedievalTimedDespawn
+    lifetime: 600
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/shield_slug.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootShieldSlug
+      amount: 1
+    - id: MedievalMagicStoneRandom
+      amount: 1
+      prob: 0.35
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  #- type: ReplacementAccent
+  #  accent: agressive
+  - type: MeleeWeapon
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    animation: WeaponArcBite
+    damage:
+      groups:
+        Brute: 15
+      types: {}
+    range: 1.4
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      275: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      75: 0.8
+      120: 0.75
+      175: 0.7
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.9
+    baseSprintSpeed: 2.9
+  #- type: Strap
+  #  buckleOffset: "0, 0"
+  #  maxBuckleDistance: 1
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: MeleeThrowOnHit
+    distance: 5
+    speed: 6
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: StaminaDamageOnHit
+    damage: 17
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      Goblin: Understand
+      Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+
+- type: entity
+  name: MedievalMobWingedShadow
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobWingedShadow
+  description: MedievalMobWingedShadow
+  components:
+  - type: PoiseDamage
+    poiseDamage: 12
+  - type: MedievalTimedDespawn
+    lifetime: 780
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/wingedshadow.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: alive
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    animation: WeaponArcPunch
+    range: 1.4
+    attackRate: 0.35
+    hidden: true
+    angle: 0
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      groups:
+        Airloss: 3
+      types:
+        Slash: 17
+        Bloodloss: 4.5
+        Radiation: 4.5
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      375: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 3.2
+  - type: PointLight
+    color: red
+    energy: 0.2
+    radius: 1.3
+  - type: NpcFactionMember
+    factions:
+    - Syndicate
+  - type: InputMover
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      150: 1.1
+      65: 1.2
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+      Dead:
+        Base: dead
+  - type: IgnoreSpiderWeb
+  - type: StaminaDamageOnHit
+    damage: 17
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/0919132c658e1be.ogg
+      params:
+        variation: 0.125
+        volume: -7
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      Cursed: Understand
+      #Growling: Speak
+      #Hissing: Speak
+      #Elf: Speak
+  - type: Butcherable
+    spawned:
+    - id: MedievalLeather1
+      amount: 3
+    - id: MedievalLootWingedShadow
+      amount: 1
+    - id: MedievalWingedShadowRandomOreSpawner
+      amount: 1
+
+- type: entity
+  name: MedievalMobAngler
+  parent: [ MedievalNpcPoise, SimpleMobBaseNoFood ]
+  id: MedievalMobAngler
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 30
+  - type: ForcedSleepImmune
+  - type: MedievalTimedDespawn
+    lifetime: 240
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/angler.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.8
+        density: 50
+        mask:
+        - Impassable
+        - HighImpassable
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 1.80
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 56
+      types:
+        Caustic: 1
+        Bloodloss: 3
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      540: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 3.2
+  - type: PointLight
+    color: white
+    energy: 2
+    radius: 3
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+    - FootstepSound
+  - type: MobMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      120: 0.9
+      250: 0.8
+      320: 0.7
+      400: 0.6
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: MedievalLootAnglerEgg
+      amount: 1
+      prob: 0.5
+    - id: MedievalLootanglerskin
+      amount: 1
+  - type: IgnoreSpiderWeb
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/spider_stepsound.ogg
+      params:
+        variation: 0.125
+  - type: LanguageSpeaker
+    languages:
+      #Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: MedievalPlagueInfectOnHit
+    active: false
+    id: Animal
+    chance: 0.12
+  - type: AllergySpreader
+    id: Spider
+  - type: Stamina
+    excess: 150
+  - type: StaminaDamageOnHit
+    damage: 28
+  - type: DamageOnContact
+    damage:
+      types:
+        Structural: 250
+
+- type: entity
+  name: rabbit
+  parent: SimpleMobBaseNoFood
+  id: MedievalMobGhostRespawnDefence
+  description: They're a golem.
+  components:
+    - type: Temperature
+      heatDamageThreshold: 325
+      coldDamageThreshold: 260
+      currentTemperature: 310.15
+      specificHeat: 42
+      coldDamage:
+        types:
+          Cold: 0.01 #per second, scales with temperature & other constants
+      heatDamage:
+        types:
+          Heat: 0.01
+    - type: TimedDespawn
+      lifetime: 180
+    - type: Sprite
+      drawdepth: Mobs
+      sprite: Imperial/Medieval/Mobs/Respawn/angry.rsi
+      layers:
+        - map: ["enum.DamageStateVisualLayers.Base"]
+          state: ghost
+    - type: Physics
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape: !type:PhysShapeCircle
+            radius: 0.45
+          density: 50
+          mask:
+            - MobMask
+          layer:
+            - MobLayer
+    - type: Appearance
+    - type: Bloodstream
+      bloodMaxVolume: 0
+    - type: Puller
+    - type: MobThresholds
+      thresholds:
+        0: Alive
+        12: Critical
+        13: Dead
+    - type: Damageable
+      damageModifierSet: MedievalRespawn
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 3.7
+      baseSprintSpeed: 3.7
+    - type: PointLight
+      color: red
+      energy: 2
+      radius: 1.5
+    - type: NpcFactionMember
+      factions:
+        - Xeno
+    - type: InputMover
+    - type: MobMover
+    - type: SlowOnDamage
+      speedModifierThresholds:
+        10: 1
+        30: 0.8
+        50: 0.7
+        70: 0.6
+    - type: IgnoreSpiderWeb
+    - type: Thirst
+      baseDecayRate: 0
+    - type: Hunger
+      baseDecayRate: 0
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 12
+          behaviors:
+            # - !type:SpawnEntitiesBehavior
+            #   spawn:
+            #     MedievalEssence:
+            #       min: 1
+            #       max: 1
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+    - type: HTN
+      rootTask:
+        task: SimpleRangedHostileCompound
+    - type: RechargeBasicEntityAmmo
+      rechargeCooldown: 1.2
+    - type: BasicEntityAmmoProvider
+      proto: MedievalBulletUnholly
+      capacity: 1
+      count: 1
+    - type: Gun
+      projectileSpeed: 7
+      fireRate: 1
+      useKey: false
+      selectedMode: FullAuto
+      availableModes:
+        - FullAuto
+      soundGunshot: /Audio/Magic/blink.ogg
+    - type: KillReviveGoal

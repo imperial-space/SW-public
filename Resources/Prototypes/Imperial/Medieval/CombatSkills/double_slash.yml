@@ -1,0 +1,29 @@
+- type: entity
+  parent: BaseAction
+  id: ActionCombatSkillDoubleSlashT1
+  name: Double Slash
+  description: Slash twice. Parries stop each strike without granting a perfect parry, attack lockout or counterattack.
+  components:
+  - type: Action
+    temporary: false
+    startDelay: false
+    raiseOnUser: true
+    icon: { entity: MedievalShortSwordIron }
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:CombatSkillTargetEvent
+  - type: CombatSkillSequence
+    staminaCosts: [20]
+    cooldown: 10
+  - type: DoubleSlash
+
+# Isolated test provider. Existing sword presets keep their current skills.
+- type: entity
+  parent: MedievalShortSwordIron
+  id: MedievalDoubleSlashTestSword
+  suffix: Double Slash, Debug
+  components:
+  - type: CombatSkill
+    primaryAction: ActionCombatSkillDoubleSlashT1

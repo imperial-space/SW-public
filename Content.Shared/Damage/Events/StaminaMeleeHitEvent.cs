@@ -24,6 +24,8 @@ public sealed class StaminaMeleeHitEvent : HandledEntityEventArgs
     /// </summary>
     public float FlatModifier = 0;
 
+    public float? ChargeModifierOverride { get; init; }
+
     public StaminaMeleeHitEvent(List<(EntityUid Entity, StaminaComponent Component)> hitList)
     {
         HitList = hitList;

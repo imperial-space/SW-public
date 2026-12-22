@@ -1,0 +1,29 @@
+- type: meleeStaminaBalance
+  id: Default
+  baseCost: 7.5
+  lowerExponent: 0.9
+  upperExponent: 1.25
+  roundingIncrement: 0.5
+
+  healthDamageWeight: 0.6
+  poiseDamageWeight: 0.25
+  attackCycleWeight: 0.15
+  reachWeight: 0.2
+  armorPiercingWeight: 0.1
+  lightMobilityWeight: 0.1
+  chargeMobilityWeight: 0.15
+
+  referenceHealthDamage: 28.55442857
+  referencePoiseDamage: 13.21428571
+  referenceAttackCycle: 2.23550041
+  referenceReach: 1.66321429
+  referenceArmorPiercing: 3.875
+  referenceChargeMobility: 0.73571429
+
+  chargedScoreMultiplier: 0.8
+  tierDiscount: 0.075
+  upperTierDiscount: 0.05
+  tierDiscountBreakpoint: 2
+  minMaterialTier: 1
+  maxMaterialTier: 5
+  maxTier: 5

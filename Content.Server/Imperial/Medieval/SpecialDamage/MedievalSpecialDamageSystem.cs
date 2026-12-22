@@ -18,13 +18,14 @@ public sealed class MedievalSpecialDamageSystem : EntitySystem
         if (!args.IsHit)
             return;
 
+        var damage = args.DamageMultiplier == 1f ? component.Damage : component.Damage * args.DamageMultiplier;
         foreach (var target in args.HitEntities)
         {
             if (!TryComp<MedievalSpecialDamageReceiverComponent>(target, out var receiver) ||
                 receiver.TargetType != component.TargetType)
                 continue;
 
-            _damageable.TryChangeDamage(target, component.Damage, origin: args.User);
+            _damageable.TryChangeDamage(target, damage, origin: args.User);
         }
     }
 }

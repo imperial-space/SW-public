@@ -352,9 +352,13 @@
 #
 - type: entity
   name: GreyTide
-  parent: BaseMobHuman
+  # opt in to the NPC poise profile.
+  parent: [ MedievalNpcPoise, BaseMobHuman ]
   id: MobGreyTide
   components:
+    # outgoing poise per hit.
+    - type: PoiseDamage
+      poiseDamage: 4
     - type: NpcFactionMember
       factions:
         - Syndicate
@@ -366,41 +370,3 @@
     - type: HTN
       rootTask:
         task: SimpleHumanoidHostileCompound
-
-- type: entity
-  name: MobSkeletonPersonAngry
-  parent: MobSkeletonPerson
-  id: MobSkeletonPersonAngry
-  components:
-  - type: NpcFactionMember
-    factions:
-      - Syndicate
-  - type: InputMover
-  - type: MobMover
-  - type: HTN
-    rootTask:
-      task: SimpleHumanoidHostileCompound
-  - type: MovementSpeedModifier
-    baseWalkSpeed : 2
-    baseSprintSpeed : 2.7
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      30: Critical
-      31: Dead
-  - type: TransferMindOnGib
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 30
-      behaviors:
-      - !type:GibBehavior { }
-  - type: SSDFree
-    enabled: false
-  - type: MeleeWeapon
-    range: 1.25
-    attackRate: 0.65
-  - type: MedievalSpikeTarget # imperial medieval
-    enabled: false
-  - type: AffectRoundStats

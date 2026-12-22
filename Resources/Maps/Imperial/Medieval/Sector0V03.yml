@@ -228468,7 +228468,7 @@ entities:
       parent: 1
     - type: MedievalMobSpawner
       cooldown: -0.03207445
-- proto: MedievalClippers
+- proto: MedievalPlantClippers
   entities:
   - uid: 19379
     components:
@@ -230549,7 +230549,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-- proto: MedievalDaggerT3
+- proto: MedievalDaggerIron
   entities:
   - uid: 19507
     components:
@@ -230799,7 +230799,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-- proto: MedievalDaggerT3Bone
+- proto: MedievalDaggerBone
   entities:
   - uid: 19571
     components:
@@ -233490,7 +233490,7 @@ entities:
     - type: Transform
       pos: 36.5,-49.5
       parent: 1
-- proto: MedievalFalshionT3
+- proto: MedievalLongswordIron
   entities:
   - uid: 20387
     components:
@@ -233956,7 +233956,7 @@ entities:
       parent: 1
     - type: Physics
       canCollide: False
-- proto: MedievalHammerBlacksmith
+- proto: MedievalSmithingHammer
   entities:
   - uid: 20418
     components:
@@ -235337,7 +235337,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-- proto: MedievalIronShieldBuckler
+- proto: MedievalBucklerIron
   entities:
   - uid: 19574
     components:
@@ -235513,7 +235513,7 @@ entities:
       parent: 1
     - type: Physics
       canCollide: False
-- proto: MedievalKnut
+- proto: MedievalWhip
   entities:
   - uid: 19439
     components:
@@ -238013,7 +238013,7 @@ entities:
     - type: Transform
       pos: 71.5,19.5
       parent: 1
-- proto: MedievalMaceT3
+- proto: MedievalMaceIron
   entities:
   - uid: 20706
     components:
@@ -238042,7 +238042,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-- proto: MedievalMaceT3Heavy
+- proto: MedievalHeavyMaceIron
   entities:
   - uid: 20707
     components:
@@ -238071,7 +238071,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-- proto: MedievalMaceT3HeavyBone
+- proto: MedievalHeavyMaceBone
   entities:
   - uid: 19581
     components:
@@ -262462,7 +262462,7 @@ entities:
     - type: Transform
       pos: 113.5,-74.5
       parent: 1
-- proto: MedievalSpearT3
+- proto: MedievalSpearIron
   entities:
   - uid: 25421
     components:
@@ -316922,7 +316922,7 @@ entities:
     - type: Transform
       pos: -14.5,24.5
       parent: 1
-- proto: MedievalWoodenShield
+- proto: MedievalShieldWooden
   entities:
   - uid: 35213
     components:
@@ -316933,7 +316933,7 @@ entities:
       passiveBlockFraction: 0.75
     - type: Physics
       canCollide: False
-- proto: MedievalWoodenShieldBuckler
+- proto: MedievalBucklerWooden
   entities:
   - uid: 19586
     components:

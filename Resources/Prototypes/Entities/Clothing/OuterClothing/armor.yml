@@ -575,7 +575,7 @@
     walkModifier: 0.94
     sprintModifier: 0.94
   - type: ManaRegen
-    regen: -2
+    manaRegenMultiplier: 0.2
   - type: QuestItem
     contractName: "любая пластинчатая или прочная железная броня"
   # Imperial Medieval End

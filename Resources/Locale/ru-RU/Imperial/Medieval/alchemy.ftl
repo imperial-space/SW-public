@@ -132,13 +132,13 @@ ent-MedievalExplosiveMixtureT2 = усиленная взрывная смесь
 ent-MedievalExplosiveMixtureT3 = мощная взрывная смесь
     .desc = Концентрированный алхимический заряд для мощной бомбочки.
 
-ent-MedievalCryoGrenade = морозная бомбочка
+ent-MedievalGrenadeCryo = морозная бомбочка
     .desc = Бомбочка с алхимической морозной смесью.
 
-ent-MedievalAlchemyGrenadeT2 = усиленная взрывная бомбочка
+ent-MedievalGrenadeAlchemyT2 = усиленная взрывная бомбочка
     .desc = Бомбочка с усиленной алхимической смесью.
 
-ent-MedievalAlchemyGrenadeT3 = мощная взрывная бомбочка
+ent-MedievalGrenadeAlchemyT3 = мощная взрывная бомбочка
     .desc = Бомбочка с концентрированной алхимической смесью.
 
 alchemy-ui-input = Сырьё

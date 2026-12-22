@@ -8,11 +8,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: MedievalTargetSpell
   - type: CastTraining
     trainingResults:
@@ -76,11 +72,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: MedievalTargetSpell
   - type: CastTraining
     trainingResults:
@@ -145,11 +137,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 45
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: SpellCastEffect
     effectProto: MagicArrowCursorFollowerSpellCastEffectSenior
   - type: CastTraining

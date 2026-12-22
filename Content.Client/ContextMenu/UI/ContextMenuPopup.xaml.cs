@@ -72,6 +72,10 @@ namespace Content.Client.ContextMenu.UI
 
         protected override void Dispose(bool disposing)
         {
+            // Hide handlers need the parent link and a live MenuBody to clear the submenu.
+            if (disposing)
+                Close();
+
             MenuBody.OnChildRemoved -= ctrl => _uiController.OnRemoveElement(this, ctrl);
             ParentElement = null;
             base.Dispose(disposing);

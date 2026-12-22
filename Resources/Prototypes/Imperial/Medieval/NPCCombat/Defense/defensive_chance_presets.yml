@@ -1,0 +1,32 @@
+# Shared adaptive active block and parry activation chances.
+# Optional chanceDecayDelay and chanceDecayPerSecond default to 3 seconds and 0.05 per second.
+
+- type: npcDefensiveChancePreset
+  id: VeryLow
+  baseChance: 0.05
+  maximumChance: 0.2
+  chanceIncreasePerHit: 0.02
+
+- type: npcDefensiveChancePreset
+  id: Low
+  baseChance: 0.05
+  maximumChance: 0.35
+  chanceIncreasePerHit: 0.05
+
+- type: npcDefensiveChancePreset
+  id: Medium
+  baseChance: 0.1
+  maximumChance: 0.5
+  chanceIncreasePerHit: 0.05
+
+- type: npcDefensiveChancePreset
+  id: High
+  baseChance: 0.15
+  maximumChance: 0.65
+  chanceIncreasePerHit: 0.1
+
+- type: npcDefensiveChancePreset
+  id: VeryHigh
+  baseChance: 0.2
+  maximumChance: 0.8
+  chanceIncreasePerHit: 0.15

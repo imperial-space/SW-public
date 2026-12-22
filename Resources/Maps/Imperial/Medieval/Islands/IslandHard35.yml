@@ -4567,7 +4567,7 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: MedievalSpearT3
+- proto: MedievalSpearIron
   entities:
   - uid: 646
     components:
@@ -5254,7 +5254,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: MedievalWeaponCrossbow
+- proto: MedievalCrossbow
   entities:
   - uid: 771
     components:

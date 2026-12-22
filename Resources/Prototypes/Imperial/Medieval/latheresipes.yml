@@ -70,42 +70,42 @@
   craftTime: 5
   stacks:
     WoodPlank: 3
-  result: MedievalWoodenSword
+  result: MedievalLongswordWoodenTraining
 
 - type: CP14Recipe
   id: MedievalWoodenDagger
   craftTime: 5
   stacks:
     WoodPlank: 2
-  result: MedievalWoodenDagger
+  result: MedievalDaggerWoodenTraining
 
 - type: CP14Recipe
   id: MedievalWoodenClaymore
   craftTime: 5
   stacks:
     WoodPlank: 4
-  result: MedievalWoodenClaymore
+  result: MedievalClaymoreWoodenTraining
 
 - type: CP14Recipe
   id: MedievalWoodenMace
   craftTime: 5
   stacks:
     WoodPlank: 3
-  result: MedievalWoodenMace
+  result: MedievalMaceWoodenTraining
 
 - type: CP14Recipe
   id: MedievalWoodenMaceHeavy
   craftTime: 5
   stacks:
     WoodPlank: 3
-  result: MedievalWoodenMaceHeavy
+  result: MedievalHeavyMaceWoodenTraining
 
 - type: CP14Recipe
   id: MedievalWoodenSpear
   craftTime: 5
   stacks:
     WoodPlank: 3
-  result: MedievalWoodenSpear
+  result: MedievalSpearWoodenTraining
 
 - type: CP14Recipe
   id: MedievalDecorMogila1Craft
@@ -1273,7 +1273,7 @@
     WoodPlank: 7
     MedievalSteelIngot: 1
     MedievalGear: 2
-  result: MedievalWeaponCrossbow
+  result: MedievalCrossbow
 
 - type: CP14Recipe
   id: MedievalWeaponCrossbowHeavy
@@ -1284,7 +1284,7 @@
     WoodPlank: 14
     MedievalSteelIngot: 7
     MedievalGear: 5
-  result: MedievalWeaponCrossbowHeavy
+  result: MedievalHeavyCrossbow
 
 - type: CP14Recipe
   id: MedievalGoldCup
@@ -1323,7 +1323,7 @@
   stacks:
     MedievalRope: 2
     WoodPlank: 3
-  result: MedievalKnut
+  result: MedievalWhip
 
 - type: CP14Recipe
   id: CarpetBlackCraft
@@ -1484,15 +1484,55 @@
   stacks:
     WoodPlank: 1
     MedievalIronIngot: 1
-  result: MedievalArrowIronPhysics
+  result: MedievalNormalArrow
+
+- type: CP14Recipe
+  id: MedievalSteelNormalArrow
+  craftTime: 1
+  stacks:
+    WoodPlank: 1
+    MedievalSteelIngot: 1
+  result: MedievalSteelNormalArrow
+
+- type: CP14Recipe
+  id: MedievalBroadheadArrow
+  craftTime: 1
+  stacks:
+    WoodPlank: 1
+    MedievalIronIngot: 1
+  result: MedievalBroadheadArrow
+
+- type: CP14Recipe
+  id: MedievalSteelBroadheadArrow
+  craftTime: 1
+  stacks:
+    WoodPlank: 1
+    MedievalSteelIngot: 1
+  result: MedievalSteelBroadheadArrow
+
+- type: CP14Recipe
+  id: MedievalArrowNeedle
+  craftTime: 1
+  stacks:
+    WoodPlank: 1
+    MedievalSteelIngot: 1
+  result: MedievalArrowNeedle
+
+- type: CP14Recipe
+  id: MedievalSilverNeedleArrow
+  craftTime: 1
+  stacks:
+    WoodPlank: 1
+    MedievalSilver: 1
+    MedievalGold: 1
+  result: MedievalSilverNeedleArrow
 
 - type: CP14Recipe
   id: MedievalArrowPractice
   craftTime: 1
   stacks:
     WoodPlank: 1
-    MedievalSteelIngot: 1
-  result: MedievalArrowSteelPhysics
+  result: MedievalArrowPractice
 
 - type: CP14Recipe
   id: MedievalArrowFire
@@ -1502,6 +1542,14 @@
     MedievalSteelIngot: 1
     MedievalFireSerdolick: 1
   result: MedievalArrowFire
+
+- type: CP14Recipe
+  id: MedievalArrowPayload
+  craftTime: 1
+  stacks:
+    WoodPlank: 1
+    MedievalSteelIngot: 1
+  result: MedievalArrowPayload
 
 - type: CP14Recipe
   id: MedievalGlowStone
@@ -1543,7 +1591,7 @@
     WoodPlank: 10
     MedievalLeather1: 1
     MedievalIronPlateSmall: 2
-  result: MedievalWoodenShield
+  result: MedievalShieldWooden
 
 - type: CP14Recipe
   id: MedievalWoodenShield2
@@ -1552,7 +1600,7 @@
     WoodPlank: 7
     MedievalLeather1: 1
     MedievalIronPlateSmall: 2
-  result: MedievalWoodenShieldBuckler
+  result: MedievalBucklerWooden
 
 - type: CP14Recipe
   id: MedievalWoodenShield3
@@ -1561,7 +1609,7 @@
     WoodPlank: 15
     MedievalLeather1: 2
     MedievalIronPlateSmall: 3
-  result: MedievalWoodenShieldKnight
+  result: MedievalShieldWoodenKnight
 
 - type: CP14Recipe
   id: MedievalBanjoInstrument
@@ -1571,7 +1619,7 @@
     MedievalLeather1: 1
     MedievalRope: 1
     MedievalIronIngot: 1
-  result: MedievalBanjoInstrument
+  result: MedievalBanjo
 
 - type: CP14Recipe
   id: MedievalCoal
@@ -1706,11 +1754,11 @@
 - type: CP14Recipe
   id: MedievalHammerBlacksmith
   craftTime: 12
-  iconOverride: MedievalHammerBlacksmith
+  iconOverride: MedievalSmithingHammer
   stacks:
     WoodPlank: 2
     MedievalIronIngot: 2
-  result: MedievalHammerBlacksmith
+  result: MedievalSmithingHammer
 
 - type: CP14Recipe
   id: MedievalBoardingHook
@@ -1821,7 +1869,7 @@
 - type: CP14Recipe
   id: MedievalSpearCavalerySpear
   craftTime: 12
-  iconOverride: MedievalCavalerySpearT3
+  iconOverride: MedievalLance
   stacks:
     WoodPlank: 12
     MedievalIronIngot: 14
@@ -1842,7 +1890,7 @@
 - type: CP14Recipe
   id: MedievalIronClaymore
   craftTime: 22
-  iconOverride: MedievalIronClaymore
+  iconOverride: MedievalClaymoreIron
   stacks:
     MedievalIronIngot: 30
     WoodPlank: 6
@@ -1851,7 +1899,7 @@
 - type: CP14Recipe
   id: MedievalIronClaymoreSteel
   craftTime: 22
-  iconOverride: MedievalIronClaymoreSteel
+  iconOverride: MedievalClaymoreSteel
   stacks:
     MedievalSteelIngot: 23
     WoodPlank: 6
@@ -1860,7 +1908,7 @@
 - type: CP14Recipe
   id: MedievalIronZweihander
   craftTime: 22
-  iconOverride: MedievalIronZweihander
+  iconOverride: MedievalZweihanderIron
   stacks:
     MedievalIronIngot: 30
     WoodPlank: 6
@@ -1869,7 +1917,7 @@
 - type: CP14Recipe
   id: MedievalIronZweihanderSteel
   craftTime: 22
-  iconOverride: MedievalIronZweihanderSteel
+  iconOverride: MedievalZweihanderSteel
   stacks:
     MedievalSteelIngot: 23
     WoodPlank: 6
@@ -1878,7 +1926,7 @@
 - type: CP14Recipe
   id: MedievalIronClaymoreSilver
   craftTime: 22
-  iconOverride: MedievalIronClaymoreSilver
+  iconOverride: MedievalClaymoreSilver
   stacks:
     MedievalGold: 1
     MedievalSilver: 11

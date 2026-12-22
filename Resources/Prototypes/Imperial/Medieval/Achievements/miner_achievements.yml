@@ -192,7 +192,7 @@
     requiredFactions:
     - Miner
     itemPrototypes:
-      MedievalIronZweihanderSteel: 1
+      MedievalZweihanderSteel: 1
 
 # За 1 раунд сделать 10 золотых слитков
 - type: achievement
@@ -309,8 +309,8 @@
     requiredFactions:
     - Miner
     itemPrototypes:
-    - MedievalPickaxeForStone
-    - MedievalPickaxeEbonit
+    - MedievalPickaxeForstone
+    - MedievalPickaxeEbonite
 
 # Появиться за роль главы шахтёров
 - type: achievement

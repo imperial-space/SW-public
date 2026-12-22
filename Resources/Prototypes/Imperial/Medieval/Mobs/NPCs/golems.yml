@@ -1,0 +1,213 @@
+- type: entity
+  name: rabbit
+  parent: SimpleMobBaseNoFood
+  id: MedievalMobGolemLarge
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 35
+  - type: MedievalTimedDespawn
+    lifetime: 780
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/golem_large.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: golem
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.85
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 3
+    attackRate: 0.5
+    animation: WeaponArcFist
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 78
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      960: Dead
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 960
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SteelOre1:
+            min: 9
+            max: 30
+          MedievalTopaz:
+            min: 4
+            max: 8
+          MedievalFireSerdolick:
+            min: 4
+            max: 8
+          MedievalAdam:
+            min: 4
+            max: 8
+          MedievalMobGolemGhost:
+            amount: 3
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 2.5
+  - type: PointLight
+    color: red
+    energy: 4
+    radius: 6.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      300: 0.8
+      450: 0.7
+      650: 0.6
+      850: 0.5
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/footstep_golem.ogg
+      params:
+        variation: 0.125
+
+- type: entity
+  name: golem
+  parent: MedievalMobGolemLarge
+  id: MedievalMobGolemLargeGhost
+  description: They're a rabbit.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-large-golem-name
+    description: ghost-role-information-large-golem-description
+    rules: Вы - древний голем. Люди - зло.
+
+- type: entity
+  name: golem
+  parent: SimpleMobBaseNoFood
+  id: MedievalMobGolem
+  description: They're a golem.
+  components:
+  - type: PoiseDamage
+    poiseDamage: 12
+  - type: MedievalTimedDespawn
+    lifetime: 360
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/golem.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: golem
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.36
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    range: 1.85
+    attackRate: 0.35
+    hidden: true
+    angle: 0
+    animation: WeaponArcFist
+    soundHit:
+      collection: AlienClaw
+    damage:
+      groups:
+        Brute: 10
+      types: {}
+  - type: Puller
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      100: Dead
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SteelOre1:
+            min: 4
+            max: 7
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 3.8
+  - type: PointLight
+    color: red
+    energy: 3
+    radius: 1.5
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      75: 0.8
+      150: 0.7
+      200: 0.6
+      225: 0.5
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/footstep_golem.ogg
+      params:
+        variation: 0.125
+
+- type: entity
+  name: rabbit
+  parent: MedievalMobGolem
+  id: MedievalMobGolemGhost
+  description: They're a golem.
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRole
+    makeSentient: true
+    name: ghost-role-information-large-golem-name
+    description: ghost-role-information-large-golem-description
+    rules: Вы - древний голем. Люди - зло.
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound

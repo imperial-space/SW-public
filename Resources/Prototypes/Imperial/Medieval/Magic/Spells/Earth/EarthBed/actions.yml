@@ -16,11 +16,7 @@
           MagicMedievalVodka: 1
   - type: ManaDrainSpell
     manaDrain: 45
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 20
   - type: SpellCastEffect
     effectProto: EarthBedSpellCastEffectBeginner
   - type: MedievalTargetSpell

@@ -23,7 +23,7 @@
       state: beginner
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: MedievalMagicDaggerCult
+      spawnedEntityPrototype: MedievalDaggerCultSummoned
       spellCastDoAfter:
         delay: 0.5
         breakOnDropItem: false
@@ -40,10 +40,6 @@
   - type: MedievalSpawnOnlyInFreeHands
   - type: ManaDrainSpell
     manaDrain: 12
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 5
   - type: SpellCastEffect
     effectProto: CultDaggerSpellCastEffectBeginner

@@ -60,7 +60,14 @@ public sealed partial class MeleeThrowOnHitComponent : Component
 /// Raised a weapon entity with <see cref="MeleeThrowOnHitComponent"/> to see if a throw is allowed.
 /// </summary>
 [ByRefEvent]
-public record struct AttemptMeleeThrowOnHitEvent(EntityUid Target, EntityUid? User, bool Cancelled = false, bool Handled = false);
+public record struct AttemptMeleeThrowOnHitEvent(EntityUid Target, EntityUid? User, bool Cancelled = false, bool Handled = false)
+{
+    // Imperial medieval start
+    public bool IsChargedAttack { get; init; }
+    public float? DistanceOverride;
+    public float? SpeedOverride;
+    // Imperial medieval end
+}
 
 /// <summary>
 /// Raised a target entity before it is thrown by <see cref="MeleeThrowOnHitComponent"/>.
