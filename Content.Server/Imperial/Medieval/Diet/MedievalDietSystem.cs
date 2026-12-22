@@ -24,6 +24,7 @@ namespace Content.Server.Imperial.Medieval.Diet;
 
 public sealed class MedievalDietSystem : EntitySystem
 {
+    [Dependency] private readonly IngestionSystem _ingestion = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly EntityEffectSystem _effects = default!;
@@ -48,6 +49,7 @@ public sealed class MedievalDietSystem : EntitySystem
         SubscribeLocalEvent<MedievalDietComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<MedievalDietComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<MedievalDietComponent, IngestingEvent>(OnIngesting);
+        SubscribeLocalEvent<MedievalDietPortionComponent, SolutionContainerChangedEvent>(OnPortionSolutionChanged);
         SubscribeLocalEvent<MedievalDietComponent, GetSleepLevelModifiersEvent>(OnSleepLevel);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
@@ -122,8 +124,6 @@ public sealed class MedievalDietSystem : EntitySystem
         diet.Profile = null;
         diet.Fill.Clear();
         diet.Fatigue.Clear();
-        diet.LastFoodGain.Clear();
-        diet.LastFood = null;
         ClearBloodDiet(uid, diet);
     }
 
@@ -201,14 +201,36 @@ public sealed class MedievalDietSystem : EntitySystem
         var satiety = GetSatiety(args.Split);
         if (rawGroup != null)
             satiety += args.Split.GetTotalPrototypeQuantity(diet.RawProtein).Float() * diet.RawProteinNutrition;
-        if (diet.LastFood != args.Food)
+        if (satiety <= 0 && !HasDietReagent(args.Split, profile))
+            return;
+
+        var portion = EnsureComp<MedievalDietPortionComponent>(args.Food);
+        if (args.Source != null && _ingestion.GetEdibleType(args.Food) == IngestionSystem.Drink &&
+            (food == null || !_dishRecipes.ContainsKey(food.ID)))
         {
-            diet.LastFood = args.Food;
-            diet.LastFoodGain.Clear();
-            diet.LastFoodScale = satiety > 0 ? NextFatigueScale(ent, args.Food) : 1f;
+            if (!ReferenceEquals(portion.RefillableSource, args.Source))
+            {
+                portion.Eaters.Clear();
+                portion.RefillableSource = args.Source;
+            }
+
+            portion.WasEmpty = args.Source.Volume <= 0;
+        }
+        if (!portion.Eaters.TryGetValue(ent.Owner, out var progress))
+        {
+            progress = new MedievalDietPortionProgress();
+            portion.Eaters.Add(ent.Owner, progress);
         }
 
-        var scale = diet.LastFoodScale;
+        if (satiety > 0)
+            progress.FatigueScale ??= NextFatigueScale(ent, args.Food);
+
+        var scale = progress.FatigueScale ?? 1f;
+        MedievalFavoriteDishComponent? favorite = null;
+        if (food != null &&
+            TryComp<MedievalFavoriteDishComponent>(ent, out var preferred) &&
+            _dishRecipes.TryGetValue(food.ID, out var recipe) && recipe.ID == preferred.Recipe.Id)
+            favorite = preferred;
         var produceFraction = 0f;
         if (satiety > 0 && food is { } produce &&
             _groups.Any(group => group.ProduceUnits.ContainsKey(produce.ID)))
@@ -277,18 +299,63 @@ public sealed class MedievalDietSystem : EntitySystem
                 (profile.NativeFoods.Count == 0 || food != null && MatchesEntity(food.ID, profile.NativeFoods)))
                 fillScale *= profile.NativeFillScale;
 
-            var given = diet.LastFoodGain.GetValueOrDefault(group);
+            if (favorite != null)
+                fillScale *= favorite.FillScale;
+
+            var given = progress.Given.GetValueOrDefault(group);
             var add = Math.Min(amount * fillScale / diet.UnitsPerBar, Math.Max(0f, diet.MaxFillPerFood - given));
             if (add <= 0)
                 continue;
 
             // one food item can fill only part of a bar
-            diet.LastFoodGain[group] = given + add;
-            diet.Fill[group] = Math.Min(1f, diet.Fill.GetValueOrDefault(group) + add);
+            progress.Given[group] = given + add;
+            var previousFill = diet.Fill.GetValueOrDefault(group);
+            diet.Fill[group] = Math.Min(1f, previousFill + add);
+            if (favorite != null && !progress.FavoriteNotified)
+                progress.FavoriteGain += diet.Fill[group] - previousFill;
+        }
+
+        if (favorite != null && !progress.FavoriteNotified && scale >= 1f &&
+            progress.FavoriteGain >= favorite.NoticeFill)
+        {
+            progress.FavoriteNotified = true;
+            _popup.PopupEntity(Loc.GetString("medieval-diet-favorite-popup"), ent, ent);
         }
 
         UpdateLevel(ent);
         Dirty(ent);
+    }
+
+    private void OnPortionSolutionChanged(Entity<MedievalDietPortionComponent> ent, ref SolutionContainerChangedEvent args)
+    {
+        if (!ReferenceEquals(ent.Comp.RefillableSource, args.Solution))
+            return;
+
+        if (args.Solution.Volume <= 0)
+            ent.Comp.WasEmpty = true;
+        else if (ent.Comp.WasEmpty)
+        {
+            ent.Comp.Eaters.Clear();
+            ent.Comp.WasEmpty = false;
+        }
+    }
+
+    private bool HasDietReagent(Solution split, MedievalDietProfilePrototype? profile)
+    {
+        foreach (var group in _groups)
+        {
+            if (profile?.Allows(group.ID) == false)
+                continue;
+
+            if (group.Reagents.Any(reagent => split.GetTotalPrototypeQuantity(reagent) > 0))
+                return true;
+
+            if (profile != null && profile.ExtraReagents.TryGetValue(group.ID, out var extra) &&
+                extra.Any(reagent => split.GetTotalPrototypeQuantity(reagent) > 0))
+                return true;
+        }
+
+        return false;
     }
 
     private MedievalFoodGroupPrototype? GetRawGroup(string food, EntityUid? stomach, MedievalDietComponent diet)

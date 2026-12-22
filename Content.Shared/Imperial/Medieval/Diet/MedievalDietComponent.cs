@@ -80,17 +80,8 @@ public sealed partial class MedievalDietComponent : Component
     [AutoPausedField]
     public TimeSpan LastFatigueUpdate;
 
-    [ViewVariables]
-    public EntityUid? LastFood;
-
-    [ViewVariables]
-    public float LastFoodScale = 1f;
-
     [DataField]
     public float MaxFillPerFood = 0.5f;
-
-    [ViewVariables]
-    public Dictionary<ProtoId<MedievalFoodGroupPrototype>, float> LastFoodGain = new();
 
     [DataField]
     public float MinFill = 0.25f;

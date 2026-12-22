@@ -1,0 +1,214 @@
+- type: traitCategory
+  id: MedievalFavoriteDish
+  name: trait-category-medieval-favorite-dish
+  maxTraitPoints: 1
+
+- type: trait
+  id: MedievalFavoriteBorsch
+  name: trait-medieval-favorite-borsch
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling, Orc, Zveres, Reptilian, Illitid, Lamian ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookBorsch
+
+- type: trait
+  id: MedievalFavoriteMeatStew
+  name: trait-medieval-favorite-meat-stew
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling, Orc, Zveres, Reptilian, Illitid, Lamian ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookMeatStew
+
+- type: trait
+  id: MedievalFavoriteVegetableStew
+  name: trait-medieval-favorite-vegetable-stew
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookVegetableStew
+
+- type: trait
+  id: MedievalFavoriteMushroomSoup
+  name: trait-medieval-favorite-mushroom-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookMushroomSoup
+
+- type: trait
+  id: MedievalFavoritePurpleMushroomSoup
+  name: trait-medieval-favorite-purple-mushroom-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookPurpleMushroomSoup
+
+- type: trait
+  id: MedievalFavoriteMashedPotato
+  name: trait-medieval-favorite-mashed-potato
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookMashedPotato
+
+- type: trait
+  id: MedievalFavoritePorridge
+  name: trait-medieval-favorite-porridge
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookPorridge
+
+- type: trait
+  id: MedievalFavoriteCrabSoup
+  name: trait-medieval-favorite-crab-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling, Orc, Zveres, Reptilian, Illitid, Lamian ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookCrabSoup
+
+- type: trait
+  id: MedievalFavoriteFishSoup
+  name: trait-medieval-favorite-fish-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling, Orc, Zveres, Reptilian, Illitid, Lamian ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookFishSoup
+
+- type: trait
+  id: MedievalFavoriteGarlicSoup
+  name: trait-medieval-favorite-garlic-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookGarlicSoup
+
+- type: trait
+  id: MedievalFavoriteCheeseSoup
+  name: trait-medieval-favorite-cheese-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookCheeseSoup
+
+- type: trait
+  id: MedievalFavoriteTomatoSoup
+  name: trait-medieval-favorite-tomato-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookTomatoSoup
+
+- type: trait
+  id: MedievalFavoriteCucumberSoup
+  name: trait-medieval-favorite-cucumber-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookCucumberSoup
+
+- type: trait
+  id: MedievalFavoriteAppleChickenSoup
+  name: trait-medieval-favorite-apple-chicken-soup
+  description: trait-medieval-favorite-dish-desc
+  category: MedievalFavoriteDish
+  cost: 1
+  allowedSpecies: [ Human, Dwarf, Diona, Elf, DarkElf, Beastmen, Ratling, Tifling, Orc, Zveres, Reptilian, Illitid, Lamian ]
+  whitelist:
+    components: [ MedievalDiet ]
+  blacklist:
+    components: [ Nocturn ]
+  components:
+  - type: MedievalFavoriteDish
+    recipe: MedievalCookAppleChickenSoup
