@@ -1,6 +1,10 @@
 - type: guideEntry
   id: Antagonists
   name: guide-entry-antagonists
+  # Imperial Medieval: hide antagonists tab and move Werewolf to GameModes start
+  hidden: true
+  priority: 40
+  # Imperial Medieval end
   text: "/ServerInfo/Guidebook/Antagonist/Antagonists.xml"
   children:
   - Traitors
@@ -11,7 +15,6 @@
   - Wizard
   - Zombies
   - MinorAntagonists
-  - Werewolf  # Imperial Medieval
 
 - type: guideEntry
   id: Traitors

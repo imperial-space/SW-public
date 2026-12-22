@@ -1,6 +1,7 @@
 - type: guideEntry
   id: MedievalCultMainRules
   name: Основные правила проведения ритуалов
+  priority: 70
   text: "/ServerInfo/Imperial/Medieval/Cult/MainRules.xml"
   children:
   - MedievalCultMainRituals

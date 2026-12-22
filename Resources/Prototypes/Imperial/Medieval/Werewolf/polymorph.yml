@@ -67,3 +67,13 @@
     revertOnDeath: true
     forced: true
     delay: 5
+
+- type: polymorph
+  id: LycantropyProgenitorWolf
+  configuration:
+    entity: MedievalMobLycantropyProgenitorWolf
+    inventory: Drop
+    revertOnCrit: true
+    revertOnDeath: true
+    forced: false
+    delay: 0

@@ -3,6 +3,7 @@
   id: MindRoleWerewolf
   name: werewolf Role
   components:
+  - type: LycantropyBriefingRole
   - type: MindRole
     antagPrototype: Werewolf
     exclusiveAntag: true

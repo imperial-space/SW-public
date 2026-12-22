@@ -1,5 +1,4 @@
 using Content.Shared.Imperial.Medieval.Lycantropy;
-using Content.Shared.Imperial.Medieval.Plague;
 using Content.Shared.Polymorph;
 using Robust.Client.Player;
 using Robust.Client.UserInterface.Controllers;

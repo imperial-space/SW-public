@@ -1,0 +1,124 @@
+- type: reagent
+  id: MedievalFlowerLycanBloom
+  name: reagent-name-medieval-flower-lycan-bloom
+  desc: reagent-desc-medieval-flower-lycan-bloom
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff6565"
+  metabolisms:
+    Food:
+      metabolismRate: 1.0
+      effects:
+      - !type:GrantLycantropyPoints
+        pointsPerUnit: 1
+
+- type: reagent
+  id: medievallycanreveal
+  name: reagent-name-medieval-lycan-reveal
+  desc: reagent-desc-medieval-lycan-reveal
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff1100"
+  metabolisms:
+    Drink:
+      effects:
+      - !type:GrantLycantropyRevealSight
+
+- type: reagent
+  id: medievallycancure
+  name: reagent-name-medieval-lycan-cure
+  desc: reagent-desc-medieval-lycan-cure
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#00ffd9"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.5
+      effects:
+      - !type:ApplyLycantropyCure
+    Narcotic:
+      metabolismRate: 0.5
+      effects:
+      - !type:Drunk
+        boozePower: 5
+      - !type:Jitter
+        time: 5
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 6
+        type: Add
+        refresh: false
+
+- type: alchemyRecipe
+  id: Alchemymedievallycanreveal
+  parent: BaseAlchemyRecipeT1
+  ingredients:
+  - reagent: MedievalFlowerLycanBloom
+    amount: 5
+  - reagent: AlchemyWater
+    amount: 2
+  - reagent: AlchemyFire
+    amount: 2
+  steps:
+  - operation: Heat
+  - operation: Stir
+  products:
+    medievallycanreveal: 9
+
+- type: alchemyRecipe
+  id: Alchemymedievallycancure
+  parent: BaseAlchemyRecipeT1
+  ingredients:
+  - reagent: MedievalFlowerLycanBloom
+    amount: 5
+  - reagent: AlchemyLight
+    amount: 10
+  steps:
+  - operation: Heat
+  - operation: Stir
+  - operation: Filter
+  products:
+    medievallycancure: 15
+
+- type: entity
+  id: MedievalLycantropyCureBottle
+  parent: BaseChemistryBottleFilled
+  name: lycantropy cure potion
+  description: A flask containing 15u of lycantropy cure elixir.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: medievallycancure
+          Quantity: 15
+  - type: Edible
+    edible: Drink
+    solution: drink
+    transferAmount: 5
+  - type: LycantropySingleSipBottle
+
+- type: entity
+  id: MedievalLycantropyBloomFlower
+  parent: BaseItem
+  name: rare moon flower
+  description: A mysterious flower blooming in deep dungeons. Contains 5u of rare nectar.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Lycantropy/bloom.rsi/
+    state: bloomFlower
+  - type: Food
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: MedievalFlowerLycanBloom
+          Quantity: 5
+  - type: Extractable
+    grindableSolutionName: food
+
+- type: entity
+  id: BloomFlowerSpawnMarker
+  parent: SimpleMarker
+  components:
+  - type: CalendarSpawnMarker
+    markerId: LycantropyBloomFlower

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Actions.Components;
 using Content.Shared.Ghost;
+using Content.Shared.Imperial.Medieval.Lycantropy; // Imperial Medieval: block mind actions on werewolf forms
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Robust.Shared.Containers;
@@ -47,9 +48,18 @@ public sealed class ActionContainerSystem : EntitySystem
         if (!TryComp<ActionsContainerComponent>(mindId, out var mindActionContainerComp))
             return;
 
-        if (!HasComp<GhostComponent>(uid) && mindActionContainerComp.Container.ContainedEntities.Count > 0 )
+        // Imperial Medieval: block mind actions on werewolf forms start
+        if (CanReceiveMindActions(uid) && mindActionContainerComp.Container.ContainedEntities.Count > 0)
             _actions.GrantContainedActions(uid, mindId);
     }
+
+    private bool CanReceiveMindActions(EntityUid uid)
+    {
+        return !HasComp<GhostComponent>(uid) &&
+               !HasComp<WerewolfComponent>(uid) &&
+               !HasComp<LycantropyProgenitorWolfComponent>(uid);
+    }
+    // Imperial Medieval end
 
     private void OnMindRemoved(EntityUid uid, ActionsContainerComponent component, MindRemovedMessage args)
     {
@@ -345,8 +355,15 @@ public sealed class ActionContainerSystem : EntitySystem
 
     private void OnActionAdded(EntityUid uid, ActionsContainerComponent component, ActionAddedEvent args)
     {
-        if (TryComp<MindComponent>(uid, out var mindComp) && mindComp.OwnedEntity != null && HasComp<ActionsContainerComponent>(mindComp.OwnedEntity.Value))
-            _actions.GrantContainedAction(mindComp.OwnedEntity.Value, uid, args.Action);
+        // Imperial Medieval: block mind actions on werewolf forms start
+        if (TryComp<MindComponent>(uid, out var mindComp) &&
+            mindComp.OwnedEntity is { } owned &&
+            HasComp<ActionsContainerComponent>(owned) &&
+            CanReceiveMindActions(owned))
+        {
+            _actions.GrantContainedAction(owned, uid, args.Action);
+        }
+        // Imperial Medieval end
     }
 }
 

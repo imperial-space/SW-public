@@ -23,7 +23,7 @@
                 Name="Recenter"
                 Margin="4"
                 StyleClasses="ButtonSquare"
-                Text="Центрировать"/>
+                Text="{Loc 'lycantropy-menu-recenter'}"/>
             <RichTextLabel
                 Name="PointsCounter"
                 Margin="4 0" />

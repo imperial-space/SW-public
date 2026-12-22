@@ -14,6 +14,8 @@ public sealed partial class SelectWerewolfFormMenu : Content.Client.UserInterfac
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
+    private readonly List<EntityUid> _previewEntities = new();
+
     public Action<ProtoId<PolymorphPrototype>>? OnSelected;
 
     public SelectWerewolfFormMenu()
@@ -24,16 +26,19 @@ public sealed partial class SelectWerewolfFormMenu : Content.Client.UserInterfac
 
     public void Populate(Dictionary<string, ProtoId<PolymorphPrototype>> forms)
     {
+        CleanupPreviewEntities();
+
         foreach (var item in forms)
         {
             var proto = _proto.Index(item.Value);
             var ent = _entityManager.Spawn(proto.Configuration.Entity);
+            _previewEntities.Add(ent);
 
             var button = new RadialMenuButtonWithSector()
             {
                 SetSize = new Vector2(64, 64),
                 ToolTip = Loc.GetString(item.Key),
-            };// 123 2
+            };
 
             var entProtoView = new EntityPrototypeView()
             {
@@ -46,7 +51,7 @@ public sealed partial class SelectWerewolfFormMenu : Content.Client.UserInterfac
             entProtoView.SetEntity(ent);
             button.AddChild(entProtoView);
 
-            button.OnPressed += args =>
+            button.OnPressed += _ =>
             {
                 OnSelected?.Invoke(item.Value);
                 Close();
@@ -54,5 +59,24 @@ public sealed partial class SelectWerewolfFormMenu : Content.Client.UserInterfac
 
             Main.AddChild(button);
         }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            CleanupPreviewEntities();
+
+        base.Dispose(disposing);
+    }
+
+    private void CleanupPreviewEntities()
+    {
+        foreach (var ent in _previewEntities)
+        {
+            if (!_entityManager.Deleted(ent))
+                _entityManager.DeleteEntity(ent);
+        }
+
+        _previewEntities.Clear();
     }
 }

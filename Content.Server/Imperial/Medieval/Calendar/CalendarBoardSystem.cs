@@ -36,6 +36,7 @@ public sealed class CalendarBoardSystem : EntitySystem
         SubscribeLocalEvent<CalendarBoardComponent, BoundUIOpenedEvent>(OnUIOpened);
         SubscribeLocalEvent<DayCycleFinishedEvent>(OnDayCycleFinished);
         SubscribeLocalEvent<CalendarEventStartedEvent>(OnCalendarEventStarted);
+        SubscribeLocalEvent<CalendarDecksGeneratedEvent>(OnCalendarDecksGenerated);
 
         SubscribeLocalEvent<CalendarBoardComponent, CalendarBoardCreateAnnouncementMessage>(OnCreateAnnouncement);
         SubscribeLocalEvent<CalendarBoardComponent, CalendarBoardDeleteAnnouncementMessage>(OnDeleteAnnouncement);
@@ -44,6 +45,11 @@ public sealed class CalendarBoardSystem : EntitySystem
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent args)
     {
         Announcements.Clear();
+    }
+
+    private void OnCalendarDecksGenerated(CalendarDecksGeneratedEvent args)
+    {
+        UpdateAllBoards();
     }
 
     private void OnCalendarEventStarted(CalendarEventStartedEvent args)
@@ -179,7 +185,17 @@ public sealed class CalendarBoardSystem : EntitySystem
 
         var wantedData = new Dictionary<int, WantedData>(_factions.WantedList);
 
-        var state = new CalendarBoardBoundUserInterfaceState(wantedData, stringDayDeck, stringNightDeck, currentCycle, Announcements);
+        var dayPredictions = _calendar.BuildDeckPredictions(isNight: false);
+        var nightPredictions = _calendar.BuildDeckPredictions(isNight: true);
+
+        var state = new CalendarBoardBoundUserInterfaceState(
+            wantedData,
+            stringDayDeck,
+            stringNightDeck,
+            dayPredictions,
+            nightPredictions,
+            currentCycle,
+            Announcements);
         _ui.SetUiState(uid, CalendarBoardUiKey.Key, state);
 
         int papersCount = Announcements.Count + wantedData.Count;

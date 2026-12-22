@@ -34,7 +34,7 @@ namespace Content.Server.Imperial.Medieval.Trading;
 
 public sealed partial class TradingSystem
 {
-    internal bool CreateMarket()
+    internal bool CreateMarkets()
     {
         DeleteMarket();
         if (!TryFindMarketMap(out var map))
@@ -43,12 +43,28 @@ public sealed partial class TradingSystem
             return false;
         }
 
+        foreach (var config in _prototypeManager.EnumeratePrototypes<TradingMarketConfigPrototype>())
+        {
+            CreateMarket(map, config);
+        }
+
+        return _markets.Count > 0;
+    }
+
+    internal bool CreateMarket()
+    {
+        return CreateMarkets();
+    }
+
+    private void CreateMarket(EntityUid map, TradingMarketConfigPrototype config)
+    {
         var uid = Spawn(null, new EntityCoordinates(map, 0f, 0f));
         var market = EnsureComp<TradingMarketComponent>(uid);
-        EnsureComp<PublicListingBoardComponent>(uid);
-        _market = uid;
+        market.Config = config.ID;
+        if (config.ID == "MedievalMarket")
+            EnsureComp<PublicListingBoardComponent>(uid);
+        _markets[config.ID] = uid;
 
-        var config = _prototypeManager.Index(market.Config);
         foreach (var guildType in _prototypeManager.EnumeratePrototypes<GuildTypePrototype>())
         {
             if (config.GuildTypes.Count > 0 && !config.GuildTypes.Contains(guildType.ID))
@@ -101,7 +117,6 @@ public sealed partial class TradingSystem
 
         InitializeReputationScarcity(market, config);
         SeedGuildOffers((uid, market), config);
-        return true;
     }
 
     private bool TryFindMarketMap(out EntityUid map)
@@ -134,7 +149,7 @@ public sealed partial class TradingSystem
                 QueueDel(uid);
         }
 
-        _market = null;
+        _markets.Clear();
     }
 
     private void RunMarketStep(

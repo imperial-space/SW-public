@@ -27,7 +27,7 @@ public sealed partial class TradingSystem
         ref TradingCreateBidReceiptMessage args)
     {
         if (!IsTradingPitOwner(args.Actor, pit.Comp) ||
-            !TryGetMarket(out var market) ||
+            !TryGetMarket(pit.Comp.MarketConfig, out var market) ||
             !market.Comp.Offers.TryGetValue(args.OfferId, out var offer) ||
             offer.Pit != pit.Owner ||
             offer.Side != TradingOfferSide.Sell ||

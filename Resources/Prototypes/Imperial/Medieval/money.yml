@@ -5,6 +5,13 @@
     1: MedievalRevent
   canWithdraw: true
 
+- type: currency
+  id: HuntPoint
+  displayName: store-currency-display-hunt-point
+  cash:
+    1: MedievalRevent
+  canWithdraw: true
+
 
 - type: entity
   name: MedievalRevent

@@ -1,6 +1,7 @@
 - type: guideEntry
   id: MedievalKnightBattle
   name: guide-entry-medieval-knight-battle
+  priority: 100
   text: "/ServerInfo/Imperial/Medieval/Guidebook/KnightBattle.xml"
   children:
   - MedievalKnightBattleRound

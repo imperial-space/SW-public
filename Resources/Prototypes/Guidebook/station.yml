@@ -1,20 +1,33 @@
+# Imperial Medieval: replace SS14 tab with GameModes and reorder/hide tabs start
+# - type: guideEntry
+#   id: SS14
+#   name: guide-entry-ss14
+#   priority: 20
+#   text: "/ServerInfo/Guidebook/SpaceStation14.xml"
+#   children:
+#   - Jobs
+#   - Survival
+#   - Antagonists
+#   - Glossary
+
 - type: guideEntry
-  id: SS14
-  name: guide-entry-ss14
-  priority: 20
-  text: "/ServerInfo/Guidebook/SpaceStation14.xml"
+  id: GameModes
+  name: guide-entry-game-modes
+  priority: 30
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/GameModes.xml"
   children:
-  - Jobs
-  - Survival
-  - Antagonists
-  - Glossary
+  - Werewolf
 
 - type: guideEntry
   id: Glossary
   name: guide-entry-glossary
+  priority: 90
   text: "/ServerInfo/Guidebook/Glossary.xml"
 
 - type: guideEntry
   id: Survival
   name: guide-entry-survival
+  hidden: true
+  priority: 91
   text: "/ServerInfo/Guidebook/Survival.xml"
+# Imperial Medieval end

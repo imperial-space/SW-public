@@ -7,6 +7,25 @@
     - Lycantropy
     - Werewolf
     - ShowAntagIcons
+    - LycantropyRevealSight
+    - LycantropyProgenitor
+    - LycantropyDirewolf
+    - LycantropyProgenitorWolf
   icon:
     sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_icon.rsi
     state: werewolf
+
+- type: factionIcon
+  id: MedievalLycantropyHostile
+  priority: 12
+  showToSelf: false
+  visibleToGhosts: false
+  locationPreference: Right
+  showTo:
+    components:
+    - Lycantropy
+    - Werewolf
+    - LycantropyProgenitor
+  icon:
+    sprite: /Textures/Imperial/Medieval/Interface/Werewolf/status_icon.rsi
+    state: hud_hostile

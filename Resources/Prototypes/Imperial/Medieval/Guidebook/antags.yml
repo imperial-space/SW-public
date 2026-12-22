@@ -2,3 +2,11 @@
   id: Werewolf
   name: guide-entry-werewolf
   text: "/ServerInfo/Imperial/Medieval/Guidebook/Werewolf.xml"
+  children:
+  - WerewolfCure
+  - MedievalMonsterHunterGuide
+
+- type: guideEntry
+  id: WerewolfCure
+  name: guide-entry-werewolf-cure
+  text: "/ServerInfo/Imperial/Medieval/Guidebook/WerewolfCure.xml"
