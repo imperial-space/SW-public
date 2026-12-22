@@ -8,3 +8,9 @@
   dollPrototype: MobDwarfDummy
   skinColoration: HumanToned
   femaleLastNames: NamesLastFemale #Imperial
+  # imperial medieval start
+  minAge: 18
+  maxAge: 350
+  oldAge: 300
+  youngAge: 50
+  # imperial medieval end

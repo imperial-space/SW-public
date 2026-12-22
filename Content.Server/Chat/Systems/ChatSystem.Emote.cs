@@ -3,6 +3,9 @@ using Content.Shared.Chat;
 using Content.Server.Popups;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Emoting;
+// Imperial medieval start
+using Content.Shared.Humanoid.Prototypes;
+// Imperial medieval end
 using Content.Shared.Speech;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -162,34 +165,54 @@ public partial class ChatSystem
 
         // optional override params > general params for all sounds in set > individual sound params
         var param = audioParams ?? proto.GeneralParams ?? sound.Params;
-        // Imperial Medieval AgePitch Begin
-        if (TryComp<Shared.Humanoid.HumanoidAppearanceComponent>(uid, out var comp))
+        // Imperial medieval start
+        if (TryComp<Shared.Humanoid.HumanoidAppearanceComponent>(uid, out var comp)
+            && _prototypeManager.TryIndex(comp.Species, out SpeciesPrototype? species))
         {
             float age = comp.Age;
 
+            // Возрастные пороги расы из SpeciesPrototype:
+            // minAge = взросление, youngAge = конец молодости,
+            // oldAge = начало старости, maxAge = максимальный возраст.
+            float minAge = species.MinAge;
+            float youngAge = species.YoungAge;
+            float oldAge = species.OldAge;
+            float maxAge = species.MaxAge;
+
             // Базовые возрастные группы и их характерные pitch значения
-            if (age < 14f)
+            if (age < minAge)
             {
                 // Дети: высокий голос, но не писклявый
-                float childFactor = (14f - age) / 14f; // от 0 до 1
+                float childFactor = minAge > 0f
+                    ? Math.Clamp((minAge - age) / minAge, 0f, 1f)
+                    : 0f; // от 0 до 1
                 param.Pitch += 0.3f + childFactor * 0.4f; // +0.3 до +0.7
             }
-            else if (age < 25f)
+            else if (age < youngAge)
             {
                 // Подростки и молодые взрослые: естественный высокий голос
-                float youthFactor = (25f - age) / 11f; // от 0 до 1
+                float youthRange = youngAge - minAge;
+                float youthFactor = youthRange > 0f
+                    ? Math.Clamp((youngAge - age) / youthRange, 0f, 1f)
+                    : 1f; // от 0 до 1
                 param.Pitch += 0.1f + youthFactor * 0.2f; // +0.1 до +0.3
             }
-            else if (age < 50f)
+            else if (age < oldAge)
             {
                 // Взрослые: нейтральный голос с легкими вариациями
-                float adultFactor = (age - 25f) / 25f; // от 0 до 1
+                float adultRange = oldAge - youngAge;
+                float adultFactor = adultRange > 0f
+                    ? Math.Clamp((age - youngAge) / adultRange, 0f, 1f)
+                    : 1f; // от 0 до 1
                 param.Pitch += 0f - adultFactor * 0.1f; // 0 до -0.1
             }
             else
             {
                 // Пожилые: более низкий голос, но не глухой
-                float seniorFactor = (age - 50f) / 50f; // от 0 до 1 (ограничиваем эффект)
+                float seniorRange = maxAge - oldAge;
+                float seniorFactor = seniorRange > 0f
+                    ? Math.Clamp((age - oldAge) / seniorRange, 0f, 1f)
+                    : 1f; // от 0 до 1 (ограничиваем эффект)
                 float pitchReduction = seniorFactor * 0.25f; // максимум -0.25
                 param.Pitch -= Math.Min(pitchReduction, 0.25f);
             }
@@ -200,7 +223,7 @@ public partial class ChatSystem
             // Ограничиваем общий диапазон разумными пределами
             param.Pitch = Math.Clamp(param.Pitch, 0.7f, 1.8f);
         }
-        // Imperial Medieval AgePitch End
+        // Imperial medieval end
         _audio.PlayPvs(sound, uid, param);
         return true;
     }

@@ -1,0 +1,43 @@
+<!-- imperial medieval start -->
+<Document>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
+    <GuideEntityEmbed Entity="MedievalForgedMob" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Кованые
+
+      [bold]Предубеждения:[/bold] Все расы считают кованых лишь изощрённым инструментом.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] ...
+
+      [bold]Языки:[/bold] Всеобщий (понимание и разговор)
+    </Box>
+  </Box>
+
+  Кованые не являются расой как таковой — это механизмы, оживлённые с помощью магической кузницы и питающиеся волшебством и минералами. Им чуждо понимание эмоций остальных разумных существ. Для них эмоции — это реакции на объекты и ситуации: к примеру, кованые не боятся драконов, а только понимают, что драконы, скорее всего, навредят им, и поэтому будут стараться избегать их.
+
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
+
+        - Имеют модульную систему тела, некоторые модули дают уникальные свойства.
+        - Не испытывают потребности в гигиене и во сне.
+        - Иммунитет к урону холодом, ядами, удушением, клеточному урону и урону от кровопотери.
+        - Получают на 90% меньше урона проклятием.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Имеют специфическую диету (в зависимости от ядра).
+        - Не могут получать эффекты от зелий.
+        - Обычные способы лечения действуют в 2 раза слабее.
+        - Из-за отсутствия маны не могут колдовать.
+        - Не могут надевать сапоги, нагрудники, перчатки и шлема.
+      </Box>
+    </ColorBox>
+  </Table>
+</Document>
+<!-- imperial medieval end -->

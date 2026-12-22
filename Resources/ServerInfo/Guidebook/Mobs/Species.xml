@@ -1,22 +1,30 @@
 <Document>
   # Расы
 
-  Nanotrasen нанимает на работу представителей многих разумных рас.
-
+  <!-- imperial medieval start -->
   <Box>
-  <GuideEntityEmbed Entity="MobArachnid" Caption="Арахнид"/>
-  <GuideEntityEmbed Entity="MobDiona" Caption="Диона"/>
   <GuideEntityEmbed Entity="MobDwarf" Caption="Дварф"/>
   <GuideEntityEmbed Entity="MobHuman" Caption="Человек"/>
-  </Box>
-  <Box>
-  <GuideEntityEmbed Entity="MobMoth" Caption="Моль"/>
   <GuideEntityEmbed Entity="MobReptilian" Caption="Унатх"/>
-  <GuideEntityEmbed Entity="MobSlimePerson" Caption="Слаймолюд"/>
-  <GuideEntityEmbed Entity="MobVox" Caption="Вокс"/>
+  <GuideEntityEmbed Entity="MobBeastmen" Caption="Зверолюд"/>
   </Box>
   <Box>
-    <GuideEntityEmbed Entity="MobVulpkanin" Caption="Vulpkanin"/>
+  <GuideEntityEmbed Entity="MobDarkElf" Caption="Темный эльф"/>
+  <GuideEntityEmbed Entity="MobDrou" Caption="Ноктюрн"/>
+  <GuideEntityEmbed Entity="MobElf" Caption="Лесной эльф"/>
+  <GuideEntityEmbed Entity="MobIllitid" Caption="Резонат"/>
   </Box>
+  <Box>
+  <GuideEntityEmbed Entity="MobLamian" Caption="Ламиан"/>
+  <GuideEntityEmbed Entity="MobOrc" Caption="Орк"/>
+  <GuideEntityEmbed Entity="MobRatling" Caption="Ратлинг"/>
+  <GuideEntityEmbed Entity="MobSkeletonPerson" Caption="Скелет"/>
+  </Box>
+  <Box>
+  <GuideEntityEmbed Entity="MobTifling" Caption="Инферн"/>
+  <GuideEntityEmbed Entity="MobZveres" Caption="Мунвульф"/>
+  <GuideEntityEmbed Entity="MedievalForgedMob" Caption="Кованые"/>
+  </Box>
+  <!-- imperial medieval end -->
 
 </Document>

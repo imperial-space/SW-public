@@ -1,0 +1,50 @@
+<!-- imperial medieval start -->
+<Document>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
+    <GuideEntityEmbed Entity="MobLamian" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Ламианы
+
+      [bold]Предубеждения:[/bold] во многих культурах ламианов принято назвать рыбоюдами, что считается оскорблением. Торговцы, как правило, относятся к ламианам радушно.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] Крезе и Зайго
+
+      [bold]Языки:[/bold] Всеобщий, Шипящий (понимание и разговор)
+    </Box>
+  </Box>
+
+  Ламианы — очень далекие родственники ящеров. Долгие годы они обитали в морских глубинах, но поднялись на сушу ради торговли с развитыми цивилизациями. Со временем, торгуя с морскими купцами, самые хитрые и предприимчивые ламианы выбрались на сушу.
+
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
+
+        - На 50% меньше урона от ядов.
+        - +10% к запасу и регенерации маны.
+        - Потребность в еде понижена на 40%.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Потребность во сне на 40% выше.
+        - Потребность в гигиене на 25% выше.
+        - Скорость атаки понижена на 20%
+        - На 15% больше урона от огня.
+        - -10% стандартного уровня здоровья.
+        - Потребность в воде повышена на 50%.
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Продолжительность жизни
+
+  - Примерная продолжительность жизни: 200 лет.
+  - Молодые: от 18 до 29 лет.
+  - Средние: от 30 до 159 лет.
+  - Старые: от 160 до 200 лет.
+</Document>
+<!-- imperial medieval end -->
