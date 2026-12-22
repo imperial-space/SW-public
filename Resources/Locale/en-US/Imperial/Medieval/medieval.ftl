@@ -114,7 +114,7 @@ job-name-archivist-medieval = Archivist
 
 job-description-archivist-medieval = Keeps the archives safe, along with the secrets buried within them.
 
-ent-MedievalFalshionT3DarkerSwordSteel = dark sword
+ent-MedievalSwordSteelDarkBroad = dark sword
     .desc = A strangely shaped blade of dark steel. Its hilt bears an engraving in unknown sigils.
     .suffix = { "SKIN, Medieval, melee" }
 
@@ -642,7 +642,7 @@ ent-MedievalChemistryEmptyBottleTempering04 = tempered bottle
     .desc = A small glass bottle. Stronger than an ordinary one.
     .suffix = { "Medieval" }
 
-ent-MedievalManaBurnGrenade = mana-burning bomb
+ent-MedievalGrenadeManaBurn = mana-burning bomb
     .desc = I shall not fear base sorcery!
     .suffix = { "Medieval" }
 
@@ -774,11 +774,11 @@ ent-MedievalClothingNeckCloakFoxei = Templar elite cloak
     .desc = It loudly declares that you belong to the Templar order and are ready to fight the faithless.
     .suffix = { "SKIN, Medieval, clothing" }
 
-ent-MedievalFalshionT3SteelFoxei = steel rapier
+ent-MedievalRapierSteelFoxei = steel rapier
     .desc = Created in Spain for deft fencing and one-handed killing, a true weapon of Spanish conquistadors.
     .suffix = { "SKIN, Medieval, melee" }
 
-ent-MedievalFalshionT3Foxei = iron rapier
+ent-MedievalRapierIronFoxei = iron rapier
     .desc = Created in Spain for deft fencing and one-handed killing, a true weapon of Spanish conquistadors.
     .suffix = { "SKIN, Medieval, melee" }
 

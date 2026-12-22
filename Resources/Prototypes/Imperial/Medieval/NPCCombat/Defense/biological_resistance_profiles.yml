@@ -1,0 +1,57 @@
+# Biological resistance fractions; no tier scaling or poise modifier.
+
+- type: npcBiologicalResistanceProfile
+  id: Living
+  poison: 0.0
+  bloodloss: 0.0
+  asphyxiation: 0.0
+  cellular: 0.0
+
+- type: npcBiologicalResistanceProfile
+  id: Frail
+  poison: -0.25
+  bloodloss: -0.25
+  asphyxiation: -0.25
+  cellular: -0.25
+
+- type: npcBiologicalResistanceProfile
+  id: Resilient
+  poison: 0.5
+  bloodloss: 0.5
+  asphyxiation: 0.25
+  cellular: 0.0
+
+- type: npcBiologicalResistanceProfile
+  id: ToxinResistant
+  poison: 0.75
+  bloodloss: 0.0
+  asphyxiation: 0.0
+  cellular: 0.0
+
+- type: npcBiologicalResistanceProfile
+  id: Bloodless
+  poison: 0.0
+  bloodloss: 1.0
+  asphyxiation: 0.0
+  cellular: 0.0
+
+- type: npcBiologicalResistanceProfile
+  id: Breathless
+  poison: 0.0
+  bloodloss: 0.0
+  asphyxiation: 1.0
+  cellular: 0.0
+
+- type: npcBiologicalResistanceProfile
+  id: Undead
+  poison: 1.0
+  bloodloss: 1.0
+  asphyxiation: 1.0
+  cellular: 0.0
+
+- type: npcBiologicalResistanceProfile
+  id: Nonliving
+  poison: 1.0
+  bloodloss: 1.0
+  asphyxiation: 1.0
+  cellular: 1.0

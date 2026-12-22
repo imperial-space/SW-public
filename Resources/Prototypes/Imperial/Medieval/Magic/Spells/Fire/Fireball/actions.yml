@@ -51,11 +51,7 @@
         inRangeColor: "#ff8a1f"
   - type: ManaDrainSpell
     manaDrain: 70
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 27
   - type: CastTraining
     trainingResults:
       - !type:AddMagicEssence
@@ -100,11 +96,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 85
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 27
   - type: SpellCastEffect
     effectProto: FireballSpellCastEffectMiddle
     forwardEffectProto: FireballChargeEffectMiddle
@@ -151,11 +143,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 90
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 32
   - type: SpellCastEffect
     effectProto: FireballSpellCastEffectSenior
     forwardEffectProto: FireballChargeEffectSenior

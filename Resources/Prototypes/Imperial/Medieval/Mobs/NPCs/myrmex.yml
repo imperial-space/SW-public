@@ -1,0 +1,541 @@
+- type: entity
+  name: myrmeling
+  parent: MedievalMyrmexBase
+  id: MedievalMyrmexWorker
+  description: muravey ebanniy
+  components:
+  - type: PoiseDamage
+    poiseDamage: 6
+  - type: CrafterTrait
+  - type: InventorySlots
+  - type: Inventory
+    templateId: myrmexworker
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_worker.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    range: 1.5
+    attackRate: 0.45
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: MyrmexAttack
+    damage:
+      groups:
+        Brute: 15
+      types:
+        Structural: 85
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 3
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      215: Critical
+      340: Dead
+  - type: Stamina
+    critThreshold: 130
+    stunTime: 5
+    cooldown: 2.5
+    decay: 5.76
+    afterCritDecayMultiplier: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 2.1
+  - type: InputMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      40: 1
+      90: 0.8
+      110: 0.7
+      140: 0.6
+      180: 0.5
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: StaminaDamageOnHit
+    damage: 4
+  - type: GhostRole
+    makeSentient: true
+    raffle:
+      settings: MedievalMyrmexRaffle
+    name: ghost-role-information-myrmex-worker-name
+    description: ghost-role-information-myrmex-worker-description
+    rules: ghost-role-information-myrmex-rules
+  - type: Myrmex
+    actions:
+    - MedievalMyrmexSpawnAction
+    - MedievalMyrmexHealAction
+  - type: MedievalUnthrowable
+
+- type: entity
+  name: myrmacrid
+  parent: MedievalMyrmexBase
+  id: MedievalMyrmexSpitter
+  description: muravey ebanniy
+  components:
+  - type: PoiseDamage
+    poiseDamage: 5
+    rangedPoiseDamage: 4
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_spitter.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.5
+    rechargeSound:
+      path: /Audio/Imperial/Medieval/ant_acidrecharge.ogg
+  - type: BasicEntityAmmoProvider
+    proto: MedievalMyrmexSpitterBulletAcid
+    capacity: 1
+    count: 1
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    range: 1.65
+    attackRate: 0.55
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: MyrmexAttack
+    damage:
+      groups:
+        Brute: 8
+      types:
+        Structural: 10
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 4
+  - type: Gun
+    fireRate: 0.75
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+      - FullAuto
+    soundGunshot: /Audio/Imperial/Medieval/ant_acidshot.ogg
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Critical
+      270: Dead
+  - type: Stamina
+    critThreshold: 125
+    stunTime: 5
+    cooldown: 2.5
+    decay: 5.88
+    afterCritDecayMultiplier: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.58
+    baseSprintSpeed: 2.2
+  - type: InputMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      55: 1
+      70: 0.85
+      85: 0.75
+      95: 0.7
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: StaminaDamageOnHit
+    damage: 7
+  - type: GhostRole
+    makeSentient: true
+    raffle:
+      settings: MedievalMyrmexRaffle
+    name: ghost-role-information-myrmex-spitter-name
+    description: ghost-role-information-myrmex-spitter-description
+    rules: ghost-role-information-myrmex-rules
+  - type: Myrmex
+    actions:
+    - MedievalMyrmexToggleStealthAction
+  - type: Stealth
+    enabled: false
+  - type: StealthOnMove
+    passiveVisibilityRate: -0.3
+    movementVisibilityRate: 0.7
+  - type: MedievalUnthrowable
+
+- type: entity
+  name: myrmalisk
+  parent: MedievalMyrmexBase
+  id: MedievalMyrmexElite
+  description: muravey ebanniy
+  components:
+  - type: PoiseDamage
+    poiseDamage: 15
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_elite.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  # imperial medieval - Elite (tank archetype, armored) resist incoming stamina damage
+  - type: MyrmexHunger
+    casteStaminaDamageResist: 0.7
+  - type: Physics
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    range: 1.7
+    attackRate: 0.55
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: MyrmexAttack
+    damage:
+      groups:
+        Brute: 19
+      types:
+        Structural: 100
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 6
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      750: Critical # curse of 220. no. 310. no. 610. no. 910..
+      1150: Dead
+  - type: Stamina
+    critThreshold: 180
+    stunTime: 4
+    cooldown: 2.5
+    decay: 5.3
+    afterCritDecayMultiplier: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 1.2
+  - type: InputMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      120: 1
+      230: 0.8
+      370: 0.7
+      510: 0.6
+      670: 0.5
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: StaminaDamageOnHit
+    damage: 6
+  - type: GhostRole
+    makeSentient: true
+    raffle:
+      settings: MedievalMyrmexRaffle
+    name: ghost-role-information-myrmex-elite-name
+    description: ghost-role-information-myrmex-elite-description
+    rules: ghost-role-information-myrmex-rules
+  - type: Myrmex
+    actions:
+    - MedievalMyrmexToggleArmorAction
+    - MedievalMyrmexToggleStunAction
+    stunDuration: 3
+    standardArmorProto: MyrmexArmorOff
+    activeArmorProto: MyrmexArmorOn
+    activeArmorSpeedMultiplier: 0.4
+  - type: MedievalUnthrowable
+
+- type: entity
+  name: myrmedon
+  parent: MedievalMyrmexBase
+  id: MedievalMyrmexWarrior
+  description: muravey ebanniy
+  components:
+  - type: PoiseDamage
+    poiseDamage: 10
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_warrior.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    range: 1.6
+    attackRate: 0.55
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: MyrmexAttack
+    damage:
+      groups:
+        Brute: 28
+        Airloss: 2
+      types:
+        Structural: 10
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 5
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      325: Critical
+      570: Dead
+  - type: Stamina
+    critThreshold: 165
+    stunTime: 5
+    cooldown: 2.5
+    decay: 6.24
+    afterCritDecayMultiplier: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.6
+    baseSprintSpeed: 2.1
+  - type: InputMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      80: 1
+      130: 0.8
+      180: 0.7
+      230: 0.6
+      280: 0.5
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: StaminaDamageOnHit
+    damage: 3
+  - type: GhostRole
+    makeSentient: true
+    raffle:
+      settings: MedievalMyrmexRaffle
+    name: ghost-role-information-myrmex-warrior-name
+    description: ghost-role-information-myrmex-warrior-description
+    rules: ghost-role-information-myrmex-rules
+  - type: Myrmex
+    actions:
+    - MedievalMyrmexBoostAction
+    - MedievalMyrmexToggleStealthAction
+  - type: Stealth
+    enabled: false
+  - type: StealthOnMove
+    passiveVisibilityRate: -0.3
+    movementVisibilityRate: 0.7
+  - type: MedievalUnthrowable
+
+- type: entity
+  name: myrmelarva
+  parent: MedievalMyrmexBase
+  id: MedievalMyrmexLarva
+  components:
+  - type: PoiseDamage
+    poiseDamage: 1
+  - type: Larva
+  - type: Myrmex #imperial medieval - larvae count as myrmex for traps, friendly fire and other checks
+    actions: []
+  - type: MyrmexHunger
+    eatCooldownSeconds: 80
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 1
+  - type: GhostRole
+    makeSentient: true
+    raffle:
+      settings: MedievalMyrmexRaffle
+    allowSpeech: true
+    allowMovement: true
+    name: ghost-role-information-myrmex-larva-name
+    description: ghost-role-information-myrmex-larva-description
+    rules: ghost-role-information-myrmex-rules
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/ant_footstep1.ogg
+      params:
+        variation: 0.125
+        volume: -5
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_larva.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: base
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: larva-moving
+    noMovementLayers:
+      movement:
+        state: base
+  - type: HTN
+    constantlyReplan: false
+    rootTask:
+      task: MouseCompound
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 100
+        mask:
+        - SmallMobMask
+        layer:
+        - SmallMobLayer
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      5: Critical
+      20: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed : 0.9
+    baseSprintSpeed : 0.6
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Critical:
+        Base: crit
+      Dead:
+        Base: dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Piercing: 1
+  - type: MedievalDash
+    force: 0
+
+- type: entity
+  name: myrmatriach
+  parent: MedievalMyrmexBase
+  id: MedievalMyrmexQueen
+  description: muravey ebanniy
+  components:
+  - type: PoiseDamage
+    poiseDamage: 20
+  - type: MyrmexQueen
+  # imperial medieval - queen resists incoming stamina damage more than other castes
+  - type: MyrmexHunger
+    casteStaminaDamageResist: 0.55
+  # imperial medieval - immune to the sleep spell
+  - type: ForcedSleepImmune
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Myrmex/Castes/myrmex_queen.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: Physics
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/Imperial/Medieval/ant_queenfootstep.ogg
+      params:
+        variation: 0.125
+        volume: -2
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    range: 2
+    attackRate: 0.45
+    hidden: true
+    angle: 0
+    soundHit:
+      collection: MyrmexAttack
+    damage:
+      groups:
+        Brute: 20
+        Airloss: 2
+      types:
+        Bloodloss: 2
+        Structural: 355
+  - type: APDamageOnHit
+    damage:
+      types:
+        Blunt: 9
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2350: Critical
+      3900: Dead
+  - type: Stamina
+    critThreshold: 220
+    stunTime: 3
+    cooldown: 2.0
+    decay: 6.6
+    afterCritDecayMultiplier: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 2.1
+  - type: InputMover
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      300: 1
+      1050: 0.8
+      1400: 0.7
+      1550: 0.6
+      1700: 0.5
+      1930: 0.4
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: StaminaDamageOnHit
+    damage: 19
+  - type: LanguageSpeaker
+    languages:
+      Common: Understand
+      #Goblin: Speak
+      #Ancient: Speak
+      #Tribe: Speak
+      #Orc: Speak
+      #Cursed: Speak
+      #Growling: Speak
+      Myrmex: Speak
+      Hissing: Speak
+      #Elf: Speak
+  - type: GhostRole
+    makeSentient: true
+    raffle:
+      settings: MedievalMyrmexRaffle
+    name: ghost-role-information-myrmex-queen-name
+    description: ghost-role-information-myrmex-queen-description
+    rules: ghost-role-information-myrmex-rules
+  - type: Myrmex
+    actions:
+    - MedievalMyrmexBoostAction
+    - MedievalMyrmexToggleArmorAction
+    - MedievalMyrmexToggleStunAction
+    - MedievalMyrmexHealAction
+    stunDuration: 5
+    standardArmorProto: MyrmexArmorOff
+    activeArmorProto: MyrmexArmorOn
+    activeArmorSpeedMultiplier: 0.4
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 2500
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:GibBehavior { }
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 3200
+      behaviors:
+      - !type:GoSSDBehavior { }
+      - !type:SpawnEntitiesBehavior
+        spawnInContainer: true
+        spawn:
+          Ash:
+            min: 1
+            max: 1
+      - !type:BurnBodyBehavior { }
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MeatLaserImpact
+  - type: MedievalUnthrowable

@@ -127,13 +127,13 @@ ent-MedievalExplosiveMixtureT2 = potent explosive mixture
 ent-MedievalExplosiveMixtureT3 = powerful explosive mixture
     .desc = A concentrated alchemical charge for a powerful explosive bomb.
 
-ent-MedievalCryoGrenade = frost bomb
+ent-MedievalGrenadeCryo = frost bomb
     .desc = A bomb filled with an alchemical frost mixture.
 
-ent-MedievalAlchemyGrenadeT2 = potent explosive bomb
+ent-MedievalGrenadeAlchemyT2 = potent explosive bomb
     .desc = A bomb filled with a potent alchemical mixture.
 
-ent-MedievalAlchemyGrenadeT3 = powerful explosive bomb
+ent-MedievalGrenadeAlchemyT3 = powerful explosive bomb
     .desc = A bomb filled with a concentrated alchemical mixture.
 
 alchemy-ui-input = Ingredients

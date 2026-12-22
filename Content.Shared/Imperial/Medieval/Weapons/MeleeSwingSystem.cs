@@ -1,5 +1,6 @@
 using Content.Shared.Damage.Systems;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Imperial.Medieval.Blocking;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Wieldable;
@@ -14,6 +15,7 @@ public sealed class MeleeSwingSystem : EntitySystem
 {
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
+    [Dependency] private readonly MedievalBlockingSystem _blocking = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedStaminaSystem _stamina = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
@@ -31,13 +33,15 @@ public sealed class MeleeSwingSystem : EntitySystem
 
     public bool TryRelease(EntityUid weapon, EntityUid user, EntityCoordinates aim)
     {
-        if (!CanCharge(weapon, user) ||
-            !TryComp<ChargedAttackComponent>(weapon, out var charged) || !charged.CurrentAttacking ||
-            !TryComp<MeleeWeaponComponent>(weapon, out var melee) ||
-            !TryComp<MeleeSwingComponent>(weapon, out var swing) ||
-            !_prototypes.TryIndex(swing.Style, out var style) || !MeleeSwingVisuals.IsValid(style) ||
-            !TryComp<TransformComponent>(user, out var xform) || xform.MapUid == null ||
-            !aim.IsValid(EntityManager))
+        if (!CanCharge(weapon, user) || !_blocking.CanStartMeleeAttack(user) ||
+            !TryComp<ChargedAttackComponent>(weapon, out var charged) || !charged.CurrentAttacking)
+            return false;
+
+        if (!TryComp<MeleeWeaponComponent>(weapon, out var melee) || !TryComp<MeleeSwingComponent>(weapon, out var swing) ||
+            !_prototypes.TryIndex(swing.Style, out var style) || !MeleeSwingVisuals.IsValid(style))
+            return false;
+
+        if (!TryComp<TransformComponent>(user, out var xform) || xform.MapUid == null || !aim.IsValid(EntityManager))
             return false;
 
         var target = _transform.ToMapCoordinates(aim);
@@ -50,7 +54,7 @@ public sealed class MeleeSwingSystem : EntitySystem
 
         var ratio = MeleeSwingVisuals.ChargeRatio(_timing.CurTime - charged.AttackStart, charged.MaxAttackTime);
         var scale = MeleeSwingVisuals.SwingScale(ratio, swing.MaximumSwingScale);
-        if (!_stamina.TryTakeStamina(user, charged.StaminaDamage))
+        if (!_stamina.TryTakeStamina(user, charged.StaminaDamage, out var stamina))
             return false;
         charged.Modifier = 1 + charged.StaticModifier * ratio;
         Dirty(weapon, charged);
@@ -66,7 +70,7 @@ public sealed class MeleeSwingSystem : EntitySystem
 
             var edge = _transform.ToCoordinates(xform.MapUid.Value,
                 new MapCoordinates(origin + direction.Normalized() * melee.Range, xform.MapID));
-            var released = _melee.AttemptHeavyAttack(user, weapon, melee, edge); // use the normal melee hit checks
+            var released = _melee.AttemptHeavyAttack(user, weapon, melee, edge, stamina); // use the normal melee hit checks
             if (released)
             {
                 swing.NextSwingLeftToRight = !swing.NextSwingLeftToRight;        // alternate direction after a successful swing

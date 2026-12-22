@@ -65,11 +65,7 @@
           MagicMedievalFire1: 1
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
 
 # Middle
 
@@ -138,11 +134,7 @@
           MagicMedievalFire1: 1
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
 
 
 # Senior
@@ -183,11 +175,7 @@
       - type: Damageable
   - type: ManaDrainSpell
     manaDrain: 45
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 15
   - type: CastTraining
     trainingResults:
       - !type:AddMagicEssence

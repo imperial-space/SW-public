@@ -99,6 +99,11 @@ namespace Content.Client.Input
             human.AddFunction(ContentKeyFunctions.MedievalDash);
 
             human.AddFunction(ContentKeyFunctions.MedievalMeleeParry);
+            human.AddFunction(ContentKeyFunctions.MedievalBlock);
+            human.AddFunction(ContentKeyFunctions.MedievalMeleeQuickTarget);
+            human.AddFunction(ContentKeyFunctions.RangedAttack);
+            human.AddFunction(ContentKeyFunctions.MedievalCombatSkill1);
+            human.AddFunction(ContentKeyFunctions.MedievalCombatSkill2);
             // Imperial Options End
 
             // actions should be common (for ghosts, mobs, etc)

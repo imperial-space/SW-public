@@ -1,0 +1,53 @@
+# Combat health. NpcHealth supplies any additional critical-to-death health.
+
+- type: npcHealthPreset
+  id: WeakI
+  health: 15
+
+- type: npcHealthPreset
+  id: WeakII
+  health: 35
+
+- type: npcHealthPreset
+  id: WeakIII
+  health: 50
+
+- type: npcHealthPreset
+  id: NormalI
+  health: 75
+
+- type: npcHealthPreset
+  id: NormalII
+  health: 100
+
+- type: npcHealthPreset
+  id: NormalIII
+  health: 125
+
+- type: npcHealthPreset
+  id: StrongI
+  health: 150
+
+- type: npcHealthPreset
+  id: StrongII
+  health: 200
+
+- type: npcHealthPreset
+  id: StrongIII
+  health: 250
+
+- type: npcHealthPreset
+  id: EliteI
+  health: 300
+
+- type: npcHealthPreset
+  id: EliteII
+  health: 450
+
+- type: npcHealthPreset
+  id: EliteIII
+  health: 600
+
+- type: npcHealthPreset
+  id: EliteIV
+  health: 750

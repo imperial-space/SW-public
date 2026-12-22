@@ -119,7 +119,11 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         var curTime = Timing.CurTime;
         var pauseTime = _metadata.GetPauseTime(uid);
-        return MathF.Max(0f, component.StaminaDamage - MathF.Max(0f, (float) (curTime - (component.NextUpdate + pauseTime)).TotalSeconds * component.Decay));
+        // Imperial medieval start - alternate recovery may override ordinary extrapolation.
+        var query = new StaminaDamageQueryEvent(MathF.Max(0f, component.StaminaDamage - MathF.Max(0f, (float)(curTime - (component.NextUpdate + pauseTime)).TotalSeconds * component.Decay)));
+        RaiseLocalEvent(uid, ref query);
+        return query.Value;
+        // Imperial medieval end
     }
 
     private void OnRejuvenate(Entity<StaminaComponent> entity, ref RejuvenateEvent args)
@@ -156,12 +160,14 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
     private void OnMeleeHit(EntityUid uid, StaminaDamageOnHitComponent component, MeleeHitEvent args)
     {
-        if (!args.IsHit ||
-            !args.HitEntities.Any() ||
-            component.Damage <= 0f)
-        {
+        if (args.SuppressWeaponStaminaDamage)
             return;
-        }
+
+        if (!args.IsHit || !args.HitEntities.Any())
+            return;
+
+        if (component.Damage <= 0f)
+            return;
 
         var ev = new BeforeStaminaDamageOnTriggerEvent();
         RaiseLocalEvent(uid, ref ev);
@@ -180,7 +186,10 @@ public abstract partial class SharedStaminaSystem : EntitySystem
             toHit.Add((ent, stam));
         }
 
-        var hitEvent = new StaminaMeleeHitEvent(toHit);
+        var hitEvent = new StaminaMeleeHitEvent(toHit)
+        {
+            ChargeModifierOverride = args.StaminaChargeModifierOverride,
+        };
         RaiseLocalEvent(uid, hitEvent);
 
         if (hitEvent.Handled)
@@ -249,7 +258,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     }
 
     // Here so server can properly tell all clients in PVS range to start the animation
-    protected virtual void SetStaminaAnimation(Entity<StaminaComponent> entity){}
+    protected virtual void SetStaminaAnimation(Entity<StaminaComponent> entity) { }
 
     // imperial medieval statusbars start
     // private void SetStaminaAlert(EntityUid uid, StaminaComponent? component = null)
@@ -267,33 +276,130 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     /// </summary>
     public bool TryTakeStamina(EntityUid uid, float value, StaminaComponent? component = null, EntityUid? source = null, EntityUid? with = null, bool visual = false, bool ignoreResist = false
     , bool log = true) // Imperial Medieval Stamina Log Disable
+        => TryTakeStamina(uid, value, out _, component, source, with, visual, ignoreResist, log);
+
+    public bool TryTakeStamina(EntityUid uid, float value, out StaminaCostPaidEvent paid, StaminaComponent? component = null,
+        EntityUid? source = null, EntityUid? with = null, bool visual = false, bool ignoreResist = false, bool log = true)
     {
+        paid = default;
         // Something that has no Stamina component automatically passes stamina checks
         if (!Resolve(uid, ref component, false))
             return true;
 
-        var oldStam = component.StaminaDamage;
-
-        if (oldStam + value >= component.CritThreshold || component.Critical)
+        // Imperial Medieval start
+        if (!CanTakeStamina(uid, value, component))
             return false;
 
-        TakeStaminaDamage(uid, value, component, source, with, visual: visual, ignoreResist: ignoreResist, log: log); // Imperial Medieval Stamina Log Disable
+        var oldStam = component.StaminaDamage;
+        // Imperial Medieval stop
+        TakeStaminaDamage(uid, value, component, source, with, visual: visual, ignoreResist: ignoreResist, log: log,
+            expenditure: true); // Imperial medieval edit
+        // Imperial medieval start - actual expenditure only, including modifier/cancellation results.
+        paid = new StaminaCostPaidEvent(component.StaminaDamage - oldStam);
+        RaiseLocalEvent(uid, ref paid);
+        // Imperial medieval end
         return true;
     }
 
+    // Imperial Medieval start
+    /// <summary>Checks whether an expenditure is affordable without spending stamina.</summary>
+    public bool CanTakeStamina(EntityUid uid, float value, StaminaComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false))
+            return true;
+
+        var costCheck = new StaminaCostCheckEvent(value, value);
+        RaiseLocalEvent(uid, ref costCheck);
+        return !(component.StaminaDamage + costCheck.CheckCost >= component.CritThreshold) && !component.Critical;
+    }
+    // Imperial Medieval stop
+
+    // Imperial Medieval start - sprint expenditure in actual stamina units.
+    // Mutate ordinary stamina without callbacks; the caller commits the combat
+    // pool before finalizing the status and visual updates.
+    internal bool TryApplySprintExpenditure(StaminaComponent component, float amount)
+    {
+        if (component.Critical || !float.IsFinite(amount) || amount < 0f ||
+            component.StaminaDamage + amount >= component.CritThreshold)
+            return false;
+        if (amount == 0f)
+            return true;
+
+        component.StaminaDamage += amount;
+        var nextUpdate = Timing.CurTime + TimeSpan.FromSeconds(component.Cooldown);
+        if (component.NextUpdate < nextUpdate)
+            component.NextUpdate = nextUpdate;
+        return true;
+    }
+
+    internal void CompleteSprintExpenditure(EntityUid uid, StaminaComponent component)
+    {
+        AdjustStatus((uid, component), refreshUnchanged: false);
+        UpdateStaminaVisuals((uid, component));
+        EnsureComp<ActiveStaminaComponent>(uid);
+        Dirty(uid, component);
+    }
+    // Imperial Medieval end
+
+    // Imperial Medieval start - passive combat stamina recovery is not damage.
+    /// <summary>
+    /// Restores a fixed amount in actual stamina units. The caller must settle the
+    /// refundable pool and then call CompleteCombatStaminaRecovery before returning.
+    /// </summary>
+    internal float RestoreCombatStamina(EntityUid uid, StaminaComponent component, float amount)
+    {
+        if (component.Critical || !float.IsFinite(amount) || amount <= 0f || component.StaminaDamage <= 0f)
+            return 0f;
+
+        amount = MathF.Min(amount, component.StaminaDamage);
+
+        // Preserve the old refund's cancellation contract, but ignore damage
+        // resistance and global damage scaling: amount is already in actual units.
+        var ev = new BeforeStaminaDamageEvent(-amount);
+        RaiseLocalEvent(uid, ref ev);
+        if (ev.Cancelled || component.Critical || component.StaminaDamage <= 0f)
+            return 0f;
+
+        var before = component.StaminaDamage;
+        component.StaminaDamage = MathF.Max(0f, before - amount);
+        return before - component.StaminaDamage;
+    }
+
+    /// <summary>
+    /// Finishes recovery only after both stamina balances have been committed.
+    /// </summary>
+    internal void CompleteCombatStaminaRecovery(EntityUid uid, StaminaComponent component)
+    {
+        AdjustStatus((uid, component), refreshUnchanged: false);
+        UpdateStaminaVisuals((uid, component));
+
+        if (component.AfterCritical && component.StaminaDamage <= 0f)
+        {
+            component.AfterCritical = false;
+            _status.TryRemoveStatusEffect(uid, StaminaLow);
+        }
+
+        if (component.StaminaDamage > 0f)
+            EnsureComp<ActiveStaminaComponent>(uid);
+
+        Dirty(uid, component);
+    }
+    // Imperial Medieval end
+
     public void TakeStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
         EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool ignoreResist = false
-        , bool log = true) // Imperial Medieval Stamina Log Disable
+        , bool log = true, bool expenditure = false, bool restoreWhileCritical = false) // Imperial medieval edit
     {
         if (!Resolve(uid, ref component, false))
             return;
 
-        //Imperial medieval start
-        if (value > 0 && EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().BlocksControl(uid, source))
+        // Imperial medieval start
+        if (!expenditure && value > 0f &&
+            EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().BlocksControl(uid, source))
             return;
-        //Imperial medieval stop
+        // Imperial medieval stop
 
-        var ev = new BeforeStaminaDamageEvent(value, Origin: source); // Добавлен источник урона, нужен для системы парирования
+        var ev = new BeforeStaminaDamageEvent(value, Origin: source, With: with) { Expenditure = expenditure }; // Imperial medieval edit
         RaiseLocalEvent(uid, ref ev);
         if (ev.Cancelled)
             return;
@@ -304,12 +410,17 @@ public abstract partial class SharedStaminaSystem : EntitySystem
             value = ev.Value;
         }
 
-        value = UniversalStaminaDamageModifier * value;
-
-        // Have we already reached the point of max stamina damage?
-        if (component.Critical)
+        // A recovery grant can reduce the deficit while the critical timer runs.
+        if (component.Critical && (!restoreWhileCritical || value >= 0f))
             return;
 
+        value = UniversalStaminaDamageModifier * value;
+
+        // Imperial medieval start - final-unit interception before status/critical evaluation.
+        var finalChange = new StaminaFinalChangeEvent(value);
+        RaiseLocalEvent(uid, ref finalChange);
+        value = finalChange.Value;
+        // Imperial medieval end
         var oldDamage = component.StaminaDamage;
         component.StaminaDamage = MathF.Max(0f, component.StaminaDamage + value);
 
@@ -340,7 +451,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
                 EnterStamCrit(uid, component);
             }
         }
-        else
+        else if (!restoreWhileCritical)
         {
             if (component.StaminaDamage < component.CritThreshold)
             {
@@ -354,14 +465,14 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         if (value <= 0)
             return;
         if (log) // Imperial Medieval Stamina Log Disable
-        if (source != null)
-        {
-            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
-        }
-        else
-        {
-            _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(uid):target} took {value} stamina damage");
-        }
+            if (source != null)
+            {
+                _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(source.Value):user} caused {value} stamina damage to {ToPrettyString(uid):target}{(with != null ? $" using {ToPrettyString(with.Value):using}" : "")}");
+            }
+            else
+            {
+                _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(uid):target} took {value} stamina damage");
+            }
 
         if (visual)
         {
@@ -409,10 +520,17 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
             comp.NextUpdate += TimeSpan.FromSeconds(1f);
 
-            TakeStaminaDamage(
-                uid,
-                comp.AfterCritical ? -(comp.Decay * ev.Modifier) * comp.AfterCritDecayMultiplier : -(comp.Decay * ev.Modifier), // Recover faster after crit
-                comp, ignoreResist: true);
+            // Imperial medieval start - the existing clock/critical lifecycle still advances.
+            var regenAttempt = new StaminaNaturalRegenAttemptEvent();
+            RaiseLocalEvent(uid, ref regenAttempt);
+            if (!regenAttempt.Cancelled)
+            {
+                TakeStaminaDamage(
+                    uid,
+                    comp.AfterCritical ? -(comp.Decay * ev.Modifier) * comp.AfterCritDecayMultiplier : -(comp.Decay * ev.Modifier), // Recover faster after crit
+                    comp, ignoreResist: true);
+            }
+            // Imperial medieval end
 
             Dirty(uid, comp);
         }
@@ -467,7 +585,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     /// This modifier is saved to the Stamina Low Status Effect entity's <see cref="MovementModStatusEffectComponent"/>.
     /// </summary>
     /// <param name="ent">Entity to update</param>
-    private void AdjustStatus(Entity<StaminaComponent?> ent)
+    private void AdjustStatus(Entity<StaminaComponent?> ent, bool refreshUnchanged = true)
     {
         if (!Resolve(ent, ref ent.Comp))
             return;
@@ -486,7 +604,14 @@ public abstract partial class SharedStaminaSystem : EntitySystem
                 closest = thres.Key;
         }
 
-        _movementMod.TryUpdateMovementStatus(ent.Owner, status.Value, ent.Comp.StunModifierThresholds[closest]);
+        var modifier = ent.Comp.StunModifierThresholds[closest];
+        // Passive refunds normally stay within the same movement tier. Avoid the
+        // full movement refresh, while still ensuring the status exists above.
+        if (!refreshUnchanged && TryComp<MovementModStatusEffectComponent>(status.Value, out var movement) &&
+            movement.WalkSpeedModifier == modifier && movement.SprintSpeedModifier == modifier)
+            return;
+
+        _movementMod.TryUpdateMovementStatus(ent.Owner, status.Value, modifier);
     }
 
     [Serializable, NetSerializable]

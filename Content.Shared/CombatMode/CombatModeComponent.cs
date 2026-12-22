@@ -40,8 +40,21 @@ namespace Content.Shared.CombatMode
         [DataField, AutoNetworkedField]
         public EntityUid? CombatToggleActionEntity;
 
+        [AutoNetworkedField]
+        public EntityUid? TargetedToggleActionEntity;
+
+        [AutoNetworkedField]
+        public bool IsInTargetedMode;
+
+        // Only transitions between the two combat modes can be queued.
+        [AutoNetworkedField]
+        public bool ModeSwitchPending;
+
         [ViewVariables(VVAccess.ReadWrite), DataField("isInCombatMode"), AutoNetworkedField]
         public bool IsInCombatMode;
+
+        [AutoNetworkedField]
+        public TimeSpan ConfirmCombatExitUntil;
 
         /// <summary>
         ///     Will add <see cref="MouseRotatorComponent"/> and <see cref="NoRotateOnMoveComponent"/>

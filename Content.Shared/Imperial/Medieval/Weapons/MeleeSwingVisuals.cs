@@ -15,7 +15,7 @@ public static class MeleeSwingVisuals
            float.IsFinite(style.PlaybackSpeed) && style.PlaybackSpeed > 0 &&
            float.IsFinite(style.ReferenceRadiusPixels) && style.ReferenceRadiusPixels > 0 &&
            float.IsFinite(style.ReachScale) && style.ReachScale > 0 &&
-           double.IsFinite(style.Arc.Theta) && style.Arc.Theta > 0 && style.Arc.Theta <= Math.Tau;
+           style.Arc.Theta > 0 && style.Arc.Theta <= Math.Tau;
 
     public static bool IsSwingAnimation(string? animation)
         => animation is LeftToRightAnimation or RightToLeftAnimation;

@@ -1,0 +1,64 @@
+- type: npcDamageBudgetPreset
+  id: WeakI
+  damageBudget: 5
+  playerStaminaCost: 2
+
+- type: npcDamageBudgetPreset
+  id: WeakII
+  damageBudget: 10
+  playerStaminaCost: 3
+
+- type: npcDamageBudgetPreset
+  id: WeakIII
+  damageBudget: 15
+  playerStaminaCost: 3
+
+- type: npcDamageBudgetPreset
+  id: NormalI
+  damageBudget: 20
+  playerStaminaCost: 4
+
+- type: npcDamageBudgetPreset
+  id: NormalII
+  damageBudget: 30
+  playerStaminaCost: 5
+
+- type: npcDamageBudgetPreset
+  id: NormalIII
+  damageBudget: 40
+  playerStaminaCost: 5
+
+- type: npcDamageBudgetPreset
+  id: StrongI
+  damageBudget: 50
+  playerStaminaCost: 6
+
+- type: npcDamageBudgetPreset
+  id: StrongII
+  damageBudget: 60
+  playerStaminaCost: 6
+
+- type: npcDamageBudgetPreset
+  id: StrongIII
+  damageBudget: 80
+  playerStaminaCost: 7
+
+- type: npcDamageBudgetPreset
+  id: EliteI
+  damageBudget: 100
+  playerStaminaCost: 8
+
+- type: npcDamageBudgetPreset
+  id: EliteII
+  damageBudget: 125
+  playerStaminaCost: 9
+
+- type: npcDamageBudgetPreset
+  id: EliteIII
+  damageBudget: 150
+  playerStaminaCost: 10
+
+- type: npcDamageBudgetPreset
+  id: EliteIV
+  damageBudget: 200
+  playerStaminaCost: 11

@@ -110,6 +110,8 @@ public sealed class PacificationSystem : EntitySystem
         {
             _combatSystem.SetInCombatMode(uid, false, combatMode);
             _actionsSystem.SetEnabled(combatMode.CombatToggleActionEntity, false);
+            if (combatMode.TargetedToggleActionEntity is { } targeted)
+                _actionsSystem.SetEnabled(targeted, false);
         }
 
         _alertsSystem.ShowAlert(uid, component.PacifiedAlert);
@@ -124,6 +126,8 @@ public sealed class PacificationSystem : EntitySystem
             _combatSystem.SetCanDisarm(uid, true, combatMode);
 
         _actionsSystem.SetEnabled(combatMode.CombatToggleActionEntity, true);
+        if (combatMode.TargetedToggleActionEntity is { } targeted)
+            _actionsSystem.SetEnabled(targeted, true);
         _alertsSystem.ClearAlert(uid, component.PacifiedAlert);
     }
 

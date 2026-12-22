@@ -40,11 +40,7 @@
         speedModifier: 0.3
   - type: ManaDrainSpell
     manaDrain: 20
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
   - type: SpellCastEffect
     effectProto: SpawnSkeletSpellCastEffectBeginner
   - type: ActionUpgrade
@@ -87,11 +83,7 @@
         speedModifier: 0.3
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
 
 - type: entity
   id: MedievalActionSpawnSkeletSenior
@@ -128,11 +120,7 @@
         speedModifier: 0.3
   - type: ManaDrainSpell
     manaDrain: 50
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
 
 - type: entity
   id: MedievalSpellMobSpawnerMedievalSpawnerSkeletonSpawnerWeak

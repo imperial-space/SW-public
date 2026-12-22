@@ -1,6 +1,6 @@
 - type: entity
   id: RevenantBossScythe
-  parent: MedievalScythe
+  parent: BaseMedievalScythe
   localizationId: Revenant_Boss_Scythe
   components:
   - type: Sprite

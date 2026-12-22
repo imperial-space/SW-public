@@ -1,0 +1,22 @@
+- type: entity
+  parent: BaseAction
+  id: ActionCombatSkillEvasiveStepT1
+  name: Dash Strike
+  description: Dash and strike. Dash again before the hit to deal more damage.
+  components:
+  - type: Action
+    temporary: false
+    startDelay: false
+    raiseOnUser: true
+    icon: { entity: MedievalDaggerIron }
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:CombatSkillTargetEvent
+  - type: CombatSkillSequence
+    staminaCosts: [9, 12]
+    activationInterval: 0.3
+    activationWindow: 4
+    cooldown: 10
+  - type: EvasiveStep

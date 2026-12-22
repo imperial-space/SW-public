@@ -10,7 +10,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
 namespace Content.Client.Items.Systems;
 
-public sealed class ItemSystem : SharedItemSystem
+public sealed partial class ItemSystem : SharedItemSystem // Imperial Medieval edit
 {
     [Dependency] private readonly IResourceCache _resCache = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
@@ -20,6 +20,7 @@ public sealed class ItemSystem : SharedItemSystem
         base.Initialize();
 
         SubscribeLocalEvent<ItemComponent, GetInhandVisualsEvent>(OnGetVisuals);
+        InitializeMedievalGripVisuals(); // Imperial Medieval edit
 
         // TODO is this still needed? Shouldn't containers occlude them?
         SubscribeLocalEvent<SpriteComponent, GotEquippedEvent>(OnEquipped);
@@ -101,6 +102,7 @@ public sealed class ItemSystem : SharedItemSystem
             ? defaultKey
             : $"{item.HeldPrefix}-{defaultKey}";
 
+        state = GetMedievalGripState(uid, rsi, defaultKey, state); // Imperial Medieval edit
         if (!rsi.TryGetState(state, out var _))
             return false;
 

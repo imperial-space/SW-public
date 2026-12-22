@@ -14,7 +14,8 @@
     state: impact_laser
 
 - type: entity
-  id: MedievalMagicWeaponPrism
+  id: MedievalPrismWeapon
+  name: "otherworldly prism"
   parent: BaseItem
   categories: [ HideSpawnMenu ]
   components:
@@ -71,11 +72,7 @@
           MagicMedievalLight: 1
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 10
   - type: MedievalInstantSpell
   - type: Action
     useDelay: 20
@@ -87,7 +84,7 @@
       state: base
   - type: InstantAction
     event: !type:MedievalSpawnInHandSpellEvent
-      spawnedEntityPrototype: MedievalMagicWeaponPrism
+      spawnedEntityPrototype: MedievalPrismWeapon
       spellCastDoAfter:
         delay: 3.5
         breakOnDropItem: false

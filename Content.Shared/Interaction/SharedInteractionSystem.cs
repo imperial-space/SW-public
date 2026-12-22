@@ -408,7 +408,7 @@ namespace Content.Shared.Interaction
 
             if (!altInteract && _combatQuery.TryComp(user, out var combatMode) && combatMode.IsInCombatMode)
             {
-                if (!CombatModeCanHandInteract(user, target))
+                if (combatMode.IsInTargetedMode || !CombatModeCanHandInteract(user, target))
                     return;
             }
 

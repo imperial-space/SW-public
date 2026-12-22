@@ -71,12 +71,8 @@ public sealed class ColorFlashEffectSystem : SharedColorFlashEffectSystem
         }
     }
 
-    private Animation? GetDamageAnimation(EntityUid uid, Color color, SpriteComponent? sprite = null)
+    private static Animation GetDamageAnimation(Color color, Color returnColor)  // Imperial medieval edit
     {
-        if (!Resolve(uid, ref sprite, false))
-            return null;
-
-        // 90% of them are going to be this so why allocate a new class.
         return new Animation
         {
             Length = TimeSpan.FromSeconds(AnimationLength),
@@ -90,7 +86,7 @@ public sealed class ColorFlashEffectSystem : SharedColorFlashEffectSystem
                     KeyFrames =
                     {
                         new AnimationTrackProperty.KeyFrame(color, 0f),
-                        new AnimationTrackProperty.KeyFrame(sprite.Color, AnimationLength)
+                        new AnimationTrackProperty.KeyFrame(returnColor, AnimationLength) // Imperial medieval edit
                     }
                 }
             }
@@ -104,35 +100,26 @@ public sealed class ColorFlashEffectSystem : SharedColorFlashEffectSystem
         foreach (var nent in ev.Entities)
         {
             var ent = GetEntity(nent);
-
-            if (Deleted(ent) || !TryComp(ent, out SpriteComponent? sprite))
-            {
+            // Imperial medieval start
+            if (Deleted(ent))
                 continue;
-            }
-
-            if (!TryComp(ent, out ColorFlashEffectComponent? comp))
-            {
-#if DEBUG
-                DebugTools.Assert(!_animation.HasRunningAnimation(ent, AnimationKey));
-#endif
-            }
-
-            _animation.Stop(ent, AnimationKey);
-            var animation = GetDamageAnimation(ent, color, sprite);
-
-            if (animation == null)
-            {
-                continue;
-            }
 
             var targetEv = new GetFlashEffectTargetEvent(ent);
             RaiseLocalEvent(ent, ref targetEv);
             ent = targetEv.Target;
+            if (!TryComp<SpriteComponent>(ent, out var sprite))
+                continue;
 
-            EnsureComp<ColorFlashEffectComponent>(ent, out comp);
+            // A confirmed red flash can replace a provisional gray flash.
+            var returnColor = TryComp<ColorFlashEffectComponent>(ent, out var previous)
+                ? previous.Color
+                : sprite.Color;
+            _animation.Stop(ent, AnimationKey);
+            var animation = GetDamageAnimation(color, returnColor);
+            EnsureComp<ColorFlashEffectComponent>(ent, out var comp);
             comp.NetSyncEnabled = false;
-            comp.Color = sprite.Color;
-
+            comp.Color = returnColor;
+            // Imperial medieval edit end
             _animation.Play(ent, animation, AnimationKey);
         }
     }

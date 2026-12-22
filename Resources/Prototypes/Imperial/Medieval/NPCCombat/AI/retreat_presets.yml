@@ -1,0 +1,32 @@
+# Recovery retreat probability and fraction of recovery available for retreat.
+# Retreat distance is defined separately.
+
+- type: npcRetreatPreset
+  id: None
+  chance: 0.0
+  recoveryFraction: 0.0
+
+- type: npcRetreatPreset
+  id: VeryLow
+  chance: 0.1
+  recoveryFraction: 0.25
+
+- type: npcRetreatPreset
+  id: Low
+  chance: 0.25
+  recoveryFraction: 0.35
+
+- type: npcRetreatPreset
+  id: Medium
+  chance: 0.5
+  recoveryFraction: 0.45
+
+- type: npcRetreatPreset
+  id: High
+  chance: 0.75
+  recoveryFraction: 0.55
+
+- type: npcRetreatPreset
+  id: VeryHigh
+  chance: 1.0
+  recoveryFraction: 0.65

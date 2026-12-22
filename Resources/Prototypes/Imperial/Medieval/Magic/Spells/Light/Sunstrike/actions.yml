@@ -52,11 +52,7 @@
           hideChat: true
   - type: ManaDrainSpell
     manaDrain: 55
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
   - type: SpellCastEffect
     effectProto: SunstrikeSpellCastEffectMiddle
   - type: ActionUpgrade
@@ -101,10 +97,6 @@
           hideChat: true
   - type: ManaDrainSpell
     manaDrain: 60
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
   - type: SpellCastEffect
     effectProto: SunstrikeSpellCastEffectSenior

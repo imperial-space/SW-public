@@ -49,11 +49,7 @@
           hideChat: true
   - type: ManaDrainSpell
     manaDrain: 50
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 19
   - type: SpellCastEffect
     effectProto: BlackHoleSpellCastEffectBeginner
   - type: ActionUpgrade

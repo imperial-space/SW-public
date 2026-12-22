@@ -438,63 +438,63 @@
   parent: BaseArmorWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronShield
+    finalProductEntity: MedievalShieldIron
 
 - type: entity
   id: WorkpieceMedievalSpearT3Steel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalSpearT3Steel
+    finalProductEntity: MedievalSpearSteel
 
 - type: entity
   id: WorkpieceMedievalSpearPilum
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalSpearPilum
+    finalProductEntity: MedievalPilum
 
 - type: entity
   id: WorkpieceMedievalSpearSulica
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalSpearSulica
+    finalProductEntity: MedievalSulica
 
 - type: entity
   id: WorkpieceMedievalDagger
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalDaggerT3
+    finalProductEntity: MedievalDaggerIron
 
 - type: entity
   id: WorkpieceMedievalDaggerT3Steel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalDaggerT3Steel
+    finalProductEntity: MedievalDaggerSteel
 
 - type: entity
   id: WorkpieceMedievalFalshion
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalFalshionT3
+    finalProductEntity: MedievalLongswordIron
 
 - type: entity
   id: WorkpieceMedievalFalshionT3Steel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalFalshionT3Steel
+    finalProductEntity: MedievalLongswordSteel
 
 - type: entity
   id: WorkpieceMedievalShortSword
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalShortSword
+    finalProductEntity: MedievalShortSwordIron
 
 - type: entity
   id: WorkpieceMedievalShortSwordSteel
@@ -508,7 +508,7 @@
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalSaber
+    finalProductEntity: MedievalSaberIron
 
 - type: entity
   id: WorkpieceMedievalSaberSteel
@@ -522,77 +522,77 @@
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalMaceT3Steel
+    finalProductEntity: MedievalMaceSteel
 
 - type: entity
   id: WorkpieceMedievalPalice
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalPalice
+    finalProductEntity: MedievalClubIron
 
 - type: entity
   id: WorkpieceMedievalPaliceSteel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalPaliceSteel
+    finalProductEntity: MedievalClubSteel
 
 - type: entity
   id: WorkpieceMedievalIronHalberd
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronHalberdT3
+    finalProductEntity: MedievalHalberdIron
 
 - type: entity
   id: WorkpieceMedievalIronHalberdT3Steel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronHalberdT3Steel
+    finalProductEntity: MedievalHalberdSteel
 
 - type: entity
   id: WorkpieceMedievalMaceT3Heavy
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalMaceT3Heavy
+    finalProductEntity: MedievalHeavyMaceIron
 
 - type: entity
   id: WorkpieceMedievalMaceT3SteelHeavy
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalMaceT3SteelHeavy
+    finalProductEntity: MedievalHeavyMaceSteel
 
 - type: entity
   id: WorkpieceMedievalIronSekir
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronSekir
+    finalProductEntity: MedievalGreatAxeIron
 
 - type: entity
   id: WorkpieceMedievalIronSekirSteel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronSekirSteel
+    finalProductEntity: MedievalGreatAxeSteel
 
 - type: entity
   id: WorkpieceMedievalIronHammer
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronHammer
+    finalProductEntity: MedievalWarHammerIron
 
 - type: entity
   id: WorkpieceMedievalIronHammerSteel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronHammerSteel
+    finalProductEntity: MedievalWarHammerSteel
 
 - type: entity
   id: WorkpieceMedievalLockpickPack
@@ -623,7 +623,7 @@
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalPickaxe
+    finalProductEntity: MedievalPickaxeIron
 
 - type: entity
   id: WorkpieceMedievalPickaxeSteel
@@ -637,14 +637,14 @@
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalPickaxeForStone
+    finalProductEntity: MedievalPickaxeForstone
 
 - type: entity
   id: WorkpieceMedievalPickaxeEbonit
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalPickaxeEbonit
+    finalProductEntity: MedievalPickaxeEbonite
 
 - type: entity
   id: WorkpieceMedievalRepairStone
@@ -672,7 +672,7 @@
   parent: BaseSmithWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalClippers
+    finalProductEntity: MedievalPlantClippers
 
 - type: entity
   id: WorkpieceMedievalHandcuffs
@@ -707,7 +707,7 @@
   parent: BaseSmithWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalGrenade
+    finalProductEntity: MedievalGrenadeAlchemyT1
 
 - type: entity
   id: WorkpieceMedievalKeyStorage
@@ -801,42 +801,42 @@
   parent: BaseArmorWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronShieldBuckler
+    finalProductEntity: MedievalBucklerIron
 
 - type: entity
   id: WorkpieceMedievalSpearT3
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalSpearT3
+    finalProductEntity: MedievalSpearIron
 
 - type: entity
   id: WorkpieceMedievalDaggerT3
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalDaggerT3
+    finalProductEntity: MedievalDaggerIron
 
 - type: entity
   id: WorkpieceMedievalFalshionT3
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalFalshionT3
+    finalProductEntity: MedievalLongswordIron
 
 - type: entity
   id: WorkpieceMedievalMaceT3
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalMaceT3
+    finalProductEntity: MedievalMaceIron
 
 - type: entity
   id: WorkpieceMedievalIronHalberdT3
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronHalberdT3
+    finalProductEntity: MedievalHalberdIron
 
 - type: entity
   id: WorkpieceMedievalClothingOuterArmorGoblinIron
@@ -850,63 +850,63 @@
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalCavalerySpearT3
+    finalProductEntity: MedievalLance
 
 - type: entity
   id: WorkpieceMedievalIronClaymore
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronClaymore
+    finalProductEntity: MedievalClaymoreIron
 
 - type: entity
   id: WorkpieceMedievalIronClaymoreSteel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronClaymoreSteel
+    finalProductEntity: MedievalClaymoreSteel
 
 - type: entity
   id: WorkpieceMedievalIronZweihander
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronZweihander
+    finalProductEntity: MedievalZweihanderIron
 
 - type: entity
   id: WorkpieceMedievalIronZweihanderSteel
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronZweihanderSteel
+    finalProductEntity: MedievalZweihanderSteel
 
 - type: entity
   id: WorkpieceMedievalFalshionT3Silver
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalFalshionT3Silver
+    finalProductEntity: MedievalLongswordSilver
 
 - type: entity
   id: WorkpieceMedievalIronClaymoreSilver
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalIronClaymoreSilver
+    finalProductEntity: MedievalClaymoreSilver
 
 - type: entity
   id: WorkpieceMedievalDaggerT3Silver
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalDaggerT3Silver
+    finalProductEntity: MedievalDaggerSilver
 
 - type: entity
   id: WorkpieceMedievalSpearT3Silver
   parent: BaseWeaponWorkpiece
   components:
   - type: SmithingWorkpiece
-    finalProductEntity: MedievalSpearT3Silver
+    finalProductEntity: MedievalTridentSilver
 
 - type: entity
   id: WorkpieceMedievalSaberSilver

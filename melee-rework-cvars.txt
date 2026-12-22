@@ -1,0 +1,19 @@
+Spellward melee rework CVars
+
+Paused feint duration
+    cvar melee.feint_pause_duration 0.8
+    This example gives both light and charged feints 800 ms to recommit after
+    the arc turns gray. The default is 600 ms.
+
+Server CVars and defaults
+    melee.feint_pause_duration = 0.6           Maximum pause for light and charged feints, in seconds
+    block.regular_duration = 0.6                Regular Block duration in seconds
+    block.reuse_interval = 1.8                  Minimum time between block starts, in seconds
+    block.hasty_duration_multiplier = 0.75     Hasty Block duration as a fraction of Regular Block
+    block.hasty_effect_multiplier = 0.5        Hasty Block rewards and attacker penalties as a fraction of Regular Block
+    block.off_balance_duration = 0.6            Off Balance duration in seconds
+    block.off_balance_poise_multiplier = 1.15  Incoming poise damage multiplier during Off Balance
+    melee.light_feint_slip_cap = 0.2            Maximum light feint slip in seconds
+
+Client CVar and default
+    hud.melee_indicator_parry_window = 2       0 off, 1 incoming when ready, 2 all parryable melee attacks

@@ -1,0 +1,26 @@
+# Chance of individual flanking at an eligible approach decision.
+
+- type: npcFlankingPreset
+  id: None
+  enabled: false
+  chance: 0
+
+- type: npcFlankingPreset
+  id: VeryLow
+  chance: 0.1
+
+- type: npcFlankingPreset
+  id: Low
+  chance: 0.2
+
+- type: npcFlankingPreset
+  id: Medium
+  chance: 0.35
+
+- type: npcFlankingPreset
+  id: High
+  chance: 0.5
+
+- type: npcFlankingPreset
+  id: VeryHigh
+  chance: 0.75

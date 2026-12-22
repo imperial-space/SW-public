@@ -1,6 +1,6 @@
 - type: entity
   parent: BaseWeaponBallisticTurret
-  id: MedievalMyrmexTurret
+  id: MedievalTurretMyrmexAcid
   name: myrmex turret
   description: Shoots 9mm acid projectiles.
   components:
@@ -126,6 +126,6 @@
                  state: produce
                doAfter: 1
   - node: medievalMyrmexTurret
-    entity: MedievalMyrmexTurret
+    entity: MedievalTurretMyrmexAcid
 
 

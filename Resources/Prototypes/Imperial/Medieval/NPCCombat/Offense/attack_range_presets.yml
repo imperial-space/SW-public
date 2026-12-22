@@ -1,0 +1,21 @@
+# Attack reach in tiles.
+
+- type: npcAttackRangePreset
+  id: VeryShort
+  range: 1
+
+- type: npcAttackRangePreset
+  id: Short
+  range: 1.25
+
+- type: npcAttackRangePreset
+  id: Normal
+  range: 1.5
+
+- type: npcAttackRangePreset
+  id: Long
+  range: 1.85
+
+- type: npcAttackRangePreset
+  id: VeryLong
+  range: 2.25

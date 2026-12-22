@@ -1,8 +1,14 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using Content.Server.Imperial.Medieval.Boss;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Imperial.Medieval.Boss;
+using Content.Shared.Imperial.Medieval.Poise;
+using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -16,17 +22,7 @@ public sealed class BossArenaRulesModuleTest : RevenantIntegrationTestBase
     [Test]
     public async Task DamageRulesRemainIndependentAndKeepHealing()
     {
-        var options = new ServerIntegrationOptions
-        {
-            Pool = false,
-            ContentStart = true,
-            LoadTestAssembly = false,
-            ContentAssemblies = [typeof(Content.Server.Entry.EntryPoint).Assembly, typeof(Content.Shared.Entry.EntryPoint).Assembly],
-            Options = new() { LoadConfigAndUserData = false },
-        };
-        foreach (var (cvar, value) in PoolManager.TestCvars)
-            options.CVarOverrides[cvar] = value;
-        var server = StartServer(options);
+        var server = StartArenaServer();
         await server.WaitIdleAsync();
         await server.WaitAssertion(() =>
         {
@@ -80,5 +76,48 @@ public sealed class BossArenaRulesModuleTest : RevenantIntegrationTestBase
             using (rules.WithSource(attacker, BossArenaDamageKind.Explosions))
                 Assert.That(rules.FilterDamage(ally, damage, attacker).DamageDict["Blunt"], Is.EqualTo(FixedPoint2.New(10)));
         });
+    }
+
+    [Test]
+    public async Task ArenaCrossbowShotKeepsLoanCleanupAndPoise()
+    {
+        var server = StartArenaServer();
+        await server.WaitIdleAsync();
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var map = server.System<SharedMapSystem>().CreateMap(out _, runMapInit: true);
+            entities.AddComponent<BossArenaMapComponent>(map).ReplenishQuivers = true;
+            var origin = new EntityCoordinates(map, Vector2.Zero);
+            var crossbow = entities.SpawnEntity("MedievalCrossbow", origin);
+            var bolt = entities.SpawnEntity("MedievalBoltWeak", origin);
+            var gun = entities.GetComponent<GunComponent>(crossbow);
+            var ammo = entities.GetComponent<CartridgeAmmoComponent>(bolt);
+
+            server.System<GunSystem>().Shoot(crossbow, gun, [(bolt, ammo)], origin,
+                new EntityCoordinates(map, Vector2.UnitX), out _);
+
+            var projectile = entities.AllEntities<ProjectileComponent>().Single(shot => shot.Comp.Weapon == crossbow);
+            var loan = entities.GetComponent<BossArenaAmmoComponent>(projectile);
+            Assert.That(loan.Arena, Is.EqualTo(map));
+            Assert.That(loan.Fired, Is.True);
+            Assert.That(loan.Expires, Is.Not.Null);
+            Assert.That(entities.GetComponent<PoiseImpactComponent>(projectile).PoiseDamage, Is.EqualTo(15));
+        });
+    }
+
+    private ServerIntegrationInstance StartArenaServer()
+    {
+        var options = new ServerIntegrationOptions
+        {
+            Pool = false,
+            ContentStart = true,
+            LoadTestAssembly = false,
+            ContentAssemblies = [typeof(Content.Server.Entry.EntryPoint).Assembly, typeof(Content.Shared.Entry.EntryPoint).Assembly],
+            Options = new() { LoadConfigAndUserData = false },
+        };
+        foreach (var (cvar, value) in PoolManager.TestCvars)
+            options.CVarOverrides[cvar] = value;
+        return StartServer(options);
     }
 }

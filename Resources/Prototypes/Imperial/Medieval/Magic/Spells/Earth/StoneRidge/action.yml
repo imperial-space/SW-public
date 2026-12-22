@@ -16,11 +16,7 @@
           MagicMedievalEarth: 1
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 12
   - type: SpellCastEffect
     effectProto: StoneRidgeSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -65,11 +61,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 50
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 12
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 30

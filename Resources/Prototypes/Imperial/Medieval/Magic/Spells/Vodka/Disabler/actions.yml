@@ -16,11 +16,7 @@
           MagicMedievalVodka: 1
   - type: ManaDrainSpell
     manaDrain: 28
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: SpellCastEffect
     effectProto: DisablerSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -58,11 +54,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 38
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 18
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 5

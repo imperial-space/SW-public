@@ -268,7 +268,7 @@
     fixtureId: "medieval-spawner"
   - type: Mana
     maxMana: 100
-    regen: 0.5
+    regen: 2.5
   - type: SSDFree
   - type: MedievalIronHitSound
   - type: IgnitPocketFlames
@@ -365,10 +365,13 @@
       Agility: 10
       Intelligence: 10
       Endurance: 10
+  - type: Poise
   - type: LastWords
   - type: MeleeParryStorage
   - type: AchievementOwner
   - type: Praise
+  - type: MeleeIndicatorStyle
+    style: MedievalPlayerIndicator
 # Imperial Medieval End
 
 - type: entity

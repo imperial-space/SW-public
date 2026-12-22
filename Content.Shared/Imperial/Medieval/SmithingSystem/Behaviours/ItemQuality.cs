@@ -5,10 +5,10 @@ namespace Content.Shared.Imperial.Medieval.SmithingSystem.Behaviours;
 [Serializable] [NetSerializable]
 public enum ItemQuality : byte
 {
-    Worst,
-    ReallyBad,
-    Bad,
-    Default,
-    Good,
-    Excellent
+    Terrible = 0,
+    Poor = 1,
+    Good = 2,
+    Superior = 3,
+    Excellent = 4,
+    Masterpiece = 5,
 }

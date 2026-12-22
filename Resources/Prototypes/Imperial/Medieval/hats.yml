@@ -38,7 +38,7 @@
   - type: Item
     size: Normal
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
 
 
 - type: entity
@@ -54,7 +54,7 @@
   - type: Item
     size: Normal
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
 
 
 - type: entity
@@ -139,7 +139,7 @@
   - type: Item
     size: Normal
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
 
 
 - type: entity
@@ -155,7 +155,7 @@
   - type: Item
     size: Normal
   - type: ManaRegen
-    regen: 0.5
+    manaRegenMultiplier: 1.2
 
 - type: entity
   parent: [ClothingHeadBase, MedievalClothingHelmetBaseLight]

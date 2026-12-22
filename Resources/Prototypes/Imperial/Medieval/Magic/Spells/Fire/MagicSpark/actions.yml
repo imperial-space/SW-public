@@ -43,10 +43,6 @@
   - type: MedievalSpawnOnlyInFreeHands
   - type: ManaDrainSpell
     manaDrain: 5
-    canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
-    damageOnUseWithoutMana:
-      groups:
-        Burn: 7
   - type: SpellCastEffect
     effectProto: SparkSpellCastEffectBeginner

@@ -1,0 +1,18 @@
+# Maximum restricted turning speed in degrees per second.
+# Only during restricted combat states; no permanent turn cap.
+
+- type: npcCombatTurningPreset
+  id: VeryFast
+  maxTurnSpeed: 360
+
+- type: npcCombatTurningPreset
+  id: Fast
+  maxTurnSpeed: 270
+
+- type: npcCombatTurningPreset
+  id: Normal
+  maxTurnSpeed: 240
+
+- type: npcCombatTurningPreset
+  id: Slow
+  maxTurnSpeed: 180
