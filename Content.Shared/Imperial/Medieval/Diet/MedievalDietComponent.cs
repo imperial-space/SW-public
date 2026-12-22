@@ -1,4 +1,6 @@
 using Content.Shared.Alert;
+using Content.Shared.Body.Prototypes;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Nutrition.Components;
 using Robust.Shared.GameStates;
@@ -18,6 +20,18 @@ public sealed partial class MedievalDietComponent : Component
 
     [DataField, AutoNetworkedField]
     public int Level;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<MedievalDietProfilePrototype>? Profile;
+
+    [DataField]
+    public ProtoId<MetabolizerTypePrototype> RawMetabolizer = "Animal";
+
+    [DataField]
+    public ProtoId<ReagentPrototype> RawProtein = "UncookedAnimalProteins";
+
+    [DataField]
+    public float RawProteinNutrition = 1.5f;
 
     // hunger points to fill a bar, spent hunger drains it the same way
     [DataField]

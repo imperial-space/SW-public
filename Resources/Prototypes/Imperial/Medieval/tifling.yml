@@ -302,6 +302,8 @@
   id: BaseMobTifling
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietTifling
   - type: HumanoidAppearance
     species: Tifling
     hideLayersOnEquip:

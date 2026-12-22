@@ -11,12 +11,14 @@ namespace Content.Client.Imperial.Medieval.Diet;
 public sealed class MedievalDietUiSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedMedievalDietBonusSystem _bonuses = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
 
     private MedievalDietWindow? _window;
     private EntityUid? _owner;
+    private ProtoId<MedievalDietProfilePrototype>? _shownProfile;
 
     public override void Initialize()
     {
@@ -51,7 +53,7 @@ public sealed class MedievalDietUiSystem : EntitySystem
             _window = null;
             _owner = null;
         };
-        _window.Populate(_proto.EnumeratePrototypes<MedievalFoodGroupPrototype>().OrderBy(g => g.Order), _sprite);
+        Populate(component);
         _owner = uid;
         Refresh(uid, component);
         _window.OpenCentered();
@@ -69,9 +71,20 @@ public sealed class MedievalDietUiSystem : EntitySystem
             _window?.Close();
     }
 
+    private void Populate(MedievalDietComponent component)
+    {
+        var profile = _bonuses.GetProfile(component);
+        _window?.Populate(_proto.EnumeratePrototypes<MedievalFoodGroupPrototype>()
+            .Where(group => profile?.Allows(group.ID) != false).OrderBy(g => g.Order), _sprite, profile);
+        _shownProfile = component.Profile;
+    }
+
     private void Refresh(EntityUid uid, MedievalDietComponent component)
     {
+        if (_shownProfile != component.Profile)
+            Populate(component);
+
         var hungry = TryComp<HungerComponent>(uid, out var hunger) && hunger.CurrentThreshold <= component.HungryThreshold;
-        _window?.UpdateState(component, hungry);
+        _window?.UpdateState(component, hungry, _bonuses);
     }
 }

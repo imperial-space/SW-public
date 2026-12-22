@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Server.Botany.Components;
+using Content.Server.EntityEffects;
+using Content.Shared.EntityEffects.EffectConditions;
 using Content.Server.Imperial.Medieval.NeedSleep;
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
@@ -21,6 +23,7 @@ namespace Content.Server.Imperial.Medieval.Diet;
 public sealed class MedievalDietSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly EntityEffectSystem _effects = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly HungerSystem _hunger = default!;
     [Dependency] private readonly SharedMedievalDietBonusSystem _bonuses = default!;
@@ -118,7 +121,12 @@ public sealed class MedievalDietSystem : EntitySystem
             return;
 
         var diet = ent.Comp;
+        var profile = _bonuses.GetProfile(diet);
+        var food = MetaData(args.Food).EntityPrototype;
+        var rawGroup = food == null ? null : GetRawGroup(food.ID, args.Stomach, diet);
         var satiety = GetSatiety(args.Split);
+        if (rawGroup != null)
+            satiety += args.Split.GetTotalPrototypeQuantity(diet.RawProtein).Float() * diet.RawProteinNutrition;
         if (diet.LastFood != args.Food)
         {
             diet.LastFood = args.Food;
@@ -128,20 +136,21 @@ public sealed class MedievalDietSystem : EntitySystem
 
         var scale = diet.LastFoodScale;
         var produceFraction = 0f;
-        if (satiety > 0 && MetaData(args.Food).EntityPrototype is { } produce &&
+        if (satiety > 0 && food is { } produce &&
             _groups.Any(group => group.ProduceUnits.ContainsKey(produce.ID)))
         {
             produceFraction = ConsumeProduceFraction(args.Food, diet, satiety);
         }
 
         if (scale < 1f)
-            ReduceSatiety(args.Split, Math.Max(scale, diet.MinSatiety));
+            ReduceSatiety(args.Split, Math.Max(scale, diet.MinSatiety), rawGroup == null ? null : diet.RawProtein);
 
         _gained.Clear();
-        if (MetaData(args.Food).EntityPrototype is { } food)
+        if (food != null)
         {
             var groups = GetGroups(food.ID);
-            var share = satiety * scale / Math.Max(1, groups.Count);
+            var hasExtraRawGroup = rawGroup != null && !groups.Contains(rawGroup.ID);
+            var share = satiety * scale / Math.Max(1, groups.Count + (hasExtraRawGroup ? 1 : 0));
             if (HasComp<ProduceComponent>(args.Food))
                 share *= diet.ProduceScale;
 
@@ -157,11 +166,14 @@ public sealed class MedievalDietSystem : EntitySystem
 
                 _gained[group] = amount;
             }
+
+            if (rawGroup != null)
+                _gained[rawGroup.ID] = share;
         }
 
         foreach (var group in _groups)
         {
-            if (group.Reagents.Count == 0 || _gained.ContainsKey(group.ID))
+            if (_gained.ContainsKey(group.ID) || profile?.Allows(group.ID) == false)
                 continue;
 
             var amount = 0f;
@@ -170,16 +182,27 @@ public sealed class MedievalDietSystem : EntitySystem
                 amount += args.Split.GetTotalPrototypeQuantity(reagent).Float();
             }
 
+            if (profile != null && profile.ExtraReagents.TryGetValue(group.ID, out var extra))
+            {
+                foreach (var reagent in extra)
+                    if (!group.Reagents.Contains(reagent))
+                        amount += args.Split.GetTotalPrototypeQuantity(reagent).Float();
+            }
+
             if (amount > 0)
                 _gained[group.ID] = amount * diet.ReagentSatiety * scale;
         }
 
         foreach (var (group, amount) in _gained)
         {
-            if (amount <= 0)
+            if (amount <= 0 || profile?.Allows(group) == false)
                 continue;
 
             var fillScale = _proto.TryIndex(group, out var groupProto) ? groupProto.FillScale : 1f;
+            if (profile != null && profile.NativeGroups.Contains(group) &&
+                (profile.NativeFoods.Count == 0 || food != null && MatchesEntity(food.ID, profile.NativeFoods)))
+                fillScale *= profile.NativeFillScale;
+
             var given = diet.LastFoodGain.GetValueOrDefault(group);
             var add = Math.Min(amount * fillScale / diet.UnitsPerBar, Math.Max(0f, diet.MaxFillPerFood - given));
             if (add <= 0)
@@ -192,6 +215,24 @@ public sealed class MedievalDietSystem : EntitySystem
 
         UpdateLevel(ent);
         Dirty(ent);
+    }
+
+    private MedievalFoodGroupPrototype? GetRawGroup(string food, EntityUid? stomach, MedievalDietComponent diet)
+    {
+        if (stomach is not { } uid)
+            return null;
+
+        foreach (var group in _groups)
+        {
+            if (!MatchesEntity(food, group.RawEntities) || MatchesEntity(food, group.ExcludeEntities) ||
+                MatchesEntity(food, group.Entities))
+                continue;
+
+            var condition = new OrganType { Type = diet.RawMetabolizer.Id };
+            return _effects.OrganCondition(condition, (uid, null)) ? group : null;
+        }
+
+        return null;
     }
 
     private float ConsumeProduceFraction(EntityUid food, MedievalDietComponent diet, float satiety)
@@ -243,11 +284,11 @@ public sealed class MedievalDietSystem : EntitySystem
         return diet.FatigueSteps[step];
     }
 
-    private void ReduceSatiety(Solution solution, float keep)
+    private void ReduceSatiety(Solution solution, float keep, ProtoId<ReagentPrototype>? rawProtein)
     {
         foreach (var quantity in solution.Contents.ToArray())
         {
-            if (_satiety.ContainsKey(quantity.Reagent.Prototype))
+            if (_satiety.ContainsKey(quantity.Reagent.Prototype) || rawProtein is { } raw && raw.Id == quantity.Reagent.Prototype)
                 solution.RemoveReagent(quantity.Reagent, quantity.Quantity * (1f - keep));
         }
     }
@@ -281,13 +322,15 @@ public sealed class MedievalDietSystem : EntitySystem
         if (spent <= 0 || diet.Fill.Count == 0)
             return false;
 
-        var loss = spent / diet.UnitsPerBar;
+        var profile = _bonuses.GetProfile(diet);
+        var loss = spent / diet.UnitsPerBar * (profile?.DrainScale ?? 1f);
         foreach (var group in _groups)
         {
             if (!diet.Fill.TryGetValue(group.ID, out var fill))
                 continue;
 
-            fill -= loss * group.DrainRate;
+            var drainScale = profile?.GroupDrainScales.GetValueOrDefault(group.ID, 1f) ?? 1f;
+            fill -= loss * group.DrainRate * drainScale;
             if (fill <= 0)
                 diet.Fill.Remove(group.ID);
             else
@@ -328,8 +371,22 @@ public sealed class MedievalDietSystem : EntitySystem
         var level = 0;
         if (!Resolve(ent, ref hunger, false) || hunger.CurrentThreshold > diet.HungryThreshold)
         {
-            var points = diet.Fill.Values.Count(fill => fill >= diet.MinFill);
-            level = diet.LevelThresholds.Count(threshold => points >= threshold);
+            var profile = _bonuses.GetProfile(diet);
+            if (profile != null && profile.AllowedGroups.Count > 0 && profile.LevelFillThresholds.Count > 0)
+            {
+                foreach (var threshold in profile.LevelFillThresholds)
+                {
+                    if (!profile.AllowedGroups.All(group => diet.Fill.GetValueOrDefault(group) >= threshold))
+                        break;
+
+                    level++;
+                }
+            }
+            else
+            {
+                var points = diet.Fill.Count(pair => profile?.Allows(pair.Key) != false && pair.Value >= diet.MinFill);
+                level = diet.LevelThresholds.Count(threshold => points >= threshold);
+            }
         }
 
         if (level == diet.Level)
@@ -403,7 +460,7 @@ public sealed class MedievalDietSystem : EntitySystem
                 continue;
             }
 
-            if (useExcludes && tags != null && group.ExcludeTags.Any(tags.Contains))
+            if (useExcludes && (MatchesEntity(protoId, group.RawEntities) || tags != null && group.ExcludeTags.Any(tags.Contains)))
                 continue;
 
             if (tags != null && group.Tags.Any(tags.Contains))

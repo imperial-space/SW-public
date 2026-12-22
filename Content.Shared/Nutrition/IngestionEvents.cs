@@ -131,7 +131,7 @@ public record struct BeforeIngestedEvent(FixedPoint2 Min, FixedPoint2 Max, Solut
 }
 
 [ByRefEvent]
-public record struct IngestingEvent(EntityUid Food, Solution Split, bool ForceFed);
+public record struct IngestingEvent(EntityUid Food, Solution Split, bool ForceFed, EntityUid? Stomach = null); // imperial medieval
 
 /// <summary>
 /// Raised on an entity when it is being made to be eaten.

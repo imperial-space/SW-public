@@ -98,7 +98,23 @@
   entities:
   - FoodMeatSalami
   - FoodMeatSalamiSlice
-  excludeEntities: [ MedievalFoodSoupRotten ]
+  excludeEntities: [ MedievalFoodSoupRotten, FoodMeatRotten, MedievalFoodBurntBase ]
+  rawEntities:
+  - FoodMeatRawBase
+  - FishRawLevel1Base
+  - FoodMeatBacon
+  - FoodMeatSnake
+  - FoodMeatClown
+  - FoodMeatMeatball
+  - FoodMeatPatty
+  - FoodMeatSlime
+  - FoodMeatCutlet
+  - FoodMeatBearCutlet
+  - FoodMeatPenguinCutlet
+  - FoodMeatChickenCutlet
+  - FoodMeatDuckCutlet
+  - FoodMeatLizardCutlet
+  - FoodMeatSpiderCutlet
   excludeTags: [ Raw ]
   drainRate: 0.75
 

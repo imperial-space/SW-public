@@ -22,16 +22,29 @@ public sealed class SharedMedievalDietBonusSystem : EntitySystem
         SubscribeLocalEvent<MedievalDietComponent, GetStaminaRegenModifiersEvent>(OnStaminaRegen);
     }
 
+    public MedievalDietProfilePrototype? GetProfile(MedievalDietComponent diet)
+        => diet.Profile is { } id && _proto.TryIndex(id, out var profile) ? profile : null;
+
+    public float GetGroupBonus(MedievalDietComponent diet, MedievalFoodGroupPrototype group, MedievalDietBonus bonus)
+    {
+        var profile = GetProfile(diet);
+        if (profile?.Allows(group.ID) == false ||
+            diet.Fill.GetValueOrDefault(group.ID) < (profile?.GetMinFill(diet.Level, diet.MinFill) ?? diet.MinFill))
+            return 0f;
+
+        return group.GetBonus(bonus, diet.Level) + (profile?.GetExtraBonus(group.ID, bonus, diet.Level) ?? 0f);
+    }
+
     public float GetBonus(EntityUid uid, MedievalDietBonus bonus, MedievalDietComponent? diet = null)
     {
         if (!Resolve(uid, ref diet, false) || !IsActive(uid, diet))
             return 0f;
 
         var result = 0f;
-        foreach (var (groupId, fill) in diet.Fill)
+        foreach (var groupId in diet.Fill.Keys)
         {
-            if (fill >= diet.MinFill && _proto.TryIndex(groupId, out var group))
-                result += group.GetBonus(bonus, diet.Level);
+            if (_proto.TryIndex(groupId, out var group))
+                result += GetGroupBonus(diet, group, bonus);
         }
 
         return result;

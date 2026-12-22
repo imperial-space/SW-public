@@ -155,6 +155,8 @@
   name: crab soup
   description: A thick soup with pieces of crab.
   components:
+  - type: Tag
+    tags: [ Soup, VoxFood, ReptilianFood ]
   - type: FlavorProfile
     flavors:
       - MedievalSoupCrab
@@ -195,6 +197,8 @@
   name: fish soup
   description: A rich soup of fresh fish and potatoes.
   components:
+  - type: Tag
+    tags: [ Soup, VoxFood, ReptilianFood ]
   - type: FlavorProfile
     flavors:
       - MedievalSoupFish
@@ -397,6 +401,8 @@
   name: apples in chicken broth
   description: Chicken broth with apple and orange slices. Sweet, sour and warming.
   components:
+  - type: Tag
+    tags: [ Soup, VoxFood, ReptilianFood ]
   - type: FlavorProfile
     flavors:
       - MedievalSoupAppleChicken

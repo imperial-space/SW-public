@@ -31,3 +31,4 @@ medieval-diet-health-bonuses = Health bonuses
 medieval-diet-bonus-plague-risk = Plague infection risk
 medieval-diet-bonus-poison-damage = Poison damage
 medieval-diet-bonus-sleepiness = Sleepiness gain
+medieval-diet-status-profile-threshold = Fill both groups to { $percent }%

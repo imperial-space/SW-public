@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Linq;
 using Content.Client.Imperial.Medieval.CapturePoint.UI.MedievalWindow;
 using Content.Client.Imperial.Medieval.UserInterface.Elements;
 using Content.Shared.Imperial.Medieval.Diet;
@@ -34,7 +35,7 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         LevelLabel.FontOverride = MedievalUiStyle.TitleFont(_resCache);
     }
 
-    public void Populate(IEnumerable<MedievalFoodGroupPrototype> groups, SpriteSystem sprite)
+    public void Populate(IEnumerable<MedievalFoodGroupPrototype> groups, SpriteSystem sprite, MedievalDietProfilePrototype? profile)
     {
         RowsBox.RemoveAllChildren();
         _bars.Clear();
@@ -64,7 +65,11 @@ public sealed partial class MedievalDietWindow : MedievalWindow
             column.AddChild(name);
             column.AddChild(bar);
 
-            foreach (var bonus in group.Bonuses.Keys)
+            IEnumerable<MedievalDietBonus> bonuses = group.Bonuses.Keys;
+            if (profile != null && profile.ExtraBonuses.TryGetValue(group.ID, out var extra))
+                bonuses = bonuses.Union(extra.Keys);
+
+            foreach (var bonus in bonuses)
             {
                 var label = new Label
                 {
@@ -117,15 +122,17 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         };
     }
 
-    public void UpdateState(MedievalDietComponent diet, bool hungry)
+    public void UpdateState(MedievalDietComponent diet, bool hungry, SharedMedievalDietBonusSystem bonuses)
     {
+        var profile = bonuses.GetProfile(diet);
+        var minFill = profile?.GetMinFill(Math.Max(1, diet.Level), diet.MinFill) ?? diet.MinFill;
         foreach (var (group, bar) in _bars)
         {
             bar.Fill = diet.Fill.GetValueOrDefault(group);
-            bar.Counted = bar.Fill >= diet.MinFill;
+            bar.Counted = bar.Fill >= minFill;
         }
 
-        UpdateBonuses(diet, hungry);
+        UpdateBonuses(diet, hungry, bonuses);
         UpdateHealthBonuses(diet, hungry);
 
         if (diet.Level == _shownLevel && hungry == _shownHungry)
@@ -138,16 +145,20 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         var statusKey = hungry ? "medieval-diet-status-hungry" : $"medieval-diet-status-{diet.Level}";
         LevelLabel.Text = Loc.GetString(levelKey);
         LevelLabel.FontColorOverride = diet.Level > 0 && !hungry ? MedievalUiStyle.GoldBright : MedievalUiStyle.TextFaded;
-        StatusLabel.Text = Loc.GetString(statusKey);
+        if (!hungry && profile != null && profile.LevelFillThresholds.Count > diet.Level)
+        {
+            var next = profile.LevelFillThresholds[diet.Level];
+            StatusLabel.Text = Loc.GetString("medieval-diet-status-profile-threshold", ("percent", (next * 100f).ToString("0")));
+        }
+        else
+            StatusLabel.Text = Loc.GetString(statusKey);
     }
 
-    private void UpdateBonuses(MedievalDietComponent diet, bool hungry)
+    private void UpdateBonuses(MedievalDietComponent diet, bool hungry, SharedMedievalDietBonusSystem bonuses)
     {
         foreach (var (group, bonus, label) in _bonusLabels)
         {
-            var value = !hungry && diet.Fill.GetValueOrDefault(group.ID) >= diet.MinFill
-                ? group.GetBonus(bonus, diet.Level)
-                : 0f;
+            var value = !hungry ? bonuses.GetGroupBonus(diet, group, bonus) : 0f;
             var name = Loc.GetString(bonus switch
             {
                 MedievalDietBonus.MeleeDamage => "medieval-diet-bonus-melee-damage",
