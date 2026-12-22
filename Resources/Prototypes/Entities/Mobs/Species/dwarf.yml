@@ -5,6 +5,8 @@
   id: BaseMobDwarf
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietDwarf
   - type: Hunger
   - type: Thirst
   - type: Icon

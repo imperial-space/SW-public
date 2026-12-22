@@ -155,6 +155,8 @@
   name: crab soup
   description: A thick soup with pieces of crab.
   components:
+  - type: Tag
+    tags: [ Soup, VoxFood, ReptilianFood ]
   - type: FlavorProfile
     flavors:
       - MedievalSoupCrab
@@ -184,7 +186,7 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 8
-        - ReagentId: UncookedAnimalProteins
+        - ReagentId: Protein
           Quantity: 4
         - ReagentId: Water
           Quantity: 6
@@ -195,6 +197,8 @@
   name: fish soup
   description: A rich soup of fresh fish and potatoes.
   components:
+  - type: Tag
+    tags: [ Soup, VoxFood, ReptilianFood ]
   - type: FlavorProfile
     flavors:
       - MedievalSoupFish
@@ -224,7 +228,7 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 8
-        - ReagentId: UncookedAnimalProteins
+        - ReagentId: Protein
           Quantity: 3
         - ReagentId: Vitamin
           Quantity: 2
@@ -397,6 +401,8 @@
   name: apples in chicken broth
   description: Chicken broth with apple and orange slices. Sweet, sour and warming.
   components:
+  - type: Tag
+    tags: [ Soup, VoxFood, ReptilianFood ]
   - type: FlavorProfile
     flavors:
       - MedievalSoupAppleChicken
@@ -426,7 +432,7 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 7
-        - ReagentId: UncookedAnimalProteins
+        - ReagentId: Protein
           Quantity: 3
         - ReagentId: Vitamin
           Quantity: 4

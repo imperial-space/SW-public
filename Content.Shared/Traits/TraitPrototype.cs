@@ -1,4 +1,5 @@
 using Content.Shared.Whitelist;
+using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Traits;
@@ -67,4 +68,11 @@ public sealed partial class TraitPrototype : IPrototype
     /// </summary>
     [DataField]
     public ProtoId<TraitCategoryPrototype>? Category;
+
+    // imperial medieval
+    [DataField]
+    public List<ProtoId<SpeciesPrototype>>? AllowedSpecies;
+
+    public bool AllowsSpecies(ProtoId<SpeciesPrototype> species)
+        => AllowedSpecies == null || AllowedSpecies.Contains(species);
 }

@@ -4,6 +4,7 @@ using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Imperial.Medieval.Magic;
 using Content.Shared.Nocturn.Components;
+using Content.Server.Imperial.Medieval.Diet;
 using Content.Shared.Popups;
 using Content.Shared.Toggleable;
 using Content.Shared.Verbs;
@@ -21,6 +22,8 @@ public sealed class BloodRubySystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly NocturnBloodSpellSystem _bloodSpells = default!;
+
+    [Dependency] private readonly MedievalDietSystem _diet = default!;
 
     public override void Initialize()
     {
@@ -140,7 +143,7 @@ public sealed class BloodRubySystem : EntitySystem
             ent.Comp.BloodPerDonation,
             nocturn.BloodLevel - ent.Comp.MinimumBloodLevel);
 
-        nocturn.BloodLevel -= donatedBlood;
+        _diet.SpendBlood(ent.Owner, nocturn, donatedBlood);
         ruby.TotalBlood += donatedBlood;
 
         Spawn(ent.Comp.BloodParticlesPrototype, Transform(rubyUid).Coordinates);

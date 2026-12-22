@@ -1,0 +1,14 @@
+- type: alert
+  id: MedievalDiet
+  icons:
+  - sprite: /Textures/Imperial/Medieval/Interface/Alerts/diet.rsi
+    state: level0
+  - sprite: /Textures/Imperial/Medieval/Interface/Alerts/diet.rsi
+    state: level1
+  - sprite: /Textures/Imperial/Medieval/Interface/Alerts/diet.rsi
+    state: level2
+  name: alerts-medieval-diet-name
+  description: alerts-medieval-diet-desc
+  minSeverity: 0
+  maxSeverity: 2
+  clickEvent: !type:MedievalDietAlertEvent

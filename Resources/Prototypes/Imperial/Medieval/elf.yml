@@ -169,6 +169,8 @@
   id: BaseMobElf
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietElf
   - type: Hunger
   - type: Thirst
   - type: Icon

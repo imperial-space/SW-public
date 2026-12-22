@@ -509,7 +509,9 @@ namespace Content.Client.Lobby.UI
         {
             TraitsList.RemoveAllChildren();
 
-            var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)).ToList();
+            var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>()
+                .Where(t => Profile == null || t.AllowsSpecies(Profile.Species)) // imperial medieval
+                .OrderBy(t => Loc.GetString(t.Name)).ToList();
             TabContainer.SetTabTitle(4, Loc.GetString("humanoid-profile-editor-traits-tab"));   // imperial medieval languages: tab 3 -> 4
 
             if (traits.Count < 1)
@@ -1228,6 +1230,16 @@ namespace Content.Client.Lobby.UI
         private void SetSpecies(string newSpecies)
         {
             Profile = Profile?.WithSpecies(newSpecies);
+            // imperial medieval
+            if (Profile != null)
+            {
+                foreach (var trait in Profile.TraitPreferences.ToArray())
+                {
+                    if (_prototypeManager.TryIndex(trait, out var prototype) && !prototype.AllowsSpecies(Profile.Species))
+                        Profile = Profile.WithoutTraitPreference(trait, _prototypeManager);
+                }
+            }
+            RefreshTraits();
             OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
             Markings.SetSpecies(newSpecies); // Repopulate the markings tab as well.
             // In case there's job restrictions for the species
