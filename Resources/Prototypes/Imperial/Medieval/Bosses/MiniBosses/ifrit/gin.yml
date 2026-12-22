@@ -1,0 +1,1845 @@
+#loot
+- type: entity
+  name: magical lamp
+  id: MagicalLampFireIfrit
+  parent: ArabianLamp
+  description: The wizard federation had to cut costs after the jinn merchandise scandal somehow.
+  components:
+  - type: GuardianCreator
+    guardianProto: MobFireIfritGuardian
+    deleteOnUse: true
+    hostAction: ActionIfritSummon
+
+- type: entity
+  abstract: true
+  name: GuardianBase
+  id: MobGuardianFireIfritBase
+  description: guardian
+  save: false
+  components:
+    - type: LagCompensation
+    - type: GhostRole
+      allowMovement: true
+      allowSpeech: true
+      makeSentient: true
+      name: ghost-role-information-guardian-name
+      description: ghost-role-information-guardian-description
+      rules: ghost-role-information-familiar-rules
+      mindRoles:
+      - MindRoleGhostRoleFamiliar
+      raffle:
+        settings: default
+    - type: GhostTakeoverAvailable
+    - type: Input
+      context: "human"
+    - type: MobMover
+    - type: InputMover
+    - type: MovementSpeedModifier
+      baseWalkSpeed: 4
+      baseSprintSpeed: 5.5
+    - type: DamageOnHighSpeedImpact
+      damage:
+        types:
+          Blunt: 5
+      soundHit:
+        collection: MetalThud
+    - type: Sprite
+      drawdepth: Mobs
+      sprite: Imperial/Medieval/Mobs/ifrit.rsi
+      state: alive
+      noRot: true
+    - type: Clickable
+    - type: InteractionOutline
+    - type: Physics
+      bodyType: KinematicController
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape: !type:PhysShapeCircle
+            radius: 0.65
+          density: 50
+          mask:
+            - MobMask
+          layer:
+            - MobLayer
+    - type: Damageable
+      damageContainer: Biological
+    - type: MobState
+      allowedStates:
+        - Alive
+    - type: CombatMode
+    - type: Internals
+    - type: Examiner
+    - type: Speech
+      speechVerb: Robotic
+    - type: TypingIndicator
+      proto: guardian
+    # - type: Pullable
+    - type: MeleeWeapon
+      hidden: false
+      altDisarm: false
+      animation: WeaponArcFist
+      attackRate: 1.2
+      autoAttack: true
+      soundHit:
+        collection: Punch
+      damage:
+        types:
+          Blunt: 20
+          Structural: 20
+    - type: MeleeSpeech
+    - type: UserInterface
+      interfaces:
+        enum.MeleeSpeechUiKey.Key:
+          type: MeleeSpeechBoundUserInterface
+    - type: Actions
+    - type: Guardian
+    - type: Tag
+      tags:
+        - CannotSuicide
+
+- type: entity
+  name: Ifrit
+  parent: MobGuardianFireIfritBase
+  id: MobFireIfritGuardian
+  description: A corrupted jinn, ripped from fitra to serve the wizard's petty needs. It stands wicked, tuning into its owner's life to sustain itself.
+  components:
+    - type: IfritGuardian
+    - type: GhostRole
+      allowMovement: true
+      allowSpeech: true
+      makeSentient: true
+      name: ghost-role-information-ifrit-name
+      description: ghost-role-information-medieval-ifrit-description
+      rules: ghost-role-information-familiar-rules
+      raffle:
+        settings: default
+    - type: GhostTakeoverAvailable
+    - type: Sprite
+      drawdepth: Mobs
+      sprite: Imperial/Medieval/Mobs/ifrit.rsi
+      state: alive
+    - type: NpcFactionMember
+      factions:
+        - NanoTrasen
+    - type: HTN
+      rootTask:
+        task: SimpleHumanoidHostileCompound
+    - type: ForcedSleepImmune
+    - type: PointLight
+      color: orange
+      energy: 3
+      radius: 3
+    - type: DamageOnInteract
+      damage:
+        types:
+          Heat: 1
+      popupText: medieval-firefire-component-contact-damage
+    - type: IgniteOnMeleeHit
+    - type: LanguageSpeaker
+      languages:
+        Common: Speak
+        Goblin: Speak
+        Ancient: Speak
+        Tribe: Speak
+        Orc: Speak
+        Cursed: Speak
+        Growling: Speak
+        Hissing: Speak
+        Elf: Speak
+    - type: AlwaysHot
+    - type: MeleeWeapon
+      hidden: false
+      altDisarm: false
+      animation: WeaponArcFist
+      attackRate: 0.9
+      autoAttack: true
+      soundHit:
+        path: /Audio/Effects/lightburn.ogg
+      damage:
+        types:
+          Blunt: 5
+          Heat: 10
+          Structural: 20
+          ParryAble: 0.5
+    - type: Mana
+      maxMana: 200
+      regen: 10
+    - type: Hands
+      hands:
+        hand_left:
+          location: left
+      sortedHands:
+        - hand_left
+      showInHands: false
+      emptyRepresentative: []
+    - type: MedievalSpellCaster
+    - type: ActionGrant
+      actions:
+      - MedievalActionConcentratedDisplacementSenior
+      - ActionIfritPossession
+    - type: Speech
+      speechSounds: Alto
+    - type: ExplosionResistance
+      damageCoefficient: 0
+    - type: Temperature
+      heatDamageThreshold: 10000
+    - type: IgnoreSpiderWeb
+    - type: SpamEmitSound
+      minInterval: 25
+      maxInterval: 120
+      sound:
+        path: /Audio/Effects/sizzle.ogg
+        params:
+            volume: -3
+            maxDistance: 6
+            variation: 0.01
+    - type: Damageable
+      damageModifierSet: MedievalFireIfritResist
+    - type: Stamina
+      excess: 1000
+    - type: NoSlip
+    - type: MedievalUnthrowable
+    # - type: NameIdentifier
+      # group: Holoparasite
+    # - type: TypingIndicator
+      # proto: holo
+
+- type: damageModifierSet
+  id: MedievalFireIfritResist
+  coefficients:
+    Blunt: 0.55
+    Slash: 0.55
+    Piercing: 0.55
+    Heat: 0.0
+    Shock: 0.8
+    Cold: 1.2
+    Poison: 0.0
+    Radiation: 0.8
+    Asphyxiation: 0.0
+    Bloodloss: 0.0
+    Cellular: 0.0
+
+- type: damageModifierSet
+  id: MedievalIfritHeartResist
+  coefficients:
+    Heat: 0.0
+    Asphyxiation: 0.0
+    Poison: 0.0
+
+
+# Ifrit phase encounter
+- type: bossPhaseEncounter
+  id: IfritMiniBossEncounter
+  phases:
+  - MedievalIfritMiniBoss
+  - MedievalIfritMiniBoss2
+  - MedievalIfritMiniBoss25
+  - MedievalIfritLabyrinthPhase
+  - MedievalIfritMiniBoss3
+  arenaPrototype: MedievalIfritBossArena
+  startEffectPrototype: DraftParticlesIfritMiniBoss
+  startDelay: 6
+  phaseDelay: 0.5
+  wipeDelay: 5
+  centerSearchRadius: 35
+  participantRadius: 20
+  healthScalingMinPlayers: 2
+  healthScalingMaxPlayers: 8
+  healthScalingMaxMultiplier: 2.5
+  returnItemOnWipe: true
+  deleteBossOnWipe: true
+  music:
+    path: /Audio/Imperial/Medieval/MiniBosses/Ifrit/ifrit_battle.ogg
+    params:
+      volume: -6
+
+#boss 1
+- type: entity
+  id: MedievalIfritMiniBoss
+  parent: SimpleMobBaseNoFood
+  components:
+  - type: NameIdentifier
+    group: null
+  - type: Sprite
+    drawdepth: Mobs
+    scale: 1.5, 1.5
+    sprite: Imperial/Medieval/Mobs/ifrit.rsi
+    state: alive
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.65
+        density: 50
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: ExplosionResistance
+    damageCoefficient: 0
+  - type: Temperature
+    heatDamageThreshold: 10000
+  - type: Damageable
+    damageModifierSet: MedievalFireIfritResist
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      700: Critical
+      701: Dead
+  - type: RepeatingTrigger
+    delay: 0.5
+  - type: SpawnOnTrigger
+    proto: MedievalFireWallSeniorIfritRandomWalk
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 0.9
+    autoAttack: true
+    range: 1.5
+    damage:
+      types:
+        Blunt: 10
+        Heat: 10
+        Structural: 20
+        ParryAble: 0.5
+    soundHit:
+      path: /Audio/Effects/lightburn.ogg
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 3
+  - type: PointLight
+    color: orange
+    energy: 3
+    radius: 3
+  - type: NpcFactionMember
+    factions:
+      - Xeno
+  - type: MobMover
+  - type: IgnoreSpiderWeb
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 701
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              MedievalProjectileFireballSenior:
+                min: 1
+                max: 1
+  - type: HTN
+    rootTask:
+      task: GoliathCompound
+    blackboard:
+      VisionRadius: !type:Single
+        20 
+  - type: AmbientSound
+    volume: -3
+    range: 12
+    sound:
+      path: /Audio/Effects/sizzle.ogg
+  - type: FootstepModifier
+    footstepSoundCollection: null
+  - type: LanguageSpeaker
+    languages:
+      Common: Speak
+      Goblin: Speak
+      Ancient: Speak
+      Tribe: Speak
+      Orc: Speak
+      Cursed: Speak
+      Growling: Speak
+      Hissing: Speak
+      Elf: Speak
+  - type: Stamina
+    excess: 10000
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      10: 1
+      450: 0.9
+      500: 0.8
+      550: 0.7
+      600: 0.6
+      650: 0.5
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 700
+    damage:
+      groups:
+        Brute: -3
+        Burn: -3
+        Airloss: -1
+        Toxin: -1
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
+  - type: MeleeThrowOnHit
+    distance: 3
+    speed: 7
+  - type: NPCMultiActionOnTarget # супервайбкод, некоторые настройки не факт что работают, но в игре все отлично
+    targetKey: Target
+    targetsKey: Targets
+    maxTargets: 1
+    perTargetCooldown: false
+    maxActionsPerTick: 1
+    delayBetweenActions: 3 # Не чаще одного действия раз в 3 секунды, даже если несколько готовы.
+    actions:
+      - actionId: MedievalActionFireballSeniorIfrit
+        cooldown: 30
+        fireAtAllTargets: false
+        cooldownAfterFailedUse: 3 # Откат при отказе (нет маны/useDelay), чтобы не прожимал каждый тик.
+        priority: 10
+        initialDelay: 5 # Даёт игроку 5 секунд форы после спавна моба.
+      - actionId: MedievalActionDiffusionSeniorIfrit
+        cooldown: 15
+        fireAtAllTargets: false
+        cooldownAfterFailedUse: 3
+        priority: 5
+        initialDelay: 5
+      - actionId: MedievalActionDiffusionMiddle
+        cooldown: 10
+        fireAtAllTargets: false
+        cooldownAfterFailedUse: 3
+        priority: 2
+        initialDelay: 5
+      - actionId: MedievalActionCriticalMassSeniorIfrit
+        cooldown: 10
+        fireAtAllTargets: false
+        cooldownAfterFailedUse: 3
+        priority: 1
+        initialDelay: 5
+      - actionId: MedievalActionMeteorsSeniorIfrit
+        cooldown: 60
+        fireAtAllTargets: false
+        cooldownAfterFailedUse: 3
+        priority: 20
+        initialDelay: 5
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - FootstepSound
+    - DoorBumpOpener
+    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
+    - Goliath
+    - MedievalMob
+  - type: NoSlip
+  - type: Mana
+    maxMana: 10000
+    regen: 1000
+  - type: Hands
+    hands:
+      hand_left:
+        location: left
+    sortedHands:
+      - hand_left
+    showInHands: false
+    emptyRepresentative: []
+  - type: MedievalSpellCaster
+  - type: MedievalUnthrowable
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/heal-skulls-spawn.ogg
+  - type: DamageOnContact
+    damage:
+      types:
+        Structural: 250
+  - type: SpamEmitSound
+    minInterval: 15
+    maxInterval: 40
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/heal-skulls-spawn.ogg
+      params:
+          volume: -3
+          maxDistance: 15
+          variation: 0.01
+  - type: IgniteOnMeleeHit
+    fireStacks: 1
+  - type: ChaoticJump
+    jumpMinInterval: 10
+    jumpMaxInterval: 30
+    rangeMin: 3
+    rangeMax: 3
+    effect: AdminInstantEffectSmoke3
+  - type: RotatingProjectileSpawner
+    requireAlive: true                            # спавнить только пока владелец жив
+    maxCenterStepPerTick: 2                       # при скачке центра > 2 тайлов за тик — снаряды «отпускаются»
+    spawnDuration: 1                            # плавный вылет из центра на орбиту за 0.4 сек
+    centerFollowLerp: 0.1                         # орбита плавно догоняет центр (0.1–0.3 — хорошо)
+    layers:
+      - projectilePrototype: MedievalProjectileFireballBeginnerIfrit # прототип снаряда (нужны ProjectileComponent + PhysicsComponent)
+        minRadius: 1.5                                               # мин. радиус орбиты (тайлы)
+        maxRadius: 4                                                 # макс. радиус орбиты (тайлы)
+        direction: 1                                                 # 1 = против часовой, -1 = по часовой
+        minSpeed: 2                                                  # мин. линейная скорость по орбите (тайлы/сек)
+        maxSpeed: 5                                                  # макс. линейная скорость по орбите (тайлы/сек)
+        minSpawnInterval: 5                                          # мин. интервал между залпами (сек)
+        maxSpawnInterval: 10                                         # макс. интервал между залпами (сек); = min → фиксированный
+        projectilesPerSpawn: 3                                       # сколько снарядов за один залп
+        projectileLifetime: 30                                       # время жизни снаряда (сек); 0 = бесконечно
+        maxAliveProjectiles: 6                                       # лимит одновременно живых снарядов слоя; 0 = без лимита
+        randomizeAngles: true                                        # true = случайные углы; false = равномерно по кругу
+        # spawnEffect: AdminInstantEffectSmoke3                      # визуальный эффект в точке спавна (опционально)
+        initialDelay: 0                                              # задержка перед первым спавном слоя (сек)
+        spawnSound:
+          path: /Audio/Imperial/Flamethrower/flamethrower_fire.ogg
+          params:
+            volume: 1
+            variation: 0.1
+            maxDistance: 10
+            referenceDistance: 3
+  - type: TeleportToOpenArea
+    searchRadius: 35            # радиус поиска (в тайлах); больше радиуса — больше шансов найти открытое место
+    minClearance: 0             # минимальное расстояние до ближайшей стены (в тайлах); 0 = любое свободное место
+    collisionMask: MobMask      # какие слои физики считать «стеной» (MobMask = стены, двери, мобы и т.д.)
+    requireGrid: true           # true = телепортировать только на грид (пол); false = можно в космос
+    fallbackToSpawn: true       # true = если место не найдено — оставить сущность на месте спавна; false = удалить
+    warnIfNoTile: true          # true = писать в лог предупреждение, если валидный тайл не найден
+    teleportEffectProto: MedievalTeleportEffectIfrit  # ID прототипа эффекта
+    effectSpeed: 10                              # Скорость полёта (тайлов/сек)
+    minEffectDuration: 0.3                       # Мин. время полёта (сек)
+    maxEffectDuration: 5.0                       # Макс. время полёта (сек)
+
+#boss 2
+- type: entity
+  id: MedievalIfritMiniBoss2
+  parent: SimpleMobBaseNoFood
+  components:
+  - type: NameIdentifier
+    group: null
+  - type: Sprite
+    drawdepth: Mobs
+    scale: 1.5, 1.5
+    sprite: Imperial/Medieval/Mobs/ifrit.rsi
+    state: alive_2
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.65
+        density: 50
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: ExplosionResistance
+    damageCoefficient: 0
+  - type: Temperature
+    heatDamageThreshold: 10000
+  - type: Damageable
+    damageModifierSet: MedievalFireIfritResist
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      400: Critical
+      401: Dead
+  # - type: RepeatingTrigger
+    # delay: 0.5
+  # - type: SpawnOnTrigger
+    # proto: MedievalFireWallSeniorIfritRandomWalk
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 0.9
+    autoAttack: true
+    range: 1.5
+    damage:
+      types:
+        Blunt: 10
+        Heat: 10
+        Structural: 20
+        ParryAble: 0.5
+    soundHit:
+      path: /Audio/Effects/lightburn.ogg
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 0.01
+    baseSprintSpeed: 0.01
+  - type: PointLight
+    color: orange
+    energy: 3
+    radius: 3
+  - type: NpcFactionMember
+    factions:
+      - Xeno
+  - type: MobMover
+  - type: IgnoreSpiderWeb
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 401
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              MedievalProjectileFireballSenior:
+                min: 1
+                max: 1
+  - type: HTN
+    rootTask:
+      task: IfritMultiTargetCompound
+    blackboard:
+      VisionRadius: !type:Single
+        20 
+  - type: AmbientSound
+    volume: -3
+    range: 12
+    sound:
+      path: /Audio/Effects/sizzle.ogg
+  - type: FootstepModifier
+    footstepSoundCollection: null
+  - type: LanguageSpeaker
+    languages:
+      Common: Speak
+      Goblin: Speak
+      Ancient: Speak
+      Tribe: Speak
+      Orc: Speak
+      Cursed: Speak
+      Growling: Speak
+      Hissing: Speak
+      Elf: Speak
+  - type: Stamina
+    excess: 10000
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 400
+    damage:
+      groups:
+        Brute: -3
+        Burn: -3
+        Airloss: -1
+        Toxin: -1
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
+  - type: MeleeThrowOnHit
+    distance: 4
+    speed: 7
+  - type: NPCMultiActionOnTarget # супервайбкод, некоторые настройки не факт что работают, но в игре все отлично
+    targetKey: Target
+    targetsKey: Targets
+    maxTargets: 10
+    perTargetCooldown: true
+    maxActionsPerTick: 1
+    delayBetweenActions: 1 # Не чаще одного действия раз в 1 секунду, даже если несколько готовы.
+    gatherProto: NearbyMeleeTargets
+    refreshInterval: 1
+    actions:
+      - actionId: MedievalActionCriticalMassSeniorIfrit2
+        fireAtAllTargets: true
+        cooldown: 1
+        cooldownAfterFailedUse: 3
+        priority: 2
+        initialDelay: 5
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - FootstepSound
+    - DoorBumpOpener
+    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
+    - Goliath
+    - MedievalMob
+  - type: NoSlip
+  - type: Mana
+    maxMana: 10000
+    regen: 1000
+  - type: Hands
+    hands:
+      hand_left:
+        location: left
+    sortedHands:
+      - hand_left
+    showInHands: false
+    emptyRepresentative: []
+  - type: MedievalSpellCaster
+  - type: MedievalUnthrowable
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/boss-stage-3.ogg
+  - type: DamageOnContact
+    damage:
+      types:
+        Structural: 250
+  - type: SpamEmitSound
+    minInterval: 15
+    maxInterval: 40
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/heal-skulls-spawn.ogg
+      params:
+          volume: -3
+          maxDistance: 15
+          variation: 0.01
+  - type: IgniteOnMeleeHit
+    fireStacks: 1
+  - type: ProjectileTimer                                          # Подключает компонент периодической стрельбы снарядами по таймеру
+    projectilePrototype: MedievalProjectileFireballBeginnerIfrit   # ID прототипа снаряда, который будет спавниться при каждом залпе (обязательное поле; прототип должен содержать ProjectileComponent, иначе система залогирует ошибку и удалит заспавненную сущность)
+    projectileSpeed: 4                                             # Скорость полёта снаряда в тайлах/сек (система страхует от 0 и отрицательных значений, ставя минимум 0.1)
+    minProjectiles: 5                                              # Минимальное количество снарядов за один залп (нижняя граница рандома)
+    maxProjectiles: 9                                              # Максимальное количество снарядов за один залп (верхняя граница рандома, включительно)
+    fireInterval: 6                                                # Интервал между залпами в секундах (система страхует от 0 и отрицательных значений, ставя минимум 0.01)
+    initialDelay: 3                                                # Задержка перед первым залпом в секундах (если 0 или не указано — используется fireInterval)
+  - type: RotatingProjectileSpawner
+    requireAlive: true                            # спавнить только пока владелец жив
+    maxCenterStepPerTick: 2                       # при скачке центра > 2 тайлов за тик — снаряды «отпускаются»
+    spawnDuration: 1                              # плавный вылет из центра на орбиту за 0.4 сек
+    centerFollowLerp: 0.1                         # орбита плавно догоняет центр (0.1–0.3 — хорошо)
+    layers:
+      - projectilePrototype: MedievalProjectileFireballBeginnerIfrit # прототип снаряда (нужны ProjectileComponent + PhysicsComponent)
+        minRadius: 2                                                 # мин. радиус орбиты (тайлы)
+        maxRadius: 3                                                 # макс. радиус орбиты (тайлы)
+        direction: 1                                                 # 1 = против часовой, -1 = по часовой
+        minSpeed: 1                                                  # мин. линейная скорость по орбите (тайлы/сек)
+        maxSpeed: 4                                                  # макс. линейная скорость по орбите (тайлы/сек)
+        minSpawnInterval: 2                                          # мин. интервал между залпами (сек)
+        maxSpawnInterval: 5                                          # макс. интервал между залпами (сек); = min → фиксированный
+        projectilesPerSpawn: 3                                       # сколько снарядов за один залп
+        projectileLifetime: 25                                       # время жизни снаряда (сек); 0 = бесконечно
+        maxAliveProjectiles: 3                                       # лимит одновременно живых снарядов слоя; 0 = без лимита
+        randomizeAngles: true                                        # true = случайные углы; false = равномерно по кругу
+        # spawnEffect: AdminInstantEffectSmoke3                      # визуальный эффект в точке спавна (опционально)
+        initialDelay: 0                                              # задержка перед первым спавном слоя (сек)
+        spawnSound:
+          path: /Audio/Imperial/Flamethrower/flamethrower_fire.ogg
+          params:
+            volume: -3
+            variation: 0.1
+            maxDistance: 10
+            referenceDistance: 3
+      - projectilePrototype: MedievalProjectileFireballBeginnerIfrit       # прототип снаряда (нужны ProjectileComponent + PhysicsComponent)
+        minRadius: 3.5                                                     # мин. радиус орбиты (тайлы)
+        maxRadius: 5                                                       # макс. радиус орбиты (тайлы)
+        direction: -1                                                      # 1 = против часовой, -1 = по часовой
+        minSpeed: 1                                                        # мин. линейная скорость по орбите (тайлы/сек)
+        maxSpeed: 4                                                        # макс. линейная скорость по орбите (тайлы/сек)
+        minSpawnInterval: 2                                                # мин. интервал между залпами (сек)
+        maxSpawnInterval: 5                                                # макс. интервал между залпами (сек); = min → фиксированный
+        projectilesPerSpawn: 3                                             # сколько снарядов за один залп
+        projectileLifetime: 25                                             # время жизни снаряда (сек); 0 = бесконечно
+        maxAliveProjectiles: 9                                             # лимит одновременно живых снарядов слоя; 0 = без лимита
+        randomizeAngles: true                                              # true = случайные углы; false = равномерно по кругу
+        # spawnEffect: AdminInstantEffectSmoke3                            # визуальный эффект в точке спавна (опционально)
+        initialDelay: 0                                                    # задержка перед первым спавном слоя (сек)
+        spawnSound:
+          path: /Audio/Imperial/Flamethrower/flamethrower_fire.ogg
+          params:
+            volume: -3
+            variation: 0.1
+            maxDistance: 10
+            referenceDistance: 3
+  - type: TeleportToOpenArea
+    searchRadius: 35            # радиус поиска (в тайлах); больше радиуса — больше шансов найти открытое место
+    targetProto: MedievalFireWallSuperIfrit  # <-- Вокруг этого прототипа ищем центр
+    requireGrid: true           # true = телепортировать только на грид (пол); false = можно в космос
+    fallbackToSpawn: true       # true = если место не найдено — оставить сущность на месте спавна; false = удалить
+    warnIfNoTile: true          # true = писать в лог предупреждение, если валидный тайл не найден
+    teleportEffectProto: MedievalTeleportEffectIfrit  # ID прототипа эффекта
+    effectSpeed: 10                              # Скорость полёта (тайлов/сек)
+    minEffectDuration: 0.3                       # Мин. время полёта (сек)
+    maxEffectDuration: 5.0                       # Макс. время полёта (сек)
+    spawnAfterTeleportProto: MedievalObeliskEntSeniorEffect3Ifrit #Что заспавнится после приземления
+
+#boss 2.5
+- type: entity
+  id: MedievalIfritMiniBoss25
+  parent: SimpleMobBaseNoFood
+  components:
+  - type: NameIdentifier
+    group: null
+  - type: Sprite
+    drawdepth: Mobs
+    scale: 1.5, 1.5
+    sprite: Imperial/Medieval/Mobs/ifrit.rsi
+    state: alive_2
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.65
+        density: 50
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: ExplosionResistance
+    damageCoefficient: 0
+  - type: Temperature
+    heatDamageThreshold: 10000
+  - type: Damageable
+    damageModifierSet: MedievalFireIfritResist
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      300: Critical
+      301: Dead
+  # - type: RepeatingTrigger
+    # delay: 0.5
+  # - type: SpawnOnTrigger
+    # proto: MedievalFireWallSeniorIfritRandomWalk
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 0.9
+    autoAttack: true
+    range: 1.5
+    damage:
+      types:
+        Blunt: 10
+        Heat: 10
+        Structural: 20
+        ParryAble: 0.5
+    soundHit:
+      path: /Audio/Effects/lightburn.ogg
+  - type: StaminaDamageOnHit
+    damage: 50
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 0.01
+    baseSprintSpeed: 0.01
+  - type: PointLight
+    color: orange
+    energy: 3
+    radius: 3
+  - type: NpcFactionMember
+    factions:
+      - Xeno
+  - type: MobMover
+  - type: IgnoreSpiderWeb
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 301
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              MedievalProjectileFireballSenior:
+                min: 1
+                max: 1
+  - type: HTN
+    rootTask:
+      task: IfritMultiTargetCompound
+    blackboard:
+      VisionRadius: !type:Single
+        20 
+  - type: AmbientSound
+    volume: -3
+    range: 12
+    sound:
+      path: /Audio/Effects/sizzle.ogg
+  - type: FootstepModifier
+    footstepSoundCollection: null
+  - type: LanguageSpeaker
+    languages:
+      Common: Speak
+      Goblin: Speak
+      Ancient: Speak
+      Tribe: Speak
+      Orc: Speak
+      Cursed: Speak
+      Growling: Speak
+      Hissing: Speak
+      Elf: Speak
+  - type: Stamina
+    excess: 10000
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 300
+    damage:
+      groups:
+        Brute: -3
+        Burn: -3
+        Airloss: -1
+        Toxin: -1
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
+  - type: MeleeThrowOnHit
+    distance: 4
+    speed: 7
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - FootstepSound
+    - DoorBumpOpener
+    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
+    - Goliath
+    - MedievalMob
+  - type: NoSlip
+  - type: Mana
+    maxMana: 10000
+    regen: 1000
+  - type: Hands
+    hands:
+      hand_left:
+        location: left
+    sortedHands:
+      - hand_left
+    showInHands: false
+    emptyRepresentative: []
+  - type: MedievalSpellCaster
+  - type: MedievalUnthrowable
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/boss-stage-3.ogg
+  - type: DamageOnContact
+    damage:
+      types:
+        Structural: 250
+  - type: SpamEmitSound
+    minInterval: 15
+    maxInterval: 40
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/heal-skulls-spawn.ogg
+      params:
+          volume: -3
+          maxDistance: 15
+          variation: 0.01
+  - type: IgniteOnMeleeHit
+    fireStacks: 1
+  - type: TeleportToOpenArea
+    searchRadius: 35            # радиус поиска (в тайлах); больше радиуса — больше шансов найти открытое место
+    targetProto: MedievalFireWallSuperIfrit  # <-- Вокруг этого прототипа ищем центр
+    requireGrid: true           # true = телепортировать только на грид (пол); false = можно в космос
+    fallbackToSpawn: true       # true = если место не найдено — оставить сущность на месте спавна; false = удалить
+    warnIfNoTile: true          # true = писать в лог предупреждение, если валидный тайл не найден
+    teleportEffectProto: MedievalTeleportEffectIfrit  # ID прототипа эффекта
+    effectSpeed: 10                              # Скорость полёта (тайлов/сек)
+    minEffectDuration: 0.3                       # Мин. время полёта (сек)
+    maxEffectDuration: 5.0                       # Макс. время полёта (сек)
+  - type: CarpetBombing                 # Добавляет компонент ковровой бомбардировки (спавн волн снарядов)
+    projectilePrototype: MedievalProjectileFireballBeginnerIfrit2  # Прототип снаряда, который будет спавниться в волне
+    waveWidth: 22                       # Общая ширина волны (в тайлах)
+    gapWidth: 3                         # Базовая ширина безопасного коридора (fallback, если не заданы min/max)
+    spawnDistance: 12                   # На каком расстоянии (по вертикали) от босса спавнится линия
+    waveInterval: 0.7                   # Интервал между залпами (в секундах)
+    projectileSpeed: 2                  # Скорость полёта снарядов (в тайлах/сек)
+    centerOffsetX: 0                    # Смещение всей зоны бомбардировки по оси X (для центрирования на арене)
+    requireAlive: true                  # Если true — бомбардировка прекращается, когда босс умирает
+    minGapWidth: 3                      # Минимальная ширина коридора (коридор случайно сужается до этого значения)
+    maxGapWidth: 4                      # Максимальная ширина коридора (коридор случайно расширяется до этого значения)
+    skipProjectileChance: 0.5           # Шанс (0..1) пропустить снаряд в волне (создаёт рваные края)
+    randomGapShift: 2.5                 # Максимальный случайный сдвиг коридора за один залп (в тайлах)
+  - type: NPCMultiActionOnTarget # супервайбкод, некоторые настройки не факт что работают, но в игре все отлично
+    targetKey: Target
+    targetsKey: Targets
+    maxTargets: 3
+    perTargetCooldown: true
+    maxActionsPerTick: 1
+    delayBetweenActions: 1 # Не чаще одного действия раз в 1 секунду, даже если несколько готовы.
+    gatherProto: NearbyMeleeTargets
+    refreshInterval: 1
+    actions:
+      - actionId: MedievalActionCriticalMassSeniorIfrit2
+        fireAtAllTargets: true
+        cooldown: 3.5
+        cooldownAfterFailedUse: 3
+        priority: 2
+        initialDelay: 5
+
+#boss 3
+- type: entity
+  id: MedievalIfritMiniBoss3
+  parent: SimpleMobBaseNoFood
+  components:
+  - type: NameIdentifier
+    group: null
+  - type: IfritPhase3FiringRest
+    fireDuration: 5
+    restDuration: 5
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/ifrit.rsi
+    state: alive_3
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 50
+        mask:
+          - MobMask
+        layer:
+          - MobLayer
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: ExplosionResistance
+    damageCoefficient: 0
+  - type: Temperature
+    heatDamageThreshold: 10000
+  - type: Damageable
+    damageModifierSet: MedievalFireIfritResist
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Critical
+      201: Dead
+  # - type: RepeatingTrigger
+    # delay: 0.5
+  # - type: SpawnOnTrigger
+    # proto: MedievalFireWallSeniorIfritRandomWalk
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 0.9
+    autoAttack: true
+    range: 1.5
+    damage:
+      types:
+        Blunt: 5
+        Heat: 10
+        Structural: 20
+        ParryAble: 0.5
+    soundHit:
+      path: /Audio/Effects/lightburn.ogg
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 3
+  - type: PointLight
+    color: orange
+    energy: 3
+    radius: 3
+  - type: NpcFactionMember
+    factions:
+      - Xeno
+  - type: IfritPhase3Hazard
+    effectPrototype: MedievalEffectCriticalMassSenior
+    initialDelay: 0.5
+    interval: 0.35
+    intervalVariance: 0.25
+    minInterval: 0.15
+    radius: 9.5
+  - type: MobMover
+  - type: IgnoreSpiderWeb
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 201
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              MagicMedievalFire1:
+                min: 75
+                max: 150
+              MagicalLampFireIfrit:
+                min: 1
+                max: 1
+              MedievalProjectileFireballSenior:
+                min: 1
+                max: 1
+              MedievalFireSerdolick:
+                min: 5
+                max: 10
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+    blackboard:
+      VisionRadius: !type:Single
+        20
+  - type: AmbientSound
+    volume: -3
+    range: 12
+    sound:
+      path: /Audio/Effects/sizzle.ogg
+  - type: FootstepModifier
+    footstepSoundCollection: null
+  - type: LanguageSpeaker
+    languages:
+      Common: Speak
+      Goblin: Speak
+      Ancient: Speak
+      Tribe: Speak
+      Orc: Speak
+      Cursed: Speak
+      Growling: Speak
+      Hissing: Speak
+      Elf: Speak
+  - type: Stamina
+    excess: 10000
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 200
+    damage:
+      groups:
+        Brute: -3
+        Burn: -3
+        Airloss: -3
+        Toxin: -3
+  - type: BossHealthBar
+    color: "#ff5a1a"
+    showRange: 50
+  - type: MeleeThrowOnHit
+    distance: 3
+    speed: 7
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - FootstepSound
+    - DoorBumpOpener
+    - Animal #Этот тег убирает из колеса эмоций мобов "человеческие" эмоции (чихание, свист и т.д)
+    - MedievalMob
+  - type: NoSlip
+  - type: Mana
+    maxMana: 1000
+    regen: 50
+  - type: Hands
+    hands:
+      hand_left:
+        location: left
+    sortedHands:
+      - hand_left
+    showInHands: false
+    emptyRepresentative: []
+  - type: MedievalSpellCaster
+  - type: MedievalUnthrowable
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/boss-stage-3.ogg
+  - type: DamageOnContact
+    damage:
+      types:
+        Structural: 250
+  - type: SpamEmitSound
+    minInterval: 15
+    maxInterval: 30
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/heal-skulls-spawn.ogg
+      params:
+          volume: -3
+          maxDistance: 15
+          variation: 0.01
+  - type: IgniteOnMeleeHit
+    fireStacks: 1
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1: 1
+      125: 0.9
+      150: 0.8
+      180: 0.7
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.1
+  - type: BasicEntityAmmoProvider
+    proto: FlamethrowerBulletIfrit
+    capacity: 10000
+    count: 10000
+  - type: Gun
+    cameraRecoilScalar: 0
+    projectileSpeed: 8
+    fireRate: 5
+    minAngle: 30
+    maxAngle: 30
+    angleIncrease: 0
+    angleDecay: 0
+    selectedMode: FullAuto
+    availableModes:
+      - FullAuto
+    soundGunshot: /Audio/Imperial/Flamethrower/flamethrower_fire.ogg
+  - type: ChaoticJump
+    jumpMinInterval: 2
+    jumpMaxInterval: 10
+    rangeMin: 3
+    rangeMax: 3
+    effect: AdminInstantEffectSmoke3
+  - type: NPCMultiActionOnTarget
+    targetKey: Target
+    targetsKey: Targets
+    maxTargets: 1
+    perTargetCooldown: true
+    maxActionsPerTick: 1
+    delayBetweenActions: 1 # Не чаще одного действия раз в 1 секунду, даже если несколько готовы.
+    gatherProto: NearbyMeleeTargets
+    refreshInterval: 1
+    actions:
+      - actionId: ActionMobDash
+        requiresTarget: true
+        cooldown: 5
+        cooldownAfterFailedUse: 2
+        priority: 10
+        initialDelay: 2
+
+- type: entity
+  id: BaseBulletPracticeIfrit
+  name: base bullet practice
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: practice
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 1
+
+- type: entity
+  id: MedievalTeleportEffectIfrit
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Magic/Fire/Fireball/projectiles.rsi
+    state: fly_t3
+    shader: unshaded
+    # color: "#ff2a10" # фиолетовый, чтобы отличать от фаербола
+    drawdepth: Effects
+  - type: PointLight
+    radius: 3
+    energy: 2
+    color: "#ff2a10"
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.3
+        density: 1
+        hard: false
+        mask: []
+        layer: []
+  - type: TimedDespawn
+    lifetime: 5
+
+- type: entity
+  id: BaseFlamethrowerBulletIfrit
+  parent: BaseBulletPracticeIfrit
+  name: fire
+  description: If you can see this you're probably dead!
+  abstract: true
+  components:
+  - type: IgnitionSource
+    temperature: 400
+    ignited: true
+  - type: IgniteOnCollide
+    fireStacks: 0.35
+  - type: FlyBySound
+  - type: Physics
+    bodyType: Dynamic
+    linearDamping: 0
+    angularDamping: 0
+  # - type: PointLight
+    # color: "#ff5e00"
+    # radius: 2.0
+    # energy: 2.0
+  - type: Projectile
+    angle: 180
+    soundHit: null
+    impactEffect: null
+    damage:
+      types:
+        Heat: 1
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    sprite: Imperial/Medieval/Magic/Fire/Fireball/projectiles.rsi
+    offset: 0,-0.3
+    layers:
+    - state: fly_t2
+      shader: unshaded
+
+- type: entity
+  id: FlamethrowerBulletIfrit
+  parent: BaseFlamethrowerBulletIfrit
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.6
+
+- type: entity
+  id: MedievalActionDiffusionSeniorIfrit
+  parent: MedievalActionDiffusionSenior
+  name: medieval-store-spells-fire-diffusion-senior-name
+  description: medieval-store-spells-fire-diffusion-senior-desc
+  components:
+  - type: Action
+    useDelay: 15
+    itemIconStyle: BigAction
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Weapons/Guns/Gunshots/Magic/staff_healing.ogg
+    icon:
+      sprite: Imperial/Medieval/Magic/Fire/CriticalMass/icons.rsi
+      state: senior-diff
+
+- type: entity
+  id: MedievalActionCriticalMassSeniorIfrit
+  parent: MedievalActionCriticalMassSenior
+  name: medieval-store-spells-fire-critical-mass-senior-name
+  description: medieval-store-spells-fire-critical-mass-senior-desc
+  components:
+  - type: Action
+    useDelay: 10
+    itemIconStyle: BigAction
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Weapons/Guns/Gunshots/Magic/staff_healing.ogg
+    icon:
+      sprite: Imperial/Medieval/Magic/Fire/CriticalMass/icons.rsi
+      state: senior-nova
+  - type: WorldTargetAction
+    event: !type:MedievalSpawnSpellEvent
+      spawnedEntityPrototype: MedievalEffectCriticalMassSenior
+      spawnType: SpawnOnMousePosition
+      speechPoints:
+        0:
+          speech: medieval-spell-speach-critical-mass
+          color: "#29B8DB"
+          hideChat: true
+
+- type: entity
+  id: MedievalActionFireballSeniorIfrit
+  parent: MedievalActionFireballSenior
+  name: medieval-store-spells-fire-fireball-senior-name
+  description: medieval-store-spells-fire-fireball-senior-desc
+  components:
+  - type: Action
+    useDelay: 30
+    itemIconStyle: BigAction
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Imperial/Medieval/fireball_cast.ogg
+    icon:
+      sprite: Imperial/Medieval/Magic/Fire/Fireball/icons.rsi
+      state: senior
+
+- type: entity
+  id: MedievalActionCriticalMassSeniorIfrit2
+  parent: MedievalActionCriticalMassSeniorIfrit
+  name: medieval-store-spells-fire-critical-mass-senior-name
+  description: medieval-store-spells-fire-critical-mass-senior-desc
+  components:
+  - type: Action
+    # useDelay: 1
+    itemIconStyle: BigAction
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Weapons/Guns/Gunshots/Magic/staff_healing.ogg
+    icon:
+      sprite: Imperial/Medieval/Magic/Fire/CriticalMass/icons.rsi
+      state: senior-nova
+
+- type: entity
+  id: MedievalActionMeteorsSeniorIfrit
+  name: medieval-store-spells-earth-meteors-senior-name
+  description: medieval-store-spells-earth-meteors-senior-desc
+  parent: MedievalActionMeteorsSenior
+  components:
+  - type: Action
+    useDelay: 60
+    itemIconStyle: BigAction
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
+    icon:
+      sprite: Imperial/Medieval/Magic/Earth/Meteors/icons.rsi
+      state: senior
+
+- type: entity
+  name: magical lamp
+  id: MagicalLampFireIfritBossSpawn
+  parent: ArabianLampNewIfrit
+  description: The wizard federation had to cut costs after the jinn merchandise scandal somehow.
+  components:
+  - type: Physics
+    bodyType: Static
+    canCollide: false # Или true, если лампа должна блокировать проход
+  - type: Transform
+    anchored: true
+  - type: BossPhaseEncounterTrigger
+    encounterPrototype: IfritMiniBossEncounter
+    requiredReligion: Пиркс
+    requiredTrait: MedievalReligion3
+  - type: TriggerOnInteractUsing
+  - type: TriggerOnInteractHand
+  - type: TriggerOnActivate
+      
+- type: entity
+  id: MedievalObeliskEntSeniorEffect3Ifrit
+  components:
+  - type: TriggerOnSpawn
+  - type: VectoredSpawnOnTrigger
+    spawnedEntityID: MedievalFireWallSeniorIfrit
+    spawnPositions: ["0, 4", "1, 3", "2, 2", "3, 1", "4, 0", "3, -1", "2, -2", "1, -3", "0, -4", "-1, -3", "-2, -2", "-3, -1", "-4, 0", "-3, 1", "-2, 2", "-1, 3"]
+  - type: TimedDespawn
+    lifetime: 1
+
+- type: entity
+  id: MedievalIfritBossArena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: BossArenaFireParticles
+    radius: 13
+    count: 110
+    wallRadius: 12
+    wallFlameCount: 110
+    wallHeight: 1
+  - type: BossPhaseArena
+    radius: 14
+    spawns:
+    - prototype: MedievalFireWallSuperIfrit
+      positions: ["0, 13", "1, 13", "2, 13", "3, 13", "4, 13", "5, 13", "6, 13", "7, 13", "8, 13", "9, 13", "10, 13", "11, 13", "12, 13", "13, 13", "-1, 13", "-2, 13", "-3, 13", "-4, 13", "-5, 13", "-6, 13", "-7, 13", "-8, 13", "-9, 13", "-10, 13", "-11, 13", "-12, 13", "-13, 13", "0, -13", "1, -13", "2, -13", "3, -13", "4, -13", "5, -13", "6, -13", "7, -13", "8, -13", "9, -13", "10, -13", "11, -13", "12, -13", "13, -13", "-1, -13", "-2, -13", "-3, -13", "-4, -13", "-5, -13", "-6, -13", "-7, -13", "-8, -13", "-9, -13", "-10, -13", "-11, -13", "-12, -13", "-13, -13", "-13, 12", "-13, 11", "-13, 10", "-13, 9", "-13, 8", "-13, 7", "-13, 6", "-13, 5", "-13, 4", "-13, 3", "-13, 2", "-13, 1", "-13, 0", "-13, -1", "-13, -2", "-13, -3", "-13, -4", "-13, -5", "-13, -6", "-13, -7", "-13, -8", "-13, -9", "-13, -10", "-13, -11", "-13, -12", "13, 12", "13, 11", "13, 10", "13, 9", "13, 8", "13, 7", "13, 6", "13, 5", "13, 4", "13, 3", "13, 2", "13, 1", "13, 0", "13, -1", "13, -2", "13, -3", "13, -4", "13, -5", "13, -6", "13, -7", "13, -8", "13, -9", "13, -10", "13, -11", "13, -12", "0, 12", "1, 12", "2, 12", "3, 12", "4, 12", "5, 12", "6, 12", "7, 12", "8, 12", "9, 12", "10, 12", "11, 12", "12, 12", "-1, 12", "-2, 12", "-3, 12", "-4, 12", "-5, 12", "-6, 12", "-7, 12", "-8, 12", "-9, 12", "-10, 12", "-11, 12", "-12, 12", "0, -12", "1, -12", "2, -12", "3, -12", "4, -12", "5, -12", "6, -12", "7, -12", "8, -12", "9, -12", "10, -12", "11, -12", "12, -12", "-1, -12", "-2, -12", "-3, -12", "-4, -12", "-5, -12", "-6, -12", "-7, -12", "-8, -12", "-9, -12", "-10, -12", "-11, -12", "-12, -12", "-12, 12", "-12, 11", "-12, 10", "-12, 9", "-12, 8", "-12, 7", "-12, 6", "-12, 5", "-12, 4", "-12, 3", "-12, 2", "-12, 1", "-12, 0", "-12, -1", "-12, -2", "-12, -3", "-12, -4", "-12, -5", "-12, -6", "-12, -7", "-12, -8", "-12, -9", "-12, -10", "-12, -11", "12, 12", "12, 11", "12, 10", "12, 9", "12, 8", "12, 7", "12, 6", "12, 5", "12, 4", "12, 3", "12, 2", "12, 1", "12, 0", "12, -1", "12, -2", "12, -3", "12, -4", "12, -5", "12, -6", "12, -7", "12, -8", "12, -9", "12, -10", "12, -11", "0, 11", "1, 11", "2, 11", "3, 11", "4, 11", "5, 11", "6, 11", "7, 11", "8, 11", "9, 11", "10, 11", "11, 11", "-1, 11", "-2, 11", "-3, 11", "-4, 11", "-5, 11", "-6, 11", "-7, 11", "-8, 11", "-9, 11", "-10, 11", "-11, 11", "0, -11", "1, -11", "2, -11", "3, -11", "4, -11", "5, -11", "6, -11", "7, -11", "8, -11", "9, -11", "10, -11", "11, -11", "-1, -11", "-2, -11", "-3, -11", "-4, -11", "-5, -11", "-6, -11", "-7, -11", "-8, -11", "-9, -11", "-10, -11", "-11, -11", "-11, 11", "-11, 10", "-11, 9", "-11, 8", "-11, 7", "-11, 6", "-11, 5", "-11, 4", "-11, 3", "-11, 2", "-11, 1", "-11, 0", "-11, -1", "-11, -2", "-11, -3", "-11, -4", "-11, -5", "-11, -6", "-11, -7", "-11, -8", "-11, -9", "-11, -10", "11, 11", "11, 10", "11, 9", "11, 8", "11, 7", "11, 6", "11, 5", "11, 4", "11, 3", "11, 2", "11, 1", "11, 0", "11, -1", "11, -2", "11, -3", "11, -4", "11, -5", "11, -6", "11, -7", "11, -8", "11, -9", "11, -10"]
+- type: entity
+  id: MedievalFireWallSeniorIfrit
+  parent: MedievalFireWallSenior
+  components:
+  - type: TimedDespawn
+    lifetime: 60
+
+- type: entity
+  id: MedievalFireWallSuperIfrit
+  name: Fire Wall
+  abstract: false
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Effects/IfritArenaWall.rsi
+    state: wall
+    drawdepth: Walls
+    noRot: true
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Occluder
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 60
+        # LAYER: Кем является стена. Opaque блокирует свет/обзор, Impassable — движение.
+        layer:
+          - Opaque
+          - Impassable
+          - HighImpassable
+          - MidImpassable
+          - BulletImpassable
+        # MASK: С кем стена сталкивается.
+        mask:
+          - Opaque
+          - Impassable
+          - HighImpassable
+          - MidImpassable
+          - LowImpassable
+          - BulletImpassable
+        hard: true # Стена должна быть твердой, чтобы блокировать проход
+  - type: PointLight
+    radius: 3
+    energy: 3
+    color: "#ff9c24"
+  - type: DamageContacts
+    damage:
+      types:
+        Heat: 10
+  - type: IgniteOnCollide
+    fixtureId: fix1
+    fireStacks: 2
+
+- type: entity
+  id: MedievalFireWallSeniorIfritRandomWalk
+  parent: MedievalFireWallSenior
+  components:
+  - type: TimedDespawn
+    lifetime: 15
+  # - type: RandomWalk
+    # minSpeed: 3
+    # maxSpeed: 5
+    # minStepCooldown: 1
+    # maxStepCooldown: 3
+
+- type: entity
+  id: MedievalProjectileFireballBeginnerIfrit
+  parent: MedievalProjectileFireballBeginner
+  name: fireball
+  description: You better GITTAH WEIGH.
+  components:
+  - type: TimedDespawn
+    lifetime: 60
+
+- type: entity
+  id: MedievalProjectileFireballBeginnerIfrit2
+  parent: BulletRocket
+  name: fireball
+  description: You better GITTAH WEIGH.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
+    layers:
+    - state: fireball
+      shader: unshaded
+  # - type: PointLight
+    # radius: 3
+    # energy: 1.5
+    # color: "#ff9c24"
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 2
+    intensitySlope: 8
+    totalIntensity: 36
+    maxTileBreak: 0
+  - type: MedievalDetonateAtTarget
+  - type: IgniteOnCollide
+    fireStacks: 2
+  - type: SpawnEntityOnTrigger
+    spawnedEntitiesPrototype:
+      - IfritCarpetBombShockWaveEffect
+  - type: SingularityDistortion
+    falloffPower: 3
+    intensity: 100
+  - type: FlyBySound
+    prob: 0
+  - type: Projectile
+    soundHit: null
+    forceSound: true
+    damage:
+      types:
+        Blunt: 7 # more damage than a punch.
+  - type: TimedDespawn
+    lifetime: 12
+  - type: ProjectileWiggle              # Добавляет компонент, заставляющий снаряд вилять в полёте
+    microRadius: 0.3                  # Максимальное отклонение от прямой линии (в тайлах)
+    wiggleStrength: 1                 # Сила бокового смещения (чем больше, тем резче виляет)
+    wiggleInterval: 0.2              # Как часто (в секундах) снаряд меняет направление виляния
+
+- type: entity
+  id: IfritCarpetBombShockWaveEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ShockWave
+    speed: 2
+  - type: ShockWaveDistortion
+    speed: 2
+    thikness: 0.1
+    distortion: 0.05
+    maxDistance: 1.3
+    disappearDistancePercentage: 0
+  - type: TimedDespawn
+    lifetime: 0.8
+
+- type: entity
+  id: DraftParticlesIfritMiniBoss
+  components:
+  - type: TimedDespawn
+    lifetime: 6
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/cursed-mark.ogg
+  - type: Sprite
+    sprite: Objects/Misc/arabianlamp.rsi
+    layers:
+    - state: lamp
+      map: [ "enum.StorageVisualLayers.Base" ]
+    - state: lamptop
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: flame
+      visible: true
+      shader: unshaded
+      map: ["enum.ToggleableVisuals.Layer"]
+  - type: Transform
+    noRot: true
+  - type: Jittering
+  - type: RepeatingTrigger
+    delay: 2
+  - type: SpawnOnTrigger
+    proto: MedievalProjectileFireballSenior
+  - type: PointLight
+    mask: /Textures/Effects/LightMasks/double_cone.png
+    energy: 5
+    radius: 10
+    softness: 1
+    offset: "0, 0.35"
+    color: orange
+  - type: RotatingLight
+
+- type: entity
+  name: lamp
+  parent: BaseItem
+  id: ArabianLampNewIfrit
+  suffix: no spawn
+  description: Why the heck won't this piece of junk open!?
+  components:
+  - type: Appearance
+  - type: Item
+    size: Normal
+    heldPrefix: lamp
+    sprite: Objects/Misc/arabianlamp.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
+  - type: Sprite
+    sprite: Objects/Misc/arabianlamp.rsi
+    layers:
+    - state: lamp
+      map: [ "enum.StorageVisualLayers.Base" ]
+    - state: lamptop
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: flame
+      visible: false
+      shader: unshaded
+      map: ["enum.ToggleableVisuals.Layer"]
+  # - type: ItemTogglePointLight
+  - type: StaticPrice
+    price: 1500
+  - type: Prayable
+    sentMessage: prayer-popup-notify-lamp-sent
+    notificationPrefix: prayer-chat-notify-lamp
+    verb: prayer-verbs-rub
+    verbImage: null
+
+- type: entity
+  id: ActionMobDash
+  name: Dash
+  description: Dash
+  components:
+  - type: Action
+    useDelay: 5 # Кулдаун 5 секунд (вместо кастомного компонента)
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Magic/Fire/CriticalMass/icons.rsi
+      state: senior-nova
+  - type: TargetAction
+    checkCanAccess: false
+    range: 25
+    targetingIndicator: false
+  - type: WorldTargetAction
+    event: !type:MobDashActionEvent
+      overshoot: 2
+      dashSpeed: 15
+      hitRadius: 1
+      dashDuration: 0.5
+      dashDamage:
+        types:
+          Heat: 2       # Ифрит наносит ожог
+          Blunt: 2      # И немного тупого урона
+      dashSound: !type:SoundPathSpecifier
+        path: /Audio/Imperial/Medieval/Effects/shoot.ogg
+
+- type: entity
+  id: MedievalIfritLabyrinthPhase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: IfritLabyrinthPhase
+    wallPrototype: MedievalFireWallLabyrinth
+    heartPrototype: MedievalIfritFireHeart
+    minionPrototype: MedievalMobFireHostile
+    mazeCells: 6
+    cellSize: 3
+    wallClearanceRadius: 1.6
+    centerClearRadius: 1.5
+    initialMinionCount: 2
+    maxMinions: 4
+    minionSpawnInterval: 8
+    minionSpawnRadius: 0.78
+    smokeFillDuration: 120
+    smokeDamageDelay: 10
+    smokeDamageMin: 0.35
+    smokeDamageMax: 2.5
+    smokeTickInterval: 1
+    smokeBoundsPadding: 0.5
+
+- type: entity
+  parent: BaseStructure
+  id: MedievalIfritFireHeart
+  name: MedievalIfritFireHeart
+  description: The burning heart of the ifrit, hidden within the labyrinth. Destroy it to dispel the labyrinth.
+  components:
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 60
+        layer:
+        - Impassable
+        - HighImpassable
+        - MidImpassable
+        - BulletImpassable
+        mask:
+        - MachineMask
+  - type: Sprite
+    sprite: Structures/Specific/Anomalies/Cores/pyro_core.rsi
+    layers:
+    - state: core
+      shader: unshaded
+    - state: pulse
+      shader: unshaded
+  - type: PointLight
+    color: "#ff4a1a"
+    energy: 6
+    radius: 4
+    castShadows: false
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: MedievalIfritHeartResist
+  - type: IfritHeartHealthBar
+    color: "#ff5a1a"
+    showRange: 50
+  - type: IfritLabyrinthHeart
+    damageThreshold: 100
+
+- type: entity
+  id: IfritLabyrinthCollapseEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: TimedDespawn
+    lifetime: 2
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Imperial/Medieval/Effects/boss-stage-2.ogg
+  - type: PointLight
+    color: "#ff5a1a"
+    energy: 7
+    radius: 6
+    castShadows: false
+
+- type: entity
+  parent: MedievalFireWallSuperIfrit
+  id: MedievalFireWallLabyrinth
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: IfritLabyrinthWallFire
+    size: 1.35
+
+- type: entity
+  parent: SimpleMobBaseNoFood
+  id: MedievalMobFireHostile
+  name: MedievalMobFireHostile
+  description: A malicious spark spawned by the ifrit's burning heart. It attacks anyone who enters the labyrinth.
+  components:
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.5
+    baseSprintSpeed: 4
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: bat
+      sprite: Imperial/Medieval/Mobs/fire.rsi
+  - type: Physics
+  - type: Speech
+    speechSounds: Squeak
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.25
+        density: 100
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: bat
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: MeleeWeapon
+    hidden: true
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+      angle: 0
+      animation: WeaponArcPunch
+    damage:
+      types:
+        Heat: 4
+        ParryAble: 1
+  - type: NoSlip
+  - type: Alerts
+  - type: PointLight
+    color: Orange
+    radius: 5
+    energy: 5
+    castShadows: false
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: InteractionOutline
+  - type: Clickable
+  - type: DamageOnInteract
+    damage:
+      types:
+        Heat: 1
+    popupText: medieval-firefire-component-contact-damage
+  - type: IgniteOnMeleeHit
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Ash:
+            min: 1
+            max: 1
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 10
+    rechargeSound:
+      path: /Audio/Imperial/Medieval/fireball_cast.ogg
+  - type: BasicEntityAmmoProvider
+    proto: SparkBeginner
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 10
+    fireRate: 1
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Imperial/Medieval/fireball_cast.ogg
+  - type: AlwaysHot
+  - type: Damageable
+    damageModifierSet: FireFire
+  - type: Temperature
+    heatDamageThreshold: 325
+    coldDamageThreshold: 260
+    currentTemperature: 310.15
+    specificHeat: 42
+    coldDamage:
+      types:
+        Cold: 1
+    heatDamage:
+      types:
+        Heat: -1
+  - type: Flammable
+    firestackFade: -1
+    canResistFire: true
+  - type: MedievalDash
+    force: 350
