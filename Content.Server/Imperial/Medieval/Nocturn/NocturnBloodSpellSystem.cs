@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Imperial.Medieval.Magic;
 using Content.Shared.Nocturn.Components;
+using Content.Server.Imperial.Medieval.Diet;
 using Content.Shared.Popups;
 
 namespace Content.Server.Nocturn;
@@ -8,6 +9,8 @@ namespace Content.Server.Nocturn;
 public sealed class NocturnBloodSpellSystem : EntitySystem
 {
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+
+    [Dependency] private readonly MedievalDietSystem _diet = default!;
 
     public override void Initialize()
     {
@@ -80,7 +83,7 @@ public sealed class NocturnBloodSpellSystem : EntitySystem
 
         var availableBlood = MathF.Max(0f, nocturn.BloodLevel - nocturn.MinimumBloodLevelForSpells);
         var spentBlood = MathF.Min(bloodCost, availableBlood);
-        nocturn.BloodLevel -= spentBlood;
+        _diet.SpendBlood(args.Performer, nocturn, spentBlood);
         Dirty(args.Performer, nocturn);
     }
 

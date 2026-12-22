@@ -21,6 +21,6 @@
         <Label Name="PoisonBonusLabel" StyleClasses="LabelSubText" />
         <Label Name="SleepinessBonusLabel" StyleClasses="LabelSubText" />
         <controls:HLine Color="{x:Static style:MedievalUiStyle.Border}" Thickness="1" Margin="0 6 0 4" />
-        <Label Text="{Loc 'medieval-diet-window-footer'}" StyleClasses="LabelSubText" />
+        <Label Name="FooterLabel" Text="{Loc 'medieval-diet-window-footer'}" StyleClasses="LabelSubText" />
     </BoxContainer>
 </ui:MedievalWindow>

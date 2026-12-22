@@ -11,6 +11,8 @@ using Content.Shared.EntityEffects.Effects;
 using Content.Shared.Imperial.Medieval.Cooking;
 using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Nutrition;
+using Content.Shared.Nocturn.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
@@ -22,6 +24,7 @@ namespace Content.Server.Imperial.Medieval.Diet;
 
 public sealed class MedievalDietSystem : EntitySystem
 {
+    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly EntityEffectSystem _effects = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -109,6 +112,77 @@ public sealed class MedievalDietSystem : EntitySystem
         _alerts.ClearAlert(ent.Owner, ent.Comp.Alert);
     }
 
+    public void EnableBloodDiet(EntityUid uid)
+    {
+        var diet = EnsureComp<MedievalDietComponent>(uid);
+        if (diet.BloodDiet)
+            return;
+
+        diet.BloodDiet = true;
+        diet.Profile = null;
+        diet.Fill.Clear();
+        diet.Fatigue.Clear();
+        diet.LastFoodGain.Clear();
+        diet.LastFood = null;
+        ClearBloodDiet(uid, diet);
+    }
+
+    public void CaptureBloodDiet(EntityUid uid, EntityUid donor, NocturnComponent nocturn)
+    {
+        if (!TryComp<MedievalDietComponent>(uid, out var diet) || !diet.BloodDiet)
+            return;
+
+        // Copy active values, not the donor's bars or race profile.
+        if (nocturn.BloodLevel < nocturn.MinimumBloodLevelForSpells ||
+            !TryComp<MedievalDietComponent>(donor, out var source) ||
+            source.BloodDiet || !HasComp<HungerComponent>(donor) ||
+            _mobState.IsDead(donor) || !_bonuses.IsActive(donor, source))
+        {
+            ClearBloodDiet(uid, diet);
+            return;
+        }
+
+        diet.BloodBonuses.Clear();
+        foreach (var bonus in Enum.GetValues<MedievalDietBonus>())
+            diet.BloodBonuses[bonus] = _bonuses.GetBonus(donor, bonus, source);
+
+        diet.BloodHealthBonuses.Clear();
+        foreach (var bonus in Enum.GetValues<MedievalDietHealthBonus>())
+            diet.BloodHealthBonuses[bonus] = _bonuses.GetHealthBonus(donor, bonus, source);
+
+        diet.BloodReserve = Math.Max(0f, Math.Min(diet.BloodReserveMax,
+            nocturn.BloodLevel - nocturn.MinimumBloodLevelForSpells));
+        diet.Level = diet.BloodReserve > 0f ? source.Level : 0;
+        _alerts.ShowAlert(uid, diet.Alert, (short) diet.Level);
+        Dirty(uid, diet);
+    }
+
+    public void SpendBlood(EntityUid uid, NocturnComponent nocturn, float amount)
+    {
+        var spent = Math.Clamp(amount, 0f, Math.Max(0f, nocturn.BloodLevel));
+        nocturn.BloodLevel -= spent;
+
+        if (!TryComp<MedievalDietComponent>(uid, out var diet) || !diet.BloodDiet || diet.Level <= 0)
+            return;
+
+        diet.BloodReserve = Math.Max(0f, Math.Min(diet.BloodReserve - spent,
+            nocturn.BloodLevel - nocturn.MinimumBloodLevelForSpells));
+        if (diet.BloodReserve <= 0f)
+            ClearBloodDiet(uid, diet);
+        else
+            Dirty(uid, diet);
+    }
+
+    private void ClearBloodDiet(EntityUid uid, MedievalDietComponent diet)
+    {
+        diet.Level = 0;
+        diet.BloodReserve = 0f;
+        diet.BloodBonuses.Clear();
+        diet.BloodHealthBonuses.Clear();
+        _alerts.ShowAlert(uid, diet.Alert, 0);
+        Dirty(uid, diet);
+    }
+
     private void OnSleepLevel(Entity<MedievalDietComponent> ent, ref GetSleepLevelModifiersEvent args)
     {
         if (!args.Sleeping)
@@ -117,7 +191,7 @@ public sealed class MedievalDietSystem : EntitySystem
 
     private void OnIngesting(Entity<MedievalDietComponent> ent, ref IngestingEvent args)
     {
-        if (args.Split.Volume <= 0)
+        if (ent.Comp.BloodDiet || args.Split.Volume <= 0)
             return;
 
         var diet = ent.Comp;
@@ -301,7 +375,7 @@ public sealed class MedievalDietSystem : EntitySystem
         var query = EntityQueryEnumerator<MedievalDietComponent, HungerComponent>();
         while (query.MoveNext(out var uid, out var diet, out var hunger))
         {
-            if (now < diet.NextUpdate)
+            if (diet.BloodDiet || now < diet.NextUpdate)
                 continue;
 
             diet.NextUpdate = now + diet.UpdateInterval;

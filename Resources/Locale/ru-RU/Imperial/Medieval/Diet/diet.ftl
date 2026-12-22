@@ -32,3 +32,12 @@ medieval-diet-bonus-plague-risk = Риск заражения чумой
 medieval-diet-bonus-poison-damage = Урон от ядов
 medieval-diet-bonus-sleepiness = Накопление сонливости
 medieval-diet-status-profile-threshold = Заполните обе группы до { $percent }%
+
+medieval-diet-blood-name = Память крови
+medieval-diet-blood-level-0 = Обычная кровь
+medieval-diet-blood-level-1 = Память крови I
+medieval-diet-blood-level-2 = Память крови II
+medieval-diet-blood-active = Бонусы рациона донора
+medieval-diet-blood-inactive = Выпейте кровь сытого донора
+medieval-diet-blood-footer = Бонусы исчезают с расходом крови
+medieval-diet-blood-empty = Недостаточно крови

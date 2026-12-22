@@ -32,3 +32,12 @@ medieval-diet-bonus-plague-risk = Plague infection risk
 medieval-diet-bonus-poison-damage = Poison damage
 medieval-diet-bonus-sleepiness = Sleepiness gain
 medieval-diet-status-profile-threshold = Fill both groups to { $percent }%
+
+medieval-diet-blood-name = Blood memory
+medieval-diet-blood-level-0 = Ordinary blood
+medieval-diet-blood-level-1 = Blood memory I
+medieval-diet-blood-level-2 = Blood memory II
+medieval-diet-blood-active = Donor's diet bonuses
+medieval-diet-blood-inactive = Drink blood from a well-fed donor
+medieval-diet-blood-footer = Bonuses fade as blood is spent
+medieval-diet-blood-empty = Not enough blood

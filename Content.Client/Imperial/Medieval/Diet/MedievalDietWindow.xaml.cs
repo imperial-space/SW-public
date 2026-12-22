@@ -23,6 +23,8 @@ public sealed partial class MedievalDietWindow : MedievalWindow
 
     private readonly Dictionary<ProtoId<MedievalFoodGroupPrototype>, MedievalDietBar> _bars = new();
     private readonly List<(MedievalFoodGroupPrototype Group, MedievalDietBonus Bonus, Label Label)> _bonusLabels = new();
+    private MedievalDietBar? _bloodBar;
+    private readonly Dictionary<MedievalDietBonus, Label> _bloodLabels = new();
     private int _shownLevel = -1;
     private bool _shownHungry;
 
@@ -37,9 +39,8 @@ public sealed partial class MedievalDietWindow : MedievalWindow
 
     public void Populate(IEnumerable<MedievalFoodGroupPrototype> groups, SpriteSystem sprite, MedievalDietProfilePrototype? profile)
     {
-        RowsBox.RemoveAllChildren();
-        _bars.Clear();
-        _bonusLabels.Clear();
+        ResetRows();
+        FooterLabel.Text = Loc.GetString("medieval-diet-window-footer");
 
         foreach (var group in groups)
         {
@@ -93,6 +94,44 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         _shownLevel = -1;
     }
 
+    private void ResetRows()
+    {
+        RowsBox.RemoveAllChildren();
+        _bars.Clear();
+        _bonusLabels.Clear();
+        _bloodLabels.Clear();
+        _bloodBar = null;
+        _shownLevel = -1;
+    }
+
+    public void PopulateBlood()
+    {
+        ResetRows();
+        FooterLabel.Text = Loc.GetString("medieval-diet-blood-footer");
+        var name = new Label { Text = Loc.GetString("medieval-diet-blood-name") };
+        name.FontOverride = MedievalUiStyle.TextFont(_resCache);
+        name.FontColorOverride = MedievalUiStyle.Text;
+        RowsBox.AddChild(name);
+        _bloodBar = new MedievalDietBar
+        {
+            Light = Color.FromHex("#e36a6a"),
+            Main = Color.FromHex("#b84442"),
+            Dark = Color.FromHex("#76261e"),
+            HorizontalExpand = true,
+        };
+        RowsBox.AddChild(_bloodBar);
+        foreach (var bonus in Enum.GetValues<MedievalDietBonus>())
+        {
+            var label = new Label
+            {
+                StyleClasses = { "LabelSubText" },
+                FontColorOverride = MedievalUiStyle.TextFaded,
+            };
+            _bloodLabels[bonus] = label;
+            RowsBox.AddChild(label);
+        }
+    }
+
     private static TextureRect MakeIcon(MedievalFoodGroupPrototype group, SpriteSystem sprite)
     {
         var texture = sprite.Frame0(group.Icon);
@@ -124,6 +163,24 @@ public sealed partial class MedievalDietWindow : MedievalWindow
 
     public void UpdateState(MedievalDietComponent diet, bool hungry, SharedMedievalDietBonusSystem bonuses)
     {
+        if (diet.BloodDiet)
+        {
+            if (_bloodBar != null)
+            {
+                _bloodBar.Fill = diet.BloodReserveMax > 0f ? diet.BloodReserve / diet.BloodReserveMax : 0f;
+                _bloodBar.Counted = diet.Level > 0;
+            }
+
+            foreach (var (bonus, label) in _bloodLabels)
+                SetBonusLabel(label, BonusName(bonus), diet.Level > 0 ? diet.BloodBonuses.GetValueOrDefault(bonus) : 0f);
+
+            UpdateHealthBonuses(diet, false);
+            LevelLabel.Text = Loc.GetString($"medieval-diet-blood-level-{diet.Level}");
+            LevelLabel.FontColorOverride = diet.Level > 0 ? MedievalUiStyle.GoldBright : MedievalUiStyle.TextFaded;
+            StatusLabel.Text = Loc.GetString(diet.Level > 0 ? "medieval-diet-blood-active" : "medieval-diet-blood-inactive");
+            return;
+        }
+
         var profile = bonuses.GetProfile(diet);
         var minFill = profile?.GetMinFill(Math.Max(1, diet.Level), diet.MinFill) ?? diet.MinFill;
         foreach (var (group, bar) in _bars)
@@ -159,19 +216,19 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         foreach (var (group, bonus, label) in _bonusLabels)
         {
             var value = !hungry ? bonuses.GetGroupBonus(diet, group, bonus) : 0f;
-            var name = Loc.GetString(bonus switch
-            {
-                MedievalDietBonus.MeleeDamage => "medieval-diet-bonus-melee-damage",
-                MedievalDietBonus.SprintStaminaCost => "medieval-diet-bonus-sprint-cost",
-                MedievalDietBonus.StaminaRegen => "medieval-diet-bonus-stamina-regen",
-                MedievalDietBonus.ManaRegen => "medieval-diet-bonus-mana-regen",
-                MedievalDietBonus.SleepHealing => "medieval-diet-bonus-sleep-healing",
-                _ => "medieval-diet-bonus-unknown",
-            });
-
-            SetBonusLabel(label, name, value);
+            SetBonusLabel(label, BonusName(bonus), value);
         }
     }
+
+    private static string BonusName(MedievalDietBonus bonus) => Loc.GetString(bonus switch
+    {
+        MedievalDietBonus.MeleeDamage => "medieval-diet-bonus-melee-damage",
+        MedievalDietBonus.SprintStaminaCost => "medieval-diet-bonus-sprint-cost",
+        MedievalDietBonus.StaminaRegen => "medieval-diet-bonus-stamina-regen",
+        MedievalDietBonus.ManaRegen => "medieval-diet-bonus-mana-regen",
+        MedievalDietBonus.SleepHealing => "medieval-diet-bonus-sleep-healing",
+        _ => "medieval-diet-bonus-unknown",
+    });
 
     private void UpdateHealthBonuses(MedievalDietComponent diet, bool hungry)
     {

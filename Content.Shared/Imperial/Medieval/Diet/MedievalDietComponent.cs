@@ -33,6 +33,21 @@ public sealed partial class MedievalDietComponent : Component
     [DataField]
     public float RawProteinNutrition = 1.5f;
 
+    [DataField, AutoNetworkedField]
+    public bool BloodDiet;
+
+    [DataField, AutoNetworkedField]
+    public float BloodReserve;
+
+    [DataField]
+    public float BloodReserveMax = 30f;
+
+    [DataField, AutoNetworkedField]
+    public Dictionary<MedievalDietBonus, float> BloodBonuses = new();
+
+    [DataField, AutoNetworkedField]
+    public Dictionary<MedievalDietHealthBonus, float> BloodHealthBonuses = new();
+
     // hunger points to fill a bar, spent hunger drains it the same way
     [DataField]
     public float UnitsPerBar = 100f;
@@ -111,6 +126,9 @@ public sealed partial class MedievalDietComponent : Component
 
     public float GetHealthBonus(MedievalDietHealthBonus bonus)
     {
+        if (BloodDiet)
+            return Level > 0 && BloodReserve > 0f ? BloodHealthBonuses.GetValueOrDefault(bonus) : 0f;
+
         if (Level <= 0 || !HealthBonuses.TryGetValue(bonus, out var values) || values.Count == 0)
             return 0f;
 

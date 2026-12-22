@@ -30,11 +30,15 @@ using Content.Shared.Body.Components;
 using Content.Shared.Imperial.Medieval.Skills;
 using Content.Server.Imperial.Medieval.Skills;
 using Content.Shared.Random.Helpers;
+using Content.Server.Imperial.Medieval.Diet;
+using Content.Shared.Nutrition.EntitySystems;
 
 namespace Content.Server.Nocturn
 {
     public sealed partial class RaceSystem : EntitySystem
     {
+        [Dependency] private readonly MedievalDietSystem _diet = default!;
+        [Dependency] private readonly IngestionSystem _ingestion = default!;
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
@@ -154,14 +158,7 @@ namespace Content.Server.Nocturn
                         //comp.BloodLevel -= comp.BloodDrainPerSecond * 39;
                     }
 
-                    if (comp.BloodDrainPerSecond > comp.BloodLevel)
-                    {
-                        comp.BloodLevel = 0f;
-                    }
-                    else
-                    {
-                        comp.BloodLevel -= comp.BloodDrainPerSecond;
-                    }
+                    _diet.SpendBlood(uid, comp, comp.BloodDrainPerSecond);
 
 
                     if (comp.BloodLevel < 50f && comp.BloodLevel != 0f)
@@ -217,6 +214,7 @@ namespace Content.Server.Nocturn
                 EntityManager.RemoveComponent<ThirstComponent>(thirst.Owner);
             }
 
+            _diet.EnableBloodDiet(uid);
             _action.AddAction(uid, "NocturnDrinkAction", uid);
         }
 
@@ -276,22 +274,29 @@ namespace Content.Server.Nocturn
             {
                 BreakOnMove = true,
                 BreakOnDamage = false,
-                NeedHand = false
+                NeedHand = false,
+                DuplicateCondition = DuplicateConditions.SameEvent,
+                BlockDuplicate = true,
             };
+            if (!_doAfterSystem.TryStartDoAfter(doAfterEventArgs))
+                return;
+
+            args.Handled = true;
             var xform = Transform(component.Owner);
             var coords = xform.Coordinates;
             _popupSystem.PopupCoordinates(Loc.GetString("Пьет кровь"), coords, PopupType.MediumCaution);
-            _doAfterSystem.TryStartDoAfter(doAfterEventArgs);
         }
 
         private void OnNocturnDrinkDoAfter(EntityUid uid, NocturnComponent component, NocturnDrinkDoAfterEvent args)
         {
-            if (args.Handled || args.Cancelled)
+            if (args.Handled || args.Cancelled || !CanBite(uid) ||
+                !_ingestion.HasMouthAvailable(uid, uid) || args.Args.Target == uid)
                 return;
 
+            args.Handled = true;
             if (args.Args.Target is not null)
             {
-                if (TryComp<BloodstreamComponent>(args.Args.Target, out var bloodstream))
+                if (HasComp<BloodstreamComponent>(args.Args.Target))
                 {
                     if (TryComp<SSDIndicatorComponent>(args.Args.Target, out var ssd) && ssd.IsSSD)
                     {
@@ -304,10 +309,12 @@ namespace Content.Server.Nocturn
                     {
                         if (food.TimesCanBeBiten > 0)
                         {
+                            if (!TryTakeBiteBlood(uid, args.Args.Target.Value))
+                                return;
+
                             food.TimesCanBeBiten -= 1;
                             component.DrinkAnimals++;
                             _popupSystem.PopupEntity("Какая грязная кровь... мерзко.", uid, uid, PopupType.Large);
-                            _blood.TryModifyBloodLevel(args.Args.Target.Value, -25);
                             component.BloodLevel += 30f * food.BloodMultiplier;
 
                             var txform = Transform(args.Args.Target.Value);
@@ -336,6 +343,9 @@ namespace Content.Server.Nocturn
                             {
                                 if (badfood.TimesCanBeBiten > 0)
                                 {
+                                    if (!TryTakeBiteBlood(uid, args.Args.Target.Value))
+                                        return;
+
                                     badfood.TimesCanBeBiten -= 1;
                                     component.DrinkHumans++;
                                     _popupSystem.PopupEntity("Вкус: " + badfood.Taste, uid, uid, PopupType.Large);
@@ -346,9 +356,12 @@ namespace Content.Server.Nocturn
                                     return;
                                 }
                             }
+                            else if (!TryTakeBiteBlood(uid, args.Args.Target.Value))
+                                return;
+
                             ShowEyes(uid);
-                            _blood.TryModifyBloodLevel(args.Args.Target.Value, -25);
                             component.BloodLevel += 30f;
+                            _diet.CaptureBloodDiet(uid, args.Args.Target.Value, component);
                             var xform = Transform(component.Owner);
                             var coords = xform.Coordinates;
 
@@ -374,6 +387,15 @@ namespace Content.Server.Nocturn
                     }
                 }
             }
+        }
+
+        private bool TryTakeBiteBlood(EntityUid uid, EntityUid target)
+        {
+            if (_blood.TryTakeBlood(target, 25))
+                return true;
+
+            _popupSystem.PopupEntity(Loc.GetString("medieval-diet-blood-empty"), uid, uid, PopupType.Large);
+            return false;
         }
 
         public void OnNocturnDisguiseAction(EntityUid uid, NocturnComponent component, NocturnDisguiseActionEvent args)
@@ -429,7 +451,7 @@ namespace Content.Server.Nocturn
 
             appearance.Species = "Human";
             component.BloodDrainPerSecond *= 1.3f;
-            component.BloodLevel -= 10;
+            _diet.SpendBlood(uid, component, 10f);
 
             component.IsDisguised = true;
             _action.SetToggled(component.DisguiseActionEntity, component.IsDisguised);

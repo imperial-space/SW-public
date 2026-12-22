@@ -40,6 +40,9 @@ public sealed class SharedMedievalDietBonusSystem : EntitySystem
         if (!Resolve(uid, ref diet, false) || !IsActive(uid, diet))
             return 0f;
 
+        if (diet.BloodDiet)
+            return diet.BloodBonuses.GetValueOrDefault(bonus);
+
         var result = 0f;
         foreach (var groupId in diet.Fill.Keys)
         {
@@ -70,8 +73,11 @@ public sealed class SharedMedievalDietBonusSystem : EntitySystem
             damage.DamageDict[diet.PoisonDamageType] = poison * (1f - bonus);
     }
 
-    private bool IsActive(EntityUid uid, MedievalDietComponent diet)
+    public bool IsActive(EntityUid uid, MedievalDietComponent diet)
     {
+        if (diet.BloodDiet)
+            return diet.Level > 0 && diet.BloodReserve > 0f;
+
         return diet.Level > 0 &&
             (!TryComp<HungerComponent>(uid, out var hunger) || _hunger.GetHungerThreshold(hunger) > diet.HungryThreshold);
     }

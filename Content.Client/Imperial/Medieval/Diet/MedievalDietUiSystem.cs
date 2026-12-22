@@ -19,6 +19,7 @@ public sealed class MedievalDietUiSystem : EntitySystem
     private MedievalDietWindow? _window;
     private EntityUid? _owner;
     private ProtoId<MedievalDietProfilePrototype>? _shownProfile;
+    private bool _shownBloodDiet;
 
     public override void Initialize()
     {
@@ -74,17 +75,21 @@ public sealed class MedievalDietUiSystem : EntitySystem
     private void Populate(MedievalDietComponent component)
     {
         var profile = _bonuses.GetProfile(component);
-        _window?.Populate(_proto.EnumeratePrototypes<MedievalFoodGroupPrototype>()
-            .Where(group => profile?.Allows(group.ID) != false).OrderBy(g => g.Order), _sprite, profile);
+        if (component.BloodDiet)
+            _window?.PopulateBlood();
+        else
+            _window?.Populate(_proto.EnumeratePrototypes<MedievalFoodGroupPrototype>()
+                .Where(group => profile?.Allows(group.ID) != false).OrderBy(g => g.Order), _sprite, profile);
         _shownProfile = component.Profile;
+        _shownBloodDiet = component.BloodDiet;
     }
 
     private void Refresh(EntityUid uid, MedievalDietComponent component)
     {
-        if (_shownProfile != component.Profile)
+        if (_shownProfile != component.Profile || _shownBloodDiet != component.BloodDiet)
             Populate(component);
 
-        var hungry = TryComp<HungerComponent>(uid, out var hunger) && hunger.CurrentThreshold <= component.HungryThreshold;
+        var hungry = !component.BloodDiet && TryComp<HungerComponent>(uid, out var hunger) && hunger.CurrentThreshold <= component.HungryThreshold;
         _window?.UpdateState(component, hungry, _bonuses);
     }
 }
