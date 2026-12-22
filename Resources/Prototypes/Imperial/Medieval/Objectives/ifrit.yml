@@ -1,6 +1,6 @@
 - type: entity
   parent: BaseFreeObjective
-  id: IfritDestroyWorldObjective
+  id: IfritDestroySpellwardObjective
   components:
   - type: Objective
     difficulty: 1

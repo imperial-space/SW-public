@@ -71,9 +71,9 @@ ifrit-boss-requires-pirks-follower = Пробудить ифрита может 
 
 ifrit-guardian-spells-blocked-inside-host = Вы не можете применять заклинания, пока находитесь внутри хозяина.
 roles-antag-ifrit-name = Ифрит
-roles-antag-ifrit-objective = Уничтожить мир.
+roles-antag-ifrit-objective = Разрушить Спеллвард.
 objective-issuer-ifrit = [color=#ff5a1a]Ифрит[/color]
-ent-IfritDestroyWorldObjective = Уничтожить мир
-    .desc = Вы — древний дух пламени в чужом теле. Ваша цель — уничтожить этот мир.
+ent-IfritDestroySpellwardObjective = Разрушить Спеллвард
+    .desc = Вы — древний дух пламени в чужом теле. Ваша цель — разрушить Спеллвард.
 ifrit-labyrinth-smoke-timer = Заполнение дыма: { $time } ({ $percent }%)
 ifrit-labyrinth-smoke-filled = Лабиринт заполнен дымом

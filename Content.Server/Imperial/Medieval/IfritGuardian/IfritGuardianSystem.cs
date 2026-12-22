@@ -1092,7 +1092,7 @@ public sealed class IfritGuardianSystem : EntitySystem
     private void MakeIfritAntagonist(EntityUid mindId, MindComponent mind)
     {
         _roles.MindAddRole(mindId, "MindRoleIfrit", mind: mind);
-        _mind.TryAddObjective(mindId, mind, "IfritDestroyWorldObjective");
+        _mind.TryAddObjective(mindId, mind, "IfritDestroySpellwardObjective");
     }
 
     private void RestoreHostBody(IfritPossessionSession session)
