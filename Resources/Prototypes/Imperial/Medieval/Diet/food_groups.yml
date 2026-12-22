@@ -9,6 +9,8 @@
   bar: "#d0702a"
   barDark: "#8f3f1c"
   order: 0
+  bonuses:
+    StaminaRegen: [ 0.05, 0.08 ]
   tags: [ Vegetable ]
   entities:
   - FoodSoupPotato
@@ -26,6 +28,8 @@
   bar: "#b8442e"
   barDark: "#76261e"
   order: 1
+  bonuses:
+    ManaRegen: [ 0.05, 0.08 ]
   tags: [ Fruit ]
   drainRate: 1.3
 
@@ -40,6 +44,8 @@
   bar: "#c9a24a"
   barDark: "#8a6a2a"
   order: 2
+  bonuses:
+    SprintStaminaCost: [ -0.05, -0.08 ]
   tags: [ Bread, Wheat ]
   fillScale: 0.6
   entities:
@@ -63,6 +69,8 @@
   bar: "#9a5a32"
   barDark: "#5e321e"
   order: 3
+  bonuses:
+    MeleeDamage: [ 0.02, 0.04 ]
   tags: [ Meat ]
   entities:
   - FoodMeatSalami
@@ -81,6 +89,8 @@
   bar: "#ece6d8"
   barDark: "#b0a48c"
   order: 4
+  bonuses:
+    SleepHealing: [ 0.08, 0.15 ]
   tags: [ Cheese ]
   entities:
   - FoodCheese

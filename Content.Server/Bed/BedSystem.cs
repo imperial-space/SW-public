@@ -4,6 +4,7 @@ using Content.Shared.Bed.Components;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
+using Content.Shared.Imperial.Medieval.Diet; // imperial medieval
 using Content.Shared.Imperial.Medieval.Skills;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Inventory;
@@ -20,6 +21,7 @@ namespace Content.Server.Bed
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly DamageableSystem _damageableSystem = default!;
         [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
+        [Dependency] private readonly SharedMedievalDietBonusSystem _diet = default!; // imperial medieval
 
         private EntityQuery<SleepingComponent> _sleepingQuery;
 
@@ -54,7 +56,13 @@ namespace Content.Server.Bed
                     var damage = bedComponent.Damage;
 
                     if (_sleepingQuery.HasComp(healedEntity))
+                    {
                         damage *= bedComponent.SleepMultiplier;
+                        // imperial medieval
+                        var bonus = _diet.GetBonus(healedEntity, MedievalDietBonus.SleepHealing);
+                        if (bonus != 0f)
+                            damage += DamageSpecifier.GetNegative(damage) * bonus;
+                    }
 
                     _damageableSystem.TryChangeDamage(healedEntity, damage, true, origin: uid);
                 }

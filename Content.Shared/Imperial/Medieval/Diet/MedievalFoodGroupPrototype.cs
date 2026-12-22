@@ -50,6 +50,9 @@ public sealed partial class MedievalFoodGroupPrototype : IPrototype
     public float FillScale = 1f;
 
     [DataField]
+    public Dictionary<MedievalDietBonus, List<float>> Bonuses = new();
+
+    [DataField]
     public Color BarLight = Color.White;
 
     [DataField]
@@ -57,4 +60,21 @@ public sealed partial class MedievalFoodGroupPrototype : IPrototype
 
     [DataField]
     public Color BarDark = Color.Black;
+
+    public float GetBonus(MedievalDietBonus bonus, int level)
+    {
+        if (level <= 0 || !Bonuses.TryGetValue(bonus, out var values) || values.Count == 0)
+            return 0f;
+
+        return values[Math.Min(level, values.Count) - 1];
+    }
+}
+
+public enum MedievalDietBonus
+{
+    MeleeDamage,
+    SprintStaminaCost,
+    StaminaRegen,
+    ManaRegen,
+    SleepHealing,
 }

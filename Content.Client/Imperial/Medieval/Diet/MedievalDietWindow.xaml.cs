@@ -22,6 +22,7 @@ public sealed partial class MedievalDietWindow : MedievalWindow
     private static readonly Vector2 IconSize = new(32, 32);
 
     private readonly Dictionary<ProtoId<MedievalFoodGroupPrototype>, MedievalDietBar> _bars = new();
+    private readonly List<(MedievalFoodGroupPrototype Group, MedievalDietBonus Bonus, Label Label)> _bonusLabels = new();
     private readonly List<string> _fatigued = new();
     private int _shownLevel = -1;
     private bool _shownHungry;
@@ -39,6 +40,7 @@ public sealed partial class MedievalDietWindow : MedievalWindow
     {
         RowsBox.RemoveAllChildren();
         _bars.Clear();
+        _bonusLabels.Clear();
 
         foreach (var group in groups)
         {
@@ -63,6 +65,17 @@ public sealed partial class MedievalDietWindow : MedievalWindow
             };
             column.AddChild(name);
             column.AddChild(bar);
+
+            foreach (var bonus in group.Bonuses.Keys)
+            {
+                var label = new Label
+                {
+                    StyleClasses = { "LabelSubText" },
+                    FontColorOverride = MedievalUiStyle.TextFaded,
+                };
+                column.AddChild(label);
+                _bonusLabels.Add((group, bonus, label));
+            }
 
             var row = new BoxContainer
             {
@@ -114,6 +127,7 @@ public sealed partial class MedievalDietWindow : MedievalWindow
             bar.Counted = bar.Fill >= diet.MinFill;
         }
 
+        UpdateBonuses(diet, hungry);
         UpdateFatigue(diet);
 
         if (diet.Level == _shownLevel && hungry == _shownHungry)
@@ -127,6 +141,30 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         LevelLabel.Text = Loc.GetString(levelKey);
         LevelLabel.FontColorOverride = diet.Level > 0 && !hungry ? MedievalUiStyle.GoldBright : MedievalUiStyle.TextFaded;
         StatusLabel.Text = Loc.GetString(statusKey);
+    }
+
+    private void UpdateBonuses(MedievalDietComponent diet, bool hungry)
+    {
+        foreach (var (group, bonus, label) in _bonusLabels)
+        {
+            var value = !hungry && diet.Fill.GetValueOrDefault(group.ID) >= diet.MinFill
+                ? group.GetBonus(bonus, diet.Level)
+                : 0f;
+            var name = Loc.GetString(bonus switch
+            {
+                MedievalDietBonus.MeleeDamage => "medieval-diet-bonus-melee-damage",
+                MedievalDietBonus.SprintStaminaCost => "medieval-diet-bonus-sprint-cost",
+                MedievalDietBonus.StaminaRegen => "medieval-diet-bonus-stamina-regen",
+                MedievalDietBonus.ManaRegen => "medieval-diet-bonus-mana-regen",
+                MedievalDietBonus.SleepHealing => "medieval-diet-bonus-sleep-healing",
+                _ => "medieval-diet-bonus-unknown",
+            });
+
+            label.Text = value == 0f
+                ? Loc.GetString("medieval-diet-bonus-inactive", ("name", name))
+                : Loc.GetString("medieval-diet-bonus-active", ("name", name), ("value", (value * 100f).ToString("+0.#;-0.#;0")));
+            label.FontColorOverride = value == 0f ? MedievalUiStyle.TextFaded : MedievalUiStyle.GoldBright;
+        }
     }
 
     private void UpdateFatigue(MedievalDietComponent diet)

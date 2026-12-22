@@ -19,3 +19,12 @@ medieval-diet-status-2 = A varied diet
 medieval-diet-status-hungry = Eat something to feel well fed again
 medieval-diet-fatigue-popup = You are tired of { $food }, it fills you less
 medieval-diet-fatigue-list = Tired of: { $foods }
+
+medieval-diet-bonus-melee-damage = Melee damage
+medieval-diet-bonus-sprint-cost = Sprint stamina cost
+medieval-diet-bonus-stamina-regen = Stamina recovery
+medieval-diet-bonus-mana-regen = Mana recovery
+medieval-diet-bonus-sleep-healing = Bed healing while asleep
+medieval-diet-bonus-unknown = Bonus
+medieval-diet-bonus-inactive = { $name }: —
+medieval-diet-bonus-active = { $name }: { $value }%

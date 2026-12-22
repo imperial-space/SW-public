@@ -19,3 +19,12 @@ medieval-diet-status-2 = Рацион разнообразный
 medieval-diet-status-hungry = Поешьте, чтобы вернуть сытость
 medieval-diet-fatigue-popup = Приелось: { $food }. Насыщает хуже
 medieval-diet-fatigue-list = Приелось: { $foods }
+
+medieval-diet-bonus-melee-damage = Урон в ближнем бою
+medieval-diet-bonus-sprint-cost = Расход на спринт
+medieval-diet-bonus-stamina-regen = Восстановление выносливости
+medieval-diet-bonus-mana-regen = Восстановление маны
+medieval-diet-bonus-sleep-healing = Лечение во сне на кровати
+medieval-diet-bonus-unknown = Бонус
+medieval-diet-bonus-inactive = { $name }: —
+medieval-diet-bonus-active = { $name }: { $value }%
