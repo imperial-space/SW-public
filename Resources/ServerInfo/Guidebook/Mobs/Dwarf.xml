@@ -1,11 +1,44 @@
+<!-- imperial medieval start -->
 <Document>
-  # Дварфы
-
-  <Box>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
     <GuideEntityEmbed Entity="MobDwarf" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Дварфы
+
+      [bold]Предубеждения:[/bold] эльфы считают их шумными и раздражительными. Все расы считают дварфов величайшими мастерами ремёсел и горного дела. Большинство людей относится к дварфам доброжелательно.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] Пирксу и Нексару
+
+      [bold]Языки:[/bold] Всеобщий (понимание и разговор)
+    </Box>
   </Box>
 
-  Дварфы в общем похожи на людей, но более устойчивы к алкоголю. Алкоголь их лечит.
+  Третья по численности раса. Из-за маленького роста подвергалась насмешкам со стороны эльфов. Однако дварфы превратили свой недостаток в преимущество, став профессиональными шахтерами, кузнецами и ремесленниками. Их раса стала самой продвинутой в области кузнечного дела. Веками дварфы сотрудничали с людьми, обменивая качественные и продвинутые товары на еду, скот и ткани.
 
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
 
+        - Лечатся при употреблении пива.
+        - Низкий рост.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Задыхаются на 140% быстрее.
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Продолжительность жизни
+
+  - Примерная продолжительность жизни: 350 лет.
+  - Молодые: от 18 до 49 лет.
+  - Средние: от 50 до 299 лет.
+  - Старые: от 300 до 350 лет.
 </Document>
+<!-- imperial medieval end -->

@@ -1,0 +1,46 @@
+<!-- imperial medieval start -->
+<Document>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
+    <GuideEntityEmbed Entity="MobElf" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Лесные эльфы
+
+      [bold]Предубеждения:[/bold] все расы считают лесных эльфов очень талантливыми, но горделивыми лучниками и целителями.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] Соме и Магнусу
+
+      [bold]Языки:[/bold] Всеобщий, Эльфийский (понимание и разговор)
+    </Box>
+  </Box>
+
+  Лесные эльфы — четвертая по численности раса острова. Продолжительность жизни сделала эльфов консервативными. Уровень их технологий развивался очень медленно, в связи с чем они уступили лидирующие позиции в экономике и других отраслях людям и дварфам. Однако лесные эльфы по-прежнему остаются умным и рассудительным народом.
+
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
+
+        - +12% к запасу маны.
+        - +12% к регенерации маны.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Задыхаются на 35% быстрее.
+        - Восстанавливаются от удушья на 15% медленнее.
+        - Получают урон от Этанола, если в крови его больше 6 унций.
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Продолжительность жизни
+
+  - Примерная продолжительность жизни: 750 лет.
+  - Молодые: от 18 до 99 лет.
+  - Средние: от 100 до 599 лет.
+  - Старые: от 600 до 750 лет.
+</Document>
+<!-- imperial medieval end -->

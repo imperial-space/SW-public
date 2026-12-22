@@ -11,6 +11,12 @@
   maleFirstNames: NamesReptilianMale
   femaleFirstNames: NamesReptilianFemale
   naming: FirstDashFirst
+  # imperial medieval start
+  minAge: 18
+  maxAge: 60
+  oldAge: 50
+  youngAge: 25
+  # imperial medieval end
 
 - type: speciesBaseSprites
   id: MobReptilianSprites

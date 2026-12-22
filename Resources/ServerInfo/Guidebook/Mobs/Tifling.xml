@@ -1,0 +1,49 @@
+<!-- imperial medieval start -->
+<Document>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
+    <GuideEntityEmbed Entity="MobTifling" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Инферны
+
+      [bold]Предубеждения:[/bold] все расы, за исключением резонатов, считают инфернов родственниками демонов.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] Пирксу и Крезе
+
+      [bold]Языки:[/bold] Всеобщий, Древний (понимание и разговор)
+    </Box>
+  </Box>
+
+  Ранее данная раса считалась расой монстров за свой внешний вид и деяния, из-за этого преследовалась Инквизицией Адского Пламени. Начав войну, инферны огнем отбили право на собственное существование.
+
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
+
+        - 20% сопротивления от урона ожогами.
+        - +7% к запасу маны.
+        - +7% к регенерации маны.
+        - Могут таскать ящики с помощью хвоста.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Потребность во сне на 28% выше.
+        - На 10% более уязвимы к механическому урону.
+        - Получают урон от Этанола, если в крови его больше 6 унций.
+        - Уязвимы к низким температурам.
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Продолжительность жизни
+
+  - Примерная продолжительность жизни: 120 лет.
+  - Молодые: от 18 до 29 лет.
+  - Средние: от 30 до 89 лет.
+  - Старые: от 90 до 120 лет.
+</Document>
+<!-- imperial medieval end -->

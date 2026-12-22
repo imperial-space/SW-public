@@ -3,25 +3,47 @@
   name: guide-entry-species
   text: "/ServerInfo/Guidebook/Mobs/Species.xml"
   children:
-  - Arachnid
-  - Diona
+  # imperial medieval start
+  # - Arachnid
+  # - Diona
+  # imperial medieval end
   - Dwarf
   - Human
-  - Moth
+  # imperial medieval start
+  # - Moth
+  # imperial medieval end
   - Reptilian
-  - SlimePerson
-  - Vox
-  - Vulpkanin
+  # imperial medieval start
+  # - SlimePerson
+  # - Vox
+  # - Vulpkanin
+  # imperial medieval end
+  # imperial medieval start
+  - Beastmen
+  - DarkElf
+  - Drou
+  - Elf
+  - Illitid
+  - Lamian
+  - Orc
+  - Ratling
+  - Skeleton
+  - Tifling
+  - Zveres
+  - Forged
+  # imperial medieval end
 
-- type: guideEntry
-  id: Arachnid
-  name: species-name-arachnid
-  text: "/ServerInfo/Guidebook/Mobs/Arachnid.xml"
+# imperial medieval start
+# - type: guideEntry
+#   id: Arachnid
+#   name: species-name-arachnid
+#   text: "/ServerInfo/Guidebook/Mobs/Arachnid.xml"
 
-- type: guideEntry
-  id: Diona
-  name: species-name-diona
-  text: "/ServerInfo/Guidebook/Mobs/Diona.xml"
+# - type: guideEntry
+#   id: Diona
+#   name: species-name-diona
+#   text: "/ServerInfo/Guidebook/Mobs/Diona.xml"
+# imperial medieval end
 
 - type: guideEntry
   id: Dwarf
@@ -33,27 +55,93 @@
   name: species-name-human
   text: "/ServerInfo/Guidebook/Mobs/Human.xml"
 
-- type: guideEntry
-  id: Moth
-  name: species-name-moth
-  text: "/ServerInfo/Guidebook/Mobs/Moth.xml"
+# imperial medieval start
+# - type: guideEntry
+#   id: Moth
+#   name: species-name-moth
+#   text: "/ServerInfo/Guidebook/Mobs/Moth.xml"
+# imperial medieval end
 
 - type: guideEntry
   id: Reptilian
   name: species-name-reptilian
   text: "/ServerInfo/Guidebook/Mobs/Reptilian.xml"
 
-- type: guideEntry
-  id: SlimePerson
-  name: species-name-slime
-  text: "/ServerInfo/Guidebook/Mobs/SlimePerson.xml"
+# imperial medieval start
+# - type: guideEntry
+#   id: SlimePerson
+#   name: species-name-slime
+#   text: "/ServerInfo/Guidebook/Mobs/SlimePerson.xml"
 
-- type: guideEntry 
-  id: Vox
-  name: species-name-vox
-  text: "/ServerInfo/Guidebook/Mobs/Vox.xml"
+# - type: guideEntry 
+#   id: Vox
+#   name: species-name-vox
+#   text: "/ServerInfo/Guidebook/Mobs/Vox.xml"
+
+# - type: guideEntry
+#   id: Vulpkanin
+#   name: species-name-vulpkanin
+#   text: "/ServerInfo/Guidebook/Mobs/Vulpkanin.xml"
+# imperial medieval end
+
+# imperial medieval start
+- type: guideEntry
+  id: Beastmen
+  name: Зверолюд
+  text: "/ServerInfo/Guidebook/Mobs/Beastmen.xml"
 
 - type: guideEntry
-  id: Vulpkanin
-  name: species-name-vulpkanin
-  text: "/ServerInfo/Guidebook/Mobs/Vulpkanin.xml"
+  id: DarkElf
+  name: Темный эльф
+  text: "/ServerInfo/Guidebook/Mobs/DarkElf.xml"
+
+- type: guideEntry
+  id: Drou
+  name: Ноктюрн
+  text: "/ServerInfo/Guidebook/Mobs/Drou.xml"
+
+- type: guideEntry
+  id: Elf
+  name: Лесной эльф
+  text: "/ServerInfo/Guidebook/Mobs/Elf.xml"
+
+- type: guideEntry
+  id: Illitid
+  name: Резонат
+  text: "/ServerInfo/Guidebook/Mobs/Illitid.xml"
+
+- type: guideEntry
+  id: Lamian
+  name: Ламиан
+  text: "/ServerInfo/Guidebook/Mobs/Lamian.xml"
+
+- type: guideEntry
+  id: Orc
+  name: Орк
+  text: "/ServerInfo/Guidebook/Mobs/Orc.xml"
+
+- type: guideEntry
+  id: Ratling
+  name: Ратлинг
+  text: "/ServerInfo/Guidebook/Mobs/Ratling.xml"
+
+- type: guideEntry
+  id: Skeleton
+  name: species-name-skeleton
+  text: "/ServerInfo/Guidebook/Mobs/Skeleton.xml"
+
+- type: guideEntry
+  id: Tifling
+  name: Инферн
+  text: "/ServerInfo/Guidebook/Mobs/Tifling.xml"
+
+- type: guideEntry
+  id: Zveres
+  name: Мунвульф
+  text: "/ServerInfo/Guidebook/Mobs/Zveres.xml"
+
+- type: guideEntry
+  id: Forged
+  name: Кованые
+  text: "/ServerInfo/Guidebook/Mobs/Forged.xml"
+# imperial medieval end
