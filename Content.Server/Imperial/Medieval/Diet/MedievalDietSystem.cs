@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Botany.Components;
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects.Effects;
 using Content.Shared.Imperial.Medieval.Cooking;
@@ -21,6 +22,7 @@ public sealed class MedievalDietSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly HungerSystem _hunger = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
 
@@ -115,6 +117,13 @@ public sealed class MedievalDietSystem : EntitySystem
         }
 
         var scale = diet.LastFoodScale;
+        var produceFraction = 0f;
+        if (satiety > 0 && MetaData(args.Food).EntityPrototype is { } produce &&
+            _groups.Any(group => group.ProduceUnits.ContainsKey(produce.ID)))
+        {
+            produceFraction = ConsumeProduceFraction(args.Food, diet, satiety);
+        }
+
         if (scale < 1f)
             ReduceSatiety(args.Split, Math.Max(scale, diet.MinSatiety));
 
@@ -129,7 +138,14 @@ public sealed class MedievalDietSystem : EntitySystem
             // a dish splits its satiety between its groups
             foreach (var group in groups)
             {
-                _gained[group] = share;
+                var amount = share;
+                if (_proto.TryIndex(group, out var groupProto) &&
+                    groupProto.ProduceUnits.TryGetValue(food.ID, out var units))
+                {
+                    amount = units * produceFraction * scale;
+                }
+
+                _gained[group] = amount;
             }
         }
 
@@ -166,6 +182,23 @@ public sealed class MedievalDietSystem : EntitySystem
 
         UpdateLevel(ent);
         Dirty(ent);
+    }
+
+    private float ConsumeProduceFraction(EntityUid food, MedievalDietComponent diet, float satiety)
+    {
+        if (!TryComp<MedievalProduceDietComponent>(food, out var produce))
+        {
+            if (!_solutions.TryGetSolution(food, diet.ProduceSolution, out _, out var remaining))
+                return 0f;
+
+            produce = AddComp<MedievalProduceDietComponent>(food);
+            produce.InitialSatiety = satiety + GetSatiety(remaining);
+        }
+
+        // A shared or refilled fruit keeps the same budget.
+        var fraction = Math.Min(produce.RemainingFraction, satiety / produce.InitialSatiety);
+        produce.RemainingFraction -= fraction;
+        return fraction;
     }
 
     private float GetSatiety(Solution solution)
@@ -311,6 +344,12 @@ public sealed class MedievalDietSystem : EntitySystem
             }
         }
 
+        foreach (var group in _groups)
+        {
+            if (MatchesEntity(foodId, group.ExcludeEntities))
+                result.Remove(group.ID);
+        }
+
         _foodGroups[foodId] = result;
         return result;
     }
@@ -326,8 +365,11 @@ public sealed class MedievalDietSystem : EntitySystem
 
         foreach (var group in _groups)
         {
+            if (MatchesEntity(protoId, group.ExcludeEntities))
+                continue;
+
             // listed entities win over tags and excludes
-            if (MatchesEntity(protoId, group))
+            if (MatchesEntity(protoId, group.Entities))
             {
                 result.Add(group.ID);
                 continue;
@@ -341,14 +383,14 @@ public sealed class MedievalDietSystem : EntitySystem
         }
     }
 
-    private bool MatchesEntity(string protoId, MedievalFoodGroupPrototype group)
+    private bool MatchesEntity(string protoId, List<EntProtoId> entities)
     {
-        if (group.Entities.Count == 0)
+        if (entities.Count == 0)
             return false;
 
         foreach (var (id, _) in _proto.EnumerateAllParents<EntityPrototype>(protoId, includeSelf: true))
         {
-            if (group.Entities.Contains(id))
+            if (entities.Contains(id))
                 return true;
         }
 

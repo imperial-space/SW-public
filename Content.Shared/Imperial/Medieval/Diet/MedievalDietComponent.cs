@@ -26,6 +26,9 @@ public sealed partial class MedievalDietComponent : Component
     [DataField]
     public float ProduceScale = 0.5f;
 
+    [DataField]
+    public string ProduceSolution = "food";
+
     // per unit of a group reagent, for drinks like milk
     [DataField]
     public float ReagentSatiety = 1.5f;

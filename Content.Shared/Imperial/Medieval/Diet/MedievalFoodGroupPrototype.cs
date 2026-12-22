@@ -37,6 +37,12 @@ public sealed partial class MedievalFoodGroupPrototype : IPrototype
     public List<EntProtoId> Entities = new();
 
     [DataField]
+    public List<EntProtoId> ExcludeEntities = new();
+
+    [DataField]
+    public Dictionary<EntProtoId, float> ProduceUnits = new();
+
+    [DataField]
     public List<ProtoId<ReagentPrototype>> Reagents = new();
 
     [DataField]

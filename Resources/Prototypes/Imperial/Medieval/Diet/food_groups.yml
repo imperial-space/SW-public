@@ -15,6 +15,17 @@
   entities:
   - FoodSoupPotato
   - MedievalFoodSoupMushroomPurple
+  produceUnits:
+    FoodCarrot: 8
+    FoodPotato: 10
+    MedievalFoodPotatoClean: 10
+    MedievalFoodBeet: 10
+    MedievalFoodSugarBeet: 8
+    MedievalFoodCucumber: 8
+    FoodTomato: 8
+    MedievalFoodSweetPepper: 8
+    FoodGarlic: 7
+    FoodMushroom: 6
   drainRate: 1.3
 
 - type: medievalFoodGroup
@@ -31,6 +42,18 @@
   bonuses:
     ManaRegen: [ 0.05, 0.08 ]
   tags: [ Fruit ]
+  excludeEntities:
+  - FoodTomato
+  - FoodSoupTomato
+  - MedievalFoodSoupTomato
+  - FoodSoupStew
+  - FoodCherryPotion
+  produceUnits:
+    FoodApple: 12
+    FoodOrange: 10
+    FoodGrape: 10
+    FoodBerries: 8
+    FoodCherry: 7
   drainRate: 1.3
 
 - type: medievalFoodGroup
@@ -75,6 +98,7 @@
   entities:
   - FoodMeatSalami
   - FoodMeatSalamiSlice
+  excludeEntities: [ MedievalFoodSoupRotten ]
   excludeTags: [ Raw ]
   drainRate: 0.75
 
