@@ -18,6 +18,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
+using Content.Shared.Stacks; // imperial medieval
 using Content.Shared.Tools.EntitySystems;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
@@ -362,6 +363,7 @@ public sealed partial class IngestionSystem : EntitySystem
 
         var split = _solutionContainer.SplitSolution(solution.Value, transfer);
 
+        var refreshSolution = HasComp<StackComponent>(food) ? split.Clone() : null; // imperial medieval
         var ingestEv = new IngestingEvent(food, split, forceFed, stomachToUse.Value.Owner, solution.Value.Comp.Solution); // imperial medieval
         RaiseLocalEvent(entity, ref ingestEv);
 
@@ -372,7 +374,7 @@ public sealed partial class IngestionSystem : EntitySystem
         RaiseLocalEvent(food, ref afterEv);
 
         if (afterEv.Refresh)
-            _solutionContainer.TryAddSolution(solution.Value, split);
+            _solutionContainer.TryAddSolution(solution.Value, refreshSolution ?? split); // imperial medieval
 
         _stomach.TryTransferSolution(stomachToUse.Value.Owner, split, stomachToUse);
 

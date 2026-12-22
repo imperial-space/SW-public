@@ -186,7 +186,7 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 8
-        - ReagentId: UncookedAnimalProteins
+        - ReagentId: Protein
           Quantity: 4
         - ReagentId: Water
           Quantity: 6
@@ -228,7 +228,7 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 8
-        - ReagentId: UncookedAnimalProteins
+        - ReagentId: Protein
           Quantity: 3
         - ReagentId: Vitamin
           Quantity: 2
@@ -432,7 +432,7 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 7
-        - ReagentId: UncookedAnimalProteins
+        - ReagentId: Protein
           Quantity: 3
         - ReagentId: Vitamin
           Quantity: 4

@@ -79,7 +79,7 @@ public sealed class SharedMedievalDietBonusSystem : EntitySystem
             return diet.Level > 0 && diet.BloodReserve > 0f;
 
         return diet.Level > 0 &&
-            (!TryComp<HungerComponent>(uid, out var hunger) || _hunger.GetHungerThreshold(hunger) > diet.HungryThreshold);
+            TryComp<HungerComponent>(uid, out var hunger) && _hunger.GetHungerThreshold(hunger) > diet.HungryThreshold;
     }
 
     private void OnMeleeDamage(EntityUid uid, MedievalDietComponent component, ref GetMeleeDamageEvent args)

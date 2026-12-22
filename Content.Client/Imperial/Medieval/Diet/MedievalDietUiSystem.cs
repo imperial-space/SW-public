@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Prototypes;
@@ -11,6 +12,7 @@ namespace Content.Client.Imperial.Medieval.Diet;
 public sealed class MedievalDietUiSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly HungerSystem _hunger = default!;
     [Dependency] private readonly SharedMedievalDietBonusSystem _bonuses = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -20,6 +22,7 @@ public sealed class MedievalDietUiSystem : EntitySystem
     private EntityUid? _owner;
     private ProtoId<MedievalDietProfilePrototype>? _shownProfile;
     private bool _shownBloodDiet;
+    private bool _shownHungry;
 
     public override void Initialize()
     {
@@ -39,30 +42,37 @@ public sealed class MedievalDietUiSystem : EntitySystem
     private void OnAlertClicked(EntityUid uid, MedievalDietComponent component, MedievalDietAlertEvent args)
     {
         args.Handled = true;
-        if (!_timing.IsFirstTimePredicted || uid != _player.LocalEntity)
+        if (!_timing.IsFirstTimePredicted || uid != _player.LocalEntity ||
+            !component.BloodDiet && !HasComp<HungerComponent>(uid))
             return;
 
         if (_window != null)
         {
+            var sameOwner = _owner == uid;
             _window.Close();
-            return;
+            if (sameOwner)
+                return;
         }
 
-        _window = new MedievalDietWindow();
-        _window.OnClose += () =>
+        var window = new MedievalDietWindow();
+        _window = window;
+        window.OnClose += () =>
         {
+            if (_window != window)
+                return;
+
             _window = null;
             _owner = null;
         };
         Populate(component);
         _owner = uid;
         Refresh(uid, component);
-        _window.OpenCentered();
+        window.OpenCentered();
     }
 
     private void OnAfterState(EntityUid uid, MedievalDietComponent component, ref AfterAutoHandleStateEvent args)
     {
-        if (uid == _owner)
+        if (uid == _owner && uid == _player.LocalEntity)
             Refresh(uid, component);
     }
 
@@ -70,6 +80,32 @@ public sealed class MedievalDietUiSystem : EntitySystem
     {
         if (uid == _owner)
             _window?.Close();
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        if (_window == null)
+            return;
+
+        if (_owner is not { } uid || uid != _player.LocalEntity ||
+            !TryComp<MedievalDietComponent>(uid, out var component) ||
+            !component.BloodDiet && !HasComp<HungerComponent>(uid))
+        {
+            _window.Close();
+            return;
+        }
+
+        if (IsHungry(uid, component) != _shownHungry)
+            Refresh(uid, component);
+    }
+
+    private bool IsHungry(EntityUid uid, MedievalDietComponent component)
+    {
+        return !component.BloodDiet &&
+            (!TryComp<HungerComponent>(uid, out var hunger) ||
+             _hunger.GetHungerThreshold(hunger) <= component.HungryThreshold);
     }
 
     private void Populate(MedievalDietComponent component)
@@ -89,7 +125,7 @@ public sealed class MedievalDietUiSystem : EntitySystem
         if (_shownProfile != component.Profile || _shownBloodDiet != component.BloodDiet)
             Populate(component);
 
-        var hungry = !component.BloodDiet && TryComp<HungerComponent>(uid, out var hunger) && hunger.CurrentThreshold <= component.HungryThreshold;
-        _window?.UpdateState(component, hungry, _bonuses);
+        _shownHungry = IsHungry(uid, component);
+        _window?.UpdateState(component, _shownHungry, _bonuses);
     }
 }

@@ -309,7 +309,7 @@ namespace Content.Server.Nocturn
                     {
                         if (food.TimesCanBeBiten > 0)
                         {
-                            if (!TryTakeBiteBlood(uid, args.Args.Target.Value))
+                            if (!TryTakeBiteBlood(uid, args.Args.Target.Value, food.MaxTimesCanBeBiten))
                                 return;
 
                             food.TimesCanBeBiten -= 1;
@@ -389,9 +389,9 @@ namespace Content.Server.Nocturn
             }
         }
 
-        private bool TryTakeBiteBlood(EntityUid uid, EntityUid target)
+        private bool TryTakeBiteBlood(EntityUid uid, EntityUid target, int? portions = null)
         {
-            if (_blood.TryTakeBlood(target, 25))
+            if (_blood.TryTakeBlood(target, 25, portions))
                 return true;
 
             _popupSystem.PopupEntity(Loc.GetString("medieval-diet-blood-empty"), uid, uid, PopupType.Large);

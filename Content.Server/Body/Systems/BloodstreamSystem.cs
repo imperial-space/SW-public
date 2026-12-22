@@ -26,9 +26,20 @@ public sealed class BloodstreamSystem : SharedBloodstreamSystem
     }
 
     // imperial medieval
-    public bool TryTakeBlood(Entity<BloodstreamComponent?> entity, FixedPoint2 amount)
+    public bool TryTakeBlood(Entity<BloodstreamComponent?> entity, FixedPoint2 amount, int? portions = null)
     {
-        if (amount <= 0 || !Resolve(entity, ref entity.Comp, false) ||
+        if (amount <= 0 || !Resolve(entity, ref entity.Comp, false))
+            return false;
+
+        if (portions is { } count)
+        {
+            if (count <= 0)
+                return false;
+
+            amount = FixedPoint2.Min(amount, FixedPoint2.FromCents(entity.Comp.BloodMaxVolume.Value / count));
+        }
+
+        if (amount <= 0 ||
             !SolutionContainer.ResolveSolution(entity.Owner, entity.Comp.BloodSolutionName, ref entity.Comp.BloodSolution, out var bloodSolution) ||
             bloodSolution.Volume < amount)
             return false;
