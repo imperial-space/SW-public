@@ -128,6 +128,7 @@ public sealed partial class MedievalDietWindow : MedievalWindow
         }
 
         UpdateBonuses(diet, hungry);
+        UpdateHealthBonuses(diet, hungry);
         UpdateFatigue(diet);
 
         if (diet.Level == _shownLevel && hungry == _shownHungry)
@@ -160,11 +161,26 @@ public sealed partial class MedievalDietWindow : MedievalWindow
                 _ => "medieval-diet-bonus-unknown",
             });
 
-            label.Text = value == 0f
-                ? Loc.GetString("medieval-diet-bonus-inactive", ("name", name))
-                : Loc.GetString("medieval-diet-bonus-active", ("name", name), ("value", (value * 100f).ToString("+0.#;-0.#;0")));
-            label.FontColorOverride = value == 0f ? MedievalUiStyle.TextFaded : MedievalUiStyle.GoldBright;
+            SetBonusLabel(label, name, value);
         }
+    }
+
+    private void UpdateHealthBonuses(MedievalDietComponent diet, bool hungry)
+    {
+        SetBonusLabel(PlagueBonusLabel, Loc.GetString("medieval-diet-bonus-plague-risk"),
+            hungry ? 0f : -diet.GetHealthBonus(MedievalDietHealthBonus.PlagueResistance));
+        SetBonusLabel(PoisonBonusLabel, Loc.GetString("medieval-diet-bonus-poison-damage"),
+            hungry ? 0f : -diet.GetHealthBonus(MedievalDietHealthBonus.PoisonResistance));
+        SetBonusLabel(SleepinessBonusLabel, Loc.GetString("medieval-diet-bonus-sleepiness"),
+            hungry ? 0f : -diet.GetHealthBonus(MedievalDietHealthBonus.SleepinessReduction));
+    }
+
+    private static void SetBonusLabel(Label label, string name, float value)
+    {
+        label.Text = value == 0f
+            ? Loc.GetString("medieval-diet-bonus-inactive", ("name", name))
+            : Loc.GetString("medieval-diet-bonus-active", ("name", name), ("value", (value * 100f).ToString("+0.#;-0.#;0")));
+        label.FontColorOverride = value == 0f ? MedievalUiStyle.TextFaded : MedievalUiStyle.GoldBright;
     }
 
     private void UpdateFatigue(MedievalDietComponent diet)

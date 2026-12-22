@@ -28,3 +28,7 @@ medieval-diet-bonus-sleep-healing = Лечение во сне на кроват
 medieval-diet-bonus-unknown = Бонус
 medieval-diet-bonus-inactive = { $name }: —
 medieval-diet-bonus-active = { $name }: { $value }%
+medieval-diet-health-bonuses = Общие бонусы
+medieval-diet-bonus-plague-risk = Риск заражения чумой
+medieval-diet-bonus-poison-damage = Урон от ядов
+medieval-diet-bonus-sleepiness = Накопление сонливости

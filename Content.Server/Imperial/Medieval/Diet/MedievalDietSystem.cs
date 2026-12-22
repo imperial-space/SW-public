@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Botany.Components;
+using Content.Server.Imperial.Medieval.NeedSleep;
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
@@ -22,6 +23,7 @@ public sealed class MedievalDietSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly HungerSystem _hunger = default!;
+    [Dependency] private readonly SharedMedievalDietBonusSystem _bonuses = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -40,6 +42,7 @@ public sealed class MedievalDietSystem : EntitySystem
         SubscribeLocalEvent<MedievalDietComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<MedievalDietComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<MedievalDietComponent, IngestingEvent>(OnIngesting);
+        SubscribeLocalEvent<MedievalDietComponent, GetSleepLevelModifiersEvent>(OnSleepLevel);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
         CacheGroups();
@@ -100,6 +103,12 @@ public sealed class MedievalDietSystem : EntitySystem
     private void OnShutdown(Entity<MedievalDietComponent> ent, ref ComponentShutdown args)
     {
         _alerts.ClearAlert(ent.Owner, ent.Comp.Alert);
+    }
+
+    private void OnSleepLevel(Entity<MedievalDietComponent> ent, ref GetSleepLevelModifiersEvent args)
+    {
+        if (!args.Sleeping)
+            args.Modifier *= 1f - _bonuses.GetHealthBonus(ent.Owner, MedievalDietHealthBonus.SleepinessReduction, ent.Comp);
     }
 
     private void OnIngesting(Entity<MedievalDietComponent> ent, ref IngestingEvent args)

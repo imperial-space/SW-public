@@ -28,3 +28,7 @@ medieval-diet-bonus-sleep-healing = Bed healing while asleep
 medieval-diet-bonus-unknown = Bonus
 medieval-diet-bonus-inactive = { $name }: —
 medieval-diet-bonus-active = { $name }: { $value }%
+medieval-diet-health-bonuses = Health bonuses
+medieval-diet-bonus-plague-risk = Plague infection risk
+medieval-diet-bonus-poison-damage = Poison damage
+medieval-diet-bonus-sleepiness = Sleepiness gain

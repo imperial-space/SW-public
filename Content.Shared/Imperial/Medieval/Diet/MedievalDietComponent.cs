@@ -1,4 +1,5 @@
 using Content.Shared.Alert;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Nutrition.Components;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -66,6 +67,17 @@ public sealed partial class MedievalDietComponent : Component
     public List<int> LevelThresholds = new() { 3, 5 };
 
     [DataField]
+    public Dictionary<MedievalDietHealthBonus, List<float>> HealthBonuses = new()
+    {
+        { MedievalDietHealthBonus.PlagueResistance, new() { 0.1f, 0.15f } },
+        { MedievalDietHealthBonus.PoisonResistance, new() { 0.05f, 0.08f } },
+        { MedievalDietHealthBonus.SleepinessReduction, new() { 0f, 0.08f } },
+    };
+
+    [DataField]
+    public ProtoId<DamageTypePrototype> PoisonDamageType = "Poison";
+
+    [DataField]
     public HungerThreshold HungryThreshold = HungerThreshold.Peckish;
 
     [DataField]
@@ -79,4 +91,19 @@ public sealed partial class MedievalDietComponent : Component
 
     [DataField]
     public float LastHunger = -1f;
+
+    public float GetHealthBonus(MedievalDietHealthBonus bonus)
+    {
+        if (Level <= 0 || !HealthBonuses.TryGetValue(bonus, out var values) || values.Count == 0)
+            return 0f;
+
+        return Math.Clamp(values[Math.Min(Level, values.Count) - 1], 0f, 1f);
+    }
+}
+
+public enum MedievalDietHealthBonus
+{
+    PlagueResistance,
+    PoisonResistance,
+    SleepinessReduction,
 }

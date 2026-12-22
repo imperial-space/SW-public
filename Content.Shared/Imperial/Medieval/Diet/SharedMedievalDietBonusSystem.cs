@@ -24,10 +24,7 @@ public sealed class SharedMedievalDietBonusSystem : EntitySystem
 
     public float GetBonus(EntityUid uid, MedievalDietBonus bonus, MedievalDietComponent? diet = null)
     {
-        if (!Resolve(uid, ref diet, false) || diet.Level <= 0)
-            return 0f;
-
-        if (TryComp<HungerComponent>(uid, out var hunger) && _hunger.GetHungerThreshold(hunger) <= diet.HungryThreshold)
+        if (!Resolve(uid, ref diet, false) || !IsActive(uid, diet))
             return 0f;
 
         var result = 0f;
@@ -38,6 +35,32 @@ public sealed class SharedMedievalDietBonusSystem : EntitySystem
         }
 
         return result;
+    }
+
+    public float GetHealthBonus(EntityUid uid, MedievalDietHealthBonus bonus, MedievalDietComponent? diet = null)
+    {
+        if (!Resolve(uid, ref diet, false) || !IsActive(uid, diet))
+            return 0f;
+
+        return diet.GetHealthBonus(bonus);
+    }
+
+    public void ApplyPoisonResistance(EntityUid uid, DamageSpecifier damage)
+    {
+        if (!TryComp<MedievalDietComponent>(uid, out var diet) ||
+            !damage.DamageDict.TryGetValue(diet.PoisonDamageType, out var poison) ||
+            poison <= 0)
+            return;
+
+        var bonus = GetHealthBonus(uid, MedievalDietHealthBonus.PoisonResistance, diet);
+        if (bonus > 0f)
+            damage.DamageDict[diet.PoisonDamageType] = poison * (1f - bonus);
+    }
+
+    private bool IsActive(EntityUid uid, MedievalDietComponent diet)
+    {
+        return diet.Level > 0 &&
+            (!TryComp<HungerComponent>(uid, out var hunger) || _hunger.GetHungerThreshold(hunger) > diet.HungryThreshold);
     }
 
     private void OnMeleeDamage(EntityUid uid, MedievalDietComponent component, ref GetMeleeDamageEvent args)
