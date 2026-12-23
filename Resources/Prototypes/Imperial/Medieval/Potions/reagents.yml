@@ -1103,7 +1103,6 @@
       - !type:ProgressPlague
         progressAmount: -30
         curePower: 30
-      - !type:GrantPlagueImmunity
     Poison:
       effects:
       - !type:Jitter
@@ -1778,7 +1777,6 @@
       - !type:ProgressPlague
         progressAmount: -20
         curePower: 40
-      - !type:GrantPlagueImmunity
     Poison:
       effects:
       - !type:Jitter

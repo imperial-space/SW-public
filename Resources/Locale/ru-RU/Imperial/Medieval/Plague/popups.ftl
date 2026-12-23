@@ -1,12 +1,11 @@
 medieval-plague-not-enough-points-popup = Недостаточно очков эволюции.
 
+medieval-plague-initial-infection-no-targets = Нет подходящих живых целей для заражения.
+medieval-plague-initial-infection-complete = Вы посеяли чуму. Заражено целей: { $count }.
+
 popup-plague-action-fail-not-infected = { $target } не подвержен чуме.
 
 popup-plague-action-fail-incubation = Болезнь { $target } должна быть в активной фазе.
-
-medieval-plague-infected-success-popup = Вы успешно заразили { $target }.
-
-medieval-plague-infected-failure-popup = Не удалось заразить { $target }.
 
 medieval-plague-forced-vomit-popup = Вы вызвали рвоту у { $target }.
 
@@ -19,12 +18,6 @@ medieval-plague-dizziness-ghost-popup = Вы устроили головокру
 medieval-plague-dizziness-target-popup = У вас кружится голова.
 
 medieval-plague-forced-sleep-ghost-popup = Вы усыпили { $target }.
-
-medieval-plague-not-immune = { $target } не имеет иммунитета.
-
-medieval-plague-break-immunity-failure-popup = Не удалось пробить иммунитет { $target }.
-
-medieval-plague-break-immunity-success-popup = { $target } более не иммунен.
 
 medieval-plague-mouse-polymorph-nearby-popup = Вокруг не должно быть свидетелей.
 
@@ -49,5 +42,5 @@ plague-itch-popup = У вас чешется всё тело...
 plague-itch-hard-popup = Вы неконтролируемо чешетесь!
 
 plague-bloodletting-result-infected = Кровь { $target } выглядит заражённой.
+plague-bloodletting-result-infectedincub = Анализ крови { $target } выявил чуму в инкубационной стадии.
 plague-bloodletting-result-healthy = Кровь { $target } выглядит здоровой.
-plague-bloodletting-result-immune = Кровь { $target } имеет признаки иммунитета к чуме.

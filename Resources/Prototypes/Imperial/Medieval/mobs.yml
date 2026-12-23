@@ -183,9 +183,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Fur
-
 - type: entity
   name: fox
   parent: SimpleMobBaseNoFood
@@ -438,8 +435,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Fur
   - type: Speech
   - type: TypingIndicator
     proto: wolf
@@ -548,9 +543,6 @@
       #Growling: Speak
       Hissing: Speak
       #Elf: Speak
-  - type: AllergySpreader
-    id: Fur
-
 - type: entity
   name: rabbit
   parent: MedievalMobRabbit
@@ -886,8 +878,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Fur
   - type: MedievalUnthrowable
 
 - type: entity
@@ -1276,9 +1266,6 @@
   - type: WhitelistClothing
     whitelist: GoblinArmor
     whitelistState: humanoid
-  - type: AllergySpreader
-    id: Goblin
-
 - type: entity
   name: giga monkey
   id: MedievalMobHobGoblin
@@ -1433,9 +1420,6 @@
       amount: 1
   - type: NocturnBadFood
     timesCanBeBiten: 2
-  - type: AllergySpreader
-    id: Pet
-
 - type: entity
   parent: MobCow
   id: MedievalMobCow
@@ -1450,9 +1434,6 @@
       amount: 4
   - type: NocturnBadFood
     timesCanBeBiten: 2
-  - type: AllergySpreader
-    id: Pet
-
 - type: entity
   name: kobold
   id: MedievalMobKobold
@@ -1566,8 +1547,6 @@
   - type: WhitelistClothing
     whitelist: GoblinArmor
     whitelistState: humanoid
-  - type: AllergySpreader
-    id: Goblin
   - type: MedievalDash
     force: 715
   - type: SSDFree
@@ -2255,9 +2234,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Spider
-
 - type: entity
   name: rabbit
   parent: SimpleMobBaseNoFood
@@ -2348,9 +2324,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Spider
-
 - type: entity
   name: MedievalMobSpiderCave
   parent: SimpleMobBaseNoFood
@@ -2456,10 +2429,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Spider
-
-
 - type: entity
   name: fox
   parent: MedievalMobSpiderCave
@@ -2581,10 +2550,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Spider
-
-
 - type: entity
   name: fox
   parent: MedievalMobSpiderStrongCave
@@ -2699,9 +2664,6 @@
     active: false
     id: Skeleton
     chance: 0.2
-  - type: AllergySpreader
-    id: Skeleton
-
 - type: entity
   name: weak skeleton
   parent: MedievalMobSkeletBase
@@ -4308,8 +4270,6 @@
     active: false
     id: Animal
     chance: 0.12
-  - type: AllergySpreader
-    id: Spider
   - type: Stamina
     excess: 150
   - type: StaminaDamageOnHit

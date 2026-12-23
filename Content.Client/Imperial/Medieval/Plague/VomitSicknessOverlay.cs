@@ -12,10 +12,16 @@ namespace Content.Client.Imperial.Medieval.Plague;
 
 public sealed class VomitSicknessOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency]
+    private readonly IEntityManager _entityManager = default!;
+    [Dependency]
+    private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency]
+    private readonly IPlayerManager _playerManager = default!;
+    [Dependency]
+    private readonly IGameTiming _timing = default!;
+    [Dependency]
+    private readonly IConfigurationManager _configuration = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -69,7 +75,7 @@ public sealed class VomitSicknessOverlay : Overlay
         if (args.Viewport.Eye != eyeComp.Eye)
             return false;
 
-        _visualScale = PowerToVisual(CurrentBoozePower);
+        _visualScale = PowerToVisual(CurrentBoozePower) * Math.Clamp(_configuration.GetCVar(MedievalPlagueCVars.VisualIntensity), 0f, 1f);
         return _visualScale > 0;
     }
 
@@ -80,7 +86,7 @@ public sealed class VomitSicknessOverlay : Overlay
 
         var handle = args.WorldHandle;
         _drunkShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _drunkShader.SetParameter("boozePower", _visualScale + 35f);
+        _drunkShader.SetParameter("boozePower", _visualScale);
         handle.UseShader(_drunkShader);
         handle.DrawRect(args.WorldBounds, Color.White);
         handle.UseShader(null);

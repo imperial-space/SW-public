@@ -8,12 +8,9 @@ public sealed partial class AddPlaguePointsMessage : EntityEventArgs
 {
     public readonly ProtoId<MedievalPlagueSymptomPrototype> Proto;
     public readonly int Points;
-    public readonly NetEntity Ent;
-
-    public AddPlaguePointsMessage(ProtoId<MedievalPlagueSymptomPrototype> proto, int points, NetEntity ent)
+    public AddPlaguePointsMessage(ProtoId<MedievalPlagueSymptomPrototype> proto, int points)
     {
         Proto = proto;
         Points = points;
-        Ent = ent;
     }
 }

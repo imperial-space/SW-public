@@ -1,12 +1,11 @@
 medieval-plague-not-enough-points-popup = Not enough evolution points.
 
+medieval-plague-initial-infection-no-targets = There are no eligible living targets to infect.
+medieval-plague-initial-infection-complete = You have seeded the plague. Targets infected: { $count }.
+
 popup-plague-action-fail-not-infected = { $target } is not afflicted by the plague.
 
 popup-plague-action-fail-incubation = { $target }'s disease must be in the active phase.
-
-medieval-plague-infected-success-popup = You have successfully infected { $target }.
-
-medieval-plague-infected-failure-popup = Failed to infect { $target }.
 
 medieval-plague-forced-vomit-popup = You induced vomiting in { $target }.
 
@@ -19,12 +18,6 @@ medieval-plague-dizziness-ghost-popup = You caused dizziness for { $target }.
 medieval-plague-dizziness-target-popup = You feel dizzy.
 
 medieval-plague-forced-sleep-ghost-popup = You put { $target } to sleep.
-
-medieval-plague-not-immune = { $target } is not immune.
-
-medieval-plague-break-immunity-failure-popup = Failed to break { $target }'s immunity.
-
-medieval-plague-break-immunity-success-popup = { $target } is no longer immune.
 
 medieval-plague-mouse-polymorph-nearby-popup = There should be no witnesses around.
 
@@ -49,5 +42,5 @@ plague-itch-popup = Your whole body itches...
 plague-itch-hard-popup = You are uncontrollably scratching yourself!
 
 plague-bloodletting-result-infected = { $target }'s blood appears infected.
+plague-bloodletting-result-infectedincub = { $target }'s blood test detected plague in the incubation stage.
 plague-bloodletting-result-healthy = { $target }'s blood appears healthy.
-plague-bloodletting-result-immune = { $target }'s blood shows signs of immunity to the plague.

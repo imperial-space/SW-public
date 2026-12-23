@@ -9,10 +9,14 @@ namespace Content.Shared.Imperial.Medieval.Skills;
 
 public abstract partial class SharedSkillsSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly INetManager _netMan = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
+    [Dependency]
+    private readonly SharedPopupSystem _popup = default!;
+    [Dependency]
+    private readonly IPrototypeManager _proto = default!;
+    [Dependency]
+    private readonly INetManager _netMan = default!;
+    [Dependency]
+    private readonly ISharedPlayerManager _player = default!;
 
     public const int Points = 3;
 
@@ -43,7 +47,7 @@ public abstract partial class SharedSkillsSystem : EntitySystem
         if (!TryComp<SkillsComponent>(uid, out var skillComponent))
             return (proto, 10);
 
-        return (proto, skillComponent.Levels.TryGetValue(id, out var val) ? val : 10);
+        return (proto, ApplySkillModifiers(uid, id, skillComponent.Levels.GetValueOrDefault(id, 10)));
     }
 
     public static int GetPointsCost(int level)
@@ -125,7 +129,14 @@ public abstract partial class SharedSkillsSystem : EntitySystem
     {
         if (!TryComp<SkillsComponent>(uid, out var skillComponent))
             return 1;
-        return skillComponent.Levels.GetValueOrDefault(skill, 1);
+        return ApplySkillModifiers(uid, skill, skillComponent.Levels.GetValueOrDefault(skill, 1));
+    }
+
+    private int ApplySkillModifiers(EntityUid uid, string skill, int level)
+    {
+        var ev = new GetSkillLevelModifiersEvent(skill, level);
+        RaiseLocalEvent(uid, ref ev);
+        return Math.Clamp(ev.Level, 1, 20);
     }
 
     public bool HasSkill(EntityUid uid, string skill)

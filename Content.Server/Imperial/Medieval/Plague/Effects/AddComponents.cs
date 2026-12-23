@@ -1,4 +1,3 @@
-
 using Content.Shared.Imperial.Medieval.Plague;
 using Robust.Shared.Prototypes;
 
@@ -21,12 +20,6 @@ public sealed partial class AddComponents : BasePlagueEffect
 
     protected override void Effect(EntityUid uid, IEntityManager entMan)
     {
-        foreach (var item in Components)
-        {
-            if (entMan.HasComponent(uid, item.Value.Component.GetType()))
-                return;
-        }
-
-        entMan.AddComponents(uid, Components);
+        entMan.System<MedievalPlagueSystem>().AddSymptomComponents(uid, Components);
     }
 }

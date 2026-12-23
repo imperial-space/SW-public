@@ -1,6 +1,4 @@
-using Content.Shared.Damage;
 using Content.Shared.Imperial.Medieval.Plague;
-using Robust.Shared.Random;
 
 namespace Content.Server.Imperial.Medieval.Plague;
 
@@ -29,7 +27,7 @@ public sealed partial class Infect : BasePlagueEffect
         var plague = entMan.System<MedievalPlagueSystem>();
 
         var xform = entMan.GetComponent<TransformComponent>(uid);
-        foreach (var item in lookup.GetEntitiesInRange<MedievalPlagueInfectedComponent>(xform.Coordinates, Radius))
+        foreach (var item in lookup.GetEntitiesInRange<MedievalCanBeInfectedComponent>(xform.Coordinates, Radius))
         {
             plague.TryInfect(item.Owner, Chance);
         }

@@ -49,6 +49,21 @@ public sealed partial class MedievalPlagueSymptomPrototype : IPrototype
     [DataField]
     public SymptomCategory Category = SymptomCategory.Symptom;
 
+    [DataField]
+    public float MinimumActiveMinutes;
+    [DataField]
+    public float MinimumBurden;
+    [DataField]
+    public float BurdenHysteresis = 4f;
+    [DataField]
+    public string? Family;
+    [DataField]
+    public int SymptomRank;
+    [DataField]
+    public TimeSpan WarningDuration = TimeSpan.FromSeconds(10);
+    [DataField]
+    public bool Available = true;
+
     public int GetCost(SummaryPlagueData data)
     {
         if (StaticCost)

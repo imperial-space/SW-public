@@ -440,8 +440,6 @@
       active: false
       id: Skeleton
       chance: 0.2
-    - type: AllergySpreader
-      id: Skeleton
     - type: Butcherable
       spawned:
       - id: MedievalDragonLootBonescale

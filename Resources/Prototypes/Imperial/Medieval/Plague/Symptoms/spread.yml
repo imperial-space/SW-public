@@ -55,7 +55,7 @@
   required: [LowerProtection1]
   category: Spread
   broadcastEvent: !type:SetPlagueMinSmellLevelEvent
-    smell: 15
+    efficiency: 0.8
 
 - type: plagueSymptom
   id: CleanResistance2
@@ -70,7 +70,7 @@
   required: [CleanResistance1]
   category: Spread
   broadcastEvent: !type:SetPlagueMinSmellLevelEvent
-    smell: 8
+    efficiency: 0.6
 
 - type: plagueSymptom
   id: LowerSleepProtection1
@@ -84,7 +84,7 @@
   cost: 3
   category: Spread
   broadcastEvent: !type:SetStrapHealResistanceEvent
-    strapResistance: 1
+    restEfficiency: 0.9
     healMod: 0.75
 
 - type: plagueSymptom
@@ -100,8 +100,8 @@
   required: [LowerSleepProtection1]
   category: Spread
   broadcastEvent: !type:SetStrapHealResistanceEvent
-    strapResistance: 2
-    healMod: 0.5
+    restEfficiency: 0.8
+    healMod: 0.6
 
 - type: plagueSymptom
   id: LowerSleepProtection3
@@ -113,87 +113,11 @@
   position: -5,0
   tier: 1
   cost: 7
-  required:
-  - ImmunityBreak1
-  - LowerSleepProtection2
+  required: [LowerSleepProtection2]
   category: Spread
   broadcastEvent: !type:SetStrapHealResistanceEvent
-    strapResistance: 2
-    healMod: 0.25
-
-- type: plagueSymptom
-  id: LowerBloodlettingEfficiency1
-  name: plague-low-bloodletting-eff-1-name
-  desc: plague-low-bloodletting-eff-1-desc
-  icon:
-    sprite: Imperial/Medieval/Interface/Plague/symptoms.rsi
-    state: invis1
-  position: -50,-30
-  tier: 1
-  cost: 4
-  required: [LowerSleepProtection1]
-  category: Spread
-  broadcastEvent: !type:SetBloodlettingProbabilitiesEvent
-    data:
-      InfectedIncub:
-        Infected: 0.8
-        Healthy: 0.16
-        Immune: 0.04
-      Infected:
-        Infected: 0.86
-        Healthy: 0.14
-
-- type: plagueSymptom
-  id: LowerBloodlettingEfficiency2
-  name: plague-low-bloodletting-eff-2-name
-  desc: plague-low-bloodletting-eff-2-desc
-  icon:
-    sprite: Imperial/Medieval/Interface/Plague/symptoms.rsi
-    state: invis2
-  position: -50,0
-  tier: 1
-  cost: 6
-  required:
-  - LowerBloodlettingEfficiency1
-  - LowerSleepProtection2
-  category: Spread
-  broadcastEvent: !type:SetBloodlettingProbabilitiesEvent
-    data:
-      InfectedIncub:
-        Infected: 0.55
-        Healthy: 0.39
-        Immune: 0.06
-      Infected:
-        Infected: 0.75
-        Healthy: 0.22
-        Immune: 0.03
-
-- type: plagueSymptom
-  id: ImmunityBreak1
-  name: plague-immune-break-1-name
-  desc: plague-immune-break-1-desc
-  icon:
-    sprite: Imperial/Medieval/Interface/Plague/symptoms.rsi
-    state: immunetier1
-  position: 10,-30
-  tier: 1
-  cost: 12
-  required: [LowerSleepProtection1]
-  actions: [PlagueImmunityBreakAction]
-  category: Spread
-
-- type: plagueSymptom
-  id: ImmunityBreak2
-  name: plague-immune-break-2-name
-  desc: plague-immune-break-2-desc
-  icon:
-    sprite: Imperial/Medieval/Interface/Plague/symptoms.rsi
-    state: immunetier2
-  position: -5,30
-  tier: 1
-  cost: 20
-  required: [LowerSleepProtection3]
-  category: Spread
+    restEfficiency: 0.7
+    healMod: 0.5
 
 - type: plagueSymptom
   id: ContactSpread1
@@ -301,6 +225,7 @@
   category: Spread
   broadcastEvent: !type:SetPlagueCureEvent
     resistance: 1
+    efficiency: 0.75
 
 - type: plagueSymptom
   id: RerollCure2
@@ -317,6 +242,7 @@
   required: [RerollCure1]
   broadcastEvent: !type:SetPlagueCureEvent
     resistance: 2
+    efficiency: 0.65
 
 - type: plagueSymptom
   id: RerollCure3
@@ -333,3 +259,4 @@
   required: [RerollCure2]
   broadcastEvent: !type:SetPlagueCureEvent
     resistance: 3
+    efficiency: 0.5

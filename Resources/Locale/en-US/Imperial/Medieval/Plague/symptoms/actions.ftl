@@ -5,10 +5,10 @@ plague-asthmatic-name = Asthma attack
 plague-asthmatic-desc = Allows you to induce an asthma attack in a victim, hindering their breathing for a short time.
 
 plague-dizziness-name = Dizziness
-plague-dizziness-desc = Allows you to intoxicate a victim, blurring their vision.
+plague-dizziness-desc = Briefly blurs vision and slows a target with a sufficiently established infection.
 
 plague-sleepy-name = Drowsiness
-plague-sleepy-desc = Allows you to force a victim to fall asleep for a short duration.
+plague-sleepy-desc = Briefly forces a target with a sufficiently established infection to sleep.
 
 plague-rat-name = Rat fuss I
 plague-rat-desc = Allows you to transform into an infectious rat to spread the plague.
@@ -29,10 +29,10 @@ plague-tp-not-sick-name = Teleport to healthy
 plague-tp-not-sick-desc = Allows you to teleport to a random uninfected humanoid.
 
 plague-cataract-name = Cataract
-plague-cataract-desc = Allows you to permanently damage a victim's eyesight, but not completely deprive them of it.
+plague-cataract-desc = Temporarily impairs the vision of a target with prolonged severe illness.
 
 plague-injury-name = Open wounds
-plague-injury-desc = Allows you to cause extremely severe bleeding in a victim.
+plague-injury-desc = Causes limited bleeding in a target with prolonged severe illness.
 
 plague-heart-name = Black mark
 plague-heart-desc = Allows you to induce a fatal heart attack in a victim.

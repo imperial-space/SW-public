@@ -1,7 +1,3 @@
-
-using Content.Server.Body.Systems;
-using Content.Shared.EntityEffects.Effects;
-using Content.Server.Jittering;
 using Content.Shared.Imperial.Medieval.Plague;
 
 namespace Content.Server.Imperial.Medieval.Plague;
@@ -23,7 +19,6 @@ public sealed partial class ModifyBleed : BasePlagueEffect
 
     protected override void Effect(EntityUid uid, IEntityManager entMan)
     {
-        var bloodstream = entMan.System<BloodstreamSystem>();
-        bloodstream.TryModifyBleedAmount(uid, Bleed);
+        entMan.System<MedievalPlagueSystem>().AddPlagueBleeding(uid, Bleed);
     }
 }

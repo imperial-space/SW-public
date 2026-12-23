@@ -1,29 +1,23 @@
 plague-low-protect-1-name = Слабая защита I
-plague-low-protect-1-desc = Одежда начинает хуже защищать от болезни.
+plague-low-protect-1-desc = Эффективность защиты одежды от чумы уменьшается до 90% исходной.
 
 plague-low-protect-2-name = Слабая защита II
-plague-low-protect-2-desc = Одежда начинает хуже защищать от болезни.
+plague-low-protect-2-desc = Эффективность защиты одежды от чумы уменьшается до 75% исходной.
 
 plague-low-protect-3-name = Слабая защита III
-plague-low-protect-3-desc = Одежда начинает хуже защищать от болезни.
+plague-low-protect-3-desc = Эффективность защиты одежды от чумы уменьшается до 40% исходной.
 
 plague-clean-1-name = Чистота I
-plague-clean-1-desc = Соблюдение гигиены становится менее эффективным для борьбы с чумой.
+plague-clean-1-desc = Чума игнорирует 20% вклада чистоты в иммунитет.
 
 plague-clean-2-name = Чистота II
-plague-clean-2-desc = Превращает почти все попытки соблюдения чистоты в прах. От такого больного спасет разве что горячая баня.
+plague-clean-2-desc = Чума игнорирует 40% вклада чистоты в иммунитет.
 
 plague-low-sleep-protect-1-name = Кровати I
-plague-low-sleep-protect-1-desc = Обычные кровати перестают защищать от болезни.
+plague-low-sleep-protect-1-desc = Чума игнорирует 10% иммунитета от отдыха. Противочумная помощь лечебных предметов действует на 75%.
 
 plague-low-sleep-protect-2-name = Кровати II
-plague-low-sleep-protect-2-desc = Роскошные кровати перестают защищать от болезни.
-
-plague-immune-break-1-name = Срыв иммунитета I
-plague-immune-break-1-desc = Позволяет снять иммунитет у заражённого, если он был получен менее 15 минут назад.
-
-plague-immune-break-2-name = Срыв иммунитета II
-plague-immune-break-2-desc = Позволяет снять иммунитет у заражённого, даже если он был получен более 15 минут назад.
+plague-low-sleep-protect-2-desc = Чума игнорирует 20% иммунитета от отдыха. Противочумная помощь лечебных предметов действует на 60%.
 
 plague-contact-spread-1-name = Контактная передача I
 plague-contact-spread-1-desc = Заражённые начинают с небольшим шансом заражать других при физическом контакте.
@@ -44,16 +38,13 @@ plague-animal-spread-2-name = Чумные животные II
 plague-animal-spread-2-desc = Животные начинают сильнее распространять чуму.
 
 plague-cure-resistance-1-name = Лекарство I
-plague-cure-resistance-1-desc = Слабые зелья теряют всякий эффект против чумы.
+plague-cure-resistance-1-desc = Слабые зелья лечат чуму на 25% хуже.
 
 plague-cure-resistance-2-name = Лекарство II
-plague-cure-resistance-2-desc = Даже хорошие зелья теряют эффект против чумы.
+plague-cure-resistance-2-desc = Зелья первых двух уровней лечат чуму на 35% хуже.
 
 plague-cure-resistance-3-name = Лекарство III
-plague-cure-resistance-3-desc = Только лучшее из лучших зелий станет способно противостоять болезни.
+plague-cure-resistance-3-desc = Зелья первых трёх уровней лечат чуму на 50% хуже. Лучшие зелья сохраняют полную силу.
 
-plague-low-bloodletting-eff-1-name = Незаметность I
-plague-low-bloodletting-eff-1-desc = Кровопускание становится менее точным и чаще показывает ложные результаты.
-
-plague-low-bloodletting-eff-2-name = Незаметность II
-plague-low-bloodletting-eff-2-desc = Кровопускание становится ещё менее точным и показывает ложные результаты практически так же часто, как и верные.
+plague-low-sleep-protect-3-name = Кровати III
+plague-low-sleep-protect-3-desc = Чума игнорирует 30% иммунитета от отдыха. Противочумная помощь лечебных предметов действует на 50%.

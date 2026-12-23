@@ -9,6 +9,5 @@ plague-intro-text = You are one of the plague phantoms haunting these lands. Coo
 medieval-plague-symptom-unlocked = [font="SpellwardSpecialeliteFont" size=14]The symptom [color=#00b100ff]{ $symptom }[/color] has been unlocked.[/font]
 
 medieval-plague-round-end-infected-count = Total infected: [color=crimson]{$count}[/color]
-medieval-plague-round-end-immune-count = Immunity to plague: [color=crimson]{$count}[/color]
 medieval-plague-round-end-plague-tier = Disease severity: [color=crimson]{$tier}[/color]
 medieval-plague-round-end-symptoms-count = Symptoms unlocked: [color=crimson]{$count}[/color]

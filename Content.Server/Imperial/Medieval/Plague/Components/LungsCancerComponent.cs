@@ -6,14 +6,11 @@ namespace Content.Server.Imperial.Medieval.Plague;
 public sealed partial class LungsCancerComponent : Component
 {
     [DataField]
-    public MinMax Delay;
-
+    public MinMax Delay = new(120, 180);
     [DataField]
-    public MinMax Duration;
-
-    public bool Active = false;
-
-    public TimeSpan NextEffect = TimeSpan.Zero;
-
-    public TimeSpan EndTime = TimeSpan.Zero;
+    public MinMax Duration = new(5, 8);
+    [DataField]
+    public TimeSpan WarningDuration = TimeSpan.FromSeconds(5);
+    public TimeSpan NextEffect;
+    public TimeSpan? PendingAt;
 }

@@ -102,11 +102,7 @@ public sealed class MedievalPlagueUiController : UIController
         points = Math.Clamp(points, -1, allowedPoints);
 
         _miniMenu.Populate(proto, points);
-        var ent = EntityManager.GetNetEntity(_player.LocalEntity);
-        if (!ent.HasValue)
-            return;
-
-        _miniMenu.OnAddPoints = (_, args) => EntityManager.RaisePredictiveEvent(new AddPlaguePointsMessage(proto, args, ent.Value));
+        _miniMenu.OnAddPoints = (_, args) => EntityManager.RaisePredictiveEvent(new AddPlaguePointsMessage(proto, args));
     }
 
     private void OpenInfo(SummaryPlagueData info)

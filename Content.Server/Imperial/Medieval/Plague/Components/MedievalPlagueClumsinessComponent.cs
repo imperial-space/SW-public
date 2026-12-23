@@ -6,7 +6,10 @@ namespace Content.Server.Imperial.Medieval.Plague;
 public sealed partial class MedievalPlagueClumsinessComponent : Component
 {
     [DataField]
-    public MinMax Delay;
-
-    public TimeSpan NextFall = TimeSpan.Zero;
+    public MinMax Delay = new(60, 90);
+    [DataField]
+    public float SlowdownDuration = 1f;
+    [DataField]
+    public float SpeedModifier = 0.9f;
+    public TimeSpan NextEffect;
 }

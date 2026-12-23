@@ -3,7 +3,7 @@
   id: MedievalPlague
   components:
   - type: GameRule
-    minPlayers: 80
+    minPlayers: 20
   - type: MedievalPlagueRule
   - type: AntagSelection
     selectionTime: PrePlayerSpawn

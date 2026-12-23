@@ -81,10 +81,6 @@
                     Margin="4"
                     HorizontalAlignment="Left" />
                 <RichTextLabel
-                    Name="ImmuneCount"
-                    Margin="4"
-                    HorizontalAlignment="Left" />
-                <RichTextLabel
                     Name="PlagueTier"
                     Margin="4"
                     HorizontalAlignment="Left" />

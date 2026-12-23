@@ -13,7 +13,10 @@ public sealed partial class VomitSicknessComponent : Component
 
     public bool Performed = false;
 
+    [DataField, AutoNetworkedField]
     public TimeSpan StartTime;
+
+    [DataField, AutoNetworkedField]
     public TimeSpan EndTime;
 }
 

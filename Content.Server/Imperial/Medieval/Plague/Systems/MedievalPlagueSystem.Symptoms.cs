@@ -1,302 +1,153 @@
 using System.Linq;
-using Content.Server.Body.Components;
 using Content.Server.Imperial.Medieval.Skills;
-using Content.Shared.Body.Components;
-using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
 using Content.Shared.Imperial.Medieval.Plague;
 using Content.Shared.Imperial.Medieval.Skills;
 using Content.Shared.Imperial.Medieval.Sprint;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
-using Content.Shared.Popups;
 using Content.Shared.Speech;
-using Content.Shared.Tag;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 
 namespace Content.Server.Imperial.Medieval.Plague;
 
 public sealed partial class MedievalPlagueSystem
 {
-    private Random _allergyRandom = new();
-
     private void InitializeSymptoms()
     {
         SubscribeLocalEvent<VomitSicknessComponent, ComponentInit>(OnSickInit);
-        SubscribeLocalEvent<ReagentAllergyComponent, ComponentInit>(OnReagentAllergyInit);
-        SubscribeLocalEvent<ReagentAllergyComponent, ReagentMetabolizingEvent>(OnReagentMetabolizing);
-
-        SubscribeLocalEvent<EntityAllergyComponent, ComponentInit>(OnEntityAllergyInit);
-        SubscribeLocalEvent<EntityAllergyComponent, CanBreatheEvent>(OnAllergyCanBreathe);
-
         SubscribeLocalEvent<AsthmaComponent, CanBreatheEvent>(OnAsthmaCanBreathe);
-        SubscribeLocalEvent<LungsCancerComponent, CanBreatheEvent>(OnCancerCanBreathe);
         SubscribeLocalEvent<PlagueBlockBreathingComponent, CanBreatheEvent>(OnBlockerCanBreathe);
-        SubscribeLocalEvent<PlagueBlockSpeechComponent, SpeakAttemptEvent>(OnBlockerSpeackAttempt);
-
+        SubscribeLocalEvent<PlagueBlockSpeechComponent, SpeakAttemptEvent>(OnSpeechAttempt);
         SubscribeLocalEvent<WeakSkinComponent, DamageModifyEvent>(OnDamageModify);
-
-        SubscribeLocalEvent<LoweredSkillsComponent, MapInitEvent>(OnLoweredSkillsMapInit);
-        SubscribeLocalEvent<LoweredSkillsComponent, ComponentShutdown>(OnLoweredSkillsShutdown);
-
+        SubscribeLocalEvent<LoweredSkillsComponent, ComponentStartup>(OnSkillsStartup);
+        SubscribeLocalEvent<LoweredSkillsComponent, ComponentShutdown>(OnSkillsShutdown);
         SubscribeLocalEvent<MedievalPlagueInfectedComponent, AddSymptomEffectsEvent>(OnAddEffects);
         SubscribeLocalEvent<MedievalPlagueInfectedComponent, PlagueAddComponentsEvent>(OnAddComponents);
     }
 
-    private void OnSickInit(EntityUid uid, VomitSicknessComponent component, ComponentInit args)
+    private void OnSickInit(EntityUid uid, VomitSicknessComponent comp, ComponentInit args)
     {
-        component.StartTime = _timing.CurTime;
-        component.EndTime = _timing.CurTime + TimeSpan.FromSeconds(component.Duration);
+        comp.StartTime = _timing.CurTime;
+        comp.EndTime = _timing.CurTime + TimeSpan.FromSeconds(comp.Duration);
     }
 
-    private void OnReagentAllergyInit(EntityUid uid, ReagentAllergyComponent component, ComponentInit args)
+    private void OnAsthmaCanBreathe(EntityUid uid, AsthmaComponent comp, ref CanBreatheEvent args)
     {
-        if (component.RandomReagents.Count <= 0)
-            return;
-
-        var list = new List<string>(component.RandomReagents);
-        _allergyRandom.Shuffle(list);
-        for (var i = 0; i < list.Count && component.Reagents.Count < component.RandomCount; i++)
-        {
-            component.Reagents.Add(list[i]);
-        }
+        if (!TryComp<MedievalPlaguePatientComponent>(uid, out var patient) || patient.Elapsed < comp.NextEffect ||
+            comp.PendingAt != null || !TryComp<MedievalSprintComponent>(uid, out var sprint) || !sprint.Sprinting ||
+            !CanRestrict(uid, patient)) return;
+        comp.PendingAt = patient.Elapsed + comp.WarningDuration;
+        _popup.PopupEntity(Loc.GetString("medieval-plague-breathing-warning"), uid, uid);
     }
 
-    private void OnReagentMetabolizing(EntityUid uid, ReagentAllergyComponent component, ref ReagentMetabolizingEvent args)
+    private void OnBlockerCanBreathe(EntityUid uid, PlagueBlockBreathingComponent comp, ref CanBreatheEvent args)
     {
-        if (!component.Reagents.Contains(args.Reagent))
-            return;
-
-        _damageable.TryChangeDamage(uid, component.Damage, true, false);
+        if (TryComp<MedievalPlaguePatientComponent>(uid, out var patient) && !_mobState.IsDead(uid) &&
+            !_mobState.IsCritical(uid) && patient.Elapsed < comp.EndTime) args.Cancelled = true;
     }
 
-
-    private void OnEntityAllergyInit(EntityUid uid, EntityAllergyComponent component, ComponentInit args)
+    private void OnSpeechAttempt(EntityUid uid, PlagueBlockSpeechComponent comp, SpeakAttemptEvent args)
     {
-        if (component.RandomIds.Count <= 0)
-            return;
-
-        var list = new List<string>(component.RandomIds);
-        _allergyRandom.Shuffle(list);
-        for (var i = 0; i < list.Count && component.Ids.Count < component.RandomCount; i++)
-        {
-            component.Ids.Add(list[i]);
-        }
-    }
-
-    private void OnAllergyCanBreathe(EntityUid uid, EntityAllergyComponent component, ref CanBreatheEvent args)
-    {
-        if (_lookup.GetEntitiesInRange<AllergySpreaderComponent>(Transform(uid).Coordinates, component.Distance).Count <= 0)
-            return;
-
-        args.Cancelled = true;
-    }
-
-    private void OnAsthmaCanBreathe(EntityUid uid, AsthmaComponent component, ref CanBreatheEvent args)
-    {
-        if (!TryComp<MedievalSprintComponent>(uid, out var sprint))
-            return;
-
-        if (!sprint.Sprinting)
-            return;
-
-        args.Cancelled = true;
-        _damageable.TryChangeDamage(uid, component.Damage, true, false);
-    }
-
-    private void OnDamageModify(EntityUid uid, WeakSkinComponent component, DamageModifyEvent args)
-    {
-        foreach (var item in component.TypeModifiers)
-        {
-            if (args.Damage.DamageDict.ContainsKey(item.Key))
-                args.Damage.DamageDict[item.Key] *= item.Value;
-        }
-    }
-
-    private void OnLoweredSkillsMapInit(EntityUid uid, LoweredSkillsComponent component, MapInitEvent args)
-    {
-        if (!TryComp<SkillsComponent>(uid, out var skills))
-        {
-            RemComp(uid, component);
-            return;
-        }
-
-        var list = new Dictionary<string, int>();
-        foreach (var item in skills.Levels)
-        {
-            list.Add(item.Key, Math.Clamp(item.Value - 2, 1, 20));
-        }
-
-        component.OriginalLevels = new(skills.Levels);
-        _skills.SetSkills(uid, list);
-    }
-
-    private void OnLoweredSkillsShutdown(EntityUid uid, LoweredSkillsComponent component, ComponentShutdown args)
-    {
-        if (!TryComp<SkillsComponent>(uid, out var skills) || component.OriginalLevels.Count <= 0)
-            return;
-
-        _skills.SetSkills(uid, component.OriginalLevels);
-    }
-
-    private void OnCancerCanBreathe(EntityUid uid, LungsCancerComponent component, ref CanBreatheEvent args)
-    {
-        if (!component.Active)
-            return;
-
-        args.Cancelled = true;
-    }
-
-    private void OnBlockerCanBreathe(EntityUid uid, PlagueBlockBreathingComponent component, ref CanBreatheEvent args)
-    {
-        if (component.EndTime < _timing.CurTime)
-        {
-            RemComp<PlagueBlockBreathingComponent>(uid);
-            return;
-        }
-
-        args.Cancelled = true;
-    }
-
-    private void OnBlockerSpeackAttempt(EntityUid uid, PlagueBlockSpeechComponent component, SpeakAttemptEvent args)
-    {
-        var chance = component.Chance;
-        if (TryComp<SkillsComponent>(uid, out var skills))
-            chance -= (skills.Levels[SkillsSystem.VitalityId] - 10) * 0.02f;
-
-        if (!_random.Prob(chance))
-            return;
-
+        if (!IsSpeechBlocked(uid, comp)) return;
         args.Cancel();
-        _damageable.TryChangeDamage(uid, component.Damage);
-        _popup.PopupEntity(Loc.GetString("plague-pantomime-speech-blocked-popup"), uid, uid, PopupType.MediumCaution);
+        _popup.PopupEntity(Loc.GetString("plague-pantomime-speech-blocked-popup"), uid, uid);
     }
 
-    private void OnAddEffects(EntityUid uid, MedievalPlagueInfectedComponent comp, AddSymptomEffectsEvent args)
+    private void OnDamageModify(EntityUid uid, WeakSkinComponent comp, DamageModifyEvent args)
     {
-        var time = _timing.CurTime + TimeSpan.FromSeconds(_random.Next(5, 25));
-        var effects = args.Incubation ? comp.IncubationEffects : comp.Effects;
-
-        if (effects.TryGetValue(args.Id, out var old) && old.Priority > args.Effect.Priority)
-            return;
-
-        if (effects.ContainsKey(args.Id))
-            effects.Remove(args.Id);
-
-        var effect = args.Effect.CreateInstance();
-        effect.NextEffect = time;
-
-        effects.Add(args.Id, effect);
-    }
-
-    private void OnAddComponents(EntityUid uid, MedievalPlagueInfectedComponent comp, PlagueAddComponentsEvent args)
-    {
-        EntityManager.AddComponents(uid, args.Components);
-        foreach (var item in args.Components)
+        if (TryComp<MedievalPlaguePatientComponent>(uid, out var patient) && patient.ApplyingDamage) return;
+        foreach (var (type, modifier) in comp.TypeModifiers)
         {
-            var type = item.Value.Component.GetType();
-            (args.Incubation ? comp.IncubationComponents : comp.PlagueComponents).Add(EntityManager.GetComponent(uid, type));
+            if (args.Damage.DamageDict.ContainsKey(type)) args.Damage.DamageDict[type] *= modifier;
         }
     }
 
-    private void DoEffects(EntityUid uid, MedievalPlagueInfectedComponent? comp = null)
-    {
-        if (!Resolve(uid, ref comp))
-            return;
+    private void OnSkillsStartup(EntityUid uid, LoweredSkillsComponent comp, ComponentStartup args)
+        => RefreshLoweredSkills(uid, comp, false);
 
-        foreach (var item in comp.Incubation ? comp.IncubationEffects : comp.Effects)
+    private void OnSkillsShutdown(EntityUid uid, LoweredSkillsComponent comp, ComponentShutdown args)
+        => RefreshLoweredSkills(uid, comp, true);
+
+    private void RefreshLoweredSkills(EntityUid uid, LoweredSkillsComponent comp, bool removing)
+    {
+        if (!TryComp<SkillsComponent>(uid, out var skills)) return;
+        var amount = comp.LoweredBy;
+        if (removing) comp.LoweredBy = 0;
+        foreach (var skill in comp.AffectedSkills)
         {
-            if (item.Value.CanPerform(_timing))
-                item.Value.DoEffects(uid, EntityManager);
+            if (!skills.Levels.TryGetValue(skill, out var raw)) continue;
+            var reduced = Math.Max(1, raw - amount);
+            var ev = new SkillLevelChangedEvent(skill, removing ? raw : reduced, removing ? reduced : raw);
+            RaiseLocalEvent(uid, ref ev);
         }
     }
 
-    private void UpdateSickness()
+    private void UpdateSymptomComponents()
     {
-        var query = EntityQueryEnumerator<VomitSicknessComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        var query = EntityQueryEnumerator<MedievalPlagueInfectedComponent, MedievalPlaguePatientComponent>();
+        while (query.MoveNext(out var uid, out _, out var patient))
         {
-            if (_timing.CurTime >= comp.EndTime)
+            if (_mobState.IsDead(uid)) continue;
+            if (TryComp<VomitSicknessComponent>(uid, out var sickness))
             {
-                RemComp<VomitSicknessComponent>(uid);
-                continue;
+                if (_timing.CurTime >= sickness.EndTime) RemComp(uid, sickness);
+                else if (!sickness.Performed && _timing.CurTime >= sickness.StartTime + TimeSpan.FromSeconds(sickness.Duration / 2))
+                {
+                    sickness.Performed = true;
+                    if (sickness.Level >= PlagueVomitLevel.Vomit)
+                    {
+                        var bloody = sickness.Level >= PlagueVomitLevel.Blood;
+                        PlagueVomit(uid, patient, bloody, bloody ? "BloodVomit" : "Vomit");
+                    }
+                }
             }
-
-            if (_timing.CurTime < comp.EndTime - TimeSpan.FromSeconds(comp.Duration / 2) || comp.Performed)
-                continue;
-
-            comp.Performed = true;
-            if (comp.Level >= PlagueVomitLevel.Vomit)
-                _vomit.Vomit(uid);
-            if (comp.Level >= PlagueVomitLevel.Blood && TryComp<BloodstreamComponent>(uid, out var bloodstream))
+            if (TryComp<PlagueBlockBreathingComponent>(uid, out var breathing) &&
+                (patient.Elapsed >= breathing.EndTime || (_proto.TryIndex<MedievalPlagueSymptomPrototype>(breathing.Source, out var breathingProto) &&
+                TryComp<MedievalPlagueInfectedComponent>(uid, out var infected) && !IsEligible(infected, breathingProto, true))))
+                RemComp(uid, breathing);
+            if (patient.SleepUntil > patient.Elapsed && TryComp<MedievalPlagueInfectedComponent>(uid, out var sleepingInfected) &&
+                (_mobState.IsCritical(uid) || !IsEligible(sleepingInfected, _proto.Index<MedievalPlagueSymptomPrototype>("SleepyAction"), true)))
             {
-                Solution sol = new(bloodstream.BloodReagent, 20f);
-                _puddle.TrySpillAt(Transform(uid).Coordinates, sol, out _, false);
+                _status.TryRemoveStatusEffect(uid, GetState().SleepEffect);
+                patient.SleepUntil = patient.Elapsed;
             }
-
-            RemComp<VomitSicknessComponent>(uid);
-        }
-    }
-
-    private void UpdateClumsiness()
-    {
-        var query = EntityQueryEnumerator<MedievalPlagueClumsinessComponent, InputMoverComponent>();
-        while (query.MoveNext(out var uid, out var comp, out var input))
-        {
-            if (_timing.CurTime < comp.NextFall)
-                continue;
-
-            if (input.HeldMoveButtons == Shared.Movement.Systems.MoveButtons.None)
-                continue;
-
-            comp.NextFall = _timing.CurTime + TimeSpan.FromSeconds(1);
-
-            if (_random.Prob(0.04f))
-                _stun.TryAddParalyzeDuration(uid, TimeSpan.FromSeconds(1));
-        }
-    }
-
-    private void UpdateDamagingClothing()
-    {
-        var query = EntityQueryEnumerator<DamageSelfByClothingComponent>();
-        while (query.MoveNext(out var uid, out var comp))
-        {
-            if (_timing.CurTime < comp.NextUpdate)
-                continue;
-
-            comp.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(15);
-
-            var slotEnum = _inventory.GetSlotEnumerator(uid);
-            while (slotEnum.MoveNext(out var container))
+            if (TryComp<AsthmaComponent>(uid, out var asthma) && asthma.PendingAt is { } asthmaAt && patient.Elapsed >= asthmaAt)
             {
-                if (!container.ContainedEntity.HasValue)
-                    continue;
-
-                if (_tag.HasTag(container.ContainedEntity.Value, (ProtoId<TagPrototype>)"ClothingDamageWeakSkin"))
-                    _damageable.TryChangeDamage(uid, comp.Damage);
+                if (TryComp<MedievalSprintComponent>(uid, out var sprint) && sprint.Sprinting)
+                    TryStartBreathingBlock(uid, patient, asthma.Duration, "Asthma");
+                asthma.PendingAt = null;
+                asthma.NextEffect = patient.Elapsed + asthma.Cooldown;
             }
-        }
-    }
-
-    private void UpdateLungCancer()
-    {
-        var query = EntityQueryEnumerator<LungsCancerComponent>();
-        while (query.MoveNext(out var uid, out var comp))
-        {
-            if (_timing.CurTime >= comp.EndTime)
+            if (TryComp<LungsCancerComponent>(uid, out var lungs))
             {
-                comp.Active = false;
-                continue;
+                if (lungs.PendingAt is { } at && patient.Elapsed >= at)
+                {
+                    TryStartBreathingBlock(uid, patient, TimeSpan.FromSeconds(_random.Next(lungs.Duration.Min, lungs.Duration.Max)), "LungsCancer");
+                    lungs.PendingAt = null;
+                    lungs.NextEffect = patient.Elapsed + TimeSpan.FromSeconds(_random.Next(lungs.Delay.Min, lungs.Delay.Max));
+                }
+                else if (lungs.PendingAt == null && patient.Elapsed >= lungs.NextEffect && CanRestrict(uid, patient))
+                {
+                    lungs.PendingAt = patient.Elapsed + lungs.WarningDuration;
+                    _popup.PopupEntity(Loc.GetString("medieval-plague-breathing-warning"), uid, uid);
+                }
             }
-
-            if (_timing.CurTime < comp.NextEffect)
-                continue;
-
-            comp.NextEffect = _timing.CurTime + TimeSpan.FromSeconds(_random.Next(comp.Delay.Min, comp.Delay.Max));
-            comp.EndTime = _timing.CurTime + TimeSpan.FromSeconds(_random.Next(comp.Duration.Min, comp.Duration.Max));
-            comp.Active = true;
+            if (TryComp<MedievalPlagueClumsinessComponent>(uid, out var clumsy) && patient.Elapsed >= clumsy.NextEffect &&
+                CanRestrict(uid, patient) && TryComp<InputMoverComponent>(uid, out var input) && input.HeldMoveButtons != MoveButtons.None)
+            {
+                clumsy.NextEffect = patient.Elapsed + TimeSpan.FromSeconds(_random.Next(clumsy.Delay.Min, clumsy.Delay.Max));
+                ApplySlowdown(uid, clumsy.SlowdownDuration, clumsy.SpeedModifier, "Clumsiness");
+            }
+            if (TryComp<PlagueBlockSpeechComponent>(uid, out var speech) && patient.Elapsed >= speech.NextEffect)
+            {
+                speech.NextEffect = patient.Elapsed + speech.Interval;
+                if (CanRestrict(uid, patient) && CanUseBudget(patient.SpeechUses, patient, speech.Duration, GetState().SpeechBudget))
+                {
+                    speech.BlockUntil = patient.Elapsed + speech.Duration;
+                    patient.SpeechUses.Add(new MedievalPlagueBudgetUse { StartsAt = patient.Elapsed, EndsAt = speech.BlockUntil });
+                    _popup.PopupEntity(Loc.GetString("medieval-plague-speech-warning"), uid, uid);
+                }
+            }
         }
     }
 }

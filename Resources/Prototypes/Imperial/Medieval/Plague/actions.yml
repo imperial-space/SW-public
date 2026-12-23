@@ -14,25 +14,17 @@
       event: !type:OpenPlagueEvolutionMenuActionEvent
 
 - type: entity
-  id: PlagueInfectAction
-  name: Infect
-  description: queueueueueueueue
+  id: PlagueInitialInfectionAction
   categories: [ HideSpawnMenu ]
   components:
     - type: Action
       itemIconStyle: BigAction
+      temporary: true
       icon:
-        sprite: /Textures/Imperial/Medieval/Interface/Plague/actions.rsi
-        state: infection
-      useDelay: 30
-    - type: TargetAction
-      interactOnMiss: false
-    - type: EntityTargetAction
-      whitelist:
-        components:
-        - Body
-      canTargetSelf: false
-      event: !type:InfectTargetActionEvent
+        sprite: /Textures/Imperial/Medieval/Interface/Plague/symptoms.rsi
+        state: infectiontier1
+    - type: InstantAction
+      event: !type:PlagueInitialInfectionActionEvent
 
 - type: entity
   id: PlagueForcedVomitAction
@@ -50,6 +42,7 @@
       interactOnMiss: false
     - type: EntityTargetAction
       event: !type:PlagueForcedVomitActionEvent
+        symptom: VomitAction
       whitelist:
         components:
         - Body
@@ -71,6 +64,7 @@
       interactOnMiss: false
     - type: EntityTargetAction
       event: !type:PlagueAsthmaticActionEvent
+        symptom: AsthmaticAction
         cost: 1
       whitelist:
         components:
@@ -97,6 +91,7 @@
         - Body
       canTargetSelf: false
       event: !type:PlagueDizzinessActionEvent
+        symptom: DizzinessAction
         cost: 0
 
 - type: entity
@@ -116,6 +111,7 @@
     - type: EntityTargetAction
       canTargetSelf: false
       event: !type:PlagueSleepyActionEvent
+        symptom: SleepyAction
         cost: 0
       whitelist:
         components:
@@ -141,6 +137,7 @@
         - Body
       canTargetSelf: false
       event: !type:PlagueInjuryActionEvent
+        symptom: WoundAction
         cost: 2
 
 - type: entity
@@ -160,51 +157,8 @@
     - type: EntityTargetAction
       canTargetSelf: false
       event: !type:PlagueCataractActionEvent
+        symptom: CataractAction
         cost: 2
-      whitelist:
-        components:
-        - Body
-
-- type: entity
-  id: PlagueHeartAttackAction
-  categories: [ HideSpawnMenu ]
-  name: Infect
-  description: queueueueueueueue
-  components:
-    - type: Action
-      itemIconStyle: BigAction
-      icon:
-        sprite: /Textures/Imperial/Medieval/Interface/Plague/actions.rsi
-        state: heart
-      useDelay: 90
-    - type: TargetAction
-      interactOnMiss: false
-    - type: EntityTargetAction
-      event: !type:PlagueHeartAttackActionEvent
-        cost: 3
-      canTargetSelf: false
-      whitelist:
-        components:
-        - Body
-
-- type: entity
-  id: PlagueImmunityBreakAction
-  categories: [ HideSpawnMenu ]
-  name: Infect
-  description: queueueueueueueue
-  components:
-    - type: Action
-      itemIconStyle: BigAction
-      icon:
-        sprite: /Textures/Imperial/Medieval/Interface/Plague/actions.rsi
-        state: immunefull
-      useDelay: 90
-    - type: TargetAction
-      interactOnMiss: false
-    - type: EntityTargetAction
-      event: !type:PlagueBreakImmunityActionEvent
-        cost: 2
-      canTargetSelf: false
       whitelist:
         components:
         - Body
@@ -309,4 +263,3 @@
       useDelay: 90
     - type: InstantAction
       event: !type:RevertPolymorphActionEvent
-        cost: 1

@@ -1,288 +1,184 @@
 using System.Linq;
 using Content.Server.Actions;
-using Content.Server.BadSmell.Components;
 using Content.Server.Body.Systems;
-using Content.Server.Buckle.Systems;
 using Content.Server.Chat.Managers;
 using Content.Server.DoAfter;
-using Content.Server.Drunk;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.GameTicking.Events;
-using Content.Server.Imperial.Medieval.Skills;
-using Content.Server.Jittering;
-using Content.Server.Medical;
+using Content.Server.Imperial.Medieval.Immunity;
 using Content.Server.Polymorph.Systems;
 using Content.Server.Popups;
-using Content.Server.Stunnable;
-using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
-using Content.Shared.Bed.Sleep;
-using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
-using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.Imperial.Medieval.Plague;
-using Content.Shared.Inventory;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Systems;
-using Content.Shared.StatusEffect;
-using Content.Shared.Tag;
+using Content.Shared.StatusEffectNew;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
-using Robust.Shared.Physics.Events;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using Robust.Shared.Toolshed.Commands.Values;
 
 namespace Content.Server.Imperial.Medieval.Plague;
 
 public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ActionsSystem _actions = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly VomitSystem _vomit = default!;
-    [Dependency] private readonly PuddleSystem _puddle = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly StunSystem _stun = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly MetaDataSystem _meta = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
-    [Dependency] private readonly BlindableSystem _blind = default!;
-    [Dependency] private readonly JitteringSystem _jitter = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly BloodstreamSystem _blood = default!;
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _moveSpeed = default!;
-    [Dependency] private readonly PolymorphSystem _polymorph = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly DoAfterSystem _doAfter = default!;
-    [Dependency] private readonly AppearanceSystem _appearance = default!;
-    [Dependency] private readonly DrunkSystem _drunk = default!;
-
-    private Dictionary<ProtoId<MedievalPlagueSymptomPrototype>, MedievalPlagueSymptomData> _symptoms = new();
-    private int _strapHealResistance = 0;
-    private float _healItemMod = 1f;
-
-    private const int IncubationDuration = 25;
-    private const float PointsUpdateInterval = 600f;
-    private TimeSpan _nextPointsUpdate = TimeSpan.Zero;
+    [Dependency]
+    private readonly IRobustRandom _random = default!;
+    [Dependency]
+    private readonly IPrototypeManager _proto = default!;
+    [Dependency]
+    private readonly ActionsSystem _actions = default!;
+    [Dependency]
+    private readonly PopupSystem _popup = default!;
+    [Dependency]
+    private readonly IPlayerManager _player = default!;
+    [Dependency]
+    private readonly IGameTiming _timing = default!;
+    [Dependency]
+    private readonly MedievalImmunitySystem _immunity = default!;
+    [Dependency]
+    private readonly PuddleSystem _puddle = default!;
+    [Dependency]
+    private readonly DamageableSystem _damageable = default!;
+    [Dependency]
+    private readonly EntityLookupSystem _lookup = default!;
+    [Dependency]
+    private readonly TransformSystem _transform = default!;
+    [Dependency]
+    private readonly MobStateSystem _mobState = default!;
+    [Dependency]
+    private readonly BloodstreamSystem _blood = default!;
+    [Dependency]
+    private readonly AlertsSystem _alerts = default!;
+    [Dependency]
+    private readonly StatusEffectsSystem _status = default!;
+    [Dependency]
+    private readonly PolymorphSystem _polymorph = default!;
+    [Dependency]
+    private readonly AudioSystem _audio = default!;
+    [Dependency]
+    private readonly IChatManager _chat = default!;
+    [Dependency]
+    private readonly DoAfterSystem _doAfter = default!;
+    [Dependency]
+    private readonly AppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {
         base.Initialize();
-
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
-
+        SubscribeLocalEvent<MedievalPlagueInfectedComponent, ComponentInit>(OnInfectedInit);
+        SubscribeLocalEvent<MedievalPlagueInfectedComponent, ComponentShutdown>(OnInfectedShutdown);
+        SubscribeLocalEvent<MedievalPlagueInfectedComponent, EntityUnpausedEvent>(OnInfectedUnpaused);
+        SubscribeLocalEvent<MedievalPlagueInfectedComponent, MobStateChangedEvent>(OnMobStateChanged);
         InitializeGhost();
         InitializeSpread();
         InitializeUi();
         InitializeSymptoms();
+        InitializeSpeech();
     }
 
     private void OnRoundStarting(RoundStartingEvent args)
     {
-        _symptoms.Clear();
-        _strapHealResistance = 0;
-        _healItemMod = 1f;
-        _spreaders.Clear();
-        _contactSpreadChance = 0f;
-        _blockersEfficiency = 1f;
-        _minSmellLevel = 22f;
-        _allergyRandom = new();
-        CurrentCureResistance = 0;
-
-        _bloodlettingProbabilities = new()
-        {
-            {
-                BloodlettingResult.Healthy, new()
-                {
-                    { BloodlettingResult.Healthy, 0.95f },
-                    { BloodlettingResult.Infected, 0.03f },
-                    { BloodlettingResult.Immune, 0.02f }
-                }
-            },
-            {
-                BloodlettingResult.Immune, new()
-                {
-                    { BloodlettingResult.Immune, 0.95f },
-                    { BloodlettingResult.Healthy, 0.04f },
-                    { BloodlettingResult.Infected, 0.01f }
-                }
-            },
-            {
-                BloodlettingResult.InfectedIncub, new()
-                {
-                    { BloodlettingResult.Infected, 0.93f },
-                    { BloodlettingResult.Healthy, 0.05f },
-                    { BloodlettingResult.Immune, 0.03f }
-                }
-            },
-            {
-                BloodlettingResult.Infected, new()
-                {
-                    { BloodlettingResult.Infected, 0.97f },
-                    { BloodlettingResult.Healthy, 0.03f }
-                }
-            },
-        };
+        var query = EntityQueryEnumerator<MedievalPlagueStateComponent>();
+        while (query.MoveNext(out var uid, out _)) QueueDel(uid);
+        var state = GetState();
+        state.NextPointsUpdate = _timing.CurTime + TimeSpan.FromSeconds(state.PointsUpdateInterval);
     }
 
-    public bool TryInfect(EntityUid uid, float additionalMod = 1f, bool addPoint = true)
+    private MedievalPlagueStateComponent GetState()
     {
-        if (!HasComp<MedievalCanBeInfectedComponent>(uid) || HasComp<MedievalPlagueInfectedComponent>(uid))
-            return false;
+        var query = EntityQueryEnumerator<MedievalPlagueStateComponent>();
+        while (query.MoveNext(out var uid, out var state))
+        {
+            if (!TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid)) return state;
+        }
+        var component = AddComp<MedievalPlagueStateComponent>(Spawn(null, MapCoordinates.Nullspace));
+        component.NextPointsUpdate = _timing.CurTime + TimeSpan.FromSeconds(component.PointsUpdateInterval);
+        return component;
+    }
 
-        if (HasComp<MedievalPlagueImmuneComponent>(uid))
-            return false;
+    private void OnInfectedInit(EntityUid uid, MedievalPlagueInfectedComponent comp, ComponentInit args)
+    {
+        comp.LastUpdate = _timing.CurTime;
+        comp.NextUpdate = _timing.CurTime + GetState().UpdateInterval;
+        EnsureComp<MedievalPlaguePatientComponent>(uid);
+        var immunity = EnsureComp<MedievalImmunityComponent>(uid);
+        _immunity.Refresh(uid, immunity);
+    }
 
+    private void OnInfectedUnpaused(Entity<MedievalPlagueInfectedComponent> ent, ref EntityUnpausedEvent args)
+    {
+        ent.Comp.LastUpdate += args.PausedTime;
+        ent.Comp.NextUpdate += args.PausedTime;
+        ent.Comp.NextCollideSpread += args.PausedTime;
+        if (TryComp<VomitSicknessComponent>(ent, out var sickness))
+        {
+            sickness.StartTime += args.PausedTime;
+            sickness.EndTime += args.PausedTime;
+            Dirty(ent.Owner, sickness);
+        }
+    }
+
+    private void OnMobStateChanged(EntityUid uid, MedievalPlagueInfectedComponent comp, MobStateChangedEvent args)
+    {
+        comp.LastUpdate = _timing.CurTime;
+        if (args.NewMobState == MobState.Dead && TryComp<MedievalPlaguePatientComponent>(uid, out var patient))
+            ClearPatientEffects(uid, patient);
+    }
+
+    private void OnInfectedShutdown(EntityUid uid, MedievalPlagueInfectedComponent comp, ComponentShutdown args)
+    {
+        if (!TryComp<MedievalPlaguePatientComponent>(uid, out var patient)) return;
+        ClearPatientEffects(uid, patient);
+        RemComp(uid, patient);
+    }
+
+    public bool TryInfect(EntityUid uid, float additionalMod = 1f)
+    {
+        if (!HasComp<MedievalCanBeInfectedComponent>(uid) || HasComp<MedievalPlagueInfectedComponent>(uid)) return false;
         var ev = new MedievalPlagueInfectionAttemptEvent();
         RaiseLocalEvent(uid, ref ev);
-
-        if (!_random.Prob(ev.Probability * additionalMod))
-            return false;
-
-        Infect(uid, addPoint);
+        if (!_random.Prob(Math.Clamp(ev.Probability * additionalMod, 0f, 1f))) return false;
+        Infect(uid);
         return true;
     }
 
-    public void Infect(EntityUid uid, bool addPoint = true)
+    public void Infect(EntityUid uid)
     {
-        EnsureComp<MedievalPlagueInfectedComponent>(uid);
-
-        _data.Infected++;
-
-        if (addPoint)
-            AddPoints();
-
-        RaisePrototypeIncubationEvents(uid);
+        if (HasComp<MedievalPlagueInfectedComponent>(uid)) return;
+        AddComp<MedievalPlagueInfectedComponent>(uid);
+        if (!_mobState.IsDead(uid)) AddPoints();
+        UpdateUi();
     }
 
-    public bool CanInfectionProgress(EntityUid uid, MedievalPlagueInfectedComponent? comp)
+    public void TryProgressInfection(EntityUid uid, float amount, MedievalPlagueInfectedComponent? comp = null)
     {
-        if (!Resolve(uid, ref comp))
-            return false;
-
-        if (TryComp<BadSmellComponent>(uid, out var smell) && smell.SmellLevel < _minSmellLevel && comp.Incubation)
-            return false;
-
-        return true;
-    }
-
-    public void TryProgressInfection(EntityUid uid, float progress, MedievalPlagueInfectedComponent? comp = null)
-    {
-        if (!Resolve(uid, ref comp))
-            return;
-
-        if (progress > 0 && !CanInfectionProgress(uid, comp))
-            return;
-
-        comp.Progression += progress;
-        if (comp.Progression <= 0)
+        if (!Resolve(uid, ref comp) || _mobState.IsDead(uid)) return;
+        comp.Burden = Math.Clamp(comp.Burden + amount, 0f, comp.MaximumBurden);
+        if (comp.Burden <= 0f)
         {
             RemComp(uid, comp);
-
-            _data.Infected--;
-            _data.Immune++;
-
-            var immune = EnsureComp<MedievalPlagueImmuneComponent>(uid);
-            if (HasComp<MedievalPlagueClumsinessComponent>(uid)) RemComp<MedievalPlagueClumsinessComponent>(uid);
-            immune.StartTime = _timing.CurTime;
+            UpdateUi();
         }
-
-        else if (comp.Incubation != comp.Progression < IncubationDuration)
-        {
-            comp.Incubation = comp.Progression < IncubationDuration;
-            Dirty(uid, comp);
-
-            if (comp.Incubation)
-            {
-                comp.PlagueComponents.ForEach(x => RemComp(uid, x));
-                comp.Effects.Clear();
-                RaisePrototypeIncubationEvents(uid);
-            }
-            else
-            {
-                comp.IncubationComponents.ForEach(x => RemComp(uid, x));
-                comp.IncubationEffects.Clear();
-                RaisePrototypeEvents(uid);
-            }
-        }
-
     }
 
     private void DoPrototypeEffects(ProtoId<MedievalPlagueSymptomPrototype> protoId)
     {
-        var infected = EntityManager.AllEntities<MedievalPlagueInfectedComponent>();
-        var ghosts = EntityManager.AllEntities<MedievalPlagueGhostComponent>();
-
-        foreach (var target in infected)
-        {
-            if (target.Comp.Incubation)
-                RaisePrototypeIncubationEvent(target, protoId);
-            else
-                RaisePrototypeEvent(target, protoId);
-        }
-
-        foreach (var ghost in ghosts)
-        {
-            AddPrototypeActions(ghost, protoId);
-        }
-
-        var ev = _proto.Index(protoId).BroadcastEvent;
-
-        if (ev != null)
-            RaiseLocalEvent(ev);
-    }
-
-    private void RaisePrototypeEvent(EntityUid uid, ProtoId<MedievalPlagueSymptomPrototype> protoId)
-    {
         var proto = _proto.Index(protoId);
-
-        if (proto.TargetEvent != null)
-            RaiseLocalEvent(uid, proto.TargetEvent);
-    }
-
-    private void RaisePrototypeIncubationEvent(EntityUid uid, ProtoId<MedievalPlagueSymptomPrototype> protoId)
-    {
-        var proto = _proto.Index(protoId);
-
-        if (proto.IncubationTargetEvent != null)
-            RaiseLocalEvent(uid, proto.IncubationTargetEvent);
-    }
-
-    private void RaisePrototypeEvents(EntityUid uid)
-    {
-        foreach (var item in _symptoms.Where(x => x.Value.Unlocked))
+        GetState().UnlockedSymptoms[protoId] = proto;
+        foreach (var target in EntityManager.AllEntities<MedievalPlagueInfectedComponent>())
         {
-            var proto = _proto.Index(item.Key);
-
-            if (proto.TargetEvent != null)
-                RaiseLocalEvent(uid, proto.TargetEvent);
+            if (TryComp<MedievalPlaguePatientComponent>(target, out var patient))
+                ReconcileSymptoms(target, target.Comp, patient);
         }
+        foreach (var ghost in EntityManager.AllEntities<MedievalPlagueGhostComponent>()) AddPrototypeActions(ghost, protoId);
+        if (proto.BroadcastEvent != null) RaiseLocalEvent(proto.BroadcastEvent);
     }
-
-    private void RaisePrototypeIncubationEvents(EntityUid uid)
-    {
-        foreach (var item in _symptoms.Where(x => x.Value.Unlocked))
-        {
-            var proto = _proto.Index(item.Key);
-
-            if (proto.TargetEvent != null)
-                RaiseLocalEvent(uid, proto.TargetEvent);
-        }
-    }
-
     private void AddPrototypeActions(EntityUid uid, ProtoId<MedievalPlagueSymptomPrototype> protoId, MedievalPlagueGhostComponent? comp = null)
     {
         if (!Resolve(uid, ref comp))
@@ -300,7 +196,7 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         }
     }
 
-    private bool TryChangePoints(EntityUid uid, int points, MedievalPlagueGhostComponent? comp = null)
+    internal bool TryChangePoints(EntityUid uid, int points, MedievalPlagueGhostComponent? comp = null)
     {
         if (points == 0)
             return true;
@@ -308,11 +204,11 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         if (!Resolve(uid, ref comp))
             return false;
 
-        if (comp.Points + points < 0)
+        var total = (long) comp.Points + points;
+        if (total < 0 || total > int.MaxValue)
             return false;
 
-        comp.Points += points;
-        _data.Points += points;
+        comp.Points = (int) total;
         Dirty(uid, comp);
         UpdateUi(uid);
         _alerts.ShowAlert(uid, comp.AlertId);
@@ -326,7 +222,6 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         foreach (var item in ghosts)
         {
             item.Comp.Points++;
-            _data.Points++;
             Dirty(item);
             _alerts.ShowAlert(item.Owner, item.Comp.AlertId);
         }
@@ -334,53 +229,70 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         UpdateUi();
     }
 
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         UpdateInfected();
-        UpdateSickness();
-        UpdateClumsiness();
-        UpdateDamagingClothing();
-        UpdateLungCancer();
+        UpdateSymptomComponents();
         UpdatePoints();
     }
 
     private void UpdateInfected()
     {
-        var query = EntityQueryEnumerator<MedievalPlagueInfectedComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        var state = GetState();
+        var query = EntityQueryEnumerator<MedievalPlagueInfectedComponent, MedievalPlaguePatientComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var patient))
         {
-            if (comp.NextUpdate > _timing.CurTime)
-                continue;
-
-            comp.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(1);
-
-            if (_mobState.IsDead(uid))
-                continue;
-
-            DoEffects(uid, comp);
-
-            if (TryComp<BuckleComponent>(uid, out var buckle) &&
-                TryComp<MedievalPlagueHealStrappedComponent>(buckle.BuckledTo, out var heal) &&
-                heal.Level > _strapHealResistance)
+            if (_timing.CurTime < comp.NextUpdate) continue;
+            var elapsed = _timing.CurTime - comp.LastUpdate;
+            comp.LastUpdate = _timing.CurTime;
+            comp.NextUpdate = _timing.CurTime + state.UpdateInterval;
+            if (_mobState.IsDead(uid)) continue;
+            if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+            if (elapsed > state.MaximumUpdateStep) elapsed = state.MaximumUpdateStep;
+            patient.Elapsed += elapsed;
+            var activeElapsed = elapsed;
+            if (comp.Incubation)
             {
-                TryProgressInfection(uid, -1, comp);
-                continue;
+                var incubating = comp.IncubationRemaining < elapsed ? comp.IncubationRemaining : elapsed;
+                comp.IncubationRemaining -= incubating;
+                activeElapsed -= incubating;
+                if (comp.IncubationRemaining <= TimeSpan.Zero)
+                {
+                    comp.Incubation = false;
+                    Dirty(uid, comp);
+                }
             }
-
-            if (comp.NextProgression > _timing.CurTime)
-                continue;
-
-            TryProgressInfection(uid, 1, comp);
-            comp.NextProgression = _timing.CurTime + TimeSpan.FromSeconds(comp.UpdatePeriod);
+            if (!comp.Incubation) comp.ActiveDiseaseTime += activeElapsed;
+            UpdateHungerDecay(uid, patient, elapsed);
+            patient.EffectiveImmunity = EffectiveImmunity(uid, state);
+            var naturalRate = Math.Clamp((state.PathogenPressure - patient.EffectiveImmunity) / state.ImmunityScale,
+                -state.MaximumRecoveryRate, state.MaximumGrowthRate);
+            patient.BurdenRate = naturalRate - GetTreatmentRate(patient, state, elapsed);
+            patient.Treatments.RemoveAll(t => t.ExpiresAt <= patient.Elapsed);
+            TryProgressInfection(uid, patient.BurdenRate * (float) elapsed.TotalMinutes, comp);
+            if (comp.Deleted) continue;
+            ReconcileSymptoms(uid, comp, patient);
+            UpdateTemporaryEffects(uid, patient);
+            UpdatePendingAbilities(uid, comp, patient);
+            DoEffects(uid, patient);
         }
     }
 
+    private float EffectiveImmunity(EntityUid uid, MedievalPlagueStateComponent state)
+    {
+        if (!TryComp<MedievalImmunityComponent>(uid, out var immunity)) return state.DefaultImmunity;
+        _immunity.Refresh(uid, immunity);
+        return Math.Max(0f, immunity.Immunity - (1f - state.CleanlinessEfficiency) * immunity.CleanlinessImmunity
+            - (1f - state.RestEfficiency) * immunity.RestImmunity);
+    }
     private void UpdatePoints()
     {
-        if (_timing.CurTime < _nextPointsUpdate)
+        var state = GetState();
+        if (_timing.CurTime < state.NextPointsUpdate)
             return;
-        _nextPointsUpdate = _timing.CurTime + TimeSpan.FromSeconds(PointsUpdateInterval);
+        state.NextPointsUpdate = _timing.CurTime + TimeSpan.FromSeconds(state.PointsUpdateInterval);
 
         var infected = EntityManager.AllEntities<MedievalPlagueInfectedComponent>();
         var points = 0;
@@ -388,6 +300,9 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         for (var i = 0; i < infected.Count(); i++)
         {
             var item = infected[i];
+            if (_mobState.IsDead(item.Owner))
+                continue;
+
             if (item.Comp.Incubation)
                 points++;
             else
@@ -400,23 +315,31 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
             TryChangePoints(item, points, item.Comp);
     }
 
-    public override void GrantPlagueImmunity(EntityUid uid, string? cure)
+
+    public override void TryProgressInfection(EntityUid uid, float amount, string? reagent, int? curePower, float quantity = 1f)
     {
-        if (HasComp<MedievalPlagueInfectedComponent>(uid) ||
-           HasComp<MedievalPlagueImmuneComponent>(uid) ||
-           !HasComp<MedievalCanBeInfectedComponent>(uid))
+        if (!TryComp<MedievalPlagueInfectedComponent>(uid, out var comp) ||
+            !TryComp<MedievalPlaguePatientComponent>(uid, out var patient) || _mobState.IsDead(uid)) return;
+        if (amount >= 0f || reagent == null)
+        {
+            TryProgressInfection(uid, amount, comp);
             return;
-
-        var immune = EnsureComp<MedievalPlagueImmuneComponent>(uid);
-        immune.StartTime = _timing.CurTime;
-        immune.HardImmunity = true;
-    }
-
-    public override void TryProgressInfection(EntityUid uid, float amount, string? reagent, int? curePower)
-    {
-        if (reagent != null && curePower <= CurrentCureResistance)
-            return;
-
-        TryProgressInfection(uid, amount);
+        }
+        var state = GetState();
+        if (!float.IsFinite(quantity) || quantity <= 0f || state.TreatmentReferenceDose <= 0f) return;
+        var power = Math.Max(1, (int) ((curePower ?? 1) / state.LegacyCurePowerScale));
+        var rate = Math.Min(state.MaximumTreatmentRate, state.TreatmentRates.GetValueOrDefault(power, state.MaximumTreatmentRate));
+        var sinceUpdate = _timing.CurTime - comp.LastUpdate;
+        if (sinceUpdate < TimeSpan.Zero) sinceUpdate = TimeSpan.Zero;
+        if (sinceUpdate > state.MaximumUpdateStep) sinceUpdate = state.MaximumUpdateStep;
+        var startedAt = patient.Elapsed + sinceUpdate;
+        patient.Treatments.Add(new MedievalPlagueTreatment
+        {
+            Reagent = reagent,
+            Rate = rate * quantity / state.TreatmentReferenceDose,
+            Power = power,
+            StartedAt = startedAt,
+            ExpiresAt = startedAt + state.TreatmentDuration,
+        });
     }
 }

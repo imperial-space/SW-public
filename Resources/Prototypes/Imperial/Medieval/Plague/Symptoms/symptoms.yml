@@ -10,17 +10,22 @@
   tier: 1
   cost: 3
   category: Symptom
+  minimumActiveMinutes: 6
+  minimumBurden: 18
+  warningDuration: 10
+  family: Vomit
+  symptomRank: 1
   targetEvent: !type:AddSymptomEffectsEvent
     id: Vomit
     effect: !type:AddComponents
       other:
       - !type:Slowdown
-          duration: 5
+          duration: 3
       - !type:PlaySound
           sound: /Audio/Imperial/Medieval/Plague/before_vomit.ogg
       delay:
-        min: 30
-        max: 90
+        min: 60
+        max: 120
       components:
       - type: VomitSickness
 
@@ -35,6 +40,11 @@
   tier: 1
   cost: 5
   category: Symptom
+  minimumActiveMinutes: 8
+  minimumBurden: 24
+  warningDuration: 10
+  family: Vomit
+  symptomRank: 2
   targetEvent: !type:AddSymptomEffectsEvent
     id: Vomit
     effect: !type:AddComponents
@@ -47,7 +57,7 @@
           radius: 3.5
           chance: 0.02
       delay:
-        min: 60
+        min: 90
         max: 150
       components:
       - type: VomitSickness
@@ -65,6 +75,11 @@
   tier: 2
   cost: 8
   category: Symptom
+  minimumActiveMinutes: 12
+  minimumBurden: 36
+  warningDuration: 10
+  family: Vomit
+  symptomRank: 3
   targetEvent: !type:AddSymptomEffectsEvent
     id: Vomit
     effect: !type:AddComponents
@@ -77,39 +92,12 @@
           radius: 3.5
           chance: 0.05
       delay:
-        min: 40
-        max: 125
+        min: 120
+        max: 180
       components:
       - type: VomitSickness
         level: Blood
   required: [Vomit]
-
-- type: plagueSymptom
-  id: ReagentAllergy
-  name: plague-reagent-allergy-name
-  desc: plague-reagent-allergy-desc
-  icon:
-    sprite: Imperial/Medieval/Interface/Plague/symptoms.rsi
-    state: intolerance
-  position: -145,-30
-  tier: 1
-  cost: 8
-  category: Symptom
-  targetEvent: !type:PlagueAddComponentsEvent
-    components:
-    - type: ReagentAllergy
-      randomReagents:
-      - medievalhealburn
-      - medievalhealbloodandoxygen
-      - medievaldrughealmech
-      - medievalslow
-      - medievalfast
-      - medievalstamina
-      - medievalsmoke
-      - medievalhealslash
-      - medievalhealpiercing
-      - medievalhealblunt
-  required: [Nausea]
 
 - type: plagueSymptom
   id: Gastrite
@@ -122,12 +110,14 @@
   tier: 2
   cost: 10
   category: Symptom
+  minimumActiveMinutes: 14
+  minimumBurden: 36
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: Gastrite
   required:
   - BloodVomit
-  - ReagentAllergy
 
 - type: plagueSymptom
   id: StomachCancer
@@ -140,6 +130,9 @@
   tier: 3
   cost: 13
   category: Symptom
+  minimumActiveMinutes: 20
+  minimumBurden: 50
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: StomachCancer
@@ -157,6 +150,11 @@
   tier: 1
   cost: 2
   category: Symptom
+  minimumActiveMinutes: 0
+  minimumBurden: 0
+  warningDuration: 0
+  family: Respiratory
+  symptomRank: 1
   targetEvent: !type:AddSymptomEffectsEvent
     id: Runny
     effect: !type:Emote
@@ -180,12 +178,17 @@
   tier: 1
   cost: 5
   category: Symptom
+  minimumActiveMinutes: 2
+  minimumBurden: 0
+  warningDuration: 0
+  family: Respiratory
+  symptomRank: 2
   targetEvent: !type:AddSymptomEffectsEvent
     id: Cough
     effect: !type:Emote
       delay:
-        min: 10
-        max: 45
+        min: 30
+        max: 60
       emotes: [Cough]
       other:
       - !type:Infect
@@ -204,12 +207,17 @@
   tier: 2
   cost: 8
   category: Symptom
+  minimumActiveMinutes: 12
+  minimumBurden: 36
+  warningDuration: 10
+  family: Respiratory
+  symptomRank: 3
   targetEvent: !type:AddSymptomEffectsEvent
     id: Cough
     effect: !type:Emote
       delay:
-        min: 10
-        max: 65
+        min: 60
+        max: 90
       emotes: [Cough]
       other:
       - !type:Infect
@@ -218,31 +226,7 @@
       - !type:ChangeDamage
           damage:
             types:
-              Bloodloss: 12
-              Cellular: 3
-  required: [Cough]
-
-- type: plagueSymptom
-  id: EntityAllergy
-  name: plague-entity-allergy-name
-  desc: plague-entity-allergy-desc
-  icon:
-    sprite: Imperial/Medieval/Interface/Plague/symptoms.rsi
-    state: allergy
-  position: 145,10
-  tier: 1
-  cost: 7
-  category: Symptom
-  targetEvent: !type:PlagueAddComponentsEvent
-    components:
-    - type: EntityAllergy
-      randomIds:
-      - Fur
-      - Goblin
-      - Pet
-      - Spider
-      - Skeleton
-      randomCount: 3
+              Bloodloss: 3
   required: [Cough]
 
 - type: plagueSymptom
@@ -256,6 +240,9 @@
   tier: 2
   cost: 8
   category: Symptom
+  minimumActiveMinutes: 10
+  minimumBurden: 24
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: Asthma
@@ -272,18 +259,20 @@
   tier: 3
   cost: 13
   category: Symptom
+  minimumActiveMinutes: 20
+  minimumBurden: 50
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: LungsCancer
       delay:
         min: 120
-        max: 240
+        max: 180
       duration:
-        min: 25
-        max: 45
+        min: 5
+        max: 8
   required:
   - BloodCough
-  - EntityAllergy
   - Asthma
 
 # Skin
@@ -298,12 +287,17 @@
   tier: 1
   cost: 2
   category: Symptom
+  minimumActiveMinutes: 1
+  minimumBurden: 0
+  warningDuration: 0
+  family: Itch
+  symptomRank: 1
   targetEvent: !type:AddSymptomEffectsEvent
     id: Itch
     effect: !type:Popup
       delay:
-        min: 20
-        max: 60
+        min: 45
+        max: 90
       text: plague-itch-popup
       type: SmallCaution
       other:
@@ -321,12 +315,17 @@
   tier: 1
   cost: 5
   category: Symptom
+  minimumActiveMinutes: 8
+  minimumBurden: 24
+  warningDuration: 10
+  family: Itch
+  symptomRank: 2
   targetEvent: !type:AddSymptomEffectsEvent
     id: Itch
     effect: !type:Popup
       delay:
-        min: 20
-        max: 60
+        min: 60
+        max: 90
       text: plague-itch-hard-popup
       type: SmallCaution
       other:
@@ -336,9 +335,9 @@
       - !type:ChangeDamage
           damage:
             types:
-              Slash: 3
+              Slash: 1
       - !type:ModifyBleed
-          bleed: 1.25
+          bleed: 1
       - !type:Jitter
           duration: 2
   required: [Itch]
@@ -354,12 +353,15 @@
   tier: 2
   cost: 8
   category: Symptom
+  minimumActiveMinutes: 12
+  minimumBurden: 36
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: WeakSkin
       typeModifiers:
-        Slash: 1.5
-        Piercing: 1.5
+        Slash: 1.15
+        Piercing: 1.15
   required: [ItchHard]
 
 - type: plagueSymptom
@@ -373,11 +375,14 @@
   tier: 1
   cost: 5
   category: Symptom
+  minimumActiveMinutes: 10
+  minimumBurden: 24
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: MedievalPlagueClumsiness
       delay:
-        min: 30
+        min: 60
         max: 90
   required: [ItchHard]
 
@@ -392,6 +397,9 @@
   tier: 2
   cost: 12
   category: Symptom
+  minimumActiveMinutes: 10
+  minimumBurden: 24
+  warningDuration: 10
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: LoweredSkills
@@ -408,12 +416,17 @@
   tier: 3
   cost: 13
   category: Symptom
+  minimumActiveMinutes: 20
+  minimumBurden: 50
+  warningDuration: 10
+  family: Itch
+  symptomRank: 3
   targetEvent: !type:AddSymptomEffectsEvent
     id: Itch
     effect: !type:Popup
       delay:
-        min: 10
-        max: 60
+        min: 60
+        max: 90
       text: plague-itch-hard-popup
       type: MediumCaution
       other:
@@ -423,9 +436,9 @@
       - !type:ChangeDamage
           damage:
             types:
-              Slash: 6
+              Slash: 2
       - !type:ModifyBleed
-          bleed: 3
+          bleed: 1
       - !type:Jitter
           duration: 2
   required:
@@ -445,6 +458,11 @@
   tier: 1
   cost: 2
   category: Symptom
+  minimumActiveMinutes: 2
+  minimumBurden: 0
+  warningDuration: 0
+  family: Hiccup
+  symptomRank: 1
   targetEvent: !type:AddSymptomEffectsEvent
     id: Hiccup
     effect: !type:Emote
@@ -456,8 +474,6 @@
       - !type:PlaySound
           sound: /Audio/Imperial/Medieval/Plague/hiccup.ogg
           global: false
-      - !type:ForceSay
-          performChance: 0.2
 
 - type: plagueSymptom
   id: Hiccup2
@@ -470,13 +486,18 @@
   tier: 1
   cost: 4
   category: Symptom
+  minimumActiveMinutes: 10
+  minimumBurden: 24
+  warningDuration: 10
+  family: Hiccup
+  symptomRank: 2
   targetEvent: !type:AddSymptomEffectsEvent
     id: Hiccup
     effect: !type:Emote
       emotes: [Hiccup]
       delay:
-        min: 20
-        max: 75
+        min: 60
+        max: 90
       other:
       - !type:PlaySound
           sound: /Audio/Imperial/Medieval/Plague/hiccup.ogg
@@ -484,11 +505,9 @@
       - !type:ChangeDamage
           damage:
             types:
-              Asphyxiation: 3
+              Asphyxiation: 1
       - !type:Slowdown
           duration: 1.5
-      - !type:ForceSay
-          performChance: 0.4
   required: [Hiccup1]
 
 - type: plagueSymptom
@@ -502,13 +521,18 @@
   tier: 2
   cost: 5
   category: Symptom
+  minimumActiveMinutes: 16
+  minimumBurden: 36
+  warningDuration: 10
+  family: Hiccup
+  symptomRank: 3
   targetEvent: !type:AddSymptomEffectsEvent
     id: Hiccup
     effect: !type:Emote
       emotes: [Hiccup]
       delay:
-        min: 20
-        max: 60
+        min: 60
+        max: 90
       other:
       - !type:PlaySound
           sound: /Audio/Imperial/Medieval/Plague/hiccup.ogg
@@ -516,11 +540,9 @@
       - !type:ChangeDamage
           damage:
             types:
-              Asphyxiation: 6
+              Asphyxiation: 2
       - !type:Slowdown
           duration: 1.5
-      - !type:ForceSay
-          performChance: 0.6
   required: [Hiccup2]
 
 - type: plagueSymptom
@@ -534,13 +556,16 @@
   tier: 2
   cost: 7
   category: Symptom
+  minimumActiveMinutes: 14
+  minimumBurden: 36
+  warningDuration: 10
+  family: Speech
+  symptomRank: 1
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: PlagueBlockSpeech
-      chance: 0.5
-      damage:
-        types:
-          Asphyxiation: 6
+      duration: 2
+      interval: 60
   required: [Hiccup2]
 
 - type: plagueSymptom
@@ -554,13 +579,16 @@
   tier: 3
   cost: 9
   category: Symptom
+  minimumActiveMinutes: 20
+  minimumBurden: 50
+  warningDuration: 10
+  family: Speech
+  symptomRank: 2
   targetEvent: !type:PlagueAddComponentsEvent
     components:
     - type: PlagueBlockSpeech
-      chance: 0.8
-      damage:
-        types:
-          Asphyxiation: 10
+      duration: 3
+      interval: 90
   required:
   - LethalPantomime1
   - Hiccup3

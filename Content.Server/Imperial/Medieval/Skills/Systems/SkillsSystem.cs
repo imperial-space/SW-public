@@ -23,17 +23,28 @@ namespace Content.Server.Imperial.Medieval.Skills;
 
 public sealed partial class SkillsSystem : SharedSkillsSystem
 {
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly MobThresholdSystem _threshold = default!;
-    [Dependency] private readonly HandsSystem _hands = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly StunSystem _stun = default!;
-    [Dependency] private readonly IBanManager _ban = default!;
-    [Dependency] private readonly IAdminManager _admin = default!;
+    [Dependency]
+    private readonly IPrototypeManager _proto = default!;
+    [Dependency]
+    private readonly IRobustRandom _random = default!;
+    [Dependency]
+    private readonly MobThresholdSystem _threshold = default!;
+    [Dependency]
+    private readonly HandsSystem _hands = default!;
+    [Dependency]
+    private readonly ChatSystem _chat = default!;
+    [Dependency]
+    private readonly ExamineSystemShared _examineSystem = default!;
+    [Dependency]
+    private readonly PopupSystem _popup = default!;
+    [Dependency]
+    private readonly IGameTiming _timing = default!;
+    [Dependency]
+    private readonly StunSystem _stun = default!;
+    [Dependency]
+    private readonly IBanManager _ban = default!;
+    [Dependency]
+    private readonly IAdminManager _admin = default!;
 
     private TimeSpan _nextUpdate = TimeSpan.Zero;
 
@@ -56,7 +67,9 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
         if (!TryComp<SkillsComponent>(uid, out var skills))
             return false;
 
-        return skills.Levels.TryGetValue(skillId, out level);
+        if (!skills.Levels.ContainsKey(skillId)) return false;
+        level = GetSkillLevel(uid, skillId);
+        return true;
     }
 
     private void OnLevelChanged(EntityUid uid, SkillsComponent comp, ref SkillLevelChangedEvent args)
@@ -125,10 +138,10 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
 
         foreach (var skill in _proto.EnumeratePrototypes<SkillPrototype>())
         {
-            var oldLevel = comp.Levels.GetValueOrDefault(skill.ID, 10);
+            var oldLevel = GetSkill(uid, skill.ID).Item2;
 
             comp.Levels[skill.ID] = Math.Clamp(skills.GetValueOrDefault(skill.ID, 10), 1, 20);
-            var ev = new SkillLevelChangedEvent(skill.ID, comp.Levels[skill.ID], oldLevel);
+            var ev = new SkillLevelChangedEvent(skill.ID, GetSkill(uid, skill.ID).Item2, oldLevel);
             RaiseLocalEvent(uid, ref ev);
         }
 

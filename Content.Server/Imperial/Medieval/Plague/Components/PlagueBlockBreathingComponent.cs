@@ -5,4 +5,6 @@ public sealed partial class PlagueBlockBreathingComponent : Component
 {
     [DataField]
     public TimeSpan EndTime = TimeSpan.Zero;
+
+    public string Source = string.Empty;
 }

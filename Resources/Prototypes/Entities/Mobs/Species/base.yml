@@ -440,6 +440,7 @@
   - type: FireVisuals
     alternateState: Standing
   - type: MedievalCanBeInfected # Imperial Medieval plague
+  - type: MedievalImmunity
   - type: StunVisuals
 
 - type: entity

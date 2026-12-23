@@ -1,0 +1,8 @@
+<Control xmlns="https://spacestation14.io" SetSize="84 52">
+    <Button Name="BuyButton" Margin="2">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <TextureRect Name="UpgradeIcon" SetSize="24 24" Stretch="KeepAspectCentered" />
+            <Label Name="Cost" VerticalAlignment="Center" />
+        </BoxContainer>
+    </Button>
+</Control>

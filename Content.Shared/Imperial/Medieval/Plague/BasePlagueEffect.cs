@@ -23,25 +23,26 @@ public abstract partial class BasePlagueEffect
 
     public abstract BasePlagueEffect CreateInstance();
 
-    public void DoEffects(EntityUid uid, IEntityManager entManager)
+    public void DoEffects(EntityUid uid, IEntityManager entManager, TimeSpan? currentTime = null)
     {
         var random = IoCManager.Resolve<IRobustRandom>();
         var timing = IoCManager.Resolve<IGameTiming>();
-        NextEffect = timing.CurTime + TimeSpan.FromSeconds(random.Next(Delay.Min, Delay.Max));
+        var now = currentTime ?? timing.CurTime;
+        NextEffect = now + TimeSpan.FromSeconds(random.Next(Delay.Min, Delay.Max));
 
         if (!random.Prob(PerformChance))
             return;
 
         foreach (var item in Other)
-            item.DoEffects(uid, entManager);
+            item.DoEffects(uid, entManager, now);
 
         Effect(uid, entManager);
     }
 
     protected abstract void Effect(EntityUid uid, IEntityManager entMan);
 
-    public bool CanPerform(IGameTiming timing)
+    public bool CanPerform(TimeSpan currentTime)
     {
-        return NextEffect <= timing.CurTime;
+        return NextEffect <= currentTime;
     }
 }

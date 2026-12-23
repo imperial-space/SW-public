@@ -20,7 +20,6 @@ public sealed partial class ChangeDamage : BasePlagueEffect
 
     protected override void Effect(EntityUid uid, IEntityManager entMan)
     {
-        var damageable = entMan.System<DamageableSystem>();
-        damageable.TryChangeDamage(uid, DealtDamage, true);
+        entMan.System<MedievalPlagueSystem>().ChangePlagueDamage(uid, DealtDamage);
     }
 }

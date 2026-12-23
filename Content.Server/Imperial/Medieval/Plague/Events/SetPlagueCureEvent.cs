@@ -8,4 +8,7 @@ public sealed partial class SetPlagueCureEvent : EntityEventArgs
 {
     [DataField(required: true)]
     public int Resistance = 0;
+
+    [DataField]
+    public float Efficiency = 1f;
 }

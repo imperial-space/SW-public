@@ -1,0 +1,10 @@
+cmd-medieval-debug-failed = Не удалось выполнить команду.
+cmd-morbtest-desc = Проверить дары слуги Морбиуса. body переносит вас в новое тело.
+cmd-morbtest-role = Сначала станьте слугой через morbtest body.
+cmd-morbtest-status = Баланс { $points }, вложено { $spent }, найм [{ $hires }], дары [{ $bought }]
+cmd-plaguetest-desc = Проверить заражение и лечение. spirit переносит вас в духа чумы.
+cmd-plaguetest-points = Очки духа { $points }
+cmd-plaguetest-status = Нагрузка { $burden }, инкубация { $seconds } с, болезнь { $minutes } мин, иммунитет { $immunity }, изменение { $rate }/мин, симптомы [{ $symptoms }]
+cmd-medeventtest-desc = Создать объект события, ускорить таймер или проверить календарь.
+cmd-medeventtest-calendar = День { $day }, фаза { $phase }, дни [{ $days }], ночи [{ $nights }]
+cmd-medeventtest-status = До активации { $grace } с, до начисления { $next } с, до конца { $end } с

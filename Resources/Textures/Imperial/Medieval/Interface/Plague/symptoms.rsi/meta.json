@@ -85,12 +85,6 @@
         "name": "hunger"
       },
       {
-        "name": "immunetier1"
-      },
-      {
-        "name": "immunetier2"
-      },
-      {
         "name": "infectiontier1"
       },
       {
@@ -101,12 +95,6 @@
       },
       {
         "name": "intolerance"
-      },
-      {
-        "name": "invis1"
-      },
-      {
-        "name": "invis2"
       },
       {
         "name": "legs"

@@ -38,6 +38,18 @@
     group: GenericNumber
 
 - type: entity
+  parent: MedievalMobPlagueGhost
+  id: MedievalMobPlagueGhostRole
+  components:
+  - type: GhostRole
+    name: roles-antag-plague-name
+    description: roles-antag-plague-objective
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles: [ MindRoleGhostRoleTeamAntagonist ]
+    makeSentient: false
+  - type: GhostTakeoverAvailable
+
+- type: entity
   id: SpawnPointPlagueGhost
   parent: MarkerBase
   name: plague ghost spawner

@@ -16,14 +16,18 @@ public sealed partial class ProgressPlague : EntityEffect
         // upstream need to fix
         var plague = args.EntityManager.System<SharedMedievalPlagueSystem>();
 
-        var amount = ProgressAmount;
         if (args is EntityEffectReagentArgs reagentArgs)
         {
             if (reagentArgs.Reagent != null)
-                plague.TryProgressInfection(args.TargetEntity, amount *= (float)reagentArgs.Quantity, reagentArgs.Reagent.ID, CurePower);
+            {
+                var quantity = reagentArgs.Quantity.Float();
+                plague.TryProgressInfection(args.TargetEntity, ProgressAmount * quantity, reagentArgs.Reagent.ID, CurePower, quantity);
+            }
         }
     }
 
     protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-        => Loc.GetString("reagent-effect-guidebook-progress-plague", ("chance", Probability), ("progress", ProgressAmount));
+        => ProgressAmount < 0
+            ? Loc.GetString("reagent-effect-guidebook-treat-plague")
+            : Loc.GetString("reagent-effect-guidebook-progress-plague", ("chance", Probability), ("progress", ProgressAmount));
 }

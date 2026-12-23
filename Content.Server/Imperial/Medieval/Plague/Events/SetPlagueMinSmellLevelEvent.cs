@@ -7,5 +7,5 @@ namespace Content.Server.Imperial.Medieval.Plague;
 public sealed partial class SetPlagueMinSmellLevelEvent : EntityEventArgs
 {
     [DataField(required: true)]
-    public float Smell = 1f;
+    public float Efficiency = 1f;
 }

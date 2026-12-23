@@ -1,12 +1,8 @@
-using Content.Client.Alerts;
-using Content.Client.Eye.Blinding;
 using Content.Client.Imperial.Medieval.Plague.UI;
 using Content.Shared.Alert.Components;
 using Content.Shared.Imperial.Medieval.Plague;
-using Content.Shared.Revenant;
 using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
-using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
@@ -18,12 +14,16 @@ namespace Content.Client.Imperial.Medieval.Plague;
 
 public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IOverlayManager _overlayMan = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency]
+    private readonly IPlayerManager _player = default!;
+    [Dependency]
+    private readonly IGameTiming _timing = default!;
+    [Dependency]
+    private readonly IOverlayManager _overlayMan = default!;
+    [Dependency]
+    private readonly IUserInterfaceManager _ui = default!;
+    [Dependency]
+    private readonly IPrototypeManager _proto = default!;
 
     private VomitSicknessOverlay _overlay = default!;
 
@@ -35,7 +35,6 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         SubscribeNetworkEvent<PopulatePlagueMenuMessage>(OnPopulateMenu);
 
         SubscribeLocalEvent<MedievalPlagueInfectedComponent, GetStatusIconsEvent>(OnInfectedGetStatusIcons);
-        SubscribeLocalEvent<MedievalPlagueImmuneComponent, GetStatusIconsEvent>(OnImmuneGetStatusIcons);
 
         SubscribeLocalEvent<VomitSicknessComponent, ComponentInit>(OnSickInit);
         SubscribeLocalEvent<VomitSicknessComponent, ComponentShutdown>(OnSickShutdown);
@@ -74,14 +73,9 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         args.StatusIcons.Add(proto);
     }
 
-    private void OnImmuneGetStatusIcons(EntityUid uid, MedievalPlagueImmuneComponent component, ref GetStatusIconsEvent args)
-    {
-        var proto = _proto.Index<FactionIconPrototype>("MedievalPlagueImmune");
-        args.StatusIcons.Add(proto);
-    }
-
     private void OnSickInit(EntityUid uid, VomitSicknessComponent component, ComponentInit args)
     {
+        if (_player.LocalEntity == uid) _overlay.CurrentBoozePower = 0f;
         component.StartTime = _timing.CurTime;
         component.EndTime = _timing.CurTime + TimeSpan.FromSeconds(component.Duration);
         if (_player.LocalEntity == uid)
@@ -92,6 +86,7 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
     {
         if (_player.LocalEntity == uid)
         {
+            _overlay.CurrentBoozePower = 0f;
             _overlayMan.RemoveOverlay(_overlay);
         }
     }

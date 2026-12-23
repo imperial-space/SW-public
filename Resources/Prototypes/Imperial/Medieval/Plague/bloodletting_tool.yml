@@ -30,5 +30,4 @@
           0: { visible: false, color: "#FFFFFFFF" }
           1: { visible: true, color: "#098b10" }
           2: { visible: true, color: "#a70d0d" }
-          3: { visible: true, color: "#0d6fa7" }
           4: { visible: true, color: "#065e0b" }

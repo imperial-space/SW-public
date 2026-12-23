@@ -15,6 +15,5 @@ public enum BloodlettingResult : int
     None = 0,
     Infected = 1,
     Healthy = 2,
-    Immune = 3,
     InfectedIncub = 4
 }

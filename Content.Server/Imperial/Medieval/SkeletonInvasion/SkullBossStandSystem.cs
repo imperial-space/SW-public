@@ -21,6 +21,7 @@ namespace Content.Server.Imperial.Medieval.SkeletonInvasion;
 
 public sealed class SkullBossStandSystem : EntitySystem
 {
+    [Dependency] private readonly SkeletonProgressionSystem _progression = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly DoAfterSystem _doAfter = default!;
     [Dependency] private readonly AppearanceSystem _appearance = default!;
@@ -33,15 +34,25 @@ public sealed class SkullBossStandSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<SkullBossStandPartComponent, EntParentChangedMessage>(OnPartMoved);
         SubscribeLocalEvent<SkullBossStandPartComponent, AfterInteractEvent>(OnAfterPartInteract);
         SubscribeLocalEvent<SkullBossStandPartComponent, AfterInteractUsingEvent>(OnAfterPartInteractUsing);
         SubscribeLocalEvent<SkullBossStandPartComponent, SkullPartAttachmentDoAfterEvent>(OnAttachDoAfter);
         SubscribeLocalEvent<SkullBossStandPartComponent, SkullPartPurifyingDoAfterEvent>(OnPurifyDoAfter);
     }
 
+    private void OnPartMoved(Entity<SkullBossStandPartComponent> ent, ref EntParentChangedMessage args)
+    {
+        if (ent.Comp.Ritual is not { } ritual)
+            return;
+
+        ent.Comp.Ritual = null;
+        _doAfter.Cancel(ritual);
+    }
+
     private void OnAfterPartInteract(EntityUid uid, SkullBossStandPartComponent comp, AfterInteractEvent args)
     {
-        if (!TryComp<SkullBossStandComponent>(args.Target, out var stand))
+        if (comp.Installed || _doAfter.IsRunning(comp.Ritual) || !TryComp<SkullBossStandComponent>(args.Target, out var stand))
             return;
 
         if (stand.AttachedParts.ContainsKey(comp.Idx))
@@ -56,12 +67,12 @@ public sealed class SkullBossStandSystem : EntitySystem
             BreakOnDamage = true,
             BreakOnDropItem = true,
         };
-        _doAfter.TryStartDoAfter(doAfter);
+        _doAfter.TryStartDoAfter(doAfter, out comp.Ritual);
     }
 
     private void OnAfterPartInteractUsing(EntityUid uid, SkullBossStandPartComponent comp, AfterInteractUsingEvent args)
     {
-        if (!HasComp<BibleComponent>(args.Used))
+        if (comp.Installed || _doAfter.IsRunning(comp.Ritual) || !HasComp<BibleComponent>(args.Used))
             return;
 
         if (comp.Purified)
@@ -76,11 +87,16 @@ public sealed class SkullBossStandSystem : EntitySystem
             BreakOnDamage = true,
             BreakOnDropItem = true,
         };
-        _doAfter.TryStartDoAfter(doAfter);
+        if (_doAfter.TryStartDoAfter(doAfter, out comp.Ritual))
+            _progression.PurificationStarted(uid, comp);
     }
 
     private void OnAttachDoAfter(EntityUid uid, SkullBossStandPartComponent comp, SkullPartAttachmentDoAfterEvent args)
     {
+        if (comp.Ritual != args.DoAfter.Id)
+            return;
+
+        comp.Ritual = null;
         if (!TryComp<SkullBossStandComponent>(args.Target, out var stand) || stand.AttachedParts.Count >= stand.RequiredParts || args.Cancelled)
             return;
 
@@ -90,6 +106,7 @@ public sealed class SkullBossStandSystem : EntitySystem
             return;
         }
 
+        comp.Installed = true;
         stand.AttachedParts.Add(comp.Idx, comp.Purified);
         stand.AttachedProtos.Add(Prototype(uid)!.ID);
         PartAttached(args.Target.Value, stand);
@@ -100,6 +117,10 @@ public sealed class SkullBossStandSystem : EntitySystem
 
     private void OnPurifyDoAfter(EntityUid uid, SkullBossStandPartComponent comp, SkullPartPurifyingDoAfterEvent args)
     {
+        if (comp.Ritual != args.DoAfter.Id)
+            return;
+
+        comp.Ritual = null;
         if (!HasComp<BibleComponent>(args.Used) || args.Cancelled)
             return;
 

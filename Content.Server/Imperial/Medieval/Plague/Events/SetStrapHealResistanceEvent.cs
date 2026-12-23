@@ -6,7 +6,7 @@ namespace Content.Server.Imperial.Medieval.Plague;
 public sealed partial class SetStrapHealResistanceEvent : EntityEventArgs
 {
     [DataField(required: true)]
-    public int StrapResistance;
+    public float RestEfficiency = 1f;
 
     [DataField(required: true)]
     public float HealMod;

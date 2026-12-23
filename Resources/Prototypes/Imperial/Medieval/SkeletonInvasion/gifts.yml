@@ -1,0 +1,215 @@
+- type: entity
+  id: MorbiusDecoy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/minion.rsi
+    state: minion
+    color: "#bceaffac"
+    scale: 1,1
+    noRot: true
+    drawdepth: Effects
+  - type: MorbiusField
+    gift: FalseTrail
+    duration: 2
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.32
+        layer:
+        - LowImpassable
+        mask: []
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+
+- type: entity
+  id: MorbiusRibBell
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+    color: "#f8b096"
+    scale: 0.55,0.55
+    noRot: true
+    drawdepth: Effects
+  - type: MorbiusRune
+  - type: MorbiusField
+    gift: RibBell
+    duration: 30
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.32
+        layer:
+        - LowImpassable
+        mask: []
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+
+- type: entity
+  id: MorbiusGraveGrip
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: skull
+    color: "#ee8279"
+    scale: 1,1
+    noRot: true
+    drawdepth: Effects
+  - type: MorbiusField
+    gift: GraveGrip
+    duration: 5
+    delay: 1
+
+- type: entity
+  id: MorbiusOssuary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: skull
+    color: "#8cf9a9"
+    scale: 1.25,1.25
+    noRot: true
+    drawdepth: Effects
+  - type: MorbiusField
+    gift: Ossuary
+    duration: 10
+    interval: 2
+    radius: 4
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.32
+        layer:
+        - LowImpassable
+        mask: []
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 35
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+
+- type: entity
+  id: MorbiusHollowPsalm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: skull
+    color: "#db8cff"
+    scale: 1,1
+    noRot: true
+    drawdepth: Effects
+  - type: MorbiusField
+    gift: HollowPsalm
+    duration: 12
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.32
+        layer:
+        - LowImpassable
+        mask: []
+
+- type: entity
+  id: MorbiusTrail
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+    color: "#9afbdd"
+    scale: 0.45,0.45
+    noRot: true
+    drawdepth: Effects
+  - type: MorbiusField
+    gift: FuneralMarch
+    duration: 4
+    linger: 0.18
+  - type: PointLight
+    color: "#9afbdd"
+    radius: 1.5
+    energy: 1
+
+- type: entity
+  id: MorbiusArmorVisual
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: skull
+    color: "#b6dbff88"
+    scale: 1.4,1.4
+    noRot: true
+    drawdepth: Effects
+  - type: TimedDespawn
+    lifetime: 20
+
+- type: entity
+  id: MorbiusWaveVisual
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: skull
+    color: "#ff6079bc"
+    scale: 1.6,1.6
+    noRot: true
+    drawdepth: Effects
+  - type: TimedDespawn
+    lifetime: 3
+  - type: PointLight
+    color: "#ff6079"
+    radius: 1.5
+    energy: 1
+
+- type: entity
+  id: MorbiusSealVisual
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+    color: "#e989ff"
+    scale: 0.55,0.55
+    noRot: true
+    drawdepth: Effects
+  - type: TimedDespawn
+    lifetime: 900

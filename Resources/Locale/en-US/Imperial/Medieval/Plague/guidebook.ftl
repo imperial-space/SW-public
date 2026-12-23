@@ -4,8 +4,4 @@ reagent-effect-guidebook-progress-plague =
         *[other] Add
     } { $progress } units of plague progress
 
-reagent-effect-guidebook-plague-immunity =
-    { $chance ->
-        [1] Grants
-        *[other] Grant
-    } immunity to the plague
+reagent-effect-guidebook-treat-plague = Helps immunity gradually overcome the plague while the reagent remains active.

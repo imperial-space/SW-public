@@ -1,13 +1,12 @@
-using Content.Shared.Damage;
-
 namespace Content.Server.Imperial.Medieval.Plague;
 
 [RegisterComponent]
 public sealed partial class PlagueBlockSpeechComponent : Component
 {
     [DataField]
-    public float Chance = 1f;
-
+    public TimeSpan Duration = TimeSpan.FromSeconds(2);
     [DataField]
-    public DamageSpecifier Damage = new();
+    public TimeSpan Interval = TimeSpan.FromSeconds(60);
+    public TimeSpan NextEffect;
+    public TimeSpan BlockUntil;
 }

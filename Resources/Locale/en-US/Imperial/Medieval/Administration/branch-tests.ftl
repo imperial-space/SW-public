@@ -1,0 +1,10 @@
+cmd-medieval-debug-failed = Command failed.
+cmd-morbtest-desc = Test Morbius gifts. body transfers you to a new body.
+cmd-morbtest-role = Become a servant first with morbtest body.
+cmd-morbtest-status = Balance { $points }, invested { $spent }, recruits [{ $hires }], gifts [{ $bought }]
+cmd-plaguetest-desc = Test infection and treatment. spirit transfers you to a plague ghost.
+cmd-plaguetest-points = Ghost points { $points }
+cmd-plaguetest-status = Burden { $burden }, incubation { $seconds } s, illness { $minutes } min, immunity { $immunity }, rate { $rate }/min, symptoms [{ $symptoms }]
+cmd-medeventtest-desc = Spawn event objects, advance timers or inspect the calendar.
+cmd-medeventtest-calendar = Day { $day }, phase { $phase }, days [{ $days }], nights [{ $nights }]
+cmd-medeventtest-status = Activation in { $grace } s, points in { $next } s, end in { $end } s

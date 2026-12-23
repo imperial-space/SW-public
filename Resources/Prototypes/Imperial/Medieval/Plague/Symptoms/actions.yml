@@ -9,6 +9,8 @@
   tier: 1
   cost: 5
   category: Action
+  minimumActiveMinutes: 8
+  minimumBurden: 24
   actions: [PlagueForcedVomitAction]
   required: [Vomit]
 
@@ -23,6 +25,8 @@
   tier: 1
   cost: 5
   category: Action
+  minimumActiveMinutes: 10
+  minimumBurden: 24
   actions: [PlagueAsthmaticAction]
   required: [Cough]
 
@@ -37,6 +41,8 @@
   tier: 1
   cost: 2
   category: Action
+  minimumActiveMinutes: 6
+  minimumBurden: 18
   actions: [PlagueDizzinessAction]
 
 - type: plagueSymptom
@@ -50,6 +56,8 @@
   tier: 1
   cost: 5
   category: Action
+  minimumActiveMinutes: 10
+  minimumBurden: 24
   actions: [PlagueSleepyAction]
   required: [DizzinessAction]
 
@@ -144,6 +152,8 @@
   tier: 3
   cost: 10
   category: Action
+  minimumActiveMinutes: 22
+  minimumBurden: 50
   actions: [PlagueCataractAction]
   required: [StomachCancer]
 
@@ -158,6 +168,8 @@
   tier: 3
   cost: 10
   category: Action
+  minimumActiveMinutes: 22
+  minimumBurden: 50
   actions: [PlagueInjuryAction]
   required: [SkinCancer]
 
@@ -172,7 +184,9 @@
   tier: 3
   cost: 15
   category: Action
-  actions: [PlagueHeartAttackAction]
+  available: false
+  minimumActiveMinutes: 26
+  minimumBurden: 70
   required:
   - LungsCancer
   - CataractAction

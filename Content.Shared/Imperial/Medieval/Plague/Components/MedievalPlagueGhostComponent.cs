@@ -22,14 +22,18 @@ public sealed partial class MedievalPlagueGhostComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     private int _points = 5;
 
-    [AutoNetworkedField]
-    public EntityUid? InfectAction;
-
-    [ViewVariables(VVAccess.ReadWrite)]
-    public int FreeInfections = 3;
-
     [ViewVariables(VVAccess.ReadWrite)]
     public ProtoId<AlertPrototype> AlertId = "MedievalPlaguePoints";
+
+    [DataField]
+    public EntProtoId InitialInfectionActionPrototype = "PlagueInitialInfectionAction";
+
+    [DataField]
+    public int InitialInfectionTargetCount = 3;
+
+    public EntityUid? InitialInfectionAction;
+
+    public bool InitialInfectionUsed;
 
     public List<EntityUid> Actions = new();
 }

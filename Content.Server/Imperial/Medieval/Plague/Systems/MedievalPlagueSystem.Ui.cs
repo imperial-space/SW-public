@@ -3,15 +3,11 @@ using Content.Shared.Chat;
 using Content.Shared.Imperial.Medieval.Plague;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 
 namespace Content.Server.Imperial.Medieval.Plague;
 
 public sealed partial class MedievalPlagueSystem
 {
-    private SummaryPlagueData _data = new();
-
     private void InitializeUi()
     {
         SubscribeLocalEvent<MedievalPlagueGhostComponent, OpenPlagueEvolutionMenuActionEvent>(OnOpenMenu);
@@ -21,34 +17,47 @@ public sealed partial class MedievalPlagueSystem
 
     private void OnOpenMenu(EntityUid uid, MedievalPlagueGhostComponent comp, OpenPlagueEvolutionMenuActionEvent args)
     {
-        var ev = new OpenPlagueMenuMessage(_symptoms, GetData(), comp.Points);
+        args.Handled = true;
+        var ev = new OpenPlagueMenuMessage(GetState().Symptoms, GetData(), comp.Points);
         RaiseNetworkEvent(ev, uid);
     }
 
-    private void OnAddPoints(AddPlaguePointsMessage args)
+    private void OnAddPoints(AddPlaguePointsMessage args, EntitySessionEventArgs session)
     {
-        var uid = GetEntity(args.Ent);
-        var comp = Comp<MedievalPlagueGhostComponent>(uid);
-
-        var data = _symptoms.GetOrNew(args.Proto);
-        if (data.Unlocked || comp.Points < args.Points)
+        if (session.SenderSession.AttachedEntity is not { } uid ||
+            !TryComp<MedievalPlagueGhostComponent>(uid, out var comp) ||
+            args.Points <= 0 || args.Points > comp.Points ||
+            !_proto.TryIndex(args.Proto, out var proto) || !proto.Available)
             return;
 
-        data.Points += args.Points;
-        comp.Points -= args.Points;
-        Dirty(uid, comp);
-        _alerts.ShowAlert(uid, comp.AlertId);
+        var symptoms = GetState().Symptoms;
+        if (proto.Required.Any(required => !symptoms.TryGetValue(required, out var requirement) || !requirement.Unlocked))
+            return;
 
-        var proto = _proto.Index(args.Proto);
+        symptoms.TryGetValue(args.Proto, out var data);
+        if (data is { Unlocked: true })
+            return;
 
-        if (data.Points >= proto.GetCost(_data))
+        var cost = proto.GetCost(GetData());
+        var remaining = cost - (data?.Points ?? 0);
+        if (remaining <= 0)
+            return;
+
+        var points = Math.Min(args.Points, remaining);
+        if (!TryChangePoints(uid, -points, comp))
+            return;
+
+        if (data == null)
+        {
+            data = new MedievalPlagueSymptomData();
+            symptoms.Add(args.Proto, data);
+        }
+
+        data.Points += points;
+        if (data.Points >= cost)
         {
             data.Unlocked = true;
             DoPrototypeEffects(args.Proto);
-            UpdateInfectAction();
-
-            _data.Symptoms++;
-            _data.Tier = Math.Max(_data.Tier, proto.Tier);
 
             var filter = Filter.Empty().AddWhereAttachedEntity(x => HasComp<MedievalPlagueGhostComponent>(x));
             var msg = Loc.GetString("medieval-plague-symptom-unlocked", ("symptom", Loc.GetString(proto.Name)));
@@ -68,25 +77,34 @@ public sealed partial class MedievalPlagueSystem
         if (!_player.TryGetSessionByEntity(uid, out var session))
             return;
 
-        var message = new PopulatePlagueMenuMessage(_symptoms, GetData(), comp.Points);
+        var message = new PopulatePlagueMenuMessage(GetState().Symptoms, GetData(), comp.Points);
         RaiseNetworkEvent(message, session);
     }
 
     private void UpdateUi()
     {
         var ghosts = EntityManager.AllEntities<MedievalPlagueGhostComponent>();
+        var symptoms = GetState().Symptoms;
+        var data = GetData();
         foreach (var item in ghosts)
         {
             if (!_player.TryGetSessionByEntity(item, out var session))
                 continue;
 
-            var message = new PopulatePlagueMenuMessage(_symptoms, GetData(), item.Comp.Points);
+            var message = new PopulatePlagueMenuMessage(symptoms, data, item.Comp.Points);
             RaiseNetworkEvent(message, session);
         }
     }
 
     public SummaryPlagueData GetData()
     {
-        return _data;
+        var ghosts = EntityManager.AllEntities<MedievalPlagueGhostComponent>();
+        var symptoms = GetState().Symptoms.Where(x => x.Value.Unlocked).ToArray();
+        return new SummaryPlagueData(
+            EntityManager.AllEntities<MedievalPlagueInfectedComponent>().Count(),
+            symptoms.Select(x => _proto.Index(x.Key).Tier).DefaultIfEmpty(0).Max(),
+            (int) Math.Min(ghosts.Sum(x => (long) x.Comp.Points), int.MaxValue),
+            symptoms.Length,
+            ghosts.Count());
     }
 }

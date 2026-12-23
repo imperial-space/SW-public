@@ -1,0 +1,565 @@
+- type: entity
+  id: ActionMorbiusSkeletonProgression
+  name: Gifts of Morbius
+  description: View your skill points and upgrade your skeleton.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+      state: skull
+    checkConsciousness: false
+  - type: InstantAction
+    event: !type:OpenUiActionEvent
+      key: enum.SkeletonProgressionUiKey.Key
+
+- type: skeletonUpgrade
+  id: BoneChoir
+  name: morbius-gift-bonechoir
+  description: morbius-gift-bonechoir-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: skull
+  branchColor: "#ffe6a1"
+  cost: 6
+  position: -80,-21
+
+- type: skeletonUpgrade
+  id: LastRattle
+  name: morbius-gift-lastrattle
+  description: morbius-gift-lastrattle-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: hunt
+  branchColor: "#85eaca"
+  cost: 4
+  position: 27,-134
+  required: [ BoneChoir ]
+
+- type: skeletonUpgrade
+  id: Pallbearer
+  name: morbius-gift-pallbearer
+  description: morbius-gift-pallbearer-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: turn
+  branchColor: "#85eaca"
+  cost: 6
+  position: 134,-134
+  required: [ LastRattle ]
+  action: ActionMorbiusPallbearer
+
+- type: skeletonUpgrade
+  id: FalseTrail
+  name: morbius-gift-falsetrail
+  description: morbius-gift-falsetrail-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: jump
+  branchColor: "#85eaca"
+  cost: 8
+  position: 240,-134
+  required: [ Pallbearer ]
+  action: ActionMorbiusFalseTrail
+
+- type: skeletonUpgrade
+  id: FuneralMarch
+  name: morbius-gift-funeralmarch
+  description: morbius-gift-funeralmarch-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: dash
+  branchColor: "#85eaca"
+  cost: 11
+  position: 347,-134
+  required: [ FalseTrail ]
+  action: ActionMorbiusFuneralMarch
+
+- type: skeletonUpgrade
+  id: RibBell
+  name: morbius-gift-ribbell
+  description: morbius-gift-ribbell-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: howl
+  branchColor: "#91cfff"
+  cost: 4
+  position: 27,-21
+  required: [ BoneChoir ]
+  action: ActionMorbiusRibBell
+
+- type: skeletonUpgrade
+  id: BoneScreen
+  name: morbius-gift-bonescreen
+  description: morbius-gift-bonescreen-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: steel
+  branchColor: "#91cfff"
+  cost: 6
+  position: 134,-21
+  required: [ RibBell ]
+  action: ActionMorbiusBoneScreen
+
+- type: skeletonUpgrade
+  id: GraveGrip
+  name: morbius-gift-gravegrip
+  description: morbius-gift-gravegrip-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: tearingon
+  branchColor: "#91cfff"
+  cost: 8
+  position: 240,-21
+  required: [ BoneScreen ]
+  action: ActionMorbiusGraveGrip
+
+- type: skeletonUpgrade
+  id: Ossuary
+  name: morbius-gift-ossuary
+  description: morbius-gift-ossuary-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: groupheal
+  branchColor: "#91cfff"
+  cost: 13
+  position: 347,-21
+  required: [ GraveGrip ]
+  action: ActionMorbiusOssuary
+
+- type: skeletonUpgrade
+  id: BitterIncense
+  name: morbius-gift-bitterincense
+  description: morbius-gift-bitterincense-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: termalon
+  branchColor: "#ef99ff"
+  cost: 4
+  position: 27,92
+  required: [ BoneChoir ]
+
+- type: skeletonUpgrade
+  id: AshSeal
+  name: morbius-gift-ashseal
+  description: morbius-gift-ashseal-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: stone
+  branchColor: "#ef99ff"
+  cost: 6
+  position: 134,92
+  required: [ BitterIncense ]
+  action: ActionMorbiusAshSeal
+
+- type: skeletonUpgrade
+  id: HollowPsalm
+  name: morbius-gift-hollowpsalm
+  description: morbius-gift-hollowpsalm-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: moon
+  branchColor: "#ef99ff"
+  cost: 8
+  position: 240,92
+  required: [ AshSeal ]
+  action: ActionMorbiusHollowPsalm
+
+- type: skeletonUpgrade
+  id: BlackVesper
+  name: morbius-gift-blackvesper
+  description: morbius-gift-blackvesper-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+    state: hotblood
+  branchColor: "#ef99ff"
+  cost: 11
+  position: 347,92
+  required: [ HollowPsalm ]
+  action: ActionMorbiusBlackVesper
+
+- type: skeletonUpgrade
+  id: GearWardRobe
+  name: morbius-gift-gearwardrobe
+  description: morbius-gift-gearwardrobe-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 8
+  position: -205,-233
+  required: [ BoneChoir ]
+  equipment:
+  - MedievalClothingOuterArmorCharmerNecro
+
+- type: skeletonUpgrade
+  id: GearMagicRobe
+  name: morbius-gift-gearmagicrobe
+  description: morbius-gift-gearmagicrobe-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 8
+  position: -205,-162
+  required: [ BoneChoir ]
+  equipment:
+  - MedievalClothingOuterArmorCharmerNecro2
+
+- type: skeletonUpgrade
+  id: GearLightArmor
+  name: morbius-gift-gearlightarmor
+  description: morbius-gift-gearlightarmor-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 8
+  position: -205,-92
+  required: [ BoneChoir ]
+  equipment:
+  - MedievalClothingOuterArmorNecroLight
+
+- type: skeletonUpgrade
+  id: GearWarriorKit
+  name: morbius-gift-gearwarriorkit
+  description: morbius-gift-gearwarriorkit-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 10
+  position: -329,-92
+  required: [ GearLightArmor ]
+  equipment:
+  - ClothingBackpackSatchelNecroArmor
+
+- type: skeletonUpgrade
+  id: GearDagger
+  name: morbius-gift-geardagger
+  description: morbius-gift-geardagger-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 4
+  position: -205,-21
+  required: [ BoneChoir ]
+  equipment:
+  - MedievalDaggerNecro
+
+- type: skeletonUpgrade
+  id: GearSword
+  name: morbius-gift-gearsword
+  description: morbius-gift-gearsword-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 4
+  position: -329,-21
+  required: [ GearDagger ]
+  equipment:
+  - MedievalFalshionNecro
+
+- type: skeletonUpgrade
+  id: GearMace
+  name: morbius-gift-gearmace
+  description: morbius-gift-gearmace-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 4
+  position: -329,42
+  required: [ GearDagger ]
+  equipment:
+  - MedievalMaceNecro
+
+- type: skeletonUpgrade
+  id: GearHammer
+  name: morbius-gift-gearhammer
+  description: morbius-gift-gearhammer-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 8
+  position: -454,42
+  required: [ GearMace ]
+  equipment:
+  - MedievalIronHammerNecro
+
+- type: skeletonUpgrade
+  id: GearSpear
+  name: morbius-gift-gearspear
+  description: morbius-gift-gearspear-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 6
+  position: -205,99
+  required: [ BoneChoir ]
+  equipment:
+  - MedievalSpearNecro
+
+- type: skeletonUpgrade
+  id: GearHalberd
+  name: morbius-gift-gearhalberd
+  description: morbius-gift-gearhalberd-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 8
+  position: -329,106
+  required: [ GearSpear ]
+  equipment:
+  - MedievalIronHalberdNecro
+
+- type: skeletonUpgrade
+  id: GearLance
+  name: morbius-gift-gearlance
+  description: morbius-gift-gearlance-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 6
+  position: -329,169
+  required: [ GearSpear ]
+  equipment:
+  - MedievalCavaleryNecroSpearT3
+
+- type: skeletonUpgrade
+  id: GearWhistle
+  name: morbius-gift-gearwhistle
+  description: morbius-gift-gearwhistle-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 10
+  position: -454,169
+  required: [ GearLance ]
+  equipment:
+  - MedievalHorseNecroWhistle
+
+- type: skeletonUpgrade
+  id: GearQuiver
+  name: morbius-gift-gearquiver
+  description: morbius-gift-gearquiver-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 4
+  position: -205,233
+  required: [ BoneChoir ]
+  equipment:
+  - MedievalQuiverNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+  - MedievalArrowNecro
+
+- type: skeletonUpgrade
+  id: GearBow
+  name: morbius-gift-gearbow
+  description: morbius-gift-gearbow-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ffbe89"
+  cost: 6
+  position: -329,233
+  required: [ GearQuiver ]
+  equipment:
+  - MedievalWeaponBowNecro
+
+- type: skeletonUpgrade
+  id: RecruitCourier
+  name: morbius-gift-recruitcourier
+  description: morbius-gift-recruitcourier-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#85eaca"
+  cost: 18
+  position: 454,-134
+  required: [ FuneralMarch ]
+  recruit: true
+
+- type: skeletonUpgrade
+  id: RecruitGuard
+  name: morbius-gift-recruitguard
+  description: morbius-gift-recruitguard-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#91cfff"
+  cost: 18
+  position: 454,-21
+  required: [ Ossuary ]
+  recruit: true
+
+- type: skeletonUpgrade
+  id: RecruitDefiler
+  name: morbius-gift-recruitdefiler
+  description: morbius-gift-recruitdefiler-desc
+  icon:
+    sprite: Imperial/Medieval/Mobs/Bosses/SkeletonSkull/runes.rsi
+    state: key
+  branchColor: "#ef99ff"
+  cost: 18
+  position: 454,92
+  required: [ BlackVesper ]
+  recruit: true
+
+- type: entity
+  id: ActionMorbiusPallbearer
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: turn
+    useDelay: 25
+  - type: InstantAction
+    event: !type:MorbiusGiftEvent
+
+- type: entity
+  id: ActionMorbiusFalseTrail
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: jump
+    useDelay: 45
+  - type: TargetAction
+    range: 8
+  - type: WorldTargetAction
+    event: !type:MorbiusPlaceGiftEvent
+
+- type: entity
+  id: ActionMorbiusFuneralMarch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: dash
+    useDelay: 90
+  - type: InstantAction
+    event: !type:MorbiusGiftEvent
+
+- type: entity
+  id: ActionMorbiusRibBell
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: howl
+    useDelay: 20
+  - type: TargetAction
+    range: 3
+  - type: WorldTargetAction
+    event: !type:MorbiusPlaceGiftEvent
+
+- type: entity
+  id: ActionMorbiusBoneScreen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: steel
+    useDelay: 70
+  - type: InstantAction
+    event: !type:MorbiusGiftEvent
+
+- type: entity
+  id: ActionMorbiusGraveGrip
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: tearingon
+    useDelay: 40
+  - type: TargetAction
+    range: 4
+  - type: WorldTargetAction
+    event: !type:MorbiusPlaceGiftEvent
+
+- type: entity
+  id: ActionMorbiusOssuary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: groupheal
+    useDelay: 95
+  - type: TargetAction
+    range: 4
+  - type: WorldTargetAction
+    event: !type:MorbiusPlaceGiftEvent
+
+- type: entity
+  id: ActionMorbiusAshSeal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: stone
+    useDelay: 35
+  - type: InstantAction
+    event: !type:MorbiusGiftEvent
+
+- type: entity
+  id: ActionMorbiusHollowPsalm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: moon
+    useDelay: 50
+  - type: TargetAction
+    range: 5
+  - type: WorldTargetAction
+    event: !type:MorbiusPlaceGiftEvent
+
+- type: entity
+  id: ActionMorbiusBlackVesper
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    icon:
+      sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
+      state: hotblood
+    useDelay: 180
+  - type: InstantAction
+    event: !type:MorbiusGiftEvent
+
+- type: entity
+  id: MedievalMorbiusRecruitSpawner
+  parent: MarkerBase
+  name: Morbius follower ghost role
+  components:
+  - type: GhostRole
+    name: morbius-recruit-role-name
+    description: morbius-recruit-role-description
+    rules: morbius-recruit-role-rules
+    mindRoles: [MindRoleMorbiusSkeleton]
+  - type: MorbiusRecruitRole

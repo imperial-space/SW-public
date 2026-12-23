@@ -1,10 +1,8 @@
 ent-OpenPlagueMenuAction = Открыть меню эволюции
     .desc = Открывает меню эволюции чумы.
 
-ent-PlagueInfectAction = Заразить
-    .desc = Заразить выбранную цель чумой.
-
-plague-infect-action-desc = Заразить выбранную цель чумой. Тратит { $cost } очков эволюции.
+ent-PlagueInitialInfectionAction = Посеять чуму
+    .desc = Бесплатно заражает до трёх случайных живых существ, восприимчивых к чуме и ещё не заражённых. Можно использовать один раз за раунд.
 
 ent-PlagueForcedVomitAction = Приступ рвоты
     .desc = Заставьте заражённую цель извергнуть содержимое желудка.
@@ -23,12 +21,6 @@ ent-PlagueInjuryAction = Открытые раны
 
 ent-PlagueCataractAction = Катаракта
     .desc = Повредите зрение заражённой цели. Тратит [color=crimson]2 очка эволюции[/color].
-
-ent-PlagueHeartAttackAction = Сердечный приступ
-    .desc = Убейте заражённого. Тратит [color=crimson]3 очка эволюции[/color].
-
-ent-PlagueImmunityBreakAction = Срыв иммунитета
-    .desc = Попытайтесь снять иммунитет с цели. Тратит [color=crimson]2 очка эволюции[/color].
 
 ent-PlagueSpawnSlimesAction = Слизне-ком
     .desc = Создайте чумных слизней на указанной позиции. Тратит [color=crimson]1 очко эволюции[/color].
