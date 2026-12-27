@@ -21,16 +21,13 @@ namespace Content.Client.Imperial.Medieval.Factions.UI.Elements;
 public sealed partial class WantedDeskEntry : Control
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
-    private readonly LobbyUIController _lobby;
 
     public WantedDeskEntry(WantedData data)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
-        _lobby = UserInterfaceManager.GetUIController<LobbyUIController>();
 
-        var ent = _lobby.LoadProfileEntity(data.Profile, _proto.Index<JobPrototype>(data.Job), true);
-        Character.SetEntity(ent);
+        Character.LoadPreview(data.Profile, _proto.Index<JobPrototype>(data.Job), true);
 
         Name.SetMessage(data.Profile.Name);
         Faction.SetMessage($"Состоял в: {_proto.Index(data.Faction).Name.ToLower()}");

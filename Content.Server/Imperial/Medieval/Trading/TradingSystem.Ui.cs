@@ -621,7 +621,7 @@ public sealed partial class TradingSystem
         var originalStackCount = heldStack?.Count;
         if (requiredStackCount is { } splitCount && heldStack != null && heldStack.Count > splitCount)
         {
-            splitItem = _stack.Split(item, splitCount, Transform(uid).Coordinates, heldStack);
+            splitItem = _stack.Split((item, heldStack), splitCount, Transform(uid).Coordinates);
             if (splitItem == null ||
                 !TryResolveCommodityForItem(market, splitItem.Value, bid.Price, false, out var splitCommodity) ||
                 splitCommodity.Id != commodity.Id)
@@ -820,7 +820,7 @@ public sealed partial class TradingSystem
                 var wasSplit = false;
                 if (TryComp<StackComponent>(candidate.Item, out var stack) && stack.Count > 1)
                 {
-                    var splitItem = _stack.Split(candidate.Item, 1, Transform(uid).Coordinates, stack);
+                    var splitItem = _stack.Split((candidate.Item, stack), 1, Transform(uid).Coordinates);
                     if (splitItem == null)
                     {
                         RollbackUnitSellOffers(market, createdOffers, msg.Actor);
@@ -1481,7 +1481,7 @@ public sealed partial class TradingSystem
         foreach (var value in prototype.Cash.Keys.OrderByDescending(value => value))
         {
             var amountToSpawn = (int) MathF.Floor((float) (amountRemaining / value));
-            var entities = _stack.SpawnMultiple(prototype.Cash[value], amountToSpawn, coordinates);
+            var entities = _stack.SpawnMultipleAtPosition(prototype.Cash[value], amountToSpawn, coordinates);
             foreach (var entity in entities)
             {
                 _delivery.Deliver(entity, msg.Actor);

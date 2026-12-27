@@ -21,10 +21,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartIllitid
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Illitid body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Illitid/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Illitid
   - type: Extractable
     juiceSolution:
       reagents:
@@ -36,7 +42,7 @@
 - type: entity
   id: TorsoIllitid
   name: "Illitid torso"
-  parent: [PartIllitid, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -52,7 +58,7 @@
 - type: entity
   id: HeadIllitid
   name: "Illitid head"
-  parent: [PartIllitid, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -68,7 +74,7 @@
 - type: entity
   id: LeftArmIllitid
   name: "left Illitid arm"
-  parent: [PartIllitid, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -77,7 +83,7 @@
 - type: entity
   id: RightArmIllitid
   name: "right Illitid arm"
-  parent: [PartIllitid, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -86,7 +92,7 @@
 - type: entity
   id: LeftHandIllitid
   name: "left Illitid hand"
-  parent: [PartIllitid, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -95,7 +101,7 @@
 - type: entity
   id: RightHandIllitid
   name: "right Illitid hand"
-  parent: [PartIllitid, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -104,7 +110,7 @@
 - type: entity
   id: LeftLegIllitid
   name: "left Illitid leg"
-  parent: [PartIllitid, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -113,7 +119,7 @@
 - type: entity
   id: RightLegIllitid
   name: "right Illitid leg"
-  parent: [PartIllitid, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -122,7 +128,7 @@
 - type: entity
   id: LeftFootIllitid
   name: "left Illitid foot"
-  parent: [PartIllitid, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi
@@ -131,7 +137,7 @@
 - type: entity
   id: RightFootIllitid
   name: "right Illitid foot"
-  parent: [PartIllitid, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartIllitid ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Illitid/parts.rsi

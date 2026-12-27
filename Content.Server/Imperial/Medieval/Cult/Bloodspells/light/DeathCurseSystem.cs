@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.Chat;
 using Content.Server.Cult.Components;
 using Content.Shared.Alert;

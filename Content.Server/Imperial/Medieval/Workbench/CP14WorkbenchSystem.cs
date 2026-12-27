@@ -80,9 +80,9 @@ public sealed partial class CP14WorkbenchSystem : SharedCP14WorkbenchSystem
         var resultEntity = Spawn(_proto.Index(args.Recipe).Result);
 
         _solutionContainer.TryGetSolution(resultEntity, recipe.Solution, out var resultSoln, out var resultSolution);
-        if (recipe.TryMergeSolutions && resultSoln is not null)
+        if (recipe.TryMergeSolutions && resultSoln is not null && resultSolution is not null)
         {
-            resultSoln.Value.Comp.Solution.MaxVolume = 0;
+            resultSolution.MaxVolume = 0;
             _solutionContainer.RemoveAllSolution(resultSoln.Value); //If we combine ingredient solutions, we do not use the default solution prescribed in the entity.
         }
 
@@ -99,10 +99,10 @@ public sealed partial class CP14WorkbenchSystem : SharedCP14WorkbenchSystem
                 {
                     // Trying merge solutions
                     if (recipe.TryMergeSolutions
-                        && resultSoln is not null
-                        && _solutionContainer.TryGetSolution(placedEntity, recipe.Solution, out var ingredientSoln, out var ingredientSolution))
+                        && resultSoln is not null && resultSolution is not null
+                        && _solutionContainer.TryGetSolution(placedEntity, recipe.Solution, out _, out var ingredientSolution))
                     {
-                        resultSoln.Value.Comp.Solution.MaxVolume += ingredientSoln.Value.Comp.Solution.MaxVolume;
+                        resultSolution.MaxVolume += ingredientSolution.MaxVolume;
                         _solutionContainer.TryAddSolution(resultSoln.Value, ingredientSolution);
                     }
 

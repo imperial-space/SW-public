@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using System.Numerics;
 using Content.Shared.Damage;
@@ -116,7 +117,7 @@ public sealed partial class BossAutoProjectileSystem : EntitySystem, IBossAction
 
                     _transform.SetCoordinates(uid, new EntityCoordinates(projectile.Grid, target));
                     Dirty(uid, projectile);
-                    var damage = _damage.TryChangeDamage(projectile.Target, encounter.TankDamage, origin: projectile.Boss); // hit after the flame reaches its target
+                    var damage = _damage.ChangeDamage(projectile.Target, encounter.TankDamage, origin: projectile.Boss); // hit after the flame reaches its target
                     _feedback.OnHit(projectile.Boss, projectile.Target, damage, tankBuster: false);
                 }
                 else projectile.Position += projectile.Direction * projectile.Speed * (float)elapsed;

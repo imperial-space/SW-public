@@ -125,7 +125,7 @@ public sealed class TradingItemDeliverySystem : EntitySystem
         var blocksTradingLot = HasComp<TradingLotBlockedComponent>(item);
         if (!TryComp<StackComponent>(item, out var itemStack) ||
             !TryComp<StackComponent>(target, out var targetStack) ||
-            !_stack.TryAdd(item, target, itemStack, targetStack))
+            !_stack.TryMergeStacks((item, itemStack), (target, targetStack), out _))
         {
             return false;
         }

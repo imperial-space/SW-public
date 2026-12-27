@@ -250,8 +250,8 @@ public sealed class SharedChemistryRandomizationSystem : EntitySystem
 
             var reagentData = new GeneratedReagentData()
             {
-                //Name = Loc.GetString(Random.PickAndTake(names)),  // Если хотите сделать полноценные названия
-                Name = $"Зелье {Random.Next(1000, 9999)}",
+                Name = Robust.Shared.Localization.Loc.GetString("imperial-medieval-chemistry-numbered-name",
+                    ("number", Random.Next(1000, 9999).ToString())),
                 Description = Random.Pick(randomProto.Descriptions),
                 Flavor = Random.Pick(randomProto.Flavors),
                 Color = Random.Pick(randomProto.Colors),
@@ -359,10 +359,12 @@ public sealed class SharedChemistryRandomizationSystem : EntitySystem
     /// <returns></returns>
     public static string GetName(ReagentPrototype proto)
     {
-        if (!_reagentsData.TryGetValue(proto.ID, out var value))
-            return Robust.Shared.Localization.Loc.GetString(proto.Name);
+        if (_reagentsData.TryGetValue(proto.ID, out var value))
+            return value.Name;
 
-        return Robust.Shared.Localization.Loc.GetString(value.Name);
+        return string.IsNullOrEmpty(proto.Name.Id)
+            ? Robust.Shared.Localization.Loc.GetString("imperial-medieval-chemistry-basic-name")
+            : Robust.Shared.Localization.Loc.GetString(proto.Name);
     }
 
     /// <summary>
@@ -372,10 +374,12 @@ public sealed class SharedChemistryRandomizationSystem : EntitySystem
     /// <returns></returns>
     public static string GetDescription(ReagentPrototype proto)
     {
-        if (!_reagentsData.TryGetValue(proto.ID, out var value))
-            return Robust.Shared.Localization.Loc.GetString(proto.PhysicalDescription);
+        if (_reagentsData.TryGetValue(proto.ID, out var value))
+            return Robust.Shared.Localization.Loc.GetString(value.Description);
 
-        return Robust.Shared.Localization.Loc.GetString(value.Description);
+        return string.IsNullOrEmpty(proto.PhysicalDescription.Id)
+            ? string.Empty
+            : Robust.Shared.Localization.Loc.GetString(proto.PhysicalDescription);
     }
 
     /// <summary>
@@ -553,27 +557,15 @@ public sealed class SharedChemistryRandomizationSystem : EntitySystem
 
     private void OnReaction(Entity<SolutionComponent> soln, ReactionData reaction, ReagentPrototype? reagent, FixedPoint2 unitReactions)
     {
-        var args = new EntityEffectReagentArgs(soln, EntityManager, null, soln.Comp.Solution, unitReactions, reagent, null, 1f);
 
         var posFound = _transformSystem.TryGetMapOrGridCoordinates(soln, out var gridPos);
 
         _adminLogger.Add(LogType.ChemicalReaction, reaction.Impact,
             $"Chemical reaction occurred with strength {unitReactions:strength} on entity {ToPrettyString(soln):metabolizer} at Pos:{(posFound ? $"{gridPos:coordinates}" : "[Grid or Map not Found]")}");
 
+        var effects = EntityManager.System<SharedEntityEffectsSystem>();
         foreach (var effect in reaction.Effects)
-        {
-            if (!effect.ShouldApply(args))
-                continue;
-
-            if (effect.ShouldLog)
-            {
-                var entity = args.TargetEntity;
-                _adminLogger.Add(LogType.ReagentEffect, effect.LogImpact,
-                    $"Reaction effect {effect.GetType().Name:effect} of reaction applied on entity {ToPrettyString(entity):entity} at Pos:{(posFound ? $"{gridPos:coordinates}" : "[Grid or Map not Found")}");
-            }
-
-            effect.Effect(args);
-        }
+            effects.TryApplyEffect(soln, effect, unitReactions.Float(), reagentId: reagent?.ID);
 
         _audio.PlayPvs(reaction.Sound, soln);
     }

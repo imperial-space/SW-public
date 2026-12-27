@@ -116,6 +116,11 @@ marking-LizardSnoutSplotch = Ящер, морда лица (Пятно)
 marking-LizardSnoutSplotch-snout_splotch_primary = Морда
 marking-LizardSnoutSplotch-snout_splotch_secondary = Нос
 
-
 marking-LizardHornsDemonic-horns_demonic = Ящер, рожки (Демонические)
 marking-LizardHornsDemonic = Ящер, рожки (Демонические)
+
+marking-LizardSnoutVisageSharp = Ящер, лицо (Заострённое)
+marking-LizardSnoutVisageSharp-visage_sharp = Ящер, лицо (Заострённое)
+
+marking-LizardSnoutVisageRound = Ящер, лицо (Круглое)
+marking-LizardSnoutVisageRound-visage_round = Ящер, лицо (Круглое)

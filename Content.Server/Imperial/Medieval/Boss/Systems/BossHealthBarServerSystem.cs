@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Imperial.Medieval.Boss;
@@ -8,6 +10,7 @@ namespace Content.Server.Imperial.Medieval.Boss;
 
 public sealed class BossHealthBarServerSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
 
@@ -74,7 +77,7 @@ public sealed class BossHealthBarServerSystem : EntitySystem
         bar.MaxHp = MathF.Max(1f, maxHp);
 
         var totalDamage = TryComp<DamageableComponent>(uid, out var damageable)
-            ? damageable.TotalDamage.Float()
+            ? _damage.GetTotalDamage((uid, damageable)).Float()
             : 0f;
 
         var isDead = _mobState.IsDead(uid);

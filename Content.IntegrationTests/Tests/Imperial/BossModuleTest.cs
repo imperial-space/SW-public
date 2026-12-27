@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Imperial.Medieval.Boss;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Chasm;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -130,7 +131,7 @@ public sealed partial class BossModuleTest : RevenantIntegrationTestBase
                     server.System<BossSystem>().CancelBossCast(boss);
                 }
             }
-            before = entities.GetComponent<DamageableComponent>(players[0]).TotalDamage;
+            before = server.System<DamageableSystem>().GetTotalDamage(players[0]);
             nativeTank = definitions.All(definition => definition.AutoProjectilePrototype == null);
             encounter.NextTank = server.ResolveDependency<IGameTiming>().CurTime;
             encounter.NextStep = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromHours(1);
@@ -144,7 +145,7 @@ public sealed partial class BossModuleTest : RevenantIntegrationTestBase
             server.System<BossSystem>().CancelBossCast(boss);
             Assert.That(entities.GetComponent<BossComponent>(boss).Active, Is.True);
             if (nativeTank)
-                Assert.That(entities.GetComponent<DamageableComponent>(players[0]).TotalDamage, Is.GreaterThan(before));
+                Assert.That(server.System<DamageableSystem>().GetTotalDamage(players[0]), Is.GreaterThan(before));
             server.System<BossSystem>().DamageBoss(boss, 100000);
             Assert.That(entities.GetComponent<BossComponent>(boss).Finished, Is.True);
             Assert.That(arena.Comp.VictoryDeadline, Is.Not.Null);

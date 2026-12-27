@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Ghost;
 using Content.Shared.Imperial.Medieval.Boss;
@@ -13,6 +14,7 @@ namespace Content.Server.Imperial.Medieval.Boss;
 
 public sealed class BossSummoningTriggerSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly BossTelegraphSystem _telegraphs = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
@@ -98,11 +100,12 @@ public sealed class BossSummoningTriggerSystem : EntitySystem
     private void OnDamage(EntityUid uid, BossSummoningTriggerComponent comp, DamageChangedEvent args)
     {
         if (!comp.BreakToSummon || comp.Activating) return;
+        var totalDamage = _damage.GetTotalDamage((uid, args.Damageable)).Float();
         _appearance.SetData(uid, BossCrystalVisuals.Cracked,
-            args.Damageable.TotalDamage.Float() >= comp.Health * comp.CrackedFraction);
+            totalDamage >= comp.Health * comp.CrackedFraction);
         if (!args.DamageIncreased || _rules.ResolveSource(args.Origin) is not { } source ||
             !CanActivate(uid, source.Player, out var arena, requireRange: false)) return;
-        if (args.Damageable.TotalDamage.Float() >= comp.Health)                  // summon when the crystal takes enough damage
+        if (totalDamage >= comp.Health)                  // summon when the crystal takes enough damage
             Summon(uid, source.Player, comp, arena);
         else
             _audio.PlayPvs(comp.HitSound, Transform(uid).Coordinates);

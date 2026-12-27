@@ -19,10 +19,16 @@
 
 - type: entity
   id: PartDrou
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: Часть от ноктюрна
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Drou/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Drou
   - type: Extractable
     juiceSolution:
       reagents:
@@ -34,7 +40,7 @@
 - type: entity
   id: TorsoDrou
   name: Туловище ноктюрна
-  parent: [PartHuman, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -50,7 +56,7 @@
 - type: entity
   id: HeadDrou
   name: Голова ноктюрна
-  parent: [PartHuman, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -66,7 +72,7 @@
 - type: entity
   id: LeftArmDrou
   name: Левая рука ноктюрна
-  parent: [PartHuman, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -75,7 +81,7 @@
 - type: entity
   id: RightArmDrou
   name: Правая рука ноктюрна
-  parent: [PartHuman, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -84,7 +90,7 @@
 - type: entity
   id: LeftHandDrou
   name: Левая кисть ноктюрна
-  parent: [PartHuman, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -93,7 +99,7 @@
 - type: entity
   id: RightHandDrou
   name: Правая кисть ноктюрна
-  parent: [PartHuman, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -102,7 +108,7 @@
 - type: entity
   id: LeftLegDrou
   name: Левая нога ноктюрна
-  parent: [PartHuman, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -111,7 +117,7 @@
 - type: entity
   id: RightLegDrou
   name: Правая нога ноктюрна
-  parent: [PartHuman, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -120,7 +126,7 @@
 - type: entity
   id: LeftFootDrou
   name: Левая ступня ноктюрна
-  parent: [PartHuman, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -129,7 +135,7 @@
 - type: entity
   id: RightFootDrou
   name: Правая ступня ноктюрна
-  parent: [PartHuman, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartDrou ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
@@ -140,58 +146,6 @@
   id: Drou
   coefficients:
     Poison: 0.7
-
-- type: body
-  name: Ноктюрн
-  id: Drou
-  root: torso
-  slots:
-    head:
-      part: HeadDrou
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoDrou
-      organs:
-        heart: OrganArachnidHeart
-        lungs: OrganHumanLungs
-        stomach: OrganAnimalStomach
-        liver: OrganAnimalLiver
-        kidneys: OrganHumanKidneys
-      connections:
-      - right_arm
-      - left_arm
-      - right_leg
-      - left_leg
-    right_arm:
-      part: RightArmDrou
-      connections:
-      - right_hand
-    left_arm:
-      part: LeftArmDrou
-      connections:
-      - left_hand
-    right_hand:
-      part: RightHandDrou
-    left_hand:
-      part: LeftHandDrou
-    right_leg:
-      part: RightLegDrou
-      connections:
-      - right_foot
-    left_leg:
-      part: LeftLegDrou
-      connections:
-      - left_foot
-    right_foot:
-      part: RightFootDrou
-    left_foot:
-      part: LeftFootDrou
-
-# 3
 
 - type: typingIndicator
   id: drou
@@ -206,11 +160,8 @@
   id: BaseMobDrou
   abstract: true
   components:
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: Drou
-    hideLayersOnEquip:
-    - Hair
-    - Snout
   - type: Hunger
     baseDecayRate: 0
     actualDecayRate: 0
@@ -222,9 +173,28 @@
   - type: Icon
     sprite: Imperial/Medieval/Species/Drou/parts.rsi
     state: full
-  - type: Body
-    prototype: Drou
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoDrou
+      Head: HeadDrou
+      ArmLeft: LeftArmDrou
+      ArmRight: RightArmDrou
+      HandRight: RightHandDrou
+      HandLeft: LeftHandDrou
+      LegLeft: LeftLegDrou
+      LegRight: RightLegDrou
+      FootLeft: LeftFootDrou
+      FootRight: RightFootDrou
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganArachnidHeart
+      Stomach: OrganAnimalStomach
+      Liver: OrganAnimalLiver
+      Kidneys: OrganHumanKidneys
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -300,16 +270,35 @@
     bloodReagent: DrouBlood
 
 - type: entity
-  parent: BaseSpeciesDummy
+  parent: BaseSpeciesAppearance
   id: MobDrouDummy
   categories: [ HideSpawnMenu ]
   description: A dummy Drou meant to be used in character setup.
   components:
-  - type: HumanoidAppearance
+  - type: InitialBody
+    organs:
+      Torso: TorsoDrou
+      Head: HeadDrou
+      ArmLeft: LeftArmDrou
+      ArmRight: RightArmDrou
+      HandRight: RightHandDrou
+      HandLeft: LeftHandDrou
+      LegLeft: LeftLegDrou
+      LegRight: RightLegDrou
+      FootLeft: LeftFootDrou
+      FootRight: RightFootDrou
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganArachnidHeart
+      Stomach: OrganAnimalStomach
+      Liver: OrganAnimalLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
     species: Drou
-    hideLayersOnEquip:
-    - HeadTop
-    - HeadSide
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -331,9 +320,7 @@
   name: Ноктюрн
   roundStart: true
   prototype: MobDrou
-  sprites: MobDrouSprites
   defaultSkinTone: "#999ec2"
-  markingLimits: MobDrouMarkingLimits
   dollPrototype: MobDrouDummy
   skinColoration: TintedHues
   maleFirstNames: NamesReptilianMale
@@ -349,7 +336,7 @@
   parent: MobDrou
   name: Древний ноктюрн
   components:
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: AncientDrou
   - type: LocalLight
     radius: 6
@@ -386,7 +373,7 @@
   id: MobAncientDrouDummy
   parent: MobDrouDummy
   components:
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: AncientDrou
 
 - type: species
@@ -394,140 +381,41 @@
   name: species-name-ancient-nocturne
   roundStart: false
   prototype: MobAncientDrou
-  sprites: MobDrouSprites
   defaultSkinTone: "#999ec2"
-  markingLimits: MobDrouMarkingLimits
   dollPrototype: MobAncientDrouDummy
   skinColoration: TintedHues
   maleFirstNames: NamesReptilianMale
   femaleFirstNames: NamesReptilianFemale
   naming: FirstDashFirst
 
-- type: speciesBaseSprites
-  id: MobDrouSprites
-  sprites:
-    Head: MobDrouHead
-    Chest: MobDrouTorso
-    Hair: MobHumanoidAnyMarking
-    FacialHair: MobHumanoidAnyMarking
-    HeadTop: MobHumanoidAnyMarking
-    HeadSide: MobHumanoidAnyMarking
-    Eyes: MobHumanoidEyes
-    LArm: MobDrouLArm
-    RArm: MobDrouRArm
-    LHand: MobDrouLHand
-    RHand: MobDrouRHand
-    LLeg: MobDrouLLeg
-    RLeg: MobDrouRLeg
-    LFoot: MobDrouLFoot
-    RFoot: MobDrouRFoot
-
-- type: markingPoints
-  id: MobDrouMarkingLimits
-  onlyWhitelisted: false
-  points:
-    Hair:
-      points: 1
+- type: markingsGroup
+  id: Drou
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
       required: false
-    FacialHair:
-      points: 1
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 1
       required: false
-    HeadTop:
-      points: 1
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
       required: false
-    HeadSide:
-      points: 1
+    enum.HumanoidVisualLayers.HeadSide:
+      limit: 1
       required: false
-    Chest:
-      points: 3
+    enum.HumanoidVisualLayers.Chest:
+      limit: 3
       required: false
-    Legs:
-      points: 2
+    enum.HumanoidVisualLayers.LLeg:
+      limit: 1
       required: false
-    Arms:
-      points: 2
+    enum.HumanoidVisualLayers.RLeg:
+      limit: 1
       required: false
-
-- type: humanoidBaseSprite
-  id: MobDrouHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobDrouHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobDrouHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobDrouTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobDrouTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobDrouTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobDrouLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobDrouLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobDrouLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobDrouLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobDrouRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobDrouRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobDrouRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobDrouRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Drou/parts.rsi
-    state: r_foot
+    enum.HumanoidVisualLayers.LArm:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.RArm:
+      limit: 1
+      required: false

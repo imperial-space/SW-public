@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Server.Actions;
 using Content.Server.Administration;
@@ -246,7 +247,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         {
             foreach (var item in args.HitEntities)
             {
-                if (!HasComp<HumanoidAppearanceComponent>(item))
+                if (!HasComp<HumanoidProfileComponent>(item))
                     continue;
 
                 if (!_mobState.IsCritical(item))

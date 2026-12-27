@@ -26,14 +26,18 @@
     bloodRegenMultiplier: 2.0
   - type: HealOnBuckle
     damage:
-      groups:
-        Brute: -0.02
-        Burn: -0.02
-        Airloss: -0.02
       types:
         Poison: -0.02
-        Caustic: -0.02
+        Caustic: -0.03
         Radiation: -0.02
+        Blunt: 0
+        Slash: -0.01
+        Piercing: -0.01
+        Heat: 0
+        Shock: 0
+        Cold: -0.01
+        Asphyxiation: -0.01
+        Bloodloss: -0.01
   - type: MedievalPlagueHealStrapped
 
 # Beginner

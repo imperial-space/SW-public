@@ -117,7 +117,7 @@ public sealed class MedievalHearthSystem : EntitySystem
     private bool ConsumeFuel(EntityUid used)
     {
         if (TryComp<StackComponent>(used, out var stack))
-            return _stack.Use(used, 1, stack);
+            return _stack.TryUse((used, stack), 1);
 
         QueueDel(used);
         return true;

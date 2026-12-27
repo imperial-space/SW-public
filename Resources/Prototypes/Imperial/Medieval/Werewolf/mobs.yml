@@ -43,10 +43,11 @@
       path: /Audio/Imperial/Medieval/Werewolf/miss.ogg
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 15
       types:
         ParryAble: 1
+        Blunt: 5
+        Slash: 5
+        Piercing: 5
   - type: APDamageOnHit
     damage:
       types:
@@ -247,8 +248,10 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 35
+      types:
+        Blunt: 11.66
+        Slash: 11.67
+        Piercing: 11.67
   - type: StaminaDamageOnHit
     damage: 300
   - type: MeleeThrowOnHit

@@ -49,9 +49,14 @@
       plagueProgressionDecayPerUse: 1
       damageContainers: [Forged]
       damage:
-        groups:
-          Brute: -25
-          Burn: -25
+        types:
+          Blunt: -8.33
+          Slash: -8.33
+          Piercing: -8.34
+          Heat: -6.25
+          Shock: -6.25
+          Cold: -6.25
+          Caustic: -6.25
       healingBeginSound:
         path: "/Audio/Items/Medical/brutepack_begin.ogg"
       healingEndSound:
@@ -61,7 +66,7 @@
       count: 1
     - type: Construction
       graph: MedievalMagicGlina
-      node: ground
+      node: MedievalMagicGlina
     - type: Material
 
 - type: stack
@@ -90,7 +95,7 @@
   physicalDesc: Переливается странной радугой.
   flavor: Неописуем
   metabolisms:
-    Food:
+    Digestion:
       effects:
       - !type:HealthChange
         damage:
@@ -110,7 +115,7 @@
     MedievalMagicCrystallReagent:
       amount: 1
   effects:
-    - !type:CreateEntityReactionEffect
+    - !type:SpawnEntity
       entity: MedievalMagicDust
 
 - type: entity

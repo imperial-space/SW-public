@@ -54,8 +54,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 27
+      types:
+        Heat: 6.75
+        Shock: 6.75
+        Cold: 6.75
+        Caustic: 6.75
   - type: CastTraining
     trainingResults:
       - !type:AddMagicEssence
@@ -103,8 +106,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 27
+      types:
+        Heat: 6.75
+        Shock: 6.75
+        Cold: 6.75
+        Caustic: 6.75
   - type: SpellCastEffect
     effectProto: FireballSpellCastEffectMiddle
     forwardEffectProto: FireballChargeEffectMiddle
@@ -154,8 +160,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 32
+      types:
+        Heat: 8
+        Shock: 8
+        Cold: 8
+        Caustic: 8
   - type: SpellCastEffect
     effectProto: FireballSpellCastEffectSenior
     forwardEffectProto: FireballChargeEffectSenior

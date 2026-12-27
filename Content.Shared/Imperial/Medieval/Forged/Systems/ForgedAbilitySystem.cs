@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -379,7 +381,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
 
         var healSpecifier = new DamageSpecifier();
 
-        foreach (var (damageType, amount) in damageable.Damage.DamageDict)
+        foreach (var (damageType, amount) in _damageable.GetAllDamage((forgedUid, damageable)).DamageDict)
         {
             if (healLeft <= 0)
                 break;

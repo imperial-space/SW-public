@@ -20,10 +20,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartOrc
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Orc body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Orc/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Orc
   - type: Extractable
     juiceSolution:
       reagents:
@@ -35,7 +41,7 @@
 - type: entity
   id: TorsoOrc
   name: "Orc torso"
-  parent: [PartOrc, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -51,7 +57,7 @@
 - type: entity
   id: HeadOrc
   name: "Orc head"
-  parent: [PartOrc, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -67,7 +73,7 @@
 - type: entity
   id: LeftArmOrc
   name: "left Orc arm"
-  parent: [PartOrc, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -76,7 +82,7 @@
 - type: entity
   id: RightArmOrc
   name: "right Orc arm"
-  parent: [PartOrc, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -85,7 +91,7 @@
 - type: entity
   id: LeftHandOrc
   name: "left Orc hand"
-  parent: [PartOrc, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -94,7 +100,7 @@
 - type: entity
   id: RightHandOrc
   name: "right Orc hand"
-  parent: [PartOrc, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -103,7 +109,7 @@
 - type: entity
   id: LeftLegOrc
   name: "left Orc leg"
-  parent: [PartOrc, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -112,7 +118,7 @@
 - type: entity
   id: RightLegOrc
   name: "right Orc leg"
-  parent: [PartOrc, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -121,7 +127,7 @@
 - type: entity
   id: LeftFootOrc
   name: "left Orc foot"
-  parent: [PartOrc, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi
@@ -130,7 +136,7 @@
 - type: entity
   id: RightFootOrc
   name: "right Orc foot"
-  parent: [PartOrc, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartOrc ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Orc/parts.rsi

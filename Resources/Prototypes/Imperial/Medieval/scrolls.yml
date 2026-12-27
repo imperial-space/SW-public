@@ -1,6 +1,6 @@
 - type: entity
   id: DraftParticles
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: TimedDespawn
     lifetime: 5
@@ -299,7 +299,7 @@
   id: MedievalDraftBoltBulletSteel
   name: draft base bolt
   parent: MedievalBoltBulletSteel
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/draft_bolt.rsi

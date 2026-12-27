@@ -1,3 +1,4 @@
+using Content.Shared.Temperature.Components;
 using System.Linq;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;

@@ -126,7 +126,7 @@ public sealed class BoardingHookSystem : SharedBoardingHookSystem
             var visuals = EnsureComp<JointVisualsComponent>(projectile);
             visuals.Sprite = ent.Comp.RopeSprite;
             visuals.OffsetA = new Vector2(0f, 0.5f);
-            visuals.Target = GetNetEntity(ent.Owner);
+            visuals.Target = ent.Owner;
             Dirty(projectile, visuals);
             break;
         }

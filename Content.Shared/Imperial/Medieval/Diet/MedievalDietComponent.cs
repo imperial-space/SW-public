@@ -1,5 +1,5 @@
 using Content.Shared.Alert;
-using Content.Shared.Body.Prototypes;
+using Content.Shared.Metabolism;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Nutrition.Components;

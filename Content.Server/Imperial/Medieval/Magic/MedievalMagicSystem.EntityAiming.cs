@@ -243,7 +243,8 @@ public sealed partial class MedievalMagicSystem
             args.Seed = args.Seed.HasValue ? args.Seed : args.Seed * i;
 
             if (target.HasValue)
-                args.LightningCollideEffects.ForEach(effect => ArenaRules.ApplySpellEffect(effect, new EntityEffectBaseArgs(target.Value, EntityManager, performer), performer, offensive: true));
+                foreach (var effect in args.LightningCollideEffects)
+                    ArenaRules.ApplySpellEffect(effect, target.Value, performer, offensive: true);
 
             SpawnLightning(performerCoords, targetCoords.Position, args);
 

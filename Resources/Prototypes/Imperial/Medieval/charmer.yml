@@ -21,7 +21,7 @@
     maxCharge: 201
     startingCharge: 201
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileFireball1
     fireCost: 200
   - type: Sprite
@@ -36,7 +36,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
@@ -74,7 +74,7 @@
     maxCharge: 201
     startingCharge: 201
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileFireball2
     fireCost: 200
   - type: Sprite
@@ -90,7 +90,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
@@ -131,7 +131,7 @@
     maxCharge: 201
     startingCharge: 201
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileFireball3
     fireCost: 200
   - type: Sprite
@@ -147,7 +147,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
@@ -188,7 +188,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileDisabler1
     fireCost: 23
   - type: Sprite
@@ -203,7 +203,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
@@ -246,7 +246,7 @@
     maxCharge: 121
     startingCharge: 121
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileDisabler2
     fireCost: 20
   - type: Sprite
@@ -261,7 +261,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
@@ -308,7 +308,7 @@
     maxCharge: 251
     startingCharge: 251
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileDisabler3
     fireCost: 33
   - type: Sprite
@@ -323,7 +323,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
@@ -411,7 +411,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileArrow1
     fireCost: 50
   - type: Sprite
@@ -426,7 +426,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/arrow.rsi
@@ -469,7 +469,7 @@
     maxCharge: 121
     startingCharge: 121
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileArrow2
     fireCost: 30
   - type: Sprite
@@ -484,7 +484,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/arrow.rsi
@@ -528,7 +528,7 @@
     maxCharge: 251
     startingCharge: 251
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileArrow3
     fireCost: 33
   - type: Sprite
@@ -543,7 +543,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/arrow.rsi
@@ -593,7 +593,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileBlood1
     fireCost: 50
   - type: Sprite
@@ -608,7 +608,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/blood.rsi
@@ -651,7 +651,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileBlood2
     fireCost: 30
   - type: Sprite
@@ -666,7 +666,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/blood.rsi
@@ -709,7 +709,7 @@
     maxCharge: 191
     startingCharge: 191
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileBlood3
     fireCost: 41
   - type: Sprite
@@ -724,7 +724,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/blood.rsi
@@ -776,7 +776,7 @@
     maxCharge: 71
     startingCharge: 71
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileFlash1
     fireCost: 30
   - type: Sprite
@@ -791,7 +791,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/flash.rsi
@@ -837,7 +837,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileFlash2
     fireCost: 30
   - type: Sprite
@@ -852,7 +852,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/flash.rsi
@@ -903,7 +903,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileFlash3
     fireCost: 30
   - type: Sprite
@@ -918,7 +918,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/flash.rsi
@@ -978,7 +978,7 @@
     maxCharge: 71
     startingCharge: 71
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileHeal1
     fireCost: 50
   - type: Sprite
@@ -993,7 +993,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/heal.rsi
@@ -1010,14 +1010,19 @@
     maxTileBreak: 0
   - type: Projectile
     damage:
-      groups:
-        Brute: -25
-        Burn: -25
-        Airloss: -25
-        Toxin: -25
       types:
-        Bloodloss: -15
+        Bloodloss: -27.5
         Cellular: -10
+        Blunt: -8.33
+        Slash: -8.33
+        Piercing: -8.34
+        Heat: -6.25
+        Shock: -6.25
+        Cold: -6.25
+        Caustic: -6.25
+        Asphyxiation: -12.5
+        Poison: -12.5
+        Radiation: -12.5
     ignoreResistances: true
 
 - type: entity
@@ -1043,7 +1048,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileHeal2
     fireCost: 50
   - type: Sprite
@@ -1058,7 +1063,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/heal.rsi
@@ -1075,14 +1080,19 @@
     maxTileBreak: 0
   - type: Projectile
     damage:
-      groups:
-        Brute: -60
-        Burn: -60
-        Airloss: -60
-        Toxin: -60
       types:
         Cellular: -25
-        Bloodloss: -60
+        Bloodloss: -90
+        Blunt: -20
+        Slash: -20
+        Piercing: -20
+        Heat: -15
+        Shock: -15
+        Cold: -15
+        Caustic: -15
+        Asphyxiation: -30
+        Poison: -30
+        Radiation: -30
     ignoreResistances: true
   - type: SingularityDistortion
     falloffPower: 3.5
@@ -1113,7 +1123,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileHeal3
     fireCost: 30
   - type: Sprite
@@ -1128,7 +1138,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/heal.rsi
@@ -1145,14 +1155,19 @@
     maxTileBreak: 0
   - type: Projectile
     damage:
-      groups:
-        Brute: -150
-        Burn: -150
-        Airloss: -600
-        Toxin: -600
       types:
         Cellular: -200
-        Bloodloss: -300
+        Bloodloss: -600
+        Blunt: -50
+        Slash: -50
+        Piercing: -50
+        Heat: -37.5
+        Shock: -37.5
+        Cold: -37.5
+        Caustic: -37.5
+        Asphyxiation: -300
+        Poison: -300
+        Radiation: -300
     ignoreResistances: true
   - type: SingularityDistortion
     falloffPower: 1.5
@@ -1188,7 +1203,7 @@
     maxCharge: 71
     startingCharge: 71
   - type: Appearance
-  - type: HitscanBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalIcePulse1
     fireCost: 23
   - type: Sprite
@@ -1222,7 +1237,7 @@
     maxCharge: 141
     startingCharge: 141
   - type: Appearance
-  - type: HitscanBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalIcePulse2
     fireCost: 31
   - type: Sprite
@@ -1256,7 +1271,7 @@
     maxCharge: 181
     startingCharge: 181
   - type: Appearance
-  - type: HitscanBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalIcePulse3
     fireCost: 20
   - type: Sprite
@@ -1266,51 +1281,66 @@
     tags:
       - Taser
 
-- type: hitscan
+- type: entity
+  parent: BasicHitscan
   id: MedievalIcePulse1
-  damage:
-    types:
-      Cold: 9
-  muzzleFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: muzzle_blue
-  travelFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: beam_blue
-  impactFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: impact_blue
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Cold: 9
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_blue
+    travelFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: beam_blue
+    impactFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: impact_blue
 
 
-- type: hitscan
+- type: entity
+  parent: BasicHitscan
   id: MedievalIcePulse2
-  damage:
-    types:
-      Cold: 13
-  muzzleFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: muzzle_blue
-  travelFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: beam_blue
-  impactFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: impact_blue
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Cold: 13
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_blue
+    travelFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: beam_blue
+    impactFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: impact_blue
 
-- type: hitscan
+- type: entity
+  parent: BasicHitscan
   id: MedievalIcePulse3
-  damage:
-    types:
-      Cold: 17
-  muzzleFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: muzzle_blue
-  travelFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: beam_blue
-  impactFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: impact_blue
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Cold: 17
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_blue
+    travelFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: beam_blue
+    impactFlash:
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: impact_blue
 
 
 
@@ -1342,7 +1372,7 @@
     maxCharge: 71
     startingCharge: 71
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileEMP1
     fireCost: 70
   - type: Sprite
@@ -1357,7 +1387,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/emp.rsi
@@ -1374,8 +1404,10 @@
     maxTileBreak: 0
   - type: Projectile
     damage:
-      groups:
-        Brute: 1
+      types:
+        Blunt: 0.33
+        Slash: 0.33
+        Piercing: 0.34
   - type: EmpOnTrigger
     range: 1.5
     energyConsumption: 60
@@ -1403,7 +1435,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileEMP2
     fireCost: 100
   - type: Sprite
@@ -1419,7 +1451,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/emp.rsi
@@ -1436,8 +1468,10 @@
     maxTileBreak: 0
   - type: Projectile
     damage:
-      groups:
-        Brute: 1
+      types:
+        Blunt: 0.33
+        Slash: 0.33
+        Piercing: 0.34
   - type: EmpOnTrigger
     range: 2.7
     energyConsumption: 160
@@ -1466,7 +1500,7 @@
     maxCharge: 101
     startingCharge: 101
   - type: Appearance
-  - type: ProjectileBatteryAmmoProvider
+  - type: BatteryAmmoProvider
     proto: MedievalProjectileEMP3
     fireCost: 100
   - type: Sprite
@@ -1481,7 +1515,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/emp.rsi
@@ -1498,8 +1532,10 @@
     maxTileBreak: 0
   - type: Projectile
     damage:
-      groups:
-        Brute: 1
+      types:
+        Blunt: 0.33
+        Slash: 0.33
+        Piercing: 0.34
   - type: EmpOnTrigger
     range: 5
     energyConsumption: 1060
@@ -1525,7 +1561,7 @@
   id: MedievalActionFireball1
   name: action-name-spell-fireball
   description: action-description-spell-fireball
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     components:
@@ -1568,7 +1604,7 @@
   id: MedievalActionFireball2
   name: action-name-spell-fireball2
   description: action-description-spell-fireball2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 150
@@ -1609,7 +1645,7 @@
   id: MedievalActionFireball3
   name: action-name-spell-fireball3
   description: action-description-spell-fireball3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 120
@@ -1650,7 +1686,7 @@
   id: MedievalActionDisabler1
   name: action-name-spell-disabler
   description: action-description-spell-disabler
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 5.4
@@ -1691,7 +1727,7 @@
   id: MedievalActionDisabler2
   name: action-name-spell-disabler2
   description: action-description-spell-disabler2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 4.9
@@ -1732,7 +1768,7 @@
   id: MedievalActionDisabler3
   name: action-name-spell-disabler3
   description: action-description-spell-disabler3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 4.7
@@ -1773,7 +1809,7 @@
   id: MedievalActionArrow1
   name: action-name-spell-arrow
   description: action-description-spell-arrow
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 6
@@ -1814,7 +1850,7 @@
   id: MedievalActionArrow2
   name: action-name-spell-arrow2
   description: action-description-spell-arrow2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 4
@@ -1855,7 +1891,7 @@
   id: MedievalActionArrow3
   name: action-name-spell-arrow3
   description: action-description-spell-arrow3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 3
@@ -1896,7 +1932,7 @@
   id: MedievalActionBlood1
   name: action-name-spell-blood
   description: action-description-spell-blood
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 7
@@ -1937,7 +1973,7 @@
   id: MedievalActionBlood2
   name: action-name-spell-blood2
   description: action-description-spell-blood2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 5
@@ -1978,7 +2014,7 @@
   id: MedievalActionBlood3
   name: action-name-spell-blood3
   description: action-description-spell-blood3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 4
@@ -2019,7 +2055,7 @@
   id: MedievalActionFlash1
   name: action-name-spell-flash
   description: action-description-spell-flash
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 16
@@ -2060,7 +2096,7 @@
   id: MedievalActionFlash2
   name: action-name-spell-flash2
   description: action-description-spell-flash2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 12
@@ -2101,7 +2137,7 @@
   id: MedievalActionFlash3
   name: action-name-spell-flash3
   description: action-description-spell-flash3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 11
@@ -2142,7 +2178,7 @@
   id: MedievalActionHeal1
   name: action-name-spell-heal
   description: action-description-spell-heal
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 29
@@ -2183,7 +2219,7 @@
   id: MedievalActionHeal2
   name: action-name-spell-heal2
   description: action-description-spell-heal2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 24
@@ -2224,7 +2260,7 @@
   id: MedievalActionHeal3
   name: action-name-spell-heal3
   description: action-description-spell-heal3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 22
@@ -2393,7 +2429,7 @@
   id: MedievalActionSmoke
   name: action-name-spell-smoke
   description: action-description-spell-smoke
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 90
@@ -2431,7 +2467,7 @@
   id: MedievalActionSmoke2
   name: action-name-spell-smoke2
   description: action-description-spell-smoke2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 75
@@ -2468,7 +2504,7 @@
   id: MedievalActionSmoke3
   name: action-name-spell-smoke3
   description: action-description-spell-smoke3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 60
@@ -2505,7 +2541,7 @@
   id: MedievalBlink
   name: action-name-medieval-spell-blink
   description: action-description-medieval-spell-blink
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 10
@@ -2541,7 +2577,7 @@
   id: MedievalActionBarrier
   name: action-name-spell-barrier
   description: action-description-spell-barrier
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 10
@@ -2578,7 +2614,7 @@
   id: MedievalActionBarrier2
   name: action-name-spell-barrier2
   description: action-description-spell-barrier2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 10
@@ -2614,7 +2650,7 @@
   id: MedievalActionBarrier3
   name: action-name-spell-barrier3
   description: action-description-spell-barrier3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 10
@@ -2719,7 +2755,7 @@
   id: MedievalActionLight
   name: action-name-spell-light
   description: action-description-spell-light
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 80
@@ -2738,7 +2774,7 @@
 - type: entity
   id: MedievalSleepProjectile1
   name: pellet (.50 tranquilizer)
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: BaseBulletTrigger
   components:
   - type: Sprite
@@ -2771,7 +2807,7 @@
 - type: entity
   id: MedievalSleepProjectile2
   name: pellet (.50 tranquilizer)
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: BaseBulletTrigger
   components:
   - type: Sprite
@@ -2807,7 +2843,7 @@
 - type: entity
   id: MedievalSleepProjectile3
   name: pellet (.50 tranquilizer)
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: BaseBulletTrigger
   components:
   - type: Sprite
@@ -2861,7 +2897,7 @@
   id: MedievalActionSleep1
   name: action-name-spell-sleep
   description: action-description-spell-sleep
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 280
@@ -2902,7 +2938,7 @@
   id: MedievalActionSleep2
   name: action-name-spell-sleep2
   description: action-description-spell-sleep2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 280
@@ -2943,7 +2979,7 @@
   id: MedievalActionSleep3
   name: action-name-spell-sleep3
   description: action-description-spell-sleep3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 280
@@ -2966,7 +3002,7 @@
 - type: entity
   id: MedievalBoostProjectile1
   name: pellet (.50 tranquilizer)
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: BaseBulletTrigger
   components:
   - type: Sprite
@@ -2999,7 +3035,7 @@
 - type: entity
   id: MedievalBoostProjectile2
   name: pellet (.50 tranquilizer)
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: BaseBulletTrigger
   components:
   - type: Sprite
@@ -3035,7 +3071,7 @@
 - type: entity
   id: MedievalBoostProjectile3
   name: pellet (.50 tranquilizer)
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: BaseBulletTrigger
   components:
   - type: Sprite
@@ -3089,7 +3125,7 @@
   id: MedievalActionBoost1
   name: action-name-spell-boost
   description: action-description-spell-boost
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 270
@@ -3130,7 +3166,7 @@
   id: MedievalActionBoost2
   name: action-name-spell-boost2
   description: action-description-spell-boost2
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 225
@@ -3171,7 +3207,7 @@
   id: MedievalActionBoost3
   name: action-name-spell-boost3
   description: action-description-spell-boost3
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 200
@@ -3319,7 +3355,7 @@
   id: MedievalActionArrowRespawn
   name: action-name-spell-arrow-respawn
   description: action-description-spell-arrow
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
     useDelay: 4
@@ -3344,7 +3380,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Gun/Charmer/arrow.rsi
@@ -3409,7 +3445,7 @@
   id: MedievalSelfHealCommonAction
   name: action-name-medieval-spell-self-heal
   description: action-description-medieval-spell-self-heal
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 90
@@ -3446,7 +3482,7 @@
   id: MedievalSelfHealSoulAction
   name: action-name-medieval-spell-self-heal
   description: action-description-medieval-spell-self-heal
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 30

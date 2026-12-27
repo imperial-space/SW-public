@@ -1,6 +1,8 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Shared.Body.Components;
-using Content.Shared.Body.Part;
+using Content.Shared.Body;
+using Content.Shared.Gibbing;
 using Content.Shared.Body.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
@@ -17,7 +19,6 @@ using Robust.Shared.Prototypes;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Explosion;
 using Content.Shared.Containers.ItemSlots;
-using Robust.Server.Containers;
 using Content.Shared.Verbs;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
@@ -33,7 +34,6 @@ public sealed class ForgedSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
-    [Dependency] private readonly SharedBodySystem _bodySystem = default!;
     [Dependency] private readonly ForgedAbilitySystem _forgedAbility = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly TagSystem _tagSystem = default!;
@@ -49,7 +49,7 @@ public sealed class ForgedSystem : EntitySystem
 
         SubscribeLocalEvent<ForgedComponent, BeingGibbedEvent>(OnGibbed);
 
-        SubscribeLocalEvent<ForgedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed, after: new[] { typeof(ItemSlotsSystem), typeof(ContainerSystem), typeof(SharedContainerSystem) });
+        SubscribeLocalEvent<ForgedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed, after: new[] { typeof(ItemSlotsSystem), typeof(SharedContainerSystem) });
         SubscribeLocalEvent<ForgedComponent, DamageModifyEvent>(OnDamageModify);
         SubscribeLocalEvent<ForgedComponent, GetExplosionResistanceEvent>(OnExplosionResistance);
 
@@ -91,29 +91,16 @@ public sealed class ForgedSystem : EntitySystem
     {
         Timer.Spawn(0, () =>
         {
-            var test = _bodySystem.GetBodyChildren(uid).ToList();
-            EntityUid? torsoId = null;
-            foreach (var part in _bodySystem.GetBodyChildren(uid))
-            {
-                if (part.Component.PartType == BodyPartType.Torso)
-                {
-                    torsoId = part.Id;
-                    break;
-                }
-            }
-            if (torsoId == null) return;
+            if (Deleted(uid) || Deleted(moduleId) ||
+                !_containerSystem.TryGetContainer(uid, BodyComponent.ContainerID, out var organs))
+                return;
 
-            foreach (var organ in _bodySystem.GetBodyOrgans(uid))
-            {
-                if (HasComp<StomachComponent>(organ.Id))
-                {
-                    _bodySystem.RemoveOrgan(organ.Id, organ.Component);
-                    QueueDel(organ.Id);
-                    break;
-                }
-            }
+            var previous = organs.ContainedEntities.FirstOrNull(HasComp<StomachComponent>);
+            if (previous == moduleId || !_containerSystem.Insert(moduleId, organs))
+                return;
 
-            _bodySystem.InsertOrgan(torsoId.Value, moduleId, "stomach");
+            if (previous is { } stomach)
+                QueueDel(stomach);
         });
     }
 
@@ -358,7 +345,7 @@ public sealed class ForgedSystem : EntitySystem
         }
     }
 
-    private void OnGibbed(EntityUid uid, ForgedComponent component, BeingGibbedEvent args)
+    private void OnGibbed(EntityUid uid, ForgedComponent component, ref BeingGibbedEvent args)
     {
         foreach (var (slotId, moduleUid) in component.FittedModules)
         {

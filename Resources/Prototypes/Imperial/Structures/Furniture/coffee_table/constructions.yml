@@ -38,13 +38,6 @@
       - !type:PlaySoundBehavior
         sound:
           path: /Audio/Effects/metal_break1.ogg
-      # Imperial Medieval Start
-      #- !type:SpawnEntitiesBehavior
-      #  spawn:
-      #    PartRodMetal1:
-      #      min: 1
-      #      max: 1
-      # Imperial Medieval End
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Construction
@@ -54,13 +47,11 @@
 
 # Wood
 - type: construction
-  name: Деревянный кофейный столик
   id: CoffeeTableWood
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableWood
   category: construction-category-furniture
-  description: Не размещайте рядом с огнем. Ходят слухи, что они хорошо горят.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -70,14 +61,12 @@
 
 # Steel
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableSteel
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableSteel
   category: construction-category-furniture
-  description: Лист металла, стоящий на четырех металлических ножках.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -87,14 +76,12 @@
 
 # Reinforced
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Укреплённый кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableReinforced
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableReinforced
   category: construction-category-furniture
-  description: Лист металла, стоящий на четырех металлических ножках. Очень прочный.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -104,14 +91,12 @@
 
 # Glass
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Стеклянный кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableGlass
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableGlass
   category: construction-category-furniture
-  description: Лист стекла, стоящий на четырех металлических ножках.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -121,14 +106,12 @@
 
 # Plasma
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Плазменный кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTablePlasma
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTablePlasma
   category: construction-category-furniture
-  description: Лист плазменного стекла, стоящий на четырех металлических ножках.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -138,14 +121,12 @@
 
 # Reinforced glass
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Укреплённый стеклянный кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableReinforcedGlass
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableReinforcedGlass
   category: construction-category-furniture
-  description: Лист стекла, стоящий на четырех металлических ножках. Очень прочный.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -155,14 +136,12 @@
 
 # Uranium
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Урановый кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableUranium
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableUranium
   category: construction-category-furniture
-  description: Лист уранового стекла, стоящий на четырех металлических ножках. Симпатичный!
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -172,14 +151,12 @@
 
 # Reinforced Uranium
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Укреплённый урановый кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableReinforcedUranium
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableReinforcedUranium
   category: construction-category-furniture
-  description: Лист укрепленного уранового стекла, стоящий на четырех металлических ножках. Очень прочный.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false
@@ -189,14 +166,12 @@
 
 # Reinforced plasma
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: Укреплённый плазменный кофейный столик
+  hide: true # imperial medieval
   id: CoffeeTableReinforcedPlasma
   graph: CoffeeTableGraph
   startNode: start
   targetNode: CoffeeTableReinforcedPlasma
   category: construction-category-furniture
-  description: Лист укрепленного плазменного стекла, стоящий на четырех металлических ножках.
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false

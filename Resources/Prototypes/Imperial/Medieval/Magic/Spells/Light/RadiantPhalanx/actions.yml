@@ -12,8 +12,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 10
+      types:
+        Heat: 2.5
+        Shock: 2.5
+        Cold: 2.5
+        Caustic: 2.5
   - type: MedievalTargetSpell
   - type: MedievalVolleySpell
     projectile: MedievalProjectileRadiantSwordBeginner
@@ -66,8 +69,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: MedievalTargetSpell
   - type: MedievalVolleySpell
     projectile: MedievalProjectileRadiantSwordMiddle
@@ -116,8 +122,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 14
+      types:
+        Heat: 3.5
+        Shock: 3.5
+        Cold: 3.5
+        Caustic: 3.5
   - type: MedievalTargetSpell
   - type: MedievalVolleySpell
     projectile: MedievalProjectileRadiantSwordSenior

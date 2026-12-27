@@ -214,7 +214,7 @@ public sealed class CourierSystem : EntitySystem
             if (amountToSpawn <= 0)
                 continue;
 
-            var ents = _stack.SpawnMultiple(cashId, amountToSpawn, coordinates);
+            var ents = _stack.SpawnMultipleAtPosition(cashId, amountToSpawn, coordinates);
             if (ents.FirstOrDefault() is {} ent)
                 _hands.PickupOrDrop(user, ent);
 
@@ -573,7 +573,7 @@ public sealed class CourierSystem : EntitySystem
         if (HasComp<CourierComponent>(candidate) ||
             HasComp<GhostComponent>(candidate) ||
             HasComp<GhostRoleComponent>(candidate) ||
-            !HasComp<HumanoidAppearanceComponent>(candidate) ||
+            !HasComp<HumanoidProfileComponent>(candidate) ||
             !_mind.TryGetMind(session, out _, out var mind) ||
             mind.OwnedEntity != candidate ||
             !HasRoundJob(session))

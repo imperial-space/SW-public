@@ -314,7 +314,7 @@
   id: MedievalClothingOuterArmorLeather2
   name: leather armor
   description: An armored vest with fur plates to protect against melee weapons.
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: RDWeight
     value: 1.5
@@ -4128,7 +4128,7 @@
     - GoblinArmor
   - type: Construction
     graph: MedievalClothingOuterArmorGoblinWood
-    node: ground
+    node: MedievalClothingOuterArmorGoblinWood
   - type: WhitelistClothing
     whitelistState: clothing
 

@@ -149,3 +149,14 @@ ent-MedievalMushroom5 = gloomcap
     .desc = A dark mushroom growing on the ground.
 ent-MedievalMushroom6 = mooncap
     .desc = A pale mushroom growing on the ground.
+imperial-medieval-chemistry-numbered-name = { imperial-medieval-chemistry-basic-name } { $number }
+imperial-medieval-chemistry-remove-death-curse = Removes the death curse when more than 15 units are consumed
+
+metabolizer-type-elf = Wood elf
+metabolizer-type-darkelf = Dark elf
+metabolizer-type-beastmen = Beastman
+metabolizer-type-orc = Orc
+metabolizer-type-lamian = Lamian
+metabolizer-type-ratling = Ratling
+metabolizer-type-illitid = Illitid
+metabolizer-type-zveres = Moonwolf

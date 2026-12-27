@@ -80,11 +80,12 @@ public sealed class BossArenaAmmunitionSystem : EntitySystem
         foreach (var (name, solution) in _solutions.EnumerateSolutions(ammo))
         {
             if (name == null) continue;
+            var coating = solution.Comp.Solution;
             _solutions.EnsureSolutionEntity(copy, name, out _, out var clonedSolution,
-                solution.Comp.Solution.MaxVolume);
+                coating.MaxVolume);
             if (clonedSolution is not { } target) continue;
             _solutions.RemoveAllSolution(target);
-            _solutions.TryAddSolution(target, solution.Comp.Solution.Clone());   // copy coatings into the loaned ammunition
+            _solutions.TryAddSolution(target, coating.Clone());   // copy coatings into the loaned ammunition
         }
         return copy;
     }

@@ -62,8 +62,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 22
+      types:
+        Heat: 5.5
+        Shock: 5.5
+        Cold: 5.5
+        Caustic: 5.5
   - type: SpellCastEffect
     effectProto: LightningSpellCastEffectMiddle
   - type: ActionUpgrade
@@ -129,7 +132,10 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 22
+      types:
+        Heat: 5.5
+        Shock: 5.5
+        Cold: 5.5
+        Caustic: 5.5
   - type: SpellCastEffect
     effectProto: LightningSpellCastEffectSenior

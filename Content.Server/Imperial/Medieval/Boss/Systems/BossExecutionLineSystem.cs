@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using System.Numerics;
 using Content.Shared.Damage;
@@ -86,7 +87,7 @@ public sealed partial class BossExecutionLineSystem : EntitySystem, IBossActionF
             {
                 var position = Vector2.Transform(_transform.GetWorldPosition(player), _transform.GetInvWorldMatrix(line.Grid));
                 if (!BossExecutionLineVisuals.Contains(position, line.Origin, line.Direction, line.Length, line.Width)) continue; // hit anyone inside the line, not just the tank
-                var received = EntityManager.System<DamageableSystem>().TryChangeDamage(player, damage, origin: boss);
+                var received = EntityManager.System<DamageableSystem>().ChangeDamage(player, damage, origin: boss);
                 EntityManager.System<BossHitFeedbackSystem>().OnHit(boss, player, received, tankBuster: player == target);
             }
             return true;

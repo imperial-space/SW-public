@@ -37,59 +37,23 @@
     maxReagents: 5
     metabolizerTypes: [Orc]
 
-- type: body
+- type: markingsGroup
   id: Orc
-  name: "Orc"
-  root: torso
-  slots:
-    head:
-      part: HeadOrc
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoOrc
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-      organs:
-        heart: OrganOrcHeart
-        lungs: OrganHumanLungs
-        stomach: OrganReptilianStomach
-        liver: OrganOrcLiver
-        kidneys: OrganHumanKidneys
-    right arm:
-      part: RightArmOrc
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmOrc
-      connections:
-      - left hand
-    right hand:
-      part: RightHandOrc
-    left hand:
-      part: LeftHandOrc
-    right leg:
-      part: RightLegOrc
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegOrc
-      connections:
-      - left foot
-    right foot:
-      part: RightFootOrc
-    left foot:
-      part: LeftFootOrc
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.Chest:
+      limit: 2
+      required: false
 
 - type: metabolizerType
   id: Orc
-  name: Orc
+  name: metabolizer-type-orc
 
 - type: entity
   save: false
@@ -121,9 +85,30 @@
   - type: Sprite
     noRot: true
     drawdepth: Mobs
-  - type: Body
-    prototype: Orc
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoOrc
+      Head: HeadOrc
+      ArmLeft: LeftArmOrc
+      ArmRight: RightArmOrc
+      HandRight: RightHandOrc
+      HandLeft: LeftHandOrc
+      LegLeft: LeftLegOrc
+      LegRight: RightLegOrc
+      FootLeft: LeftFootOrc
+      FootRight: RightFootOrc
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganOrcHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganOrcLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Orc
   - type: LanguageSpeaker
     languages:
       Common: Speak
@@ -169,8 +154,6 @@
       Unsexed: MaleOrc
   - type: Speech
     speechSounds: Alto
-  - type: HumanoidAppearance
-    species: Orc
   - type: Mana
     maxManaRaceModifier: 0
     regenRaceModifier: 0
@@ -197,13 +180,40 @@
   - type: BadSmellRaceModifier
     modifier: 1.15
   - type: Bloodstream
-    bloodReagent: OrcBlood
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: OrcBlood
+        Quantity: 300
 
 - type: entity
-  parent: BaseMobOrc
+  parent: BaseSpeciesAppearance
   id: MobOrcDummy
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
+  - type: InitialBody
+    organs:
+      Torso: TorsoOrc
+      Head: HeadOrc
+      ArmLeft: LeftArmOrc
+      ArmRight: RightArmOrc
+      HandRight: RightHandOrc
+      HandLeft: LeftHandOrc
+      LegLeft: LeftLegOrc
+      LegRight: RightLegOrc
+      FootLeft: LeftFootOrc
+      FootRight: RightFootOrc
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganOrcHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganOrcLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Orc
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -217,115 +227,9 @@
   name: Орк
   roundStart: true
   prototype: MobOrc
-  sprites: MobOrcSprites
-  markingLimits: MobOrcMarkingLimits
   dollPrototype: MobOrcDummy
   skinColoration: OrcColors
   minAge: 18
   maxAge: 50
   oldAge: 40
   youngAge: 25
-
-- type: speciesBaseSprites
-  id: MobOrcSprites
-  sprites:
-    Head: MobOrcHead
-    Hair: MobHumanoidAnyMarking
-    FacialHair: MobHumanoidAnyMarking
-    Snout: MobHumanoidAnyMarking
-    Chest: MobOrcTorso
-    Eyes: MobHumanoidEyes
-    LArm: MobOrcLArm
-    RArm: MobOrcRArm
-    LHand: MobOrcLHand
-    RHand: MobOrcRHand
-    LLeg: MobOrcLLeg
-    RLeg: MobOrcRLeg
-    LFoot: MobOrcLFoot
-    RFoot: MobOrcRFoot
-    #Tail: MobHumanoidAnyMarking # imperial HairAndTail
-    #HeadTop: MobHumanoidAnyMarking # imperial HairAndTail
-
-- type: humanoidBaseSprite
-  id: MobOrcHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobOrcHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobOrcHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobOrcTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobOrcTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobOrcTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobOrcLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobOrcLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobOrcLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobOrcLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobOrcRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobOrcRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobOrcRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobOrcRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Orc/parts.rsi
-    state: r_foot

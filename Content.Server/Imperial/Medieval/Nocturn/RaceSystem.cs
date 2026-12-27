@@ -1,3 +1,6 @@
+using Content.Shared.Body;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Nocturn.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Map;
@@ -145,17 +148,15 @@ namespace Content.Server.Nocturn
                         comp.BloodLevel = comp.MaximumBloodLevel;
                     }
 
-                    if (comp.BloodLevel >= 200f && TryComp<DamageableComponent>(comp.Owner, out var damageable) && damageable.TotalDamage < 61f && damageable.TotalDamage > 5f)
+                    if (comp.BloodLevel >= 200f && TryComp<DamageableComponent>(uid, out var damageable))
                     {
-                        _damageableSystem.TryChangeDamage(uid, -comp.BloodLostDamage, true, false);
-                        //comp.BloodLevel -= comp.BloodDrainPerSecond * 2;
-                    }
+                        var injury = _damageableSystem.GetTotalDamage((uid, damageable));
+                        if (injury < 61f && injury > 5f)
+                            _damageableSystem.TryChangeDamage(uid, -comp.BloodLostDamage, true, false);
 
-                    if (comp.BloodLevel >= 200f && TryComp<DamageableComponent>(comp.Owner, out var damag) && damag.TotalDamage < 105f && damag.TotalDamage > 60f)
-                    {
-                        _damageableSystem.TryChangeDamage(uid, -comp.BloodLostDamage, true, false);
-                        //_damageableSystem.TryChangeDamage(uid, -comp.RegenDamage * 3.5f, true, false);
-                        //comp.BloodLevel -= comp.BloodDrainPerSecond * 39;
+                        injury = _damageableSystem.GetTotalDamage((uid, damageable));
+                        if (injury < 105f && injury > 60f)
+                            _damageableSystem.TryChangeDamage(uid, -comp.BloodLostDamage, true, false);
                     }
 
                     _diet.SpendBlood(uid, comp, comp.BloodDrainPerSecond);
@@ -182,7 +183,7 @@ namespace Content.Server.Nocturn
 
                     if (comp.BloodLevel < 50f && comp.IsDisguised)
                     {
-                        if (TryComp<HumanoidAppearanceComponent>(uid, out var appearance))
+                        if (TryComp<HumanoidProfileComponent>(uid, out var appearance))
                         {
                             _popupSystem.PopupEntity(Loc.GetString("nocturn-disguise-low-blood"), uid, uid, PopupType.LargeCaution);
 
@@ -335,7 +336,7 @@ namespace Content.Server.Nocturn
                             return;
                         }
                     }
-                    if (HasComp<HumanoidAppearanceComponent>(args.Args.Target.Value))
+                    if (HasComp<HumanoidProfileComponent>(args.Args.Target.Value))
                     {
                         if (!HasComp<NocturnComponent>(args.Args.Target))
                         {
@@ -423,7 +424,7 @@ namespace Content.Server.Nocturn
             if (args.Handled || args.Cancelled)
                 return;
 
-            if (!TryComp<HumanoidAppearanceComponent>(uid, out var appearance))
+            if (!TryComp<HumanoidProfileComponent>(uid, out var appearance))
                 return;
 
             if (!component.IsDisguised)
@@ -444,18 +445,17 @@ namespace Content.Server.Nocturn
             }
         }
 
-        private void ApplyDisguise(EntityUid uid, NocturnComponent component, HumanoidAppearanceComponent appearance)
+        private void ApplyDisguise(EntityUid uid, NocturnComponent component, HumanoidProfileComponent appearance)
         {
             if (component.IsDisguised)
                 return;
 
-            appearance.Species = "Human";
+            EntityManager.System<HumanoidProfileSystem>().SetSpecies((uid, appearance), "Human");
             component.BloodDrainPerSecond *= 1.3f;
             _diet.SpendBlood(uid, component, 10f);
 
             component.IsDisguised = true;
             _action.SetToggled(component.DisguiseActionEntity, component.IsDisguised);
-            Dirty(uid, appearance);
             if (TryComp<TypingIndicatorComponent>(uid, out var typing))
             {
                 typing.TypingIndicatorPrototype = component.TypingIndicatorPrototypeBase;
@@ -463,17 +463,16 @@ namespace Content.Server.Nocturn
             }
         }
 
-        public void RevertToOriginalForm(EntityUid uid, NocturnComponent component, HumanoidAppearanceComponent appearance)
+        public void RevertToOriginalForm(EntityUid uid, NocturnComponent component, HumanoidProfileComponent appearance)
         {
             if (!component.IsDisguised)
                 return;
 
-            appearance.Species = component.UnmaskedSpecies;
+            EntityManager.System<HumanoidProfileSystem>().SetSpecies((uid, appearance), component.UnmaskedSpecies);
             component.BloodDrainPerSecond /= 1.3f;
 
             component.IsDisguised = false;
             _action.SetToggled(component.DisguiseActionEntity, component.IsDisguised);
-            Dirty(uid, appearance);
             if (TryComp<TypingIndicatorComponent>(uid, out var typing))
             {
                 typing.TypingIndicatorPrototype = component.TypingIndicatorPrototypeMod;
@@ -483,10 +482,13 @@ namespace Content.Server.Nocturn
 
         public void ShowEyes(EntityUid uid)
         {
-            if (TryComp<HumanoidAppearanceComponent>(uid, out var appeareance))
+            var visuals = EntityManager.System<SharedVisualBodySystem>();
+            if (visuals.TryGatherMarkingsData(uid, null, out var organs, out _, out _))
             {
-                appeareance.EyeColor = Color.Red;
-                Dirty(uid, appeareance);
+                foreach (var (category, data) in organs)
+                    organs[category] = data with { EyeColor = Color.Red };
+
+                visuals.ApplyProfiles(uid, organs);
             }
 
         }

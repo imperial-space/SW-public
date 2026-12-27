@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.Preconditions;
 using Content.Shared.Damage;
@@ -42,7 +43,7 @@ public sealed partial class SelfHealthFractionGreaterPrecondition : HTNPrecondit
             return false;
 
         var thresholdSys = _entManager.System<MobThresholdSystem>();
-        var totalDamage = damageable.TotalDamage;
+        var totalDamage = _entManager.System<DamageableSystem>().GetTotalDamage((owner, damageable));
 
         if (!thresholdSys.TryGetIncapPercentage(owner, totalDamage, out var incapPct))
             return false;

@@ -48,6 +48,13 @@ public sealed class ServerWindSystem : EntitySystem
         base.Update(frameTime);
 
         var curTime = _timing.CurTime;
+        if (curTime <= _nextCheckTime && curTime <= _nextStormCheckTime)
+            return;
+
+        // Wind and storms use replicated settings shared by all maps.
+        // Leave them alone while the lobby or a land-only map is running.
+        if (!HasActiveSea())
+            return;
 
         if (curTime > _nextCheckTime)
         {
@@ -60,6 +67,18 @@ public sealed class ServerWindSystem : EntitySystem
             _nextStormCheckTime = curTime + TimeSpan.FromSeconds(_cfg.GetCVar(ShipsCCVars.StormChangeTime));
             RandomiseStormLevel();
         }
+    }
+
+    private bool HasActiveSea()
+    {
+        var query = EntityQueryEnumerator<SeaComponent>();
+        while (query.MoveNext(out var uid, out var sea))
+        {
+            if (!sea.Disabled && _transform.GetMapId(uid) != MapId.Nullspace)
+                return true;
+        }
+
+        return false;
     }
 
     private void RandomiseVind()
@@ -184,7 +203,7 @@ public sealed class ServerWindSystem : EntitySystem
                     return;
                 }
 
-                _weather.SetWeather(mapId, storm, null);
+                _weather.TrySetWeather(mapId, storm.ID, out _);
                 continue;
             }
 
@@ -204,7 +223,7 @@ public sealed class ServerWindSystem : EntitySystem
                     return;
                 }
 
-                _weather.SetWeather(mapId, rain, null);
+                _weather.TrySetWeather(mapId, rain.ID, out _);
                 continue;
             }
 
@@ -216,23 +235,9 @@ public sealed class ServerWindSystem : EntitySystem
         }
     }
 
-    private void DisableWeather(MapId mapId, ProtoId<WeatherPrototype> weatherId)
+    private void DisableWeather(MapId mapId, EntProtoId weatherId)
     {
-        if (!_mapSystem.TryGetMap(mapId, out var mapUid) ||
-            !TryComp<WeatherComponent>(mapUid.Value, out var weatherComp))
-        {
-            return;
-        }
-
-        if (!weatherComp.Weather.TryGetValue(weatherId, out var weatherData))
-            return;
-
-        var endTime = _timing.CurTime + WeatherComponent.ShutdownTime;
-        if (weatherData.EndTime != null && weatherData.EndTime <= endTime)
-            return;
-
-        weatherData.EndTime = endTime;
-        Dirty(mapUid.Value, weatherComp);
+        _weather.TryRemoveWeather(mapId, weatherId);
     }
 
     private void UpdateStormParallax(float stormLevel)

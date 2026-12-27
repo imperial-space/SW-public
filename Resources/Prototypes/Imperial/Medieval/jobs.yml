@@ -5215,7 +5215,7 @@
   id: ActionSpellwardSpawnTradeLegion
   name: Spawn TP
   description: Spawn urist
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Action
     icon: { sprite: Imperial/Medieval/Misc/mdv_shop.rsi, state: shop }
@@ -5337,7 +5337,7 @@
   id: ActionSpellwardSpawnTradeIns
   name: Spawn TP
   description: Spawn urist
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Action
     icon: { sprite: Imperial/Medieval/Misc/mdv_shop.rsi, state: shop }

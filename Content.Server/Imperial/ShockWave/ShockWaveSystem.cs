@@ -70,17 +70,9 @@ public sealed class ShockWaveSystem : SharedShockWaveSystem
                 RaiseLocalEvent(uid, new ShockWaveEntityCollideEvent(uid, entity));
                 RaiseLocalEvent(uid, ref triggerEv, true);
 
+                var rules = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>();
                 foreach (var effect in component.Effects)
-                {
-                    var args = new EntityEffectBaseArgs(entity, EntityManager,
-                        EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().GetSource(uid)?.Player);
-                    var canApplyEffect = effect.Conditions?.Aggregate(true, (acc, condition) => condition.Condition(args) && acc) ?? true;
-
-                    if (!canApplyEffect) continue;
-
-                    EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>()
-                        .ApplySpellEffect(effect, args, uid, offensive: true);
-                }
+                    rules.ApplySpellEffect(effect, entity, uid, offensive: true, user: rules.GetSource(uid)?.Player);
             }
         }
     }

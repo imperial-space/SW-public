@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.MagicBarrier.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Audio.Systems;

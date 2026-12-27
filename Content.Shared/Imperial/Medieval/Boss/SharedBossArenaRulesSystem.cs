@@ -1,7 +1,7 @@
 using System.Linq;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
-using Content.Shared.EntityEffects.Effects;
+using Content.Shared.EntityEffects.Effects.Damage;
 using Content.Shared.Ghost;
 using Content.Shared.Item;
 using Content.Shared.Throwing;
@@ -318,11 +318,11 @@ public sealed class SharedBossArenaRulesSystem : EntitySystem
         return true;
     }
 
-    public void ApplySpellEffect(EntityEffect effect, EntityEffectBaseArgs args, EntityUid source, bool offensive = false)
+    public void ApplySpellEffect(EntityEffect effect, EntityUid target, EntityUid source, bool offensive = false, EntityUid? user = null)
     {
         using var scope = WithSource(source, BossArenaDamageKind.Spells);
-        if (offensive && BlocksFriendlyEffect(args.TargetEntity, source) && effect is not HealthChange)
+        if (offensive && BlocksFriendlyEffect(target, source) && effect is not HealthChange)
             return;
-        effect.Effect(args);
+        EntityManager.System<SharedEntityEffectsSystem>().TryApplyEffect(target, effect, user: user ?? source);
     }
 }

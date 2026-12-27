@@ -37,59 +37,9 @@
     maxReagents: 5
     metabolizerTypes: [Ratling, Human, Animal]
 
-- type: body
-  id: Ratling
-  name: "Ratling"
-  root: torso
-  slots:
-    head:
-      part: HeadRatling
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoRatling
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-      organs:
-        heart: OrganRatlingHeart
-        lungs: OrganHumanLungs
-        stomach: OrganRatlingStomach
-        liver: OrganRatlingLiver
-        kidneys: OrganHumanKidneys
-    right arm:
-      part: RightArmRatling
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmRatling
-      connections:
-      - left hand
-    right hand:
-      part: RightHandRatling
-    left hand:
-      part: LeftHandRatling
-    right leg:
-      part: RightLegRatling
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegRatling
-      connections:
-      - left foot
-    right foot:
-      part: RightFootRatling
-    left foot:
-      part: LeftFootRatling
-
 - type: metabolizerType
   id: Ratling
-  name: Ratling
+  name: metabolizer-type-ratling
 
 - type: entity
   save: false
@@ -122,9 +72,28 @@
   - type: Sprite
     noRot: true
     drawdepth: Mobs
-  - type: Body
-    prototype: Ratling
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoRatling
+      Head: HeadRatling
+      ArmLeft: LeftArmRatling
+      ArmRight: RightArmRatling
+      HandRight: RightHandRatling
+      HandLeft: LeftHandRatling
+      LegLeft: LeftLegRatling
+      LegRight: RightLegRatling
+      FootLeft: LeftFootRatling
+      FootRight: RightFootRatling
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganRatlingHeart
+      Stomach: OrganRatlingStomach
+      Liver: OrganRatlingLiver
+      Kidneys: OrganHumanKidneys
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -184,7 +153,7 @@
     bloodReagent: RatlingBlood
   - type: Puller
     needsHands: false
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: Ratling
   - type: BadSmellVision
     smellThreshold: 80.0
@@ -206,17 +175,40 @@
     Heat: 1.2
 
 - type: entity
-  parent: BaseMobRatling
+  parent: BaseSpeciesAppearance
   id: MobRatlingDummy
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InitialBody
+    organs:
+      Torso: TorsoRatling
+      Head: HeadRatling
+      ArmLeft: LeftArmRatling
+      ArmRight: RightArmRatling
+      HandRight: RightHandRatling
+      HandLeft: LeftHandRatling
+      LegLeft: LeftLegRatling
+      LegRight: RightLegRatling
+      FootLeft: LeftFootRatling
+      FootRight: RightFootRatling
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganRatlingHeart
+      Stomach: OrganRatlingStomach
+      Liver: OrganRatlingLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Ratling
 
 - type: species
   id: Ratling
   name: Ратлинг
   roundStart: true
   prototype: MobRatling
-  sprites: MobRatlingSprites
-  markingLimits: MobRatlingMarkingLimits
   dollPrototype: MobRatlingDummy
   skinColoration: MoonwolfColors
   defaultSkinTone: "#5f5f5f"
@@ -224,111 +216,6 @@
   maxAge: 60
   oldAge: 50
   youngAge: 25
-
-- type: speciesBaseSprites
-  id: MobRatlingSprites
-  sprites:
-    Head: MobRatlingHead
-    Hair: MobHumanoidAnyMarking
-    FacialHair: MobHumanoidAnyMarking
-    Snout: MobHumanoidAnyMarking
-    Chest: MobRatlingTorso
-    Eyes: MobHumanoidEyes
-    LArm: MobRatlingLArm
-    RArm: MobRatlingRArm
-    LHand: MobRatlingLHand
-    RHand: MobRatlingRHand
-    LLeg: MobRatlingLLeg
-    RLeg: MobRatlingRLeg
-    LFoot: MobRatlingLFoot
-    RFoot: MobRatlingRFoot
-    Tail: MobHumanoidAnyMarking # imperial HairAndTail
-    HeadTop: MobHumanoidAnyMarking # imperial HairAndTail
-    HeadSide: MobHumanoidAnyMarking
-
-- type: humanoidBaseSprite
-  id: MobRatlingHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobRatlingHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobRatlingHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobRatlingTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobRatlingTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobRatlingTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobRatlingLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobRatlingLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobRatlingLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobRatlingLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobRatlingRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobRatlingRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobRatlingRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobRatlingRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Ratling/parts.rsi
-    state: r_foot
 
 - type: inventoryTemplate
   id: ratling

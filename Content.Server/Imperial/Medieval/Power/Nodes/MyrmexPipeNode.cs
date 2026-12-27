@@ -29,24 +29,25 @@ public sealed partial class MyrmexPipeNode : Node
         return base.Connectable(entMan, xform);
     }
 
-    public override IEnumerable<Node> GetReachableNodes(TransformComponent xform,
+    public override IEnumerable<Node> GetReachableNodes(Entity<TransformComponent> xform,
         EntityQuery<NodeContainerComponent> nodeQuery,
         EntityQuery<TransformComponent> xformQuery,
-        MapGridComponent? grid,
+        Entity<MapGridComponent>? grid,
         IEntityManager entMan)
     {
-        if (!xform.Anchored || grid == null)
+        if (!xform.Comp.Anchored || grid is not { } gridEnt)
             yield break;
 
-        var gridIndex = grid.TileIndicesFor(xform.Coordinates);
+        var mapSystem = entMan.System<SharedMapSystem>();
+        var gridIndex = mapSystem.TileIndicesFor(gridEnt, xform.Comp.Coordinates);
         
         if (!entMan.TryGetComponent<MyrmexPipeComponent>(Owner, out var pipeComp))
             yield break;
 
-        var rotation = xform.LocalRotation.GetCardinalDir();
+        var rotation = xform.Comp.LocalRotation.GetCardinalDir();
         var allowedDirections = GetAllowedDirections(pipeComp.PipeType, rotation);
 
-        foreach (var (dir, node) in NodeHelpers.GetCardinalNeighborNodes(nodeQuery, grid, gridIndex))
+        foreach (var (dir, node) in NodeHelpers.GetCardinalNeighborNodes(nodeQuery, gridEnt, gridIndex, mapSystem))
         {
             if (dir == Direction.Invalid)
                 continue;
@@ -69,7 +70,7 @@ public sealed partial class MyrmexPipeNode : Node
             }
         }
 
-        foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, grid, gridIndex))
+        foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, gridEnt, gridIndex, mapSystem))
         {
             if (node == this)
                 continue;

@@ -153,9 +153,13 @@
     damage:
       types:
         Poison: -1
-      groups:
-        Brute: -1
-        Burn: -1
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
 
 
 - type: entity
@@ -689,9 +693,13 @@
     damage:
       types:
         Poison: -1
-      groups:
-        Brute: -1
-        Burn: -1
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
   - type: Armor
     modifiers:
       coefficients:
@@ -869,9 +877,13 @@
     damage:
       types:
         Poison: -1
-      groups:
-        Brute: -1
-        Burn: -1
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
   - type: Armor
     modifiers:
       coefficients:
@@ -1025,9 +1037,13 @@
     damage:
       types:
         Poison: -1
-      groups:
-        Brute: -1
-        Burn: -1
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
   - type: Armor
     modifiers:
       coefficients:
@@ -1152,9 +1168,13 @@
     damage:
       types:
         Poison: -3
-      groups:
-        Brute: -3
-        Burn: -3
+        Blunt: -1
+        Slash: -1
+        Piercing: -1
+        Heat: -0.75
+        Shock: -0.75
+        Cold: -0.75
+        Caustic: -0.75
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 4
   - type: BasicEntityAmmoProvider
@@ -1507,9 +1527,13 @@
     damage:
       types:
         Poison: -1.5
-      groups:
-        Brute: -1.5
-        Burn: -1.5
+        Blunt: -0.5
+        Slash: -0.5
+        Piercing: -0.5
+        Heat: -0.37
+        Shock: -0.37
+        Cold: -0.38
+        Caustic: -0.38
   - type: Armor
     modifiers:
       coefficients:
@@ -1749,9 +1773,13 @@
     damage:
       types:
         Poison: -1.5
-      groups:
-        Brute: -1.5
-        Burn: -1.5
+        Blunt: -0.5
+        Slash: -0.5
+        Piercing: -0.5
+        Heat: -0.37
+        Shock: -0.37
+        Cold: -0.38
+        Caustic: -0.38
   - type: Armor
     modifiers:
       coefficients:
@@ -2009,9 +2037,13 @@
     damage:
       types:
         Poison: -1
-      groups:
-        Brute: -1
-        Burn: -1
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 5
   - type: BasicEntityAmmoProvider
@@ -2046,11 +2078,18 @@
       color: white
   - type: Projectile
     damage:
-      groups:
-        Brute: -45
-        Burn: -45
-        Airloss: -45
-        Toxin: -45
+      types:
+        Blunt: -15
+        Slash: -15
+        Piercing: -15
+        Heat: -11.25
+        Shock: -11.25
+        Cold: -11.25
+        Caustic: -11.25
+        Asphyxiation: -22.5
+        Bloodloss: -22.5
+        Poison: -22.5
+        Radiation: -22.5
     ignoreResistances: true
 
 - type: entity
@@ -2629,8 +2668,6 @@
   - type: Damageable
     damageContainer: Biological
     damageModifierSet: Slime
-  - type: Body
-    prototype: Animal
   - type: Actions
   - type: DoAfter
   - type: Polymorphable

@@ -1,7 +1,7 @@
 <!-- imperial medieval start -->
 <Document>
   <Box Orientation="Horizontal" HorizontalAlignment="Left">
-    <GuideEntityEmbed Entity="MobHumanDummy" Caption=""/>
+    <GuideEntityEmbed Entity="AppearanceHuman" Caption=""/>
 
     <Box Orientation="Vertical">
       # Люди

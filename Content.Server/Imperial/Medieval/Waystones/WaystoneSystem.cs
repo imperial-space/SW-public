@@ -1,3 +1,4 @@
+using Content.Shared.Chat;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Systems;
@@ -293,7 +294,7 @@ public sealed class WaystoneSystem : EntitySystem
             return;
 
         int toTake = Math.Min(needed, stack.Count);
-        _stack.Use(args.Used, toTake, stack);
+        _stack.TryUse((args.Used, stack), toTake);
         args.Handled = true;
 
         entity.Comp.CurrentPaid += toTake;

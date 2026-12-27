@@ -90,7 +90,7 @@
   id: BulletGrenadeM90gl # Разрывные патроны M90GL
   name: bullet
   parent: BaseBulletTrigger
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi

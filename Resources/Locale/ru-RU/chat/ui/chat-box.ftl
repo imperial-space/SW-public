@@ -19,6 +19,7 @@ hud-chatbox-select-channel-Radio = Рация
 hud-chatbox-channel-Admin = Админ Разное
 hud-chatbox-channel-AdminAlert = Админ Уведомление
 hud-chatbox-channel-AdminChat = Админ Чат
+hud-chatbox-channel-CollectiveMind = Коллективный разум
 hud-chatbox-channel-Dead = Мёртвый
 hud-chatbox-channel-Emotes = Эмоции
 hud-chatbox-channel-Local = Рядом

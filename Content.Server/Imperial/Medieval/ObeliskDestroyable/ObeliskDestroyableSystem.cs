@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using System.Linq;
 
 using Content.Server.Chat.Systems;
@@ -46,7 +48,7 @@ public sealed class ObeliskDestroyableSystem : EntitySystem
         }
 
         var requiredDamage = GetCumulativeThreshold(component, phaseIndex + 1);
-        if (damageable.TotalDamage < requiredDamage)
+        if (_damageable.GetTotalDamage((uid, damageable)) < requiredDamage)
             return;
 
         if (component.AnnouncePhaseChanges)
@@ -96,7 +98,7 @@ public sealed class ObeliskDestroyableSystem : EntitySystem
         component.InvincibilityActive = false;
         _tempInvincibility.EndTempInvincibilityEarly(uid);
 
-        _damageable.SetAllDamage(uid, damageable, FixedPoint2.Zero);
+        _damageable.SetDamage((uid, damageable), new DamageSpecifier());
         Dirty(uid, component);
     }
 
@@ -144,12 +146,12 @@ public sealed class ObeliskDestroyableSystem : EntitySystem
 
     private void SetTotalDamage(EntityUid uid, DamageableComponent damageable, FixedPoint2 targetDamage)
     {
-        var currentDamage = new DamageSpecifier(damageable.Damage);
+        var currentDamage = _damageable.GetAllDamage((uid, damageable));
         var overflow = currentDamage.GetTotal() - targetDamage;
         if (overflow <= FixedPoint2.Zero)
             return;
 
-        var damageTypes = new List<string>(currentDamage.DamageDict.Keys);
+        var damageTypes = new List<Robust.Shared.Prototypes.ProtoId<Content.Shared.Damage.Prototypes.DamageTypePrototype>>(currentDamage.DamageDict.Keys);
         foreach (var damageType in damageTypes)
         {
             if (!currentDamage.DamageDict.TryGetValue(damageType, out var amount) ||
@@ -168,7 +170,7 @@ public sealed class ObeliskDestroyableSystem : EntitySystem
             }
         }
 
-        _damageable.SetDamage(uid, damageable, currentDamage);
+        _damageable.SetDamage((uid, damageable), currentDamage);
     }
 
     private bool TryGetCurrentPhase(ObeliskDestroyableComponent component, out ObeliskDestroyablePhaseData phase, out int phaseIndex)

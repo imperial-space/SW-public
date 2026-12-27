@@ -1322,14 +1322,18 @@
     state: bed
   - type: HealOnBuckle
     damage:
-      groups:
-        Brute: -0.1
-        Burn: -0.1
-        Airloss: -0.3
       types:
         Poison: -0.04
-        Caustic: -0.02
+        Caustic: -0.05
         Radiation: -0.04
+        Blunt: -0.03
+        Slash: -0.03
+        Piercing: -0.04
+        Heat: -0.02
+        Shock: -0.02
+        Cold: -0.03
+        Asphyxiation: -0.15
+        Bloodloss: -0.15
   - type: MedievalPlagueHealStrapped
 
 - type: entity
@@ -1353,14 +1357,18 @@
     state: bed2
   - type: HealOnBuckle
     damage:
-      groups:
-        Brute: -0.52
-        Burn: -0.56
-        Airloss: -0.5
       types:
         Poison: -0.36
-        Caustic: -0.1
+        Caustic: -0.24
         Radiation: -0.16
+        Blunt: -0.17
+        Slash: -0.17
+        Piercing: -0.18
+        Heat: -0.14
+        Shock: -0.14
+        Cold: -0.14
+        Asphyxiation: -0.25
+        Bloodloss: -0.25
   - type: MedievalPlagueHealStrapped
     level: 2
 
@@ -1383,14 +1391,18 @@
     state: bedT2
   - type: HealOnBuckle
     damage:
-      groups:
-        Brute: -0.2
-        Burn: -0.2
-        Airloss: -0.4
       types:
         Poison: -0.16
-        Caustic: -0.05
+        Caustic: -0.1
         Radiation: -0.07
+        Blunt: -0.06
+        Slash: -0.07
+        Piercing: -0.07
+        Heat: -0.05
+        Shock: -0.05
+        Cold: -0.05
+        Asphyxiation: -0.2
+        Bloodloss: -0.2
   - type: MedievalPlagueHealStrapped
 
 - type: entity
@@ -3517,8 +3529,9 @@
       path: /Audio/Items/jumpsuit_equip.ogg
   - type: HealOnBuckle
     damage:
-      groups:
-        Airloss: 4
+      types:
+        Asphyxiation: 2
+        Bloodloss: 2
   - type: Destructible
     thresholds:
     - trigger:
@@ -4360,7 +4373,6 @@
     state: telega
     drawdepth: Overdoors
   - type: SpriteFade
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - ShockWaveEffectAlarm
@@ -4643,7 +4655,6 @@
     sprite: Imperial/Medieval/Decor/tribe_altar.rsi
     state: altar
     drawdepth: Overdoors
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - MedievalTribeQuest
@@ -5094,7 +5105,7 @@
               amount: 2
               doAfter: 2
 
-    - node: railing
+    - node: woodrailing
       entity: WoodRailing
       edges:
         - to: start
@@ -5107,7 +5118,7 @@
             - tool: Screwing
               doAfter: 0.25
 
-    - node: railingCorner
+    - node: woodrailingCorner
       entity: WoodRailingCorner
       edges:
         - to: start
@@ -5120,7 +5131,7 @@
             - tool: Screwing
               doAfter: 0.5
 
-    - node: railingCornerSmall
+    - node: woodrailingCornerSmall
       entity: WoodRailingCornerSmall
       edges:
         - to: start
@@ -5133,7 +5144,7 @@
             - tool: Screwing
               doAfter: 0.25
 
-    - node: railingRound
+    - node: woodrailingRound
       entity: WoodRailingRound
       edges:
         - to: start
@@ -5184,6 +5195,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Construction
+    graph: WoodRailing
     node: woodrailing
   - type: Fixtures
     fixtures:
@@ -5233,6 +5245,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Construction
+    graph: WoodRailing
     node: woodrailingCorner
   - type: Fixtures
     fixtures:
@@ -5291,6 +5304,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Construction
+    graph: WoodRailing
     node: woodrailingCornerSmall
   - type: Fixtures
     fixtures:
@@ -5341,6 +5355,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Construction
+    graph: WoodRailing
     node: woodrailingRound
   - type: Fixtures
     fixtures:

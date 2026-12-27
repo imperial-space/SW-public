@@ -2,6 +2,7 @@ using Content.Shared.Examine;
 using Content.Shared.IdentityManagement.Components;
 using Content.Shared.Imperial.Medieval.IdentityManagement;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.Imperial.Medieval;
@@ -16,6 +17,7 @@ public sealed class MedievalIdentityFamiliarityTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entities = server.ResolveDependency<IEntityManager>();
+        var familiarHint = server.ResolveDependency<ILocalizationManager>().GetString("imperial-hm-identity-familiar");
         EntityUid target = default;
         EntityUid familiarViewer = default;
         EntityUid stranger = default;
@@ -43,8 +45,8 @@ public sealed class MedievalIdentityFamiliarityTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(GetExamineText(entities, target, familiarViewer), Does.Not.Contain("They seem familiar."));
-            Assert.That(GetExamineText(entities, target, stranger), Does.Not.Contain("They seem familiar."));
+            Assert.That(GetExamineText(entities, target, familiarViewer), Does.Not.Contain(familiarHint));
+            Assert.That(GetExamineText(entities, target, stranger), Does.Not.Contain(familiarHint));
         });
 
         await server.WaitPost(() => entities.EnsureComponent<IdentityBlockerComponent>(target));
@@ -52,10 +54,10 @@ public sealed class MedievalIdentityFamiliarityTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(GetExamineText(entities, target, familiarViewer), Does.Contain("They seem familiar."));
-            Assert.That(GetExamineText(entities, target, familiarViewer, false), Does.Not.Contain("They seem familiar."));
-            Assert.That(GetExamineText(entities, target, stranger), Does.Not.Contain("They seem familiar."));
-            Assert.That(GetExamineText(entities, target, target), Does.Not.Contain("They seem familiar."));
+            Assert.That(GetExamineText(entities, target, familiarViewer), Does.Contain(familiarHint));
+            Assert.That(GetExamineText(entities, target, familiarViewer, false), Does.Not.Contain(familiarHint));
+            Assert.That(GetExamineText(entities, target, stranger), Does.Not.Contain(familiarHint));
+            Assert.That(GetExamineText(entities, target, target), Does.Not.Contain(familiarHint));
         });
 
         await pair.CleanReturnAsync();

@@ -13,7 +13,7 @@ namespace Content.Shared.Chemistry.ReactionEffects;
 /// </summary>
 
 [DataDefinition]
-public sealed partial class TeleportEntityEffect : EntityEffect
+public sealed partial class TeleportEntityEffect : EntityEffectBase<TeleportEntityEffect>
 {
     [DataField("radiusPerUnit")]
     public float RadiusPerUnit = 0;
@@ -44,36 +44,36 @@ public sealed partial class TeleportEntityEffect : EntityEffect
     [DataField("coordinates")]
     public Vector2? Coordinates;
 
-    protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys) =>
+    public override string? EntityEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys) =>
         Loc.GetString("reagent-effect-guidebook-teleport",
             ("chance", Probability)
         );
+}
 
-    public override void Effect(EntityEffectBaseArgs args)
+public sealed partial class MedievalTeleportEffectSystem : EntityEffectSystem<MetaDataComponent, TeleportEntityEffect>
+{
+    protected override void Effect(Entity<MetaDataComponent> entity, ref EntityEffectEvent<TeleportEntityEffect> args)
     {
-        if (args is not EntityEffectReagentArgs reagentArgs) return;
-
-        var xformSystem = args.EntityManager.System<SharedTransformSystem>();
-
+        var xformSystem = EntityManager.System<SharedTransformSystem>();
         var energy = MathF.Max(
-            MathF.Min((float) (reagentArgs.Quantity * EnergyPerUnit), MaxEnergy),
-            MinEnergy
+            MathF.Min((float) (args.Scale * args.Effect.EnergyPerUnit), args.Effect.MaxEnergy),
+            args.Effect.MinEnergy
         );
         var range = MathF.Max(
-            MathF.Min((float) (reagentArgs.Quantity * RadiusPerUnit), MaxRange),
-            MinRange
+            MathF.Min((float) (args.Scale * args.Effect.RadiusPerUnit), args.Effect.MaxRange),
+            args.Effect.MinRange
         );
 
-        var mapPosition = xformSystem.GetWorldPosition(reagentArgs.TargetEntity);
+        var mapPosition = xformSystem.GetWorldPosition(entity.Owner);
         var reactionBounds = new Box2(mapPosition - new Vector2(energy, energy), mapPosition + new Vector2(energy, energy));
 
-        var entity = reagentArgs.TargetEntity;
-        var newPosition = Coordinates;
 
-        if (TeleportType == TeleportTypes.Random)
+        var newPosition = args.Effect.Coordinates;
+
+        if (args.Effect.TeleportType == TeleportTypes.Random)
             newPosition = GetRandomCoords(reactionBounds);
-        else if (TeleportType == TeleportTypes.FaceRotation)
-            newPosition = GetPositionFromRotation(args, reactionBounds, energy, entity);
+        else if (args.Effect.TeleportType == TeleportTypes.FaceRotation)
+            newPosition = GetPositionFromRotation(xformSystem, reactionBounds, energy, entity);
 
         if (newPosition != null)
             xformSystem.SetWorldPosition(
@@ -92,9 +92,8 @@ public sealed partial class TeleportEntityEffect : EntityEffect
         return new Vector2(randomX, randomY);
     }
 
-    private static Vector2 GetPositionFromRotation(EntityEffectBaseArgs args, Box2 reactionBounds, float energy, EntityUid uid)
+    private static Vector2 GetPositionFromRotation(SharedTransformSystem xformSystem, Box2 reactionBounds, float energy, EntityUid uid)
     {
-        var xformSystem = args.EntityManager.System<SharedTransformSystem>();
 
         var resultVector = Angle.FromDegrees(45).RotateVec(
             xformSystem.GetWorldRotation(uid).RotateVec(new Vector2(energy, energy))

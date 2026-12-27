@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Server.ShieldRegen.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Map;
@@ -34,7 +36,7 @@ namespace Content.Server.ShieldRegen
 
                     if (TryComp<DamageableComponent>(entity, out var damageable) && TryComp<BlockingComponent>(entity, out var block))
                     {
-                        if (damageable.TotalDamage > comp.Health)
+                        if (_damageableSystem.GetTotalDamage((entity, damageable)) > comp.Health)
                         {
                             block.PassiveBlockFraction = 0.35f;
                         }

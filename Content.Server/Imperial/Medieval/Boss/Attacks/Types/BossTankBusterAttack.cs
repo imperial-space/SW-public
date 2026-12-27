@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Shared.Damage;
 
@@ -26,7 +27,7 @@ public sealed partial class BossTankBusterImpact : BossAttackAction
         {
             if (!telegraphs.TryGetPlayerTile(boss, target, out _)) continue;
             telegraphs.ShowTankStrike(boss, target, tankBuster: true);
-            var damage = entMan.System<DamageableSystem>().TryChangeDamage(target, Damage, origin: boss);
+            var damage = entMan.System<DamageableSystem>().ChangeDamage(target, Damage, origin: boss);
             entMan.System<BossHitFeedbackSystem>().OnHit(boss, target, damage, tankBuster: true);
         }
     }

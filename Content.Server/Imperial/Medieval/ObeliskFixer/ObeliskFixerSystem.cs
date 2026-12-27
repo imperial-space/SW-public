@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Systems;
+using Content.Shared.Damage.Components;
 using Content.Server.Imperial.Medieval.ObeliskDestroyable;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
@@ -11,6 +13,7 @@ namespace Content.Server.Imperial.Medieval.ObeliskFixer;
 
 public sealed class ObeliskFixerSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly ObeliskDestroyableSystem _obelisks = default!;
 
@@ -33,7 +36,7 @@ public sealed class ObeliskFixerSystem : EntitySystem
             return;
         }
 
-        if (damageable.TotalDamage <= FixedPoint2.Zero &&
+        if (_damage.GetTotalDamage((target, damageable)) <= FixedPoint2.Zero &&
             obelisk.CurrentPhase == 0)
         {
             return;
@@ -71,7 +74,7 @@ public sealed class ObeliskFixerSystem : EntitySystem
             return;
         }
 
-        if (damageable.TotalDamage <= FixedPoint2.Zero &&
+        if (_damage.GetTotalDamage((target, damageable)) <= FixedPoint2.Zero &&
             obelisk.CurrentPhase == 0)
         {
             return;

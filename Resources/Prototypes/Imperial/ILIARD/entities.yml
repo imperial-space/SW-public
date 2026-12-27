@@ -28,11 +28,11 @@
       path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 12
       types:
         Structural: 210
-        Slash: 86
+        Slash: 90
+        Blunt: 4
+        Piercing: 4
   - type: Puller
   - type: Tag
     tags:
@@ -99,11 +99,11 @@
       path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 6
       types:
         Structural: 90
-        Slash: 15
+        Slash: 17
+        Blunt: 2
+        Piercing: 2
   - type: Puller
   - type: Tag
     tags:

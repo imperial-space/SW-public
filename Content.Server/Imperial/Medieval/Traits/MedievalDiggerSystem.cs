@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Server.MedievalDigger.Components;
 using Content.Shared.Damage;
 using Robust.Shared.Map;
@@ -39,7 +41,7 @@ namespace Content.Server.MedievalDigger
             var xform = Transform(uid);
             var coords = xform.Coordinates;
 
-            if (CheckDiggersNearby(coords) && TryComp<DamageableComponent>(uid, out var damageable) && damageable.TotalDamage < 400f && !component.Digged)
+            if (CheckDiggersNearby(coords) && TryComp<DamageableComponent>(uid, out var damageable) && _damageableSystem.GetTotalDamage((uid, damageable)) < 400f && !component.Digged)
             {
                 component.Digged = true;
                 _damageableSystem.TryChangeDamage(uid, component.Damage, true);

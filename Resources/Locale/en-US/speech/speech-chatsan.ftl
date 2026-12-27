@@ -28,6 +28,9 @@ chatsan-replacement-9 = i know, right
 chatsan-word-10 = idc
 chatsan-replacement-10 = i don't care
 
+chatsan-word-11 = wya
+chatsan-replacement-11 = where you at
+
 chatsan-word-12 = tbh
 chatsan-replacement-12 = to be honest
 

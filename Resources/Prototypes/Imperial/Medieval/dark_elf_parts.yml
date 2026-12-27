@@ -21,10 +21,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartDarkElf
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "DarkElf body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: DarkElf
   - type: Extractable
     juiceSolution:
       reagents:
@@ -36,7 +42,7 @@
 - type: entity
   id: TorsoDarkElf
   name: "DarkElf torso"
-  parent: [PartDarkElf, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -52,7 +58,7 @@
 - type: entity
   id: HeadDarkElf
   name: "DarkElf head"
-  parent: [PartDarkElf, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -68,7 +74,7 @@
 - type: entity
   id: LeftArmDarkElf
   name: "left DarkElf arm"
-  parent: [PartDarkElf, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -77,7 +83,7 @@
 - type: entity
   id: RightArmDarkElf
   name: "right DarkElf arm"
-  parent: [PartDarkElf, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -86,7 +92,7 @@
 - type: entity
   id: LeftHandDarkElf
   name: "left DarkElf hand"
-  parent: [PartDarkElf, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -95,7 +101,7 @@
 - type: entity
   id: RightHandDarkElf
   name: "right DarkElf hand"
-  parent: [PartDarkElf, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -104,7 +110,7 @@
 - type: entity
   id: LeftLegDarkElf
   name: "left DarkElf leg"
-  parent: [PartDarkElf, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -113,7 +119,7 @@
 - type: entity
   id: RightLegDarkElf
   name: "right DarkElf leg"
-  parent: [PartDarkElf, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -122,7 +128,7 @@
 - type: entity
   id: LeftFootDarkElf
   name: "left DarkElf foot"
-  parent: [PartDarkElf, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
@@ -131,7 +137,7 @@
 - type: entity
   id: RightFootDarkElf
   name: "right DarkElf foot"
-  parent: [PartDarkElf, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartDarkElf ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/DarkElf/parts.rsi

@@ -55,14 +55,14 @@ namespace Content.Server.MedievalPasport
             var pasport = EnsureComp<MedievalPasportComponent>(comp.PasportEntity.Value);
             if (TryComp<MetaDataComponent>(uid, out var metadata))
                 pasport.PersonName = metadata.EntityName;
-            if (TryComp<HumanoidAppearanceComponent>(uid, out var appearance))
+            if (TryComp<HumanoidProfileComponent>(uid, out var appearance))
             {
                 if (appearance.Sex == Sex.Male)
                     pasport.PersonGender = "мужской";
                 else
                     pasport.PersonGender = "женский";
-                pasport.PersonAge = appearance.Age.ToString();
-                pasport.PersonRace = appearance.Species.ToString();
+                pasport.PersonAge = $"{appearance.Age}";
+                pasport.PersonRace = appearance.Species;
             }
             pasport.PersonJob = comp.PersonJob;
             _metaData.SetEntityName(comp.PasportEntity.Value, "волшебное удостоверение " + pasport.PersonName);

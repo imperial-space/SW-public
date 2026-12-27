@@ -1,3 +1,6 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Administration.Systems;
 using Content.Server.Cult.Components;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
@@ -237,7 +240,8 @@ namespace Content.Server.Cult
                         _damageableSystem.TryChangeDamage(cursed.Owner, cursed.LostDamage, true, false);
                         _popupSystem.PopupEntity("Еще немного, и связь с культом разорвется. Терпеть осталось недолго.", cursed.Owner, cursed.Owner, PopupType.SmallCaution);
                     }
-                    if (cursed.CurseLevel > 60f && TryComp<DamageableComponent>(cursed.Owner, out var damage) && damage.TotalDamage < 100 && damage.TotalDamage > 5)
+                    if (cursed.CurseLevel > 60f && TryComp<DamageableComponent>(cursed.Owner, out var damage) &&
+                        _damageableSystem.GetTotalDamage((cursed.Owner, damage)) is var injury && injury < 100 && injury > 5)
                     {
                         _damageableSystem.TryChangeDamage(cursed.Owner, -cursed.RegenDamage, true, false);
                         _popupSystem.PopupEntity("Связь с культом восстанавливает твои раны", cursed.Owner, cursed.Owner, PopupType.Small);

@@ -34,7 +34,7 @@
       offset: 0.5,0.0
       lightningColor: "#F33900"
       lightningCollideEffects:
-        - !type:FlammableReaction
+        - !type:Flammable
           multiplier: 2
         - !type:Ignite
         - !type:HealthChange
@@ -66,8 +66,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 22
+      types:
+        Heat: 5.5
+        Shock: 5.5
+        Cold: 5.5
+        Caustic: 5.5
   - type: SpellCastEffect
     effectProto: FireLightningSpellCastEffectMiddle
 
@@ -99,7 +102,7 @@
       offset: 0.5,0.0
       lightningColor: "#F33900"
       lightningCollideEffects:
-        - !type:FlammableReaction
+        - !type:Flammable
           multiplier: 3
         - !type:Ignite
         - !type:HealthChange
@@ -127,7 +130,10 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 22
+      types:
+        Heat: 5.5
+        Shock: 5.5
+        Cold: 5.5
+        Caustic: 5.5
   - type: SpellCastEffect
     effectProto: FireLightningSpellCastEffectSenior

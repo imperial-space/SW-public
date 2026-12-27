@@ -40,12 +40,20 @@ public sealed class TraitSystem : EntitySystem
                 return;
             }
 
-            if (!traitPrototype.AllowsSpecies(args.Profile.Species) || // imperial medieval
-                _whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) || _whitelistSystem.IsBlacklistPass(traitPrototype.Blacklist, args.Mob))
+            if (!traitPrototype.AllowsSpecies(args.Profile.Species) ||
+                _whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) ||
+                _whitelistSystem.IsWhitelistPass(traitPrototype.Blacklist, args.Mob))
                 continue;
 
             // Add all components required by the prototype
-            EntityManager.AddComponents(args.Mob, traitPrototype.Components, traitPrototype.OverrideExisting);
+            if (traitPrototype.Components.Count > 0)
+                EntityManager.AddComponents(args.Mob, traitPrototype.Components, traitPrototype.OverrideExisting);
+
+            // Add all JobSpecials required by the prototype
+            foreach (var special in traitPrototype.Specials)
+            {
+                special.AfterEquip(args.Mob);
+            }
 
             // Add item required by the trait
             if (traitPrototype.TraitGear == null)

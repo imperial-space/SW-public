@@ -278,7 +278,7 @@
 - type: entity
   parent: ClothingHandsFurSuitBlack
   id: ClothingHandsFurSuitBlackUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -294,7 +294,7 @@
 - type: entity
   parent: ClothingArmorFurSuitBlack
   id: ClothingArmorFurSuitBlackUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -310,7 +310,7 @@
 - type: entity
   parent: ClothingFeetFurSuitBlack
   id: ClothingFeetFurSuitBlackUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -326,7 +326,7 @@
 - type: entity
   parent: ClothingHeadFurSuitBlack
   id: ClothingHeadFurSuitBlackUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -342,7 +342,7 @@
 - type: entity
   parent: ClothingMaskFurSuitBlack
   id: ClothingMaskFurSuitBlackUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -358,7 +358,7 @@
 - type: entity
   parent: ClothingNeckFurSuitBlack
   id: ClothingNeckFurSuitBlackUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -506,7 +506,7 @@
 - type: entity
   parent: ClothingHandsFurSuitDPurple
   id: ClothingHandsFurSuitDPurpleUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -522,7 +522,7 @@
 - type: entity
   parent: ClothingArmorFurSuitDPurple
   id: ClothingArmorFurSuitDPurpleUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -538,7 +538,7 @@
 - type: entity
   parent: ClothingFeetFurSuitDPurple
   id: ClothingFeetFurSuitDPurpleUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -554,7 +554,7 @@
 - type: entity
   parent: ClothingHeadFurSuitDPurple
   id: ClothingHeadFurSuitDPurpleUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -570,7 +570,7 @@
 - type: entity
   parent: ClothingMaskFurSuitDPurple
   id: ClothingMaskFurSuitDPurpleUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -586,7 +586,7 @@
 - type: entity
   parent: ClothingNeckFurSuitDPurple
   id: ClothingNeckFurSuitDPurpleUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -735,7 +735,7 @@
 - type: entity
   parent: ClothingHandsFurSuitRed
   id: ClothingHandsFurSuitRedUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -751,7 +751,7 @@
 - type: entity
   parent: ClothingArmorFurSuitRed
   id: ClothingArmorFurSuitRedUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -767,7 +767,7 @@
 - type: entity
   parent: ClothingFeetFurSuitRed
   id: ClothingFeetFurSuitRedUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -783,7 +783,7 @@
 - type: entity
   parent: ClothingHeadFurSuitRed
   id: ClothingHeadFurSuitRedUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -799,7 +799,7 @@
 - type: entity
   parent: ClothingMaskFurSuitRed
   id: ClothingMaskFurSuitRedUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -815,7 +815,7 @@
 - type: entity
   parent: ClothingNeckFurSuitRed
   id: ClothingNeckFurSuitRedUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -964,7 +964,7 @@
 - type: entity
   parent: ClothingHandsFurSuitWhite
   id: ClothingHandsFurSuitWhiteUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -980,7 +980,7 @@
 - type: entity
   parent: ClothingArmorFurSuitWhite
   id: ClothingArmorFurSuitWhiteUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -996,7 +996,7 @@
 - type: entity
   parent: ClothingFeetFurSuitWhite
   id: ClothingFeetFurSuitWhiteUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1012,7 +1012,7 @@
 - type: entity
   parent: ClothingHeadFurSuitWhite
   id: ClothingHeadFurSuitWhiteUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1028,7 +1028,7 @@
 - type: entity
   parent: ClothingMaskFurSuitWhite
   id: ClothingMaskFurSuitWhiteUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1044,7 +1044,7 @@
 - type: entity
   parent: ClothingNeckFurSuitWhite
   id: ClothingNeckFurSuitWhiteUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1194,7 +1194,7 @@
 - type: entity
   parent: ClothingHandsFurSuitBrown
   id: ClothingHandsFurSuitBrownUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1210,7 +1210,7 @@
 - type: entity
   parent: ClothingArmorFurSuitBrown
   id: ClothingArmorFurSuitBrownUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1226,7 +1226,7 @@
 - type: entity
   parent: ClothingFeetFurSuitBrown
   id: ClothingFeetFurSuitBrownUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1242,7 +1242,7 @@
 - type: entity
   parent: ClothingHeadFurSuitBrown
   id: ClothingHeadFurSuitBrownUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1258,7 +1258,7 @@
 - type: entity
   parent: ClothingMaskFurSuitBrown
   id: ClothingMaskFurSuitBrownUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1274,7 +1274,7 @@
 - type: entity
   parent: ClothingNeckFurSuitBrown
   id: ClothingNeckFurSuitBrownUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1425,7 +1425,7 @@
 - type: entity
   parent: ClothingHandsFurSuitBlue
   id: ClothingHandsFurSuitBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1441,7 +1441,7 @@
 - type: entity
   parent: ClothingArmorFurSuitBlue
   id: ClothingArmorFurSuitBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1457,7 +1457,7 @@
 - type: entity
   parent: ClothingFeetFurSuitBlue
   id: ClothingFeetFurSuitBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1473,7 +1473,7 @@
 - type: entity
   parent: ClothingHeadFurSuitBlue
   id: ClothingHeadFurSuitBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1489,7 +1489,7 @@
 - type: entity
   parent: ClothingMaskFurSuitBlue
   id: ClothingMaskFurSuitBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1505,7 +1505,7 @@
 - type: entity
   parent: ClothingNeckFurSuitBlue
   id: ClothingNeckFurSuitBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1654,7 +1654,7 @@
 - type: entity
   parent: ClothingHandsFurSuitDBlue
   id: ClothingHandsFurSuitDBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1670,7 +1670,7 @@
 - type: entity
   parent: ClothingArmorFurSuitDBlue
   id: ClothingArmorFurSuitDBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1686,7 +1686,7 @@
 - type: entity
   parent: ClothingFeetFurSuitDBlue
   id: ClothingFeetFurSuitDBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1702,7 +1702,7 @@
 - type: entity
   parent: ClothingHeadFurSuitDBlue
   id: ClothingHeadFurSuitDBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1718,7 +1718,7 @@
 - type: entity
   parent: ClothingMaskFurSuitDBlue
   id: ClothingMaskFurSuitDBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:
@@ -1734,7 +1734,7 @@
 - type: entity
   parent: ClothingNeckFurSuitDBlue
   id: ClothingNeckFurSuitDBlueUnrem
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   #- type: QualityOfItem
   #  qualityWeights:

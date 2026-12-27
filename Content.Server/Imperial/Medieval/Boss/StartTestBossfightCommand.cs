@@ -61,7 +61,7 @@ public sealed class StartTestBossfightCommand : LocalizedEntityCommands
         var boss = matches[0];
         var component = _entMan.GetComponent<BossComponent>(boss);
         var grid = _entMan.GetComponent<TransformComponent>(boss).GridUid;
-        var players = _players.Sessions.Where(session => session.AttachedEntity != null).Select(session => session.AttachedEntity!.Value).Where(uid => _entMan.HasComponent<HumanoidAppearanceComponent>(uid)).Where(uid => component.TeleportPlayers || _entMan.GetComponent<TransformComponent>(uid).GridUid == grid).ToList();
+        var players = _players.Sessions.Where(session => session.AttachedEntity != null).Select(session => session.AttachedEntity!.Value).Where(uid => _entMan.HasComponent<HumanoidProfileComponent>(uid)).Where(uid => component.TeleportPlayers || _entMan.GetComponent<TransformComponent>(uid).GridUid == grid).ToList();
         if (!_entMan.System<BossSystem>().TryStartBossfight(players, boss))
         {
             shell.WriteError(Loc.GetString("Boss_Encounter_Command_Testboss_Start_Failed"));

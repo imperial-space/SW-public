@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.Eventing.Reader;
+using Content.Shared.Chat;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Content.Server.Administration.Managers;
@@ -74,15 +74,6 @@ public sealed partial class NrpMessagesSystem : EntitySystem
         return $"{moscowTime:dd.MM.yyyy HH:mm:ss}";
     }
 
-    public bool TryRemoveMessage(NrpMessage message)
-    {
-        lock (_messagesLock)
-        {
-            return _unsolvedMessages.Remove(message);
-        }
-    }
-
-
     public async Task AddResolveToStats(string administrator, bool isRp, NetUserId id)
     {
         _stats.TryAdd(administrator, (0, 0));
@@ -125,19 +116,22 @@ public sealed partial class NrpMessagesSystem : EntitySystem
         _activeEuis.Remove(eui);
     }
 
-    public void RemoveMessage(NrpMessage message)
+    public NrpMessage? ResolveMessage(NrpMessage request)
     {
+        NrpMessage? message;
         lock (_messagesLock)
         {
-            _unsolvedMessages.Remove(message);
-            foreach (var eui in _activeEuis)
-                eui.SendRemoveMessage(message);
-        }
-    }
+            // Use the server copy and claim it before either admin can start the database update.
+            if (!_unsolvedMessages.TryGetValue(request, out message) || !message.TryResolve())
+                return null;
 
-    public bool ContainsMessage(NrpMessage message)
-    {
-        return _unsolvedMessages.Contains(message);
+            _unsolvedMessages.Remove(message);
+        }
+
+        foreach (var eui in _activeEuis)
+            eui.SendRemoveMessage(message);
+
+        return message;
     }
 
     private void Bwoink(ICommonSession player, NetUserId? sender, string text)
@@ -270,7 +264,7 @@ public sealed partial class NrpMessagesSystem : EntitySystem
     {
         lock (_messagesLock)
         {
-            return _unsolvedMessages;
+            return new HashSet<NrpMessage>(_unsolvedMessages);
         }
     }
 
@@ -383,7 +377,7 @@ public sealed partial class NrpMessagesSystem : EntitySystem
         return result;
     }
 
-    private async void OnEntitySpokeEvent(EntitySpokeEvent ev)
+    private void OnEntitySpokeEvent(EntitySpokeEvent ev)
     {
         if (!ev.CheckNrp)
             return;
@@ -392,7 +386,7 @@ public sealed partial class NrpMessagesSystem : EntitySystem
 
     public async Task CheckMessage(EntityUid source, string message)
     {
-        if (_bannedWords.Count == 0)
+        if (!_cfg.GetCVar(NrpCCVars.NrpPanelEnabled) || _bannedWords.Count == 0)
             return;
         if (!_playerManager.TryGetSessionByEntity(source, out var session))
             return;
@@ -407,8 +401,8 @@ public sealed partial class NrpMessagesSystem : EntitySystem
 
         var ahelpOpeningTag = Loc.GetString("nrp-ahelp-wrap-opening-tag");
         var ahelpClosingTag = Loc.GetString("nrp-ahelp-wrap-closing-tag");
-        var logOpeningTag = Loc.GetString("nrp-ahelp-log-opening-tag");
-        var logClosingTag = Loc.GetString("nrp-ahelp-log-closing-tag");
+        var logOpeningTag = Loc.GetString("nrp-log-wrap-opening-tag");
+        var logClosingTag = Loc.GetString("nrp-log-wrap-closing-tag");
 
         var ahelpFormattedMessage = WrapBannedWordsInTag(message, matches, ahelpOpeningTag, ahelpClosingTag);
         var logFormattedMessage = WrapBannedWordsInTag(message, matches, logOpeningTag, logClosingTag);
@@ -432,7 +426,7 @@ public sealed partial class NrpMessagesSystem : EntitySystem
         }
 
 
-        _logManager.Add(LogType.Chat, LogImpact.Low, $"NRP message from ${source}: {logFormattedMessage}");
-        _audio.PlayGlobal("/Audio/Imperial/Medieval/Misk/pop.ogg", Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), true, AudioParams.Default.WithVolume(-4f));
+        _logManager.Add(LogType.Chat, LogImpact.Low, $"NRP message from {source}: {logFormattedMessage}");
+        _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Imperial/Medieval/Misk/pop.ogg"), Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), true, AudioParams.Default.WithVolume(-4f));
     }
 }

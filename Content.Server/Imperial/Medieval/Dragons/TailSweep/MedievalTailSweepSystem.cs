@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using System.Numerics;
 using Content.Shared.Actions.Components;
 using Content.Shared.Damage;
@@ -186,7 +188,7 @@ public sealed class MedievalTailSweepSystem : SharedMedievalTailSweepSystem
             if (!TryComp<PhysicsComponent>(uid, out var physics) || !physics.CanCollide || !physics.Hard)
                 continue;
 
-            if (_whitelist.IsBlacklistPass(comp.StructureBlacklist, uid))
+            if (_whitelist.IsWhitelistPass(comp.StructureBlacklist, uid))
                 continue;
 
             // Don't break walls hidden behind other walls.

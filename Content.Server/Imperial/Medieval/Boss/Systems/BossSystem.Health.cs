@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Imperial.Medieval.Boss;
@@ -27,7 +29,7 @@ public sealed partial class BossSystem
             return;
         }
         if (component.UseDamageableHealth && TryComp<DamageableComponent>(uid, out var damageable))
-            component.Health = Math.Max(0, component.MaxHealth - damageable.TotalDamage.Float());
+            component.Health = Math.Max(0, component.MaxHealth - _damage.GetTotalDamage((uid, damageable)).Float());
         UpdateBossHealth(uid, component);
     }
 
@@ -43,7 +45,7 @@ public sealed partial class BossSystem
             return;
         if (args.DamageIncreased)
             LockHealthScaling(uid, component);                                  // first hit locks the health scaling
-        component.Health = Math.Max(0, component.MaxHealth - args.Damageable.TotalDamage.Float());
+        component.Health = Math.Max(0, component.MaxHealth - _damage.GetTotalDamage((uid, args.Damageable)).Float());
         UpdateBossHealth(uid, component);
     }
 
@@ -65,12 +67,14 @@ public sealed partial class BossSystem
         }
         else
         {
-            if (damageable.TotalDamage <= 0)
+            var currentDamage = _damage.GetAllDamage((uid, damageable));
+            var totalDamage = currentDamage.GetTotal();
+            if (totalDamage <= 0)
                 return;
-            change = damageable.Damage * Math.Max(-1f, damage / damageable.TotalDamage.Float());
+            change = currentDamage * Math.Max(-1f, damage / totalDamage.Float());
         }
 
-        _damage.TryChangeDamage(uid, change, ignoreResistances: true, damageable: damageable);
+        _damage.TryChangeDamage((uid, damageable), change, ignoreResistances: true);
     }
 
     private void OnHealthBossDefeated(EntityUid uid, BossComponent component)

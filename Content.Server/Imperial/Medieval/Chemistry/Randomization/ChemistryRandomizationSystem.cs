@@ -11,8 +11,7 @@ using Robust.Shared.Prototypes;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Examine;
 using Content.Server.MedievalPotionChecker.Components;
-using Robust.Shared.Containers;
-using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 
 namespace Content.Server.Imperial.Medieval.ChemistryRandomization;
 
@@ -22,6 +21,7 @@ public sealed partial class ChemistryRandomizationSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly IEntitySystemManager _ent = default!;
 
@@ -37,21 +37,13 @@ public sealed partial class ChemistryRandomizationSystem : EntitySystem
     {
         if (!HasComp<MedievalPotionCheckerComponent>(args.Examiner))
             return;
-        if (!TryComp<ContainerManagerComponent>(uid, out var contman))
-            return;
-
-        if (component.Containers == null)
-            return;
 
         var str = $"{Loc.GetString("imperial-medieval-chemistry-examine")}{Environment.NewLine}";
         var addedsomething = false;
         var addedeffects = new List<string>();
-        foreach (var key in component.Containers)
+        foreach (var (_, solution) in _solutions.EnumerateSolutions((uid, component), includeSelf: false))
         {
-            if (!contman.TryGetContainer($"solution@{key}", out var container))
-                continue;
-            var solution = EnsureComp<SolutionComponent>(((ContainerSlot)container).ContainedEntity!.Value).Solution;
-            foreach (var reagent in solution.Contents)
+            foreach (var reagent in solution.Comp.Solution.Contents)
             {
                 var proto = _prototype.Index<ReagentPrototype>(reagent.Reagent.Prototype);
                 if (proto.ShowInBook)
@@ -60,9 +52,9 @@ public sealed partial class ChemistryRandomizationSystem : EntitySystem
                 if (proto.Metabolisms == null)
                     continue;
 
-                foreach (var (_, effectentry) in proto.Metabolisms)
+                foreach (var (_, effectentry) in proto.Metabolisms.Metabolisms)
                 {
-                    var entry = effectentry.MakeGuideEntry(_prototype, _ent);
+                    var entry = effectentry.MakeGuideEntry(_prototype, _ent, proto);
                     var effects = string.Empty;
                     foreach (var effect in entry.EffectDescriptions)
                     {

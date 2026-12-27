@@ -441,7 +441,7 @@
   id: MedievalClothingHeadHelmetHood2
   name: leather hood
   description: Medieval leather hood
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Clothing/Head/leather_hood2.rsi

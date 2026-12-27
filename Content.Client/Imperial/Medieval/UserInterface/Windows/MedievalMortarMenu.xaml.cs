@@ -1,3 +1,6 @@
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.Kitchen.EntitySystems;
+using System.Linq;
 using System.Numerics;
 using System.Text;
 using Content.Client.Imperial.Medieval.CapturePoint.UI.MedievalWindow;
@@ -37,10 +40,6 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
 
     // matches the stock ReagentGrinderComponent.StorageMaxEntities the mortar uses
     private const int ChamberSlots = 6;
-
-    // the stock grinder skips its "complete" message if the vessel is gone by the end; past this the window
-    // unlocks on its own. Comfortably longer than the mortar's work time
-    private static readonly TimeSpan UnlockGrace = TimeSpan.FromSeconds(15);
 
     private static readonly TimeSpan RecheckInterval = TimeSpan.FromSeconds(0.25);
 
@@ -87,7 +86,7 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
     private readonly Label _vesselVolume;
 
     private EntityUid _mortar;
-    private ReagentGrinderInterfaceState? _state;
+    private MortarState? _state;
 
     // what the window currently shows; items and the vessel can reach the client a moment after the state
     // that lists them, so the frame update re-checks until they match
@@ -95,10 +94,8 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
     private bool _contentsPending;
     private TimeSpan _nextRecheck;
 
-    // set by the work started/complete messages only: the state the server sends right after the work
-    // still says "busy", because the active marker is removed a tick later
+    // Refreshed from the active grinder component each time the state is read.
     private GrinderProgram? _working;
-    private TimeSpan _workStarted;
 
     public MedievalMortarMenu()
     {
@@ -239,43 +236,40 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
         _mortarView.SetEntity(mortar);
     }
 
-    public void UpdateState(ReagentGrinderInterfaceState state)
+    private sealed record MortarState(
+        bool HasBeakerIn,
+        bool CanGrind,
+        bool CanJuice,
+        bool Powered,
+        GrinderAutoMode AutoMode,
+        EntityUid[] ChamberContents,
+        ReagentQuantity[] ReagentQuantities);
+
+    public void UpdateUi()
     {
-        _state = state;
+        if (!_entMan.TryGetComponent<ReagentGrinderComponent>(_mortar, out var comp))
+            return;
 
-        // a state saying "not busy" is always right; one saying "busy" may be stale, so it never locks the window
-        if (!state.IsBusy)
-            _working = null;
+        var grinder = _entMan.System<SharedReagentGrinderSystem>();
+        _working = grinder.IsActive((_mortar, comp)) ? comp.Program : null;
+        var beaker = _entMan.System<ItemSlotsSystem>().GetItemOrNull(_mortar, ReagentGrinderComponent.BeakerSlotId);
+        var contents = comp.InputContainer.ContainedEntities.ToArray();
+        var ready = beaker.HasValue && contents.Length > 0;
+        var reagents = beaker.HasValue && _entMan.System<SharedSolutionContainerSystem>()
+            .TryGetFitsInDispenser(beaker.Value, out _, out var solution)
+            ? solution.ToArray() : Array.Empty<ReagentQuantity>();
 
+        _state = new MortarState(beaker.HasValue,
+            ready && contents.All(uid => grinder.CanGrind(uid)),
+            ready && contents.All(uid => grinder.CanJuice(uid)),
+            _entMan.System<SharedPowerReceiverSystem>().IsPowered(_mortar),
+            comp.AutoMode, contents, reagents);
         Refresh();
-    }
-
-    public void HandleMessage(BoundUserInterfaceMessage message)
-    {
-        switch (message)
-        {
-            case ReagentGrinderWorkStartedMessage started:
-                _working = started.GrinderProgram;
-                _workStarted = _timing.CurTime;
-                Refresh();
-                break;
-            case ReagentGrinderWorkCompleteMessage:
-                _working = null;
-                Refresh();
-                break;
-        }
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-
-        if (_working != null && _timing.CurTime > _workStarted + UnlockGrace)
-        {
-            _working = null;
-            Refresh();
-            return;
-        }
 
         if (_working != null)
         {
@@ -297,7 +291,7 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
         if (_state is not { HasBeakerIn: true })
             return null;
 
-        return _entMan.System<ItemSlotsSystem>().GetItemOrNull(_mortar, SharedReagentGrinder.BeakerSlotId);
+        return _entMan.System<ItemSlotsSystem>().GetItemOrNull(_mortar, ReagentGrinderComponent.BeakerSlotId);
     }
 
     private void Refresh()
@@ -345,9 +339,8 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
         if (_state == null)
             return contents;
 
-        foreach (var netEntity in _state.ChamberContents)
+        foreach (var uid in _state.ChamberContents)
         {
-            var uid = _entMan.GetEntity(netEntity);
 
             // listed by the server but not here yet
             if (!_entMan.EntityExists(uid))
@@ -647,7 +640,7 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
     private Solution? GrindSolution(EntityUid uid)
     {
         if (!_entMan.TryGetComponent(uid, out ExtractableComponent? extractable)
-            || extractable.GrindableSolution is not { } solutionName)
+            || extractable.GrindableSolutionName is not { } solutionName)
             return null;
 
         return _entMan.System<SharedSolutionContainerSystem>().TryGetSolution(uid, solutionName, out _, out var solution)
@@ -667,7 +660,7 @@ public sealed partial class MedievalMortarMenu : MedievalWindow
         return _entMan.TryGetComponent(uid, out MetaDataComponent? meta) ? meta.EntityName : "?";
     }
 
-    private static FixedPoint2 TotalVolume(ReagentGrinderInterfaceState? state)
+    private static FixedPoint2 TotalVolume(MortarState? state)
     {
         var total = FixedPoint2.Zero;
 

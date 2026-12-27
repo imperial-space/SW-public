@@ -10,29 +10,22 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.ChemistryRandomization
 {
     [UsedImplicitly]
-    public sealed partial class DeleteDeathCurseEffect : EntityEffect
+    public sealed partial class DeleteDeathCurseEffect : EntityEffectBase<DeleteDeathCurseEffect>
     {
-        protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
-            => Loc.GetString("Снимает проклятье при употреблении более 15 унций");
+        public override string? EntityEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
+            => Loc.GetString("imperial-medieval-chemistry-remove-death-curse");
+    }
 
-        public override void Effect(EntityEffectBaseArgs args)
+    public sealed partial class DeleteDeathCurseEffectSystem : EntityEffectSystem<MetaDataComponent, DeleteDeathCurseEffect>
+    {
+        protected override void Effect(Entity<MetaDataComponent> entity, ref EntityEffectEvent<DeleteDeathCurseEffect> args)
         {
-            if (args.EntityManager.TryGetComponent<DeathCurseComponent>(args.TargetEntity, out var blood))
-            {
-                if (args is EntityEffectReagentArgs reagentArgs)
-                {
-                    // Опционально: срабатывает только при полной дозе
-                    if (reagentArgs.Scale >= 15f)
-                        return;
-                }
+            if (args.Scale >= 15f || !HasComp<DeathCurseComponent>(entity))
+                return;
 
-                var popupSystem = args.EntityManager.System<SharedPopupSystem>();
-                args.EntityManager.RemoveComponent<DeathCurseComponent>(args.TargetEntity);
-                popupSystem.PopupEntity(
-                    "Ты почувствовал, как тьма покидает твою душу.",
-                    args.TargetEntity,
-                    args.TargetEntity);
-            }
+            RemComp<DeathCurseComponent>(entity);
+            EntityManager.System<SharedPopupSystem>().PopupEntity(
+                "Ты почувствовал, как тьма покидает твою душу.", entity, entity);
         }
     }
 }

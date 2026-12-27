@@ -315,13 +315,13 @@
   flavor: bitter
   color: "#ff7e00"
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
-        - !type:HasTag
+        - !type:TagCondition
           tag: MyrmexPoisonImmune
-          invert: true
+          inverted: true
         damage:
           types:
             Heat: 3
@@ -335,13 +335,13 @@
   flavor: bitter
   color: "#ff7e00"
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
-        - !type:HasTag
+        - !type:TagCondition
           tag: MyrmexPoisonImmune
-          invert: true
+          inverted: true
         damage:
           types:
             Heat: 1.5
@@ -449,33 +449,21 @@
 - type: Tag
   id: MyrmexPoisonImmune
 
-- type: body
-  name: "myrmex"
-  id: Myrmex
-  root: torso
-  slots:
-    head:
-      part: HeadReptilian
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoReptilian
-      organs:
-        heart: OrganAnimalHeart
-        lungs: OrganHumanLungs
-        stomach: OrganReptilianStomach
-        liver: OrganAnimalLiver
-        kidneys: OrganHumanKidneys
-      connections:
-      - right hand
-      - left hand
-    right hand:
-      part: RightHandReptilian
-    left hand:
-      part: LeftHandReptilian
+- type: entityTable
+  id: MedievalMyrmexBody
+  table: !type:AllSelector
+    children:
+    - id: OrganReptilianHead
+    - id: OrganHumanBrain
+    - id: OrganHumanEyes
+    - id: OrganReptilianTorso
+    - id: OrganAnimalHeart
+    - id: OrganHumanLungs
+    - id: OrganReptilianStomach
+    - id: OrganAnimalLiver
+    - id: OrganHumanKidneys
+    - id: OrganReptilianHandRight
+    - id: OrganReptilianHandLeft
 
 - type: Tag
   id: MyrmexCanTake
@@ -504,8 +492,10 @@
   - type: Hands
     throwRange: 2
   - type: Body
-    requiredLegs: 0
-    prototype: Myrmex
+  - type: EntityTableContainerFill
+    containers:
+      body_organs: !type:NestedSelector
+        tableId: MedievalMyrmexBody
   - type: Strippable
   - type: UserInterface
     interfaces:
@@ -696,11 +686,12 @@
     soundHit:
       collection: MyrmexAttack
     damage:
-      groups:
-        Brute: 15
       types:
         ParryAble: 1
         Structural: 85
+        Blunt: 5
+        Slash: 5
+        Piercing: 5
   - type: APDamageOnHit
     damage:
       types:
@@ -775,11 +766,12 @@
     soundHit:
       collection: MyrmexAttack
     damage:
-      groups:
-        Brute: 8
       types:
         ParryAble: 1
         Structural: 10
+        Blunt: 2.66
+        Slash: 2.67
+        Piercing: 2.67
   - type: APDamageOnHit
     damage:
       types:
@@ -889,11 +881,12 @@
     soundHit:
       collection: MyrmexAttack
     damage:
-      groups:
-        Brute: 19
       types:
         ParryAble: 1
         Structural: 100
+        Blunt: 6.33
+        Slash: 6.33
+        Piercing: 6.34
   - type: APDamageOnHit
     damage:
       types:
@@ -964,12 +957,14 @@
     soundHit:
       collection: MyrmexAttack
     damage:
-      groups:
-        Brute: 28
-        Airloss: 2
       types:
         ParryAble: 1
         Structural: 10
+        Blunt: 9.33
+        Slash: 9.33
+        Piercing: 9.34
+        Asphyxiation: 1
+        Bloodloss: 1
   - type: APDamageOnHit
     damage:
       types:
@@ -1139,13 +1134,14 @@
     soundHit:
       collection: MyrmexAttack
     damage:
-      groups:
-        Brute: 20
-        Airloss: 2
       types:
         ParryAble: 0.7
-        Bloodloss: 2
+        Bloodloss: 3
         Structural: 355
+        Blunt: 6.66
+        Slash: 6.67
+        Piercing: 6.67
+        Asphyxiation: 1
   - type: APDamageOnHit
     damage:
       types:
@@ -1344,4 +1340,3 @@
     Slash: 0.5
     Piercing: 0.5
     Heat: 0.5
-

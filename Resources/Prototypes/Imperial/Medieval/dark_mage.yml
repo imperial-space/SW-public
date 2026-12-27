@@ -101,7 +101,7 @@
     spawnedEntity: MedievalLateMobSpawnerMedievalMobDarkMage
 
 - type: entity
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalDarkMageObject
   name: inside out
   components:

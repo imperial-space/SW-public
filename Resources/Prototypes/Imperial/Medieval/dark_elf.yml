@@ -37,59 +37,29 @@
     maxReagents: 5
     metabolizerTypes: [DarkElf]
 
-- type: body
+- type: markingsGroup
   id: DarkElf
-  name: "darkElf"
-  root: torso
-  slots:
-    head:
-      part: HeadDarkElf
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoDarkElf
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-      organs:
-        heart: OrganDarkElfHeart
-        lungs: OrganHumanLungs
-        stomach: OrganDarkElfStomach
-        liver: OrganDarkElfLiver
-        kidneys: OrganHumanKidneys
-    right arm:
-      part: RightArmDarkElf
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmDarkElf
-      connections:
-      - left hand
-    right hand:
-      part: RightHandDarkElf
-    left hand:
-      part: LeftHandDarkElf
-    right leg:
-      part: RightLegDarkElf
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegDarkElf
-      connections:
-      - left foot
-    right foot:
-      part: RightFootDarkElf
-    left foot:
-      part: LeftFootDarkElf
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.Chest:
+      limit: 2
+      required: false
+  appearances:
+    enum.HumanoidVisualLayers.HeadTop:
+      matchSkin: true
 
 - type: metabolizerType
   id: DarkElf
-  name: DarkElf
+  name: metabolizer-type-darkelf
 
 - type: entity
   save: false
@@ -122,9 +92,30 @@
     noRot: true
     drawdepth: Mobs
     scale: 0.97, 1.03
-  - type: Body
-    prototype: DarkElf
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoDarkElf
+      Head: HeadDarkElf
+      ArmLeft: LeftArmDarkElf
+      ArmRight: RightArmDarkElf
+      HandRight: RightHandDarkElf
+      HandLeft: LeftHandDarkElf
+      LegLeft: LeftLegDarkElf
+      LegRight: RightLegDarkElf
+      FootLeft: LeftFootDarkElf
+      FootRight: RightFootDarkElf
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganDarkElfHeart
+      Stomach: OrganDarkElfStomach
+      Liver: OrganDarkElfLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: DarkElf
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -169,8 +160,6 @@
       Unsexed: MaleHuman
   - type: Speech
     speechSounds: Alto
-  - type:  HumanoidAppearance
-    species: DarkElf
   - type: Mana
     maxManaRaceModifier: 1.25
     regenRaceModifier: 1.25
@@ -192,13 +181,40 @@
     energy: 0.2
     radius: 2.8
   - type: Bloodstream
-    bloodReagent: DarkElvishBlood
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: DarkElvishBlood
+        Quantity: 300
 
 - type: entity
-  parent: BaseMobDarkElf
+  parent: BaseSpeciesAppearance
   id: MobDarkElfDummy
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
+  - type: InitialBody
+    organs:
+      Torso: TorsoDarkElf
+      Head: HeadDarkElf
+      ArmLeft: LeftArmDarkElf
+      ArmRight: RightArmDarkElf
+      HandRight: RightHandDarkElf
+      HandLeft: LeftHandDarkElf
+      LegLeft: LeftLegDarkElf
+      LegRight: RightLegDarkElf
+      FootLeft: LeftFootDarkElf
+      FootRight: RightFootDarkElf
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganDarkElfHeart
+      Stomach: OrganDarkElfStomach
+      Liver: OrganDarkElfLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: DarkElf
   - type: Sprite
     scale: 0.97, 1.03
   - type: Inventory
@@ -230,136 +246,9 @@
   name: Темный эльф
   roundStart: true
   prototype: MobDarkElf
-  sprites: MobDarkElfSprites
-  markingLimits: MobDarkElfMarkingLimits
   dollPrototype: MobDarkElfDummy
   skinColoration: DarkElfColors
   minAge: 18
   maxAge: 750
   oldAge: 600
   youngAge: 100
-
-- type: speciesBaseSprites
-  id: MobDarkElfSprites
-  sprites:
-    Head: MobDarkElfHead
-    Hair: MobHumanoidAnyMarking
-    FacialHair: MobHumanoidAnyMarking
-    Snout: MobHumanoidAnyMarking
-    Chest: MobDarkElfTorso
-    Eyes: MobHumanoidEyes
-    HeadTop: MobHumanoidAnyMarking
-    LArm: MobDarkElfLArm
-    RArm: MobDarkElfRArm
-    LHand: MobDarkElfLHand
-    RHand: MobDarkElfRHand
-    LLeg: MobDarkElfLLeg
-    RLeg: MobDarkElfRLeg
-    LFoot: MobDarkElfLFoot
-    RFoot: MobDarkElfRFoot
-    #Tail: MobHumanoidAnyMarking # imperial HairAndTail
-    #HeadTop: MobHumanoidAnyMarking # imperial HairAndTail
-
-    # Special: MobHumanoidAnyMarking
-    # Head: MobHumanHead
-    # Hair: MobHumanoidAnyMarking
-    # FacialHair: MobHumanoidAnyMarking
-    # Snout: MobHumanoidAnyMarking
-    # UndergarmentTop: MobHumanoidAnyMarking
-    # UndergarmentBottom: MobHumanoidAnyMarking
-    # Chest: MobHumanTorso
-    # Eyes: MobHumanoidEyes
-    # HeadTop: MobHumanoidAnyMarking
-    # LArm: MobHumanLArm
-    # RArm: MobHumanRArm
-    # LHand: MobHumanLHand
-    # RHand: MobHumanRHand
-    # LLeg: MobHumanLLeg
-    # RLeg: MobHumanRLeg
-    # LFoot: MobHumanLFoot
-    # RFoot: MobHumanRFoot
-    # Tail: MobHumanoidAnyMarking # imperial HairAndTail
-
-- type: humanoidBaseSprite
-  id: MobDarkElfHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobDarkElfHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobDarkElfHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobDarkElfTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobDarkElfTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobDarkElfTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobDarkElfLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobDarkElfLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobDarkElfLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobDarkElfLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobDarkElfRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobDarkElfRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobDarkElfRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobDarkElfRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/DarkElf/parts.rsi
-    state: r_foot

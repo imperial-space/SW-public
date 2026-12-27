@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Reflection;
 using Content.Client.Imperial.Medieval.Boss;
 using Content.Client.Inventory;
+using Content.Shared.Body;
 using Content.Shared.Humanoid;
 using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Mobs;
@@ -48,7 +49,7 @@ public sealed class BossRaidHudClientTest
             BeforeRegisterComponents = () =>
             {
                 var components = IoCManager.Resolve<IComponentFactory>();
-                components.RegisterClass<HumanoidAppearanceComponent>();
+                components.RegisterClass<BodyComponent>();
                 components.RegisterClass<InventorySlotsComponent>();
             },
             BeforeStart = () => IoCManager.Resolve<IEntitySystemManager>().LoadExtraSystemType<BossRaidHudSystem>()

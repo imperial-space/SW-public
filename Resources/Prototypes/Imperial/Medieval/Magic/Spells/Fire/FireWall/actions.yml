@@ -19,8 +19,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 18
+      types:
+        Heat: 4.5
+        Shock: 4.5
+        Cold: 4.5
+        Caustic: 4.5
   - type: SpellCastEffect
     effectProto: FireWallSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -82,8 +85,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 18
+      types:
+        Heat: 4.5
+        Shock: 4.5
+        Cold: 4.5
+        Caustic: 4.5
   - type: SpellCastEffect
     effectProto: FireWallSpellCastEffectMiddle
   - type: MedievalTargetSpell
@@ -140,8 +146,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 18
+      types:
+        Heat: 4.5
+        Shock: 4.5
+        Cold: 4.5
+        Caustic: 4.5
   - type: SpellCastEffect
     effectProto: FireWallSpellCastEffectSenior
   - type: Action

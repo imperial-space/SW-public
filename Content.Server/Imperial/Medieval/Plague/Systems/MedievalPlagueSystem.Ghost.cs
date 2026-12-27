@@ -1,3 +1,4 @@
+using Content.Shared.Movement.Systems;
 using System.Linq;
 using Content.Server.Body.Components;
 using Content.Shared.Bed.Sleep;
@@ -101,7 +102,9 @@ public sealed partial class MedievalPlagueSystem
 
         if (_symptoms.Where(x => x.Value.Unlocked).ToDictionary().ContainsKey("BloodVomit") && TryComp<BloodstreamComponent>(uid, out var bloodstream))
         {
-            Solution sol = new(bloodstream.BloodReagent, 20f);
+            var reference = bloodstream.BloodReferenceSolution;
+            var sol = reference.Clone();
+        sol.ScaleTo(20);
             _puddle.TrySpillAt(Transform(uid).Coordinates, sol, out _, false);
             DamageSpecifier damage = new()
             {
@@ -145,11 +148,8 @@ public sealed partial class MedievalPlagueSystem
 
         _jitter.DoJitter(args.Target, TimeSpan.FromSeconds(6), true, 10, 3);
         _drunk.TryApplyDrunkenness(args.Target, TimeSpan.FromSeconds(600));
-        var modifier = EnsureComp<MovespeedModifierMetabolismComponent>(uid);
-        modifier.SprintSpeedModifier = 0.7f;
-        modifier.WalkSpeedModifier = 0.7f;
-        modifier.ModifierTimer = _timing.CurTime + TimeSpan.FromSeconds(6);
-        Dirty(uid, modifier);
+        EntityManager.System<MovementModStatusSystem>().TryUpdateMovementSpeedModDuration(
+            uid, MovementModStatusSystem.ReagentSpeed, TimeSpan.FromSeconds(6), 0.7f);
 
         _audio.PlayGlobal(new SoundCollectionSpecifier("PlagueDizziness"), Filter.Empty().FromEntities(args.Target), false);
         _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Imperial/Medieval/Plague/dizzy.ogg"), Filter.Empty().FromEntities(uid), false);
@@ -213,7 +213,7 @@ public sealed partial class MedievalPlagueSystem
 
         var xform = Transform(uid);
 
-        if (_lookup.GetEntitiesInRange<HumanoidAppearanceComponent>(xform.Coordinates, 8f).Any())
+        if (_lookup.GetEntitiesInRange<HumanoidProfileComponent>(xform.Coordinates, 8f).Any())
         {
             _popup.PopupEntity(Loc.GetString("medieval-plague-mouse-polymorph-nearby-popup"), uid, uid);
             return;

@@ -22,7 +22,7 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartDwarf
-  parent: [BaseItem, BasePart]
+  parent: OrganDwarf
   name: "dwarf body part"
   abstract: true
   components:
@@ -37,7 +37,7 @@
 - type: entity
   id: TorsoDwarf
   name: "dwarf torso"
-  parent: [PartHuman, BaseTorso]
+  parent: OrganHumanTorso
   components:
   - type: Extractable
     juiceSolution:
@@ -50,8 +50,12 @@
 - type: entity
   id: HeadDwarf
   name: "dwarf head"
-  parent: [PartHuman, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, OrganHumanExternal ]
   components:
+  - type: VisualOrganMarkings
+    hideableLayers:
+    - enum.HumanoidVisualLayers.Hair
+    - enum.HumanoidVisualLayers.Snout
   - type: Extractable
     juiceSolution:
       reagents:

@@ -4,6 +4,8 @@ using System.Linq;
 // using Content.Shared.Alert;
 // imperial medieval statusbars end
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Events;
@@ -14,9 +16,7 @@ namespace Content.Shared.Mobs.Systems;
 public sealed class MobThresholdSystem : EntitySystem
 {
     [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
-    // imperial medieval statusbars start
-    // [Dependency] private readonly AlertsSystem _alerts = default!;
-    // imperial medieval statusbars end
+    [Dependency] private readonly DamageableSystem _damageable = default!;
 
     public override void Initialize()
     {
@@ -274,7 +274,7 @@ public sealed class MobThresholdSystem : EntitySystem
         if (!TryGetThresholdForState(target2, MobState.Dead, out var ent2DeadThreshold, threshold2))
             ent2DeadThreshold = 0;
 
-        damage = (oldDamage.Damage / ent1DeadThreshold.Value) * ent2DeadThreshold.Value;
+        damage = (_damageable.GetAllDamage((target1, oldDamage)) / ent1DeadThreshold.Value) * ent2DeadThreshold.Value;
         return true;
     }
 
@@ -343,7 +343,7 @@ public sealed class MobThresholdSystem : EntitySystem
     {
         foreach (var (threshold, mobState) in thresholdsComponent.Thresholds.Reverse())
         {
-            if (damageableComponent.TotalDamage < threshold)
+            if (_damageable.GetTotalDamage((target, damageableComponent)) < threshold)
                 continue;
 
             TriggerThreshold(target, mobState, mobStateComponent, thresholdsComponent, origin);
@@ -376,57 +376,7 @@ public sealed class MobThresholdSystem : EntitySystem
     private void UpdateAlerts(EntityUid target, MobState currentMobState, MobThresholdsComponent? threshold = null,
         DamageableComponent? damageable = null)
     {
-        // imperial medieval statusbars start
-        // if (!Resolve(target, ref threshold, ref damageable))
-        //     return;
-        //
-        // // don't handle alerts if they are managed by another system... BobbySim (soon TM)
-        // if (!threshold.TriggersAlerts)
-        //     return;
-        //
-        // if (!threshold.StateAlertDict.TryGetValue(currentMobState, out var currentAlert))
-        // {
-        //     Log.Error($"No alert alert for mob state {currentMobState} for entity {ToPrettyString(target)}");
-        //     return;
-        // }
-        //
-        // if (!_alerts.TryGet(currentAlert, out var alertPrototype))
-        // {
-        //     Log.Error($"Invalid alert type {currentAlert}");
-        //     return;
-        // }
-        //
-        // if (alertPrototype.SupportsSeverity)
-        // {
-        //     var severity = _alerts.GetMinSeverity(currentAlert);
-        //
-        //     var ev = new BeforeAlertSeverityCheckEvent(currentAlert, severity);
-        //     RaiseLocalEvent(target, ev);
-        //
-        //     if (ev.CancelUpdate)
-        //     {
-        //         _alerts.ShowAlert(target, ev.CurrentAlert, ev.Severity);
-        //         return;
-        //     }
-        //
-        //     if (TryGetNextState(target, currentMobState, out var nextState, threshold) &&
-        //         TryGetPercentageForState(target, nextState.Value, damageable.TotalDamage, out var percentage))
-        //     {
-        //         percentage = FixedPoint2.Clamp(percentage.Value, 0, 1);
-        //
-        //         severity = (short) MathF.Round(
-        //             MathHelper.Lerp(
-        //                 _alerts.GetMinSeverity(currentAlert),
-        //                 _alerts.GetMaxSeverity(currentAlert),
-        //                 percentage.Value.Float()));
-        //     }
-        //     _alerts.ShowAlert(target, currentAlert, severity);
-        // }
-        // else
-        // {
-        //     _alerts.ShowAlert(target, currentAlert);
-        // }
-        // imperial medieval statusbars end
+        // Imperial Medieval displays health on the custom status bars.
     }
 
     private void OnDamaged(EntityUid target, MobThresholdsComponent thresholds, DamageChangedEvent args)

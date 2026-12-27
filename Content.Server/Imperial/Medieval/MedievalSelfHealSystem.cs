@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.MedievalSelfHeal.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Audio.Systems;

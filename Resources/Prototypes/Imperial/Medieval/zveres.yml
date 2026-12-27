@@ -37,59 +37,9 @@
     maxReagents: 5
     metabolizerTypes: [Zveres]
 
-- type: body
-  id: Zveres
-  name: "Zveres"
-  root: torso
-  slots:
-    head:
-      part: HeadZveres
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoZveres
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-      organs:
-        heart: OrganZveresHeart
-        lungs: OrganHumanLungs
-        stomach: OrganReptilianStomach
-        liver: OrganZveresLiver
-        kidneys: OrganHumanKidneys
-    right arm:
-      part: RightArmZveres
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmZveres
-      connections:
-      - left hand
-    right hand:
-      part: RightHandZveres
-    left hand:
-      part: LeftHandZveres
-    right leg:
-      part: RightLegZveres
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegZveres
-      connections:
-      - left foot
-    right foot:
-      part: RightFootZveres
-    left foot:
-      part: LeftFootZveres
-
 - type: metabolizerType
   id: Zveres
-  name: Zveres
+  name: metabolizer-type-zveres
 
 - type: entity
   save: false
@@ -121,9 +71,28 @@
   - type: Sprite
     noRot: true
     drawdepth: Mobs
-  - type: Body
-    prototype: Zveres
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoZveres
+      Head: HeadZveres
+      ArmLeft: LeftArmZveres
+      ArmRight: RightArmZveres
+      HandRight: RightHandZveres
+      HandLeft: LeftHandZveres
+      LegLeft: LeftLegZveres
+      LegRight: RightLegZveres
+      FootLeft: LeftFootZveres
+      FootRight: RightFootZveres
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganZveresHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganZveresLiver
+      Kidneys: OrganHumanKidneys
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -169,7 +138,7 @@
       #Elf: Speak
   - type: Speech
     speechSounds: Alto
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: Zveres
   - type: Mana
     maxManaRaceModifier: 1.1
@@ -218,10 +187,34 @@
     Heat: 1.2
 
 - type: entity
-  parent: BaseMobZveres
+  parent: BaseSpeciesAppearance
   id: MobZveresDummy
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
+  - type: InitialBody
+    organs:
+      Torso: TorsoZveres
+      Head: HeadZveres
+      ArmLeft: LeftArmZveres
+      ArmRight: RightArmZveres
+      HandRight: RightHandZveres
+      HandLeft: LeftHandZveres
+      LegLeft: LeftLegZveres
+      LegRight: RightLegZveres
+      FootLeft: LeftFootZveres
+      FootRight: RightFootZveres
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganZveresHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganZveresLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Zveres
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -235,8 +228,6 @@
   name: Мунвульф
   roundStart: true
   prototype: MobZveres
-  sprites: MobZveresSprites
-  markingLimits: MobZveresMarkingLimits
   dollPrototype: MobZveresDummy
   skinColoration: MoonwolfColors
   defaultSkinTone: "#5f5f5f"
@@ -244,108 +235,3 @@
   maxAge: 80
   oldAge: 55
   youngAge: 25
-
-- type: speciesBaseSprites
-  id: MobZveresSprites
-  sprites:
-    Head: MobZveresHead
-    Hair: MobHumanoidAnyMarking
-    FacialHair: MobHumanoidAnyMarking
-    Snout: MobHumanoidAnyMarking
-    Chest: MobZveresTorso
-    Eyes: MobHumanoidEyes
-    LArm: MobZveresLArm
-    RArm: MobZveresRArm
-    LHand: MobZveresLHand
-    RHand: MobZveresRHand
-    LLeg: MobZveresLLeg
-    RLeg: MobZveresRLeg
-    LFoot: MobZveresLFoot
-    RFoot: MobZveresRFoot
-    Tail: MobHumanoidAnyMarking # imperial HairAndTail
-    HeadTop: MobHumanoidAnyMarking # imperial HairAndTail
-    HeadSide: MobHumanoidAnyMarking
-
-- type: humanoidBaseSprite
-  id: MobZveresHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobZveresHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobZveresHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobZveresTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobZveresTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobZveresTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobZveresLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobZveresLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobZveresLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobZveresLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobZveresRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobZveresRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobZveresRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobZveresRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Zveres/parts.rsi
-    state: r_foot

@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Components;
 using System.Linq;
 using Content.Server.Administration.Systems;
 using Content.Shared.Body.Components;
@@ -53,13 +54,13 @@ public sealed partial class BossEncounterSystem
         _rejuvenate.PerformRejuvenate(player);
         if (_thresholds.TryGetIncapThreshold(player, out var threshold) && TryComp<DamageableComponent>(player, out var damageable))
         {
-            var injury = new DamageSpecifier(damageable.Damage);
+            var injury = _damage.GetAllDamage((player, damageable));
             injury.DamageDict["Blunt"] = FixedPoint2.Max(FixedPoint2.Zero, threshold.Value - FixedPoint2.New(BossArenaMapSystem.RecoveryHealth));
-            _damage.SetDamage(player, damageable, injury);
+            _damage.SetDamage((player, damageable), injury);
         }
         if (TryComp<BloodstreamComponent>(player, out var blood))
         {
-            _blood.TryModifyBloodLevel((player, blood), blood.BloodMaxVolume);
+            _blood.TryModifyBloodLevel((player, blood), blood.BloodReferenceSolution.Volume);
             _blood.TryModifyBleedAmount((player, blood), -blood.BleedAmount);
         }
         _mobs.ChangeMobState(player, MobState.Alive);

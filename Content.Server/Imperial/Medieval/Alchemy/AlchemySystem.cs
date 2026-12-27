@@ -183,13 +183,14 @@ public sealed partial class AlchemySystem : EntitySystem
         EntityUid? user = null,
         IReadOnlyList<EntityUid>? items = null, EntityUid? apparatus = null)
     {
-        AlchemyRecipeSystem.RecordOperation(solution.Comp.Solution, operation, state.HistoryLimit);
+        var mixture = solution.Comp.Solution;
+        AlchemyRecipeSystem.RecordOperation(mixture, operation, state.HistoryLimit);
         if (operation == vessel.HeatOperation.Id)
-            solution.Comp.Solution.Temperature = vessel.HeatCompletionTemperature;
+            mixture.Temperature = vessel.HeatCompletionTemperature;
         else if (operation == vessel.CoolOperation.Id)
-            solution.Comp.Solution.Temperature = vessel.CoolCompletionTemperature;
-        UpdateTemperatureState(vessel, solution.Comp.Solution);
-        if (solution.Comp.Solution.Volume > 0)
+            mixture.Temperature = vessel.CoolCompletionTemperature;
+        UpdateTemperatureState(vessel, mixture);
+        if (mixture.Volume > 0)
             _audio.PlayPvs(vessel.StepSound, solution.Owner);
         if (items != null)
         {
@@ -208,6 +209,7 @@ public sealed partial class AlchemySystem : EntitySystem
     private void ExecuteRecipes(Entity<SolutionComponent> solution, AlchemyRoundComponent state, EntityUid? user = null,
         IReadOnlyList<EntityUid>? items = null, EntityUid? apparatus = null)
     {
+        var mixture = solution.Comp.Solution;
         foreach (var recipe in state.Recipes)
         {
             var entities = new Dictionary<string, int>();
@@ -225,7 +227,7 @@ public sealed partial class AlchemySystem : EntitySystem
                     entities[proto.ID] = count + (TryComp<StackComponent>(item, out var stack) ? stack.Count : 1);
                 }
             }
-            if (!matchingHistory || !AlchemyRecipeSystem.TryMatch(solution.Comp.Solution, recipe, out var consumed, out var products,
+            if (!matchingHistory || !AlchemyRecipeSystem.TryMatch(mixture, recipe, out var consumed, out var products,
                     out var consumedEntities, out var entityProducts, entities))
                 continue;
             if (items != null)
@@ -245,9 +247,9 @@ public sealed partial class AlchemySystem : EntitySystem
                 }
             }
             foreach (var (reagent, amount) in consumed)
-                RemovePrototype(solution.Comp.Solution, reagent, amount);
+                RemovePrototype(mixture, reagent, amount);
             foreach (var (reagent, amount) in products)
-                solution.Comp.Solution.AddReagent(reagent, amount);
+                mixture.AddReagent(reagent, amount);
             foreach (var (prototype, count) in entityProducts)
             {
                 var coordinates = _transform.GetMapCoordinates(solution.Owner);
@@ -269,13 +271,9 @@ public sealed partial class AlchemySystem : EntitySystem
                 if (!_prototypes.TryIndex<ReactionPrototype>(reagent, out var reaction))
                     continue;
                 var scale = amount / recipe.Products[reagent];
-                var effectArgs = new EntityEffectReagentArgs(solution, EntityManager, null,
-                    solution.Comp.Solution, scale, null, null, 1f);
+                var effects = EntityManager.System<SharedEntityEffectsSystem>();
                 foreach (var effect in reaction.Effects)
-                {
-                    if (effect.ShouldApply(effectArgs))
-                        effect.Effect(effectArgs);
-                }
+                    effects.TryApplyEffect(solution, effect, scale.Float(), reagentId: reagent);
             }
             break;
         }

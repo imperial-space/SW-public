@@ -19,10 +19,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartRatling
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Ratling body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Ratling/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Ratling
   - type: Extractable
     juiceSolution:
       reagents:
@@ -34,7 +40,7 @@
 - type: entity
   id: TorsoRatling
   name: "Ratling torso"
-  parent: [PartRatling, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -50,7 +56,7 @@
 - type: entity
   id: HeadRatling
   name: "Ratling head"
-  parent: [PartRatling, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -66,7 +72,7 @@
 - type: entity
   id: LeftArmRatling
   name: "left Ratling arm"
-  parent: [PartRatling, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -75,7 +81,7 @@
 - type: entity
   id: RightArmRatling
   name: "right Ratling arm"
-  parent: [PartRatling, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -84,7 +90,7 @@
 - type: entity
   id: LeftHandRatling
   name: "left Ratling hand"
-  parent: [PartRatling, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -93,7 +99,7 @@
 - type: entity
   id: RightHandRatling
   name: "right Ratling hand"
-  parent: [PartRatling, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -102,7 +108,7 @@
 - type: entity
   id: LeftLegRatling
   name: "left Ratling leg"
-  parent: [PartRatling, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -111,7 +117,7 @@
 - type: entity
   id: RightLegRatling
   name: "right Ratling leg"
-  parent: [PartRatling, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -120,7 +126,7 @@
 - type: entity
   id: LeftFootRatling
   name: "left Ratling foot"
-  parent: [PartRatling, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
@@ -129,9 +135,8 @@
 - type: entity
   id: RightFootRatling
   name: "right Ratling foot"
-  parent: [PartRatling, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartRatling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Ratling/parts.rsi
     state: "r_foot"
-

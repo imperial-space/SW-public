@@ -1,7 +1,7 @@
 <!-- imperial medieval start -->
 <Document>
   <Box Orientation="Horizontal" HorizontalAlignment="Left">
-    <GuideEntityEmbed Entity="MobReptilian" Caption=""/>
+    <GuideEntityEmbed Entity="AppearanceReptilian" Caption=""/>
 
     <Box Orientation="Vertical">
       # Ящеры

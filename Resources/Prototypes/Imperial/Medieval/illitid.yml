@@ -37,59 +37,9 @@
     maxReagents: 5
     metabolizerTypes: [Illitid]
 
-- type: body
-  id: Illitid
-  name: "Illitid"
-  root: torso
-  slots:
-    head:
-      part: HeadIllitid
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoIllitid
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-      organs:
-        heart: OrganIllitidHeart
-        lungs: OrganHumanLungs
-        stomach: OrganReptilianStomach
-        liver: OrganIllitidLiver
-        kidneys: OrganHumanKidneys
-    right arm:
-      part: RightArmIllitid
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmIllitid
-      connections:
-      - left hand
-    right hand:
-      part: RightHandIllitid
-    left hand:
-      part: LeftHandIllitid
-    right leg:
-      part: RightLegIllitid
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegIllitid
-      connections:
-      - left foot
-    right foot:
-      part: RightFootIllitid
-    left foot:
-      part: LeftFootIllitid
-
 - type: metabolizerType
   id: Illitid
-  name: Illitid
+  name: metabolizer-type-illitid
 
 - type: entity
   save: false
@@ -121,9 +71,28 @@
   - type: Sprite
     noRot: true
     drawdepth: Mobs
-  - type: Body
-    prototype: Illitid
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoIllitid
+      Head: HeadIllitid
+      ArmLeft: LeftArmIllitid
+      ArmRight: RightArmIllitid
+      HandRight: RightHandIllitid
+      HandLeft: LeftHandIllitid
+      LegLeft: LeftLegIllitid
+      LegRight: RightLegIllitid
+      FootLeft: LeftFootIllitid
+      FootRight: RightFootIllitid
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganIllitidHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganIllitidLiver
+      Kidneys: OrganHumanKidneys
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -141,7 +110,7 @@
       #Growling: Speak
       #Hissing: Speak
       #Elf: Speak
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: Illitid
   - type: Mana
     maxManaRaceModifier: 1.1
@@ -182,10 +151,34 @@
     Blunt: 1.1
 
 - type: entity
-  parent: BaseMobIllitid
+  parent: BaseSpeciesAppearance
   id: MobIllitidDummy
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
+  - type: InitialBody
+    organs:
+      Torso: TorsoIllitid
+      Head: HeadIllitid
+      ArmLeft: LeftArmIllitid
+      ArmRight: RightArmIllitid
+      HandRight: RightHandIllitid
+      HandLeft: LeftHandIllitid
+      LegLeft: LeftLegIllitid
+      LegRight: RightLegIllitid
+      FootLeft: LeftFootIllitid
+      FootRight: RightFootIllitid
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganIllitidHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganIllitidLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Illitid
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -199,8 +192,6 @@
   name: Резонат
   roundStart: true
   prototype: MobIllitid
-  sprites: MobIllitidSprites
-  markingLimits: MobIllitidMarkingLimits
   dollPrototype: MobIllitidDummy
   skinColoration: IllitidColors
   defaultSkinTone: "#a1889e"
@@ -208,103 +199,3 @@
   maxAge: 135
   oldAge: 100
   youngAge: 30
-
-- type: speciesBaseSprites
-  id: MobIllitidSprites
-  sprites:
-    Head: MobIllitidHead
-    HeadTop: MobHumanoidAnyMarking # imperial HairAndTail
-    Chest: MobIllitidTorso
-    Eyes: MobHumanoidEyes
-    LArm: MobIllitidLArm
-    RArm: MobIllitidRArm
-    LHand: MobIllitidLHand
-    RHand: MobIllitidRHand
-    LLeg: MobIllitidLLeg
-    RLeg: MobIllitidRLeg
-    LFoot: MobIllitidLFoot
-    RFoot: MobIllitidRFoot
-
-- type: humanoidBaseSprite
-  id: MobIllitidHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobIllitidHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobIllitidHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobIllitidTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobIllitidTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobIllitidTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobIllitidLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobIllitidLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobIllitidLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobIllitidLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobIllitidRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobIllitidRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobIllitidRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobIllitidRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Illitid/parts.rsi
-    state: r_foot

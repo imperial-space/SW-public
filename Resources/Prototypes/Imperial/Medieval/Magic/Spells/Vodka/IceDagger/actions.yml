@@ -45,8 +45,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 5
+      types:
+        Heat: 1.25
+        Shock: 1.25
+        Cold: 1.25
+        Caustic: 1.25
   - type: SpellCastEffect
     effectProto: IceDaggerSpellCastEffectBeginner
   - type: ActionUpgrade
@@ -102,8 +105,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 5
+      types:
+        Heat: 1.25
+        Shock: 1.25
+        Cold: 1.25
+        Caustic: 1.25
 
 #Senior
 
@@ -153,5 +159,8 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 5
+      types:
+        Heat: 1.25
+        Shock: 1.25
+        Cold: 1.25
+        Caustic: 1.25

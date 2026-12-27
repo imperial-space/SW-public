@@ -22,10 +22,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartBeastmen
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Beastmen body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Beastmen
   - type: Extractable
     juiceSolution:
       reagents:
@@ -37,7 +43,7 @@
 - type: entity
   id: TorsoBeastmen
   name: "Beastmen torso"
-  parent: [PartBeastmen, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -53,7 +59,7 @@
 - type: entity
   id: HeadBeastmen
   name: "Beastmen head"
-  parent: [PartBeastmen, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -69,7 +75,7 @@
 - type: entity
   id: LeftArmBeastmen
   name: "left Beastmen arm"
-  parent: [PartBeastmen, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -78,7 +84,7 @@
 - type: entity
   id: RightArmBeastmen
   name: "right Beastmen arm"
-  parent: [PartBeastmen, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -87,7 +93,7 @@
 - type: entity
   id: LeftHandBeastmen
   name: "left Beastmen hand"
-  parent: [PartBeastmen, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -96,7 +102,7 @@
 - type: entity
   id: RightHandBeastmen
   name: "right Beastmen hand"
-  parent: [PartBeastmen, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -105,7 +111,7 @@
 - type: entity
   id: LeftLegBeastmen
   name: "left Beastmen leg"
-  parent: [PartBeastmen, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -114,7 +120,7 @@
 - type: entity
   id: RightLegBeastmen
   name: "right Beastmen leg"
-  parent: [PartBeastmen, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -123,7 +129,7 @@
 - type: entity
   id: LeftFootBeastmen
   name: "left Beastmen foot"
-  parent: [PartBeastmen, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi
@@ -132,7 +138,7 @@
 - type: entity
   id: RightFootBeastmen
   name: "right Beastmen foot"
-  parent: [PartBeastmen, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartBeastmen ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Beastmen/parts.rsi

@@ -23,8 +23,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 14
+      types:
+        Heat: 3.5
+        Shock: 3.5
+        Cold: 3.5
+        Caustic: 3.5
   - type: Action
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
@@ -63,8 +66,11 @@
   - type: ManaDrainSpell
     manaDrain: 60
     damageOnUseWithoutMana:
-      groups:
-        Burn: 16
+      types:
+        Heat: 4
+        Shock: 4
+        Cold: 4
+        Caustic: 4
   - type: Action
     icon:
       sprite: Imperial/Medieval/Magic/Fire/FireFists/icons.rsi

@@ -1,47 +1,42 @@
 ### Zveres START
 
-- type: markingPoints
-  id: MobZveresMarkingLimits
-  #onlyWhitelisted: true
-  points:
-    Hair:
-      points: 1
+- type: markingsGroup
+  id: Zveres
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
       required: false
-    FacialHair:
-      points: 0
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 0
       required: false
-    Tail:
-      points: 1
+    enum.HumanoidVisualLayers.Tail:
+      limit: 1
       required: true
-      defaultMarkings: [ ZveresTailDefault ]
-    HeadTop:
-      points: 1
+      default: [ ZveresTailDefault ]
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
       required: true
-      defaultMarkings: [ ZveresEarsDefault ]
-    Overlay:
-      points: 1
+      default: [ ZveresEarsDefault ]
+    enum.HumanoidVisualLayers.Overlay:
+      limit: 1
       required: false
-    HeadSide:
-      points: 2
+    enum.HumanoidVisualLayers.HeadSide:
+      limit: 2
       required: false
-    Chest:
-      points: 2
+    enum.HumanoidVisualLayers.Chest:
+      limit: 2
       required: false
-    Legs:
-      points: 2
-      required: false
-    Arms:
-      points: 2
-      required: false
-
-### TAILS
+  appearances:
+    enum.HumanoidVisualLayers.HeadTop:
+      matchSkin: true
+    enum.HumanoidVisualLayers.Tail:
+      matchSkin: true
 
 - type: marking
   id: ZveresTailDefault
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/tails.rsi
     state: tail
@@ -51,9 +46,7 @@
 - type: marking
   id: ZveresTailRounded
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/tails.rsi
     state: rounded
@@ -61,9 +54,7 @@
 - type: marking
   id: ZveresTailShort
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/tails.rsi
     state: short
@@ -72,9 +63,7 @@
 - type: marking
   id: ZveresTailDefaultAnimated
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: []
+  groupWhitelist: []
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/tails.rsi
     state: tail_wagging
@@ -84,9 +73,7 @@
 - type: marking
   id: ZveresTailRoundedAnimated
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: []
+  groupWhitelist: []
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/tails.rsi
     state: rounded_wagging
@@ -94,9 +81,7 @@
 - type: marking
   id: ZveresTailShortAnimated
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: []
+  groupWhitelist: []
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/tails.rsi
     state: short_wagging
@@ -107,9 +92,7 @@
 - type: marking
   id: ZveresEarsDefault
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -131,9 +114,7 @@
 - type: marking
   id: ZveresEarsShort
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -155,9 +136,7 @@
 - type: marking
   id: ZveresEarsLowered
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -179,9 +158,7 @@
 - type: marking
   id: ZveresEarsFlat
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -203,9 +180,7 @@
 - type: marking
   id: ZveresEarsSharp
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -227,9 +202,7 @@
 - type: marking
   id: ZveresEarsFennec
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -255,8 +228,7 @@
 - type: marking
   id: ZveresAllbodySpots
   bodyPart: LLeg
-  markingCategory: Overlay
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   coloring:
     default:
       type:
@@ -269,8 +241,7 @@
 - type: marking
   id: ZveresEyeLeftSpot
   bodyPart: HeadSide
-  markingCategory: HeadSide
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/spots.rsi
     state: eye_left
@@ -278,8 +249,7 @@
 - type: marking
   id: ZveresEyeRightSpot
   bodyPart: HeadSide
-  markingCategory: HeadSide
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/spots.rsi
     state: eye_right
@@ -287,8 +257,7 @@
 - type: marking
   id: ZveresJawSpot
   bodyPart: HeadSide
-  markingCategory: HeadSide
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/spots.rsi
     state: jaw
@@ -296,8 +265,7 @@
 - type: marking
   id: ZveresBellySpot
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/spots.rsi
     state: belly
@@ -305,8 +273,7 @@
 - type: marking
   id: ZveresMuzzleSpot
   bodyPart: HeadSide
-  markingCategory: HeadSide
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/spots.rsi
     state: muzzle
@@ -314,8 +281,7 @@
 - type: marking
   id: ZveresSideStreakSpot
   bodyPart: HeadSide
-  markingCategory: HeadSide
-  speciesRestriction: [Zveres]
+  groupWhitelist: [Zveres]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Zveres/spots.rsi
     state: side_streak
@@ -327,63 +293,11 @@
 
 ### Elf/DarkElf START
 
-- type: markingPoints
-  id: MobElfMarkingLimits
-  onlyWhitelisted: false
-  points:
-    HeadTop:
-      points: 1
-      required: true
-      defaultMarkings: [ ElfEarsStandart ]
-    Hair:
-      points: 1
-      required: false
-    FacialHair:
-      points: 1
-      required: false
-    Chest:
-      points: 2
-      required: false
-    Legs:
-      points: 2
-      required: false
-    Arms:
-      points: 2
-      required: false
-
-- type: markingPoints
-  id: MobDarkElfMarkingLimits
-  onlyWhitelisted: false
-  points:
-    HeadTop:
-      points: 1
-      required: false
-      # defaultMarkings: [ DarkElfEarsSmall ]
-    Hair:
-      points: 1
-      required: false
-    FacialHair:
-      points: 1
-      required: false
-    Chest:
-      points: 2
-      required: false
-    Legs:
-      points: 2
-      required: false
-    Arms:
-      points: 2
-      required: false
-
-### EARS
-
 - type: marking
   id: ElfEarsStandart
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [Elf]
+  groupWhitelist: [Elf]
   sprites:
   - sprite: Mobs/Customization/ears.rsi
     state: long_ears_tall
@@ -391,10 +305,8 @@
 - type: marking
   id: ElfEarsThin
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [Elf]
+  groupWhitelist: [Elf]
   sprites:
   - sprite: Mobs/Customization/ears.rsi
     state: long_ears_thin
@@ -402,10 +314,8 @@
 - type: marking
   id: ElfEarsUpwards
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [Elf]
+  groupWhitelist: [Elf]
   sprites:
   - sprite: Mobs/Customization/ears.rsi
     state: long_ears_upwards
@@ -413,10 +323,8 @@
 - type: marking
   id: ElfEarsSmall
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [Elf]
+  groupWhitelist: [Elf]
   sprites:
   - sprite: Mobs/Customization/ears.rsi
     state: long_ears_small
@@ -424,10 +332,8 @@
 - type: marking
   id: ElfEarsWide
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [Elf]
+  groupWhitelist: [Elf]
   sprites:
   - sprite: Mobs/Customization/ears.rsi
     state: long_ears_wide
@@ -435,10 +341,8 @@
 - type: marking
   id: ElfLongEars
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [Elf]
+  groupWhitelist: [Elf]
   sprites:
   - sprite: Mobs/Customization/ears.rsi
     state: long_ears_standard
@@ -447,10 +351,8 @@
 - type: marking
   id: DarkElfEarsStandart
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [DarkElf]
+  groupWhitelist: [DarkElf]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/ears.rsi
     state: long_ears_tall
@@ -458,10 +360,8 @@
 - type: marking
   id: DarkElfEarsThin
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [DarkElf]
+  groupWhitelist: [DarkElf]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/ears.rsi
     state: long_ears_thin
@@ -469,10 +369,8 @@
 - type: marking
   id: DarkElfEarsUpwards
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [DarkElf]
+  groupWhitelist: [DarkElf]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/ears.rsi
     state: long_ears_upwards
@@ -480,10 +378,8 @@
 - type: marking
   id: DarkElfEarsSmall
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [DarkElf]
+  groupWhitelist: [DarkElf]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/ears.rsi
     state: long_ears_small
@@ -491,10 +387,8 @@
 - type: marking
   id: DarkElfEarsWide
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [DarkElf]
+  groupWhitelist: [DarkElf]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/ears.rsi
     state: long_ears_wide
@@ -502,10 +396,8 @@
 - type: marking
   id: DarkElfLongEars
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  followSkinColor: true
-  speciesRestriction: [DarkElf]
+  groupWhitelist: [DarkElf]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/ears.rsi
     state: long_ears_standard
@@ -517,35 +409,11 @@
 
 ### Orc START
 
-- type: markingPoints
-  id: MobOrcMarkingLimits
-  onlyWhitelisted: false
-  points:
-    Hair:
-      points: 1
-      required: false
-    FacialHair:
-      points: 1
-      required: false
-    Chest:
-      points: 2
-      required: false
-    Legs:
-      points: 2
-      required: false
-    Arms:
-      points: 2
-      required: false
-
-### Head Orc
-
 - type: marking
   id: OrcChubby
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: true
-  followSkinColor: true
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: chubby
@@ -553,10 +421,8 @@
 - type: marking
   id: OrcGloomy
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: gloomy
@@ -564,10 +430,8 @@
 - type: marking
   id: OrcWideJaw
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: true
-  followSkinColor: true
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: wide_jaw
@@ -575,10 +439,8 @@
 - type: marking
   id: OrcWise
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: wise
@@ -586,10 +448,8 @@
 - type: marking
   id: OrcEarringR
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: earring_orc_r
@@ -597,10 +457,8 @@
 - type: marking
   id: OrcEarringL
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: earring_orc_l
@@ -608,10 +466,8 @@
 - type: marking
   id: OrcHeadWarPaintR
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: war_paint_r
@@ -619,10 +475,8 @@
 - type: marking
   id: OrcHeadWarPaintL
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Orc]
+  groupWhitelist: [Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Orc/head.rsi
     state: war_paint_l
@@ -634,47 +488,11 @@
 
 ### Skeleton START
 
-- type: markingPoints
-  id: MobSkeletonMarkingLimits
-  onlyWhitelisted: false
-  points:
-    Head:
-      points: 2
-      required: false
-    Special:
-      points: 1
-      required: false
-    # Hair:
-      # points: 1
-      # required: false
-    # FacialHair:
-      # points: 1
-      # required: false
-    HeadTop:
-      points: 2
-      required: false
-    Chest:
-      points: 1
-      required: false
-    Overlay:
-      points: 1
-      required: false
-    Legs:
-      points: 2
-      required: false
-    Arms:
-      points: 2
-      required: false
-
-### Head Skeleton
-
 - type: marking
   id: SkeletonAvatar
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: avatar
@@ -682,10 +500,8 @@
 - type: marking
   id: SkeletonCaesar
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: caesar
@@ -693,10 +509,8 @@
 - type: marking
   id: SkeletonCalavera
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: calavera
@@ -704,10 +518,8 @@
 - type: marking
   id: SkeletonChandelier
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: chandelier
@@ -715,10 +527,8 @@
 - type: marking
   id: SkeletonGloomy
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: gloomy
@@ -726,10 +536,8 @@
 - type: marking
   id: SkeletonGodOfWar
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: god_of_war
@@ -737,10 +545,8 @@
 - type: marking
   id: SkeletonIndian
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: indian
@@ -748,10 +554,8 @@
 - type: marking
   id: SkeletonLeader
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: leader
@@ -759,10 +563,8 @@
 - type: marking
   id: SkeletonPlanet
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: planet
@@ -770,10 +572,8 @@
 - type: marking
   id: SkeletonTreasureMap
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: treasure_map
@@ -781,10 +581,8 @@
 - type: marking
   id: SkeletonVertebra
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: vertebra
@@ -792,10 +590,8 @@
 - type: marking
   id: SkeletonCrack1
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: skeleton_crack_1
@@ -803,10 +599,8 @@
 - type: marking
   id: SkeletonCrack2
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: skeleton_crack_2
@@ -814,10 +608,8 @@
 - type: marking
   id: SkeletonEyes1
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: skeleton_eyes_1
@@ -825,10 +617,8 @@
 - type: marking
   id: SkeletonEyes2
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: skeleton_eyes_2
@@ -836,10 +626,8 @@
 - type: marking
   id: SkeletonEyes3
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head.rsi
     state: skeleton_eyes_3
@@ -851,8 +639,7 @@
 - type: marking
   id: MarkingFireSkeleton
   bodyPart: Special
-  markingCategory: Overlay
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -865,8 +652,7 @@
 - type: marking
   id: MarkingBeeSkeleton
   bodyPart: Special
-  markingCategory: Overlay
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -879,8 +665,7 @@
 - type: marking
   id: MarkingHeartSkeleton
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -893,8 +678,7 @@
 - type: marking
   id: MarkingLuminaireSkeleton
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -918,8 +702,7 @@
 - type: marking
   id: FullMushroomSkeleton
   bodyPart: Head
-  markingCategory: Overlay
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -932,8 +715,7 @@
 - type: marking
   id: MarkingLichenSkeleton
   bodyPart: LLeg
-  markingCategory: Overlay
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -946,8 +728,7 @@
 - type: marking
   id: RotSkeleton
   bodyPart: LLeg
-  markingCategory: Overlay
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -960,8 +741,7 @@
 - type: marking
   id: CoralDustSkeletonHead
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -974,8 +754,7 @@
 - type: marking
   id: CoralDustSkeletonChest
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -988,8 +767,7 @@
 - type: marking
   id: CoralDustSkeletonLHand
   bodyPart: LHand
-  markingCategory: Arms
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -1002,8 +780,7 @@
 - type: marking
   id: CoralDustSkeletonRFoot
   bodyPart: RFoot
-  markingCategory: Legs
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -1020,8 +797,7 @@
 - type: marking
   id: SkeletonCrystall1
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -1034,8 +810,7 @@
 - type: marking
   id: SkeletonCrystall2
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -1048,10 +823,8 @@
 - type: marking
   id: SkeletonCrystall3
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head_top.rsi
     state: skeleton_crystall_3
@@ -1059,10 +832,8 @@
 - type: marking
   id: SkeletonHorns1
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head_top.rsi
     state: skeleton_horns_1
@@ -1070,10 +841,8 @@
 - type: marking
   id: SkeletonHorns2
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head_top.rsi
     state: skeleton_horns_2
@@ -1081,8 +850,7 @@
 - type: marking
   id: SkeletonMushroom
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   coloring:
     default:
       type:
@@ -1095,10 +863,8 @@
 - type: marking
   id: SkeletonArrow
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: false
-  followSkinColor: false
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head_top.rsi
     state: arrow
@@ -1106,9 +872,8 @@
 - type: marking
   id: SkeletonDamaged
   bodyPart: HeadTop
-  markingCategory: HeadTop
   forcedColoring: true
-  speciesRestriction: [Skeleton]
+  groupWhitelist: [Skeleton]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Skeleton/head_top.rsi
     state: damaged
@@ -1119,35 +884,31 @@
 
 ### Illitid START
 
-- type: markingPoints
-  id: MobIllitidMarkingLimits
-  points:
-    HeadTop:
-      points: 1
+- type: markingsGroup
+  id: Illitid
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
       required: true
-      defaultMarkings: [ IllitidTwoTent ]
-    Head:
-      points: 1
+      default: [ IllitidTwoTent ]
+    enum.HumanoidVisualLayers.Head:
+      limit: 1
       required: false
-    Chest:
-      points: 1
+    enum.HumanoidVisualLayers.Chest:
+      limit: 1
       required: false
-    # Special:
-      # points: 1
-      # required: false
-    Overlay:
-      points: 1
+    enum.HumanoidVisualLayers.Overlay:
+      limit: 1
       required: false
-
-
-### HeadTop Illitid
+  appearances:
+    enum.HumanoidVisualLayers.HeadTop:
+      matchSkin: true
 
 - type: marking
   id: IllitidFourTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t1
@@ -1155,9 +916,7 @@
 - type: marking
   id: IllitidTwoTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t2
@@ -1165,9 +924,7 @@
 - type: marking
   id: IllitiOctopusTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t3
@@ -1175,9 +932,7 @@
 - type: marking
   id: IllitidLargeTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t4
@@ -1185,9 +940,7 @@
 - type: marking
   id: IllitidLongTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t5
@@ -1195,9 +948,7 @@
 - type: marking
   id: IllitidRoyalTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t6
@@ -1205,9 +956,7 @@
 - type: marking
   id: IllitidSmallTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t7
@@ -1215,9 +964,7 @@
 - type: marking
   id: IllitidThinTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t8
@@ -1225,9 +972,7 @@
 - type: marking
   id: IllitidThickTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t9
@@ -1235,9 +980,7 @@
 - type: marking
   id: IllitidWideTent
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/tent.rsi
     state: t10
@@ -1249,9 +992,7 @@
 - type: marking
   id: IllitidChestSpot
   bodyPart: Chest
-  markingCategory: Chest
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/spots.rsi
     state: chest
@@ -1259,8 +1000,7 @@
 - type: marking
   id: IllitidChestPlates
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/spots.rsi
     state: hitin
@@ -1272,8 +1012,7 @@
 - type: marking
   id: IllitidHeadTopSpot
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/spots.rsi
     state: headtop
@@ -1281,9 +1020,7 @@
 - type: marking
   id: IllitidHeadThirdEye
   bodyPart: Head
-  markingCategory: Head
-  followSkinColor: true
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/spots.rsi
     state: eye
@@ -1291,8 +1028,7 @@
 - type: marking
   id: IllitidHeadCthulhuEye
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Illitid/spots.rsi
     state: cthulhu
@@ -1304,8 +1040,7 @@
 - type: marking
   id: IllitidSpecialAscent
   bodyPart: LLeg
-  markingCategory: Overlay
-  speciesRestriction: [Illitid]
+  groupWhitelist: [Illitid]
   coloring:
     default:
       type:
@@ -1322,30 +1057,29 @@
 
 ### Ratling START
 
-- type: markingPoints
-  id: MobRatlingMarkingLimits
-  points:
-    Hair:
-      points: 1
+- type: markingsGroup
+  id: Ratling
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
       required: false
-    FacialHair:
-      points: 1
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 1
       required: false
-    Tail:
-      points: 1
+    enum.HumanoidVisualLayers.Tail:
+      limit: 1
       required: true
-      defaultMarkings: [ RatlingTailDefault ]
-    HeadTop:
-      points: 1
+      default: [ RatlingTailDefault ]
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
       required: true
-      defaultMarkings: [ RatlingEarsDefault ]
+      default: [ RatlingEarsDefault ]
 
 - type: marking
   id: RatlingTailDefault
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/tails.rsi
     state: default
@@ -1353,9 +1087,7 @@
 - type: marking
   id: RatlingTailBig
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/tails.rsi
     state: big
@@ -1363,9 +1095,7 @@
 - type: marking
   id: RatlingTailDown
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/tails.rsi
     state: down
@@ -1373,9 +1103,7 @@
 - type: marking
   id: RatlingEarsDefault
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/ears.rsi
     state: b0
@@ -1385,9 +1113,7 @@
 - type: marking
   id: RatlingEarsDown
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/ears.rsi
     state: d0
@@ -1397,9 +1123,7 @@
 - type: marking
   id: RatlingEarsRagged1
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/ears.rsi
     state: a0
@@ -1409,9 +1133,7 @@
 - type: marking
   id: RatlingEarsRagged2
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  followSkinColor: false
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/ears.rsi
     state: c0
@@ -1421,9 +1143,8 @@
 - type: marking
   id: RatlingSnoutLong
   bodyPart: Snout
-  markingCategory: Snout
   forcedColoring: true
-  speciesRestriction: [Ratling]
+  groupWhitelist: [Ratling]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/Ratling/face.rsi
     state: long
@@ -1438,10 +1159,8 @@
 - type: marking
   id: TattooWarPaint1
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_1
@@ -1449,10 +1168,8 @@
 - type: marking
   id: TattooWarPaint2
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_2
@@ -1460,10 +1177,8 @@
 - type: marking
   id: TattooWarPaint3
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_3
@@ -1471,10 +1186,8 @@
 - type: marking
   id: TattooWarPaint4
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_4
@@ -1482,10 +1195,8 @@
 - type: marking
   id: TattooWarPaint5
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_5
@@ -1493,10 +1204,8 @@
 - type: marking
   id: TattooWarPaint6
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_6
@@ -1504,10 +1213,8 @@
 - type: marking
   id: TattooWarPaint7
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_7
@@ -1515,10 +1222,8 @@
 - type: marking
   id: TattooWarPaint8
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/war_paints.rsi
     state: war_paint_8
@@ -1530,10 +1235,8 @@
 - type: marking
   id: EarPiercingL
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: ear_piercing_l
@@ -1541,10 +1244,8 @@
 - type: marking
   id: EarPiercingR
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: ear_piercing_r
@@ -1552,10 +1253,8 @@
 - type: marking
   id: HeadEyebrow1
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: eyebrow
@@ -1563,10 +1262,8 @@
 - type: marking
   id: HeadEyebrow2
   bodyPart: Head
-  markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   forcedColoring: false
-  followSkinColor: false
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: eyebrow2
@@ -1578,8 +1275,7 @@
 - type: marking
   id: ChestTattooAll
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: tattoo
@@ -1587,8 +1283,7 @@
 - type: marking
   id: ChestTattooAll2
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: tattoo2
@@ -1596,8 +1291,7 @@
 - type: marking
   id: ChestTattooAll3
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: tattoo3
@@ -1605,8 +1299,7 @@
 - type: marking
   id: ChestTattooAllSkull
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: skull
@@ -1614,8 +1307,7 @@
 - type: marking
   id: ChestTattooAllStarCollarbones
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Beastmen, Elf, DarkElf, Orc]
+  groupWhitelist: [Human, Beastmen, Elf, DarkElf, Orc]
   sprites:
   - sprite: Imperial/Medieval/Species/Customization/all.rsi
     state: star_collarbones
@@ -1629,8 +1321,7 @@
 - type: marking
   id: FelinidFluffyTailRings
   bodyPart: Tail
-  markingCategory: Tail
-  speciesRestriction: [Beastmen]
+  groupWhitelist: [Beastmen]
   coloring:
     default:
       type:
@@ -1649,8 +1340,7 @@
 - type: marking
   id: FelinidFluffyTail
   bodyPart: Tail
-  markingCategory: Tail
-  speciesRestriction: [Beastmen]
+  groupWhitelist: [Beastmen]
   coloring:
     default:
       type:

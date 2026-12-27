@@ -1,3 +1,4 @@
+using Content.Shared.Fluids.Components;
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.BadSmell;
 using Content.Server.BadSmell.Components;
@@ -123,7 +124,7 @@ public sealed class PerfumeSystem : EntitySystem
             return;
         }
 
-        if (!_solutionContainers.TryGetSolution(uid, SprayComponent.SolutionName, out var soln, out var solution))
+        if (!_solutionContainers.TryGetSolution(uid, CompOrNull<SprayComponent>(uid)?.Solution ?? "spray", out var soln, out var solution))
             return;
 
         if (solution.Volume <= 0)
@@ -253,7 +254,7 @@ public sealed class PerfumeSystem : EntitySystem
         if (!Resolve(uid, ref spray))
             return false;
 
-        if (!_solutionContainers.TryGetSolution(uid, SprayComponent.SolutionName, out var soln, out var solution))
+        if (!_solutionContainers.TryGetSolution(uid, spray.Solution, out var soln, out var solution))
             return false;
 
         if (solution.Volume <= 0)

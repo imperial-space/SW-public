@@ -66,11 +66,13 @@
       amount: 2
   - type: UrsDash #To configure the dash
     damage:
-      groups:
-        Brute: 20
-    updateInterval: 0.55
+      types:
+        Blunt: 6.66
+        Slash: 6.67
+        Piercing: 6.67
+    updateInterval: 0.65
     updateIntervalToDash: 0.3
-    pushStrength: 20
+    pushStrength: 8
 
 
 - type: Tag

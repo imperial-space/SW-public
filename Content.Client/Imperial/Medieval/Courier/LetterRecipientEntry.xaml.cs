@@ -13,14 +13,12 @@ namespace Content.Client.Imperial.Medieval.Courier;
 public sealed partial class LetterRecipientEntry : Control
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
-    private readonly LobbyUIController _lobby;
 
     public LetterRecipientEntry(RecipientData data)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        _lobby = UserInterfaceManager.GetUIController<LobbyUIController>();
 
         JobPrototype? jobProto = null;
         if (!string.IsNullOrWhiteSpace(data.JobId) &&
@@ -29,8 +27,7 @@ public sealed partial class LetterRecipientEntry : Control
             jobProto = indexedJob;
         }
 
-        var ent = _lobby.LoadProfileEntity(data.Profile, jobProto, jobProto != null);
-        Character.SetEntity(ent);
+        Character.LoadPreview(data.Profile, jobProto, jobProto != null);
 
         var speciesName = Loc.TryGetString($"species-{data.Profile.Species}", out var localizedSpecies)
             ? localizedSpecies

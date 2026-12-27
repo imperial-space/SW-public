@@ -20,9 +20,14 @@ namespace Content.Server.Imperial.Medieval.Flavors
         }
         public void CompInit(EntityUid uid, FlavorImageComponent component, ComponentInit args)
         {
-            MindAdded(uid, component, new(new(), new()));
+            UpdateImagePath(uid, component);
         }
         public void MindAdded(EntityUid uid, FlavorImageComponent component, MindAddedMessage args)
+        {
+            UpdateImagePath(uid, component);
+        }
+
+        private void UpdateImagePath(EntityUid uid, FlavorImageComponent component)
         {
             if (component.ImagePath != null)
                 return;

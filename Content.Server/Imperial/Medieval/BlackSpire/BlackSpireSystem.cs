@@ -1,3 +1,5 @@
+using Content.Shared.Body;
+using Content.Shared.Damage.Systems;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Imperial.Medieval.TempInvincibility;
@@ -80,7 +82,7 @@ public sealed partial class BlackSpireSystem : EntitySystem
     private bool IsCharacter(EntityUid uid)
     {
         return HasComp<ActorComponent>(uid) && HasComp<MobStateComponent>(uid) && !HasComp<GhostComponent>(uid) &&
-               (HasComp<HumanoidAppearanceComponent>(uid) || HasComp<SkillsComponent>(uid) ||
+               (HasComp<HumanoidProfileComponent>(uid) || HasComp<SkillsComponent>(uid) ||
                 (HasComp<BodyComponent>(uid) && HasComp<HandsComponent>(uid) && HasComp<InventoryComponent>(uid)));
     }
 
