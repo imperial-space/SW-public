@@ -5,8 +5,11 @@ public record struct SmithingCompleteEvent
 {
     public int Score { get; }
 
-    public SmithingCompleteEvent(int score)
+    public EntityUid? Smith { get; }
+
+    public SmithingCompleteEvent(int score, EntityUid? smith = null)
     {
+        Smith = smith;
         Score = score;
     }
 }

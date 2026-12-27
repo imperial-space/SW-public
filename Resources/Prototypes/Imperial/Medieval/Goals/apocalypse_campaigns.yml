@@ -1,0 +1,1139 @@
+- type: entity
+  id: MedievalFactionSupplyOrder
+  parent: MedievalFactionResearchKit
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll2
+
+- type: factionGoal
+  id: MinerCampaignFoundrySite
+  name: apoc-miner-foundry-site-name
+  description: apoc-miner-foundry-site-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: MinerCampaignFoundryRaid
+  name: apoc-miner-foundry-raid-name
+  description: apoc-miner-foundry-raid-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin]
+
+- type: factionGoal
+  id: MinerCampaignFoundryCharge
+  name: apoc-miner-foundry-charge-name
+  description: apoc-miner-foundry-charge-desc
+  icon:
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: iron_ingot
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Supply
+    materials:
+      MedievalCoal: 4
+      MedievalIronIngot: 2
+
+- type: factionGoal
+  id: MinerCampaignFoundryTest
+  name: apoc-miner-foundry-test-name
+  description: apoc-miner-foundry-test-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: weak
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Research
+
+- type: factionGoal
+  id: MinerCampaignFoundryShipment
+  name: apoc-miner-foundry-shipment-name
+  description: apoc-miner-foundry-shipment-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalIronIngot
+
+- type: factionGoal
+  id: MinerCampaignFoundryGuard
+  name: apoc-miner-foundry-guard-name
+  description: apoc-miner-foundry-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Defense
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat, MedievalMobSkeletArcher]
+
+- type: factionGoalsPack
+  id: MinerCampaignFoundryPack
+  ward: Hearth
+  gift: Brace
+  routes:
+  - mission: CampaignReliefShoring
+    order: [1, 3, 2, 4, 0, 5, 6, 7]
+  - mission: CampaignReliefSignal
+    order: [3, 1, 2, 4, 5, 6, 7, 0]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 3, 0, 4, 5, 7, 6]
+  name: apoc-miner-foundry-name
+  summary: apoc-miner-foundry-summary
+  accent: "#E2A06B"
+  icon:
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: iron_ingot
+  goals:
+  - MinerCampaignFoundrySite
+  - MinerCampaignFoundryRaid
+  - MinerCampaignFoundryCharge
+  - MinerCampaignFoundryTest
+  - MinerCampaignWalls
+  - MinerCampaignFoundryShipment
+  - MinerCampaignFoundryGuard
+  rewards:
+    MinerCampaignFoundryRaid: [MedievalTorch, MedievalBeeHoneyBandage]
+    MinerCampaignFoundryTest: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    MinerCampaignFoundryShipment: [MedievalRuneHealing, MedievalFoodBreadRye]
+    MinerCampaignFoundryGuard: [MedievalIronShield, MedievalIronIngot, MedievalIronIngot]
+  bonuses:
+    MinerCampaignFoundryRaid:
+      heatDamageMultiplier: 0.88
+      description: campaign-bonus-heat-damage-12
+    MinerCampaignFoundryTest:
+      constructionTimeMultiplier: 0.84
+      description: campaign-bonus-construction-time-16
+    MinerCampaignFoundryGuard:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10
+
+- type: factionGoal
+  id: MinerCampaignRescueFault
+  name: apoc-miner-rescue-fault-name
+  description: apoc-miner-rescue-fault-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Recon
+    distance: 30
+
+- type: factionGoal
+  id: MinerCampaignRescueWarren
+  name: apoc-miner-rescue-warren-name
+  description: apoc-miner-rescue-warren-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Hunt
+    enemies: [MedievalMobAnt, MedievalMobAnt, MedievalMobAnt]
+
+- type: factionGoal
+  id: MinerCampaignRescueRoute
+  name: apoc-miner-rescue-route-name
+  description: apoc-miner-rescue-route-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Patrol
+    distance: 22
+    patrolSites: 3
+
+- type: factionGoal
+  id: MinerCampaignRescueSupports
+  name: apoc-miner-rescue-supports-name
+  description: apoc-miner-rescue-supports-desc
+  icon:
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: stone
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Supply
+    materials:
+      MedievalStone: 6
+      MedievalRope: 1
+
+- type: factionGoal
+  id: MinerCampaignRescueRelief
+  name: apoc-miner-rescue-relief-name
+  description: apoc-miner-rescue-relief-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalBeeHoneyBandage
+
+- type: factionGoal
+  id: MinerCampaignRescueSignal
+  name: apoc-miner-rescue-signal-name
+  description: apoc-miner-rescue-signal-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Recon
+    distance: 40
+    returnSeconds: 28
+
+- type: factionGoal
+  id: MinerCampaignRescueGuard
+  name: apoc-miner-rescue-guard-name
+  description: apoc-miner-rescue-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Defense
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak, MedievalMobSkeletWeak]
+
+- type: factionGoalsPack
+  id: MinerCampaignRescuePack
+  ward: Tunnel
+  gift: Relief
+  routes:
+  - mission: CampaignReliefDrill
+    order: [1, 3, 2, 0, 4, 5, 6, 7]
+  - mission: CampaignReliefAid
+    order: [2, 1, 4, 3, 5, 6, 7, 0]
+  - mission: CampaignReliefWatch
+    order: [1, 6, 0, 2, 4, 3, 7, 5]
+  name: apoc-miner-rescue-name
+  summary: apoc-miner-rescue-summary
+  accent: "#ACCAA0"
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  goals:
+  - MinerCampaignRescueFault
+  - MinerCampaignRescueWarren
+  - MinerCampaignRescueRoute
+  - MinerCampaignRescueSupports
+  - MinerCampaignRescueRelief
+  - MinerCampaignRescueSignal
+  - MinerCampaignRescueGuard
+  rewards:
+    MinerCampaignRescueWarren: [MedievalTorch, MedievalRope]
+    MinerCampaignRescueSupports: [MedievalBeeHoneyBandage, MedievalBeeHoneyBandage]
+    MinerCampaignRescueRelief: [MedievalFoodBreadRye, MedievalRuneFlash]
+    MinerCampaignRescueGuard: [MedievalMedkit, MedievalRuneHealing]
+  bonuses:
+    MinerCampaignRescueWarren:
+      staminaDamageMultiplier: 0.86
+      description: campaign-bonus-stamina-damage-14
+    MinerCampaignRescueSupports:
+      poisonDamageMultiplier: 0.86
+      description: campaign-bonus-poison-damage-14
+    MinerCampaignRescueGuard:
+      physicalDamageMultiplier: 0.96
+      description: campaign-bonus-physical-damage-4
+
+- type: factionGoal
+  id: MinerCampaignVeinTrace
+  name: apoc-miner-vein-trace-name
+  description: apoc-miner-vein-trace-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Patrol
+    distance: 25
+    patrolSites: 2
+
+- type: factionGoal
+  id: MinerCampaignVeinDead
+  name: apoc-miner-vein-dead-name
+  description: apoc-miner-vein-dead-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: MinerCampaignVeinOre
+  name: apoc-miner-vein-ore-name
+  description: apoc-miner-vein-ore-desc
+  icon:
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: topaz_ore
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Supply
+    materials:
+      MedievalTopazOre: 2
+      MedievalCoal: 2
+
+- type: factionGoal
+  id: MinerCampaignVeinBurst
+  name: apoc-miner-vein-burst-name
+  description: apoc-miner-vein-burst-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Hunt
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MinerCampaignVeinStones
+  name: apoc-miner-vein-stones-name
+  description: apoc-miner-vein-stones-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: kael
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Research
+    acceptedSamples: [MedievalMagicStoneKael, MedievalMagicStoneRyn]
+    shuffleSamples: true
+
+- type: factionGoal
+  id: MinerCampaignVeinGuard
+  name: apoc-miner-vein-guard-name
+  description: apoc-miner-vein-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Defense
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoalsPack
+  id: MinerCampaignVeinPack
+  ward: Vigil
+  gift: Refuge
+  routes:
+  - mission: CampaignReliefSignal
+    order: [1, 2, 0, 3, 4, 5, 6, 7]
+  - mission: CampaignReliefShoring
+    order: [2, 1, 4, 3, 7, 5, 6, 0]
+  - mission: CampaignReliefWatch
+    order: [1, 0, 2, 3, 4, 5, 7, 6]
+  name: apoc-miner-vein-name
+  summary: apoc-miner-vein-summary
+  accent: "#8ABEDD"
+  icon:
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: topaz_ore
+  goals:
+  - MinerCampaignVeinTrace
+  - MinerCampaignVeinDead
+  - MinerCampaignVeinOre
+  - MinerCampaignVeinBurst
+  - MinerCampaignVeinStones
+  - MinerCampaignRift
+  - MinerCampaignVeinGuard
+  rewards:
+    MinerCampaignVeinDead: [MedievalPickaxe, MedievalBeeHoneyBandage]
+    MinerCampaignVeinBurst: [MedievalMagicStoneKael, MedievalMagicStoneRyn]
+    MinerCampaignVeinStones: [MedievalRiftKeyLight, MedievalRuneHealing]
+    MinerCampaignVeinGuard: [MedievalRuneLighting, MedievalScrollBarrier, MedievalTopaz]
+  bonuses:
+    MinerCampaignVeinDead:
+      shockDamageMultiplier: 0.82
+      description: campaign-bonus-shock-damage-18
+    MinerCampaignVeinBurst:
+      radiationDamageMultiplier: 0.86
+      description: campaign-bonus-radiation-damage-14
+    MinerCampaignVeinGuard:
+      heatDamageMultiplier: 0.88
+      description: campaign-bonus-heat-damage-12
+
+- type: factionGoal
+  id: MercCampaignBastionOutpost
+  name: apoc-merc-bastion-outpost-name
+  description: apoc-merc-bastion-outpost-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: MercCampaignBastionAdvance
+  name: apoc-merc-bastion-advance-name
+  description: apoc-merc-bastion-advance-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: MercCampaignBastionWeakness
+  name: apoc-merc-bastion-weakness-name
+  description: apoc-merc-bastion-weakness-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: weak
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Research
+
+- type: factionGoal
+  id: MercCampaignBastionFlank
+  name: apoc-merc-bastion-flank-name
+  description: apoc-merc-bastion-flank-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MercCampaignBastionSiege
+  name: apoc-merc-bastion-siege-name
+  description: apoc-merc-bastion-siege-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletArcher, MedievalMobSkeletWeak]
+
+- type: factionGoalsPack
+  id: MercCampaignBastionPack
+  ward: Rampart
+  gift: Refuge
+  routes:
+  - mission: CampaignReliefShoring
+    order: [1, 6, 2, 4, 3, 5, 0, 7]
+  - mission: CampaignReliefWatch
+    order: [6, 1, 2, 3, 5, 4, 7, 0]
+  - mission: CampaignReliefDrill
+    order: [2, 1, 3, 0, 5, 4, 7, 6]
+  name: apoc-merc-bastion-name
+  summary: apoc-merc-bastion-summary
+  accent: "#C39874"
+  icon:
+    sprite: Imperial/Medieval/CraftBosses/stone_wall.rsi
+    state: icon
+  goals:
+  - MercCampaignBastionOutpost
+  - MercCampaignBastionAdvance
+  - MercCampaignWalls
+  - MercCampaignBastionWeakness
+  - MercCampaignBastionFlank
+  - MercCampaignDeal
+  - MercCampaignBastionSiege
+  rewards:
+    MercCampaignBastionAdvance: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    MercCampaignBastionWeakness: [MedievalWoodenShield, MedievalBeeHoneyBandage]
+    MercCampaignDeal: [MedievalRuneFlash, MedievalFoodBreadRye]
+    MercCampaignBastionSiege: [MedievalClothingOuterArmorIronCuirassLight, MedievalRevent50]
+  bonuses:
+    MercCampaignBastionAdvance:
+      constructionTimeMultiplier: 0.82
+      description: campaign-bonus-construction-time-18
+    MercCampaignBastionWeakness:
+      physicalDamageMultiplier: 0.95
+      description: campaign-bonus-physical-damage-5
+    MercCampaignBastionSiege:
+      shockDamageMultiplier: 0.86
+      description: campaign-bonus-shock-damage-14
+
+- type: factionGoal
+  id: MercCampaignHospiceRoad
+  name: apoc-merc-hospice-road-name
+  description: apoc-merc-hospice-road-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Patrol
+    distance: 20
+    patrolSites: 2
+
+- type: factionGoal
+  id: MercCampaignHospicePack
+  name: apoc-merc-hospice-pack-name
+  description: apoc-merc-hospice-pack-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: MercCampaignHospiceDiagnosis
+  name: apoc-merc-hospice-diagnosis-name
+  description: apoc-merc-hospice-diagnosis-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: weak
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Research
+
+- type: factionGoal
+  id: MercCampaignHospiceRelief
+  name: apoc-merc-hospice-relief-name
+  description: apoc-merc-hospice-relief-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalBeeHoneyBandage
+
+- type: factionGoal
+  id: MercCampaignHospiceRemedy
+  name: apoc-merc-hospice-remedy-name
+  description: apoc-merc-hospice-remedy-desc
+  icon:
+    sprite: Imperial/Medieval/Chem/Garden/vetr.rsi
+    state: produce
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Research
+    sampleTag: AlchemicIngredient
+    requiredSamples: 3
+
+- type: factionGoal
+  id: MercCampaignHospicePact
+  name: apoc-merc-hospice-pact-name
+  description: apoc-merc-hospice-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Diplomacy
+    kitPrototype: MedievalFactionDeliveryKit
+
+- type: factionGoal
+  id: MercCampaignHospiceGuard
+  name: apoc-merc-hospice-guard-name
+  description: apoc-merc-hospice-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Defense
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat, MedievalMobSkeletMeat]
+
+- type: factionGoalsPack
+  id: MercCampaignHospicePack
+  ward: Beacon
+  gift: Relief
+  routes:
+  - mission: CampaignReliefAid
+    order: [1, 6, 2, 3, 0, 5, 4, 7]
+  - mission: CampaignReliefRelay
+    order: [6, 1, 2, 3, 5, 4, 7, 0]
+  - mission: CampaignReliefWatch
+    order: [1, 2, 3, 0, 5, 7, 4, 6]
+  name: apoc-merc-hospice-name
+  summary: apoc-merc-hospice-summary
+  accent: "#90C9A6"
+  icon:
+    sprite: Imperial/Medieval/Bee/honey-bandage.rsi
+    state: icon
+  goals:
+  - MercCampaignHospiceRoad
+  - MercCampaignHospicePack
+  - MercCampaignHospiceDiagnosis
+  - MercCampaignHospiceRelief
+  - MercCampaignHospiceRemedy
+  - MercCampaignHospicePact
+  - MercCampaignHospiceGuard
+  rewards:
+    MercCampaignHospicePack: [MedievalBeeHoneyBandage, MedievalFoodBreadRye]
+    MercCampaignHospiceRelief: [MedievalRevent50, MedievalRuneFlash]
+    MercCampaignHospiceRemedy: [MedievalHealthChemistryBottle, MedievalRuneHealing]
+    MercCampaignHospiceGuard: [MedievalMedkit, MedievalBeeHoneyBandage, MedievalRuneHealing]
+  bonuses:
+    MercCampaignHospicePack:
+      poisonDamageMultiplier: 0.8
+      description: campaign-bonus-poison-damage-20
+    MercCampaignHospiceRelief:
+      farmFoodDurationMultiplier: 1.2
+      description: campaign-bonus-farm-food-duration-20
+    MercCampaignHospiceGuard:
+      physicalDamageMultiplier: 0.96
+      description: campaign-bonus-physical-damage-4
+
+- type: factionGoal
+  id: MercCampaignRunnersPath
+  name: apoc-merc-runners-path-name
+  description: apoc-merc-runners-path-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Recon
+    distance: 45
+
+- type: factionGoal
+  id: MercCampaignRunnersRiders
+  name: apoc-merc-runners-riders-name
+  description: apoc-merc-runners-riders-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MercCampaignRunnersBeacons
+  name: apoc-merc-runners-beacons-name
+  description: apoc-merc-runners-beacons-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Patrol
+    distance: 30
+    patrolSites: 3
+
+- type: factionGoal
+  id: MercCampaignRunnersDispatch
+  name: apoc-merc-runners-dispatch-name
+  description: apoc-merc-runners-dispatch-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalRuneFlash
+
+- type: factionGoal
+  id: MercCampaignRunnersIntercept
+  name: apoc-merc-runners-intercept-name
+  description: apoc-merc-runners-intercept-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobSkeletArcher, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MercCampaignRunnersRace
+  name: apoc-merc-runners-race-name
+  description: apoc-merc-runners-race-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Recon
+    distance: 45
+    returnSeconds: 25
+
+- type: factionGoal
+  id: MercCampaignRunnersGuard
+  name: apoc-merc-runners-guard-name
+  description: apoc-merc-runners-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Defense
+    enemies: [MedievalMobGoblin, MedievalMobSkeletArcher, MedievalMobSkeletWeak]
+
+- type: factionGoalsPack
+  id: MercCampaignRunnersPack
+  ward: Vigil
+  gift: Brace
+  routes:
+  - mission: CampaignReliefDrill
+    order: [1, 3, 2, 0, 5, 4, 6, 7]
+  - mission: CampaignReliefSignal
+    order: [2, 1, 3, 4, 5, 6, 7, 0]
+  - mission: CampaignReliefRelay
+    order: [1, 0, 2, 3, 5, 4, 7, 6]
+  name: apoc-merc-runners-name
+  summary: apoc-merc-runners-summary
+  accent: "#91B4D7"
+  icon:
+    sprite: Imperial/Medieval/Gun/rune_lighting.rsi
+    state: base
+  goals:
+  - MercCampaignRunnersPath
+  - MercCampaignRunnersRiders
+  - MercCampaignRunnersBeacons
+  - MercCampaignRunnersDispatch
+  - MercCampaignRunnersIntercept
+  - MercCampaignRunnersRace
+  - MercCampaignRunnersGuard
+  rewards:
+    MercCampaignRunnersRiders: [MedievalFoodBreadRye, MedievalBeeHoneyBandage]
+    MercCampaignRunnersDispatch: [MedievalRuneFlash, MedievalRuneArrow]
+    MercCampaignRunnersRace: [MedievalRuneHealing, MedievalRevent50]
+    MercCampaignRunnersGuard: [MedievalClothingOuterArmorFur, MedievalRevent100]
+  bonuses:
+    MercCampaignRunnersRiders:
+      staminaDamageMultiplier: 0.86
+      description: campaign-bonus-stamina-damage-14
+    MercCampaignRunnersDispatch:
+      shockDamageMultiplier: 0.82
+      description: campaign-bonus-shock-damage-18
+    MercCampaignRunnersGuard:
+      contractRewardMultiplier: 1.15
+      description: campaign-bonus-contract-reward-15
+
+- type: factionGoal
+  id: CultCampaignOracleRidge
+  name: apoc-cult-oracle-ridge-name
+  description: apoc-cult-oracle-ridge-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Patrol
+    distance: 22
+    patrolSites: 2
+
+- type: factionGoal
+  id: CultCampaignOracleSentries
+  name: apoc-cult-oracle-sentries-name
+  description: apoc-cult-oracle-sentries-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: CultCampaignOracleReading
+  name: apoc-cult-oracle-reading-name
+  description: apoc-cult-oracle-reading-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/cult.rsi
+    state: cutlaltar
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Cult
+      id: CultBarrierReading
+      targetName: campaign-rite-target
+      randomCount: [1, 2]
+    - !type:ObjectsInInventoriesCounter
+      faction: Cult
+      requiredTags: [MonsterLoot]
+      requiredName: apocalypse-samples-target
+      randomCount: [3, 4]
+
+- type: factionGoal
+  id: CultCampaignOracleDecipher
+  name: apoc-cult-oracle-decipher-name
+  description: apoc-cult-oracle-decipher-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: kael
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Research
+    acceptedSamples: [MedievalMagicStoneKael, MedievalMagicStoneRyn]
+    shuffleSamples: true
+
+- type: factionGoal
+  id: CultCampaignOracleShadow
+  name: apoc-cult-oracle-shadow-name
+  description: apoc-cult-oracle-shadow-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: CultCampaignOracleCrystal
+  name: apoc-cult-oracle-crystal-name
+  description: apoc-cult-oracle-crystal-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/cult.rsi
+    state: cutlaltar
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Cult
+      id: CultCrystalConversion
+      targetName: campaign-rite-target
+      randomCount: [1, 2]
+    - !type:ObjectsInInventoriesCounter
+      faction: Cult
+      requiredTags: [MonsterLoot]
+      requiredName: apocalypse-samples-target
+      randomCount: [5, 6]
+
+- type: factionGoal
+  id: CultCampaignOracleGuard
+  name: apoc-cult-oracle-guard-name
+  description: apoc-cult-oracle-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoalsPack
+  id: CultCampaignOraclePack
+  ward: Grounding
+  gift: Berths
+  routes:
+  - mission: CampaignReliefSignal
+    order: [1, 3, 2, 4, 0, 5, 6, 7]
+  - mission: CampaignReliefWatch
+    order: [2, 1, 3, 4, 5, 6, 7, 0]
+  - mission: CampaignReliefRelay
+    order: [1, 0, 2, 4, 5, 3, 7, 6]
+  name: apoc-cult-oracle-name
+  summary: apoc-cult-oracle-summary
+  accent: "#BA98D8"
+  icon:
+    sprite: Imperial/Medieval/Misc/cult.rsi
+    state: book
+  goals:
+  - CultCampaignOracleRidge
+  - CultCampaignOracleSentries
+  - CultCampaignOracleReading
+  - CultCampaignOracleDecipher
+  - CultCampaignOracleShadow
+  - CultCampaignOracleCrystal
+  - CultCampaignOracleGuard
+  rewards:
+    CultCampaignOracleSentries: [MedievalMagicStoneKael, MedievalMagicStoneRyn]
+    CultCampaignOracleDecipher: [MedievalCultCrystallRed, MedievalRuneFlash]
+    CultCampaignOracleShadow: [MedievalBeeHoneyBandage, MedievalFoodBreadRye]
+    CultCampaignOracleGuard: [MedievalRuneLighting, MedievalRuneHealing]
+  bonuses:
+    CultCampaignOracleSentries:
+      radiationDamageMultiplier: 0.82
+      description: campaign-bonus-radiation-damage-18
+    CultCampaignOracleDecipher:
+      shockDamageMultiplier: 0.82
+      description: campaign-bonus-shock-damage-18
+    CultCampaignOracleGuard:
+      manaRecoveryMultiplier: 1.1
+      description: campaign-bonus-mana-recovery-10
+
+- type: factionGoal
+  id: CultCampaignChaliceCircle
+  name: apoc-cult-chalice-circle-name
+  description: apoc-cult-chalice-circle-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: CultCampaignChaliceSick
+  name: apoc-cult-chalice-sick-name
+  description: apoc-cult-chalice-sick-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: CultCampaignChaliceBrew
+  name: apoc-cult-chalice-brew-name
+  description: apoc-cult-chalice-brew-desc
+  icon:
+    sprite: Imperial/Medieval/Chem/Garden/vetr.rsi
+    state: produce
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Research
+    sampleTag: AlchemicIngredient
+    requiredSamples: 3
+
+- type: factionGoal
+  id: CultCampaignChaliceAid
+  name: apoc-cult-chalice-aid-name
+  description: apoc-cult-chalice-aid-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalHealthChemistryBottle
+
+- type: factionGoal
+  id: CultCampaignChaliceVessels
+  name: apoc-cult-chalice-vessels-name
+  description: apoc-cult-chalice-vessels-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: CultCampaignChaliceHealing
+  name: apoc-cult-chalice-healing-name
+  description: apoc-cult-chalice-healing-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/cult.rsi
+    state: cutlaltar
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Cult
+      id: CultHealingRite
+      targetName: campaign-rite-target
+      randomCount: [1, 2]
+    - !type:ObjectsInInventoriesCounter
+      faction: Cult
+      requiredTags: [MonsterLoot]
+      requiredName: apocalypse-samples-target
+      randomCount: [4, 5]
+
+- type: factionGoal
+  id: CultCampaignChaliceGuard
+  name: apoc-cult-chalice-guard-name
+  description: apoc-cult-chalice-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Defense
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoalsPack
+  id: CultCampaignChalicePack
+  ward: Rampart
+  gift: Relief
+  routes:
+  - mission: CampaignReliefAid
+    order: [1, 2, 3, 0, 5, 4, 6, 7]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 3, 4, 5, 6, 7, 0]
+  - mission: CampaignReliefWatch
+    order: [1, 0, 2, 3, 5, 4, 7, 6]
+  name: apoc-cult-chalice-name
+  summary: apoc-cult-chalice-summary
+  accent: "#D27A85"
+  icon:
+    sprite: Imperial/Medieval/Misc/cult.rsi
+    state: red
+  goals:
+  - CultCampaignChaliceCircle
+  - CultCampaignChaliceSick
+  - CultCampaignChaliceBrew
+  - CultCampaignChaliceAid
+  - CultCampaignChaliceVessels
+  - CultCampaignChaliceHealing
+  - CultCampaignChaliceGuard
+  rewards:
+    CultCampaignChaliceSick: [MedievalBeeHoneyBandage, MedievalFoodBreadRye]
+    CultCampaignChaliceAid: [MedievalCultCrystallRed, MedievalHealthChemistryBottle]
+    CultCampaignChaliceVessels: [MedievalRuneHealing, MedievalBeeHoneyBandage]
+    CultCampaignChaliceGuard: [MedievalMedkit, MedievalRuneHealing]
+  bonuses:
+    CultCampaignChaliceSick:
+      poisonDamageMultiplier: 0.86
+      description: campaign-bonus-poison-damage-14
+    CultCampaignChaliceAid:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10
+    CultCampaignChaliceGuard:
+      manaRecoveryMultiplier: 1.1
+      description: campaign-bonus-mana-recovery-10
+
+- type: factionGoal
+  id: CultCampaignFeastCellar
+  name: apoc-cult-feast-cellar-name
+  description: apoc-cult-feast-cellar-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: CultCampaignFeastThieves
+  name: apoc-cult-feast-thieves-name
+  description: apoc-cult-feast-thieves-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin]
+
+- type: factionGoal
+  id: CultCampaignFeastHearth
+  name: apoc-cult-feast-hearth-name
+  description: apoc-cult-feast-hearth-desc
+  icon:
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: coal
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Supply
+    materials:
+      MedievalCoal: 3
+      MedievalStone: 4
+
+- type: factionGoal
+  id: CultCampaignFeastMeal
+  name: apoc-cult-feast-meal-name
+  description: apoc-cult-feast-meal-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/cult.rsi
+    state: cutlaltar
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Cult
+      id: CultFeast
+      targetName: campaign-rite-target
+      randomCount: [1, 2]
+    - !type:ObjectsInInventoriesCounter
+      faction: Cult
+      requiredTags: [MonsterLoot]
+      requiredName: apocalypse-samples-target
+      randomCount: [4, 5]
+
+- type: factionGoal
+  id: CultCampaignFeastPatrol
+  name: apoc-cult-feast-patrol-name
+  description: apoc-cult-feast-patrol-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Patrol
+    distance: 25
+    patrolSites: 2
+
+- type: factionGoal
+  id: CultCampaignFeastShare
+  name: apoc-cult-feast-share-name
+  description: apoc-cult-feast-share-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: CultCampaignFeastGuard
+  name: apoc-cult-feast-guard-name
+  description: apoc-cult-feast-guard-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Defense
+    enemies: [MedievalMobSkeletArcher, MedievalMobGoblin, MedievalMobSkeletMeat]
+
+- type: factionGoalsPack
+  id: CultCampaignFeastPack
+  ward: Beacon
+  gift: Brace
+  routes:
+  - mission: CampaignReliefWatch
+    order: [1, 5, 2, 3, 0, 4, 6, 7]
+  - mission: CampaignReliefAid
+    order: [5, 1, 2, 3, 4, 6, 7, 0]
+  - mission: CampaignReliefRelay
+    order: [1, 3, 2, 0, 4, 5, 7, 6]
+  name: apoc-cult-feast-name
+  summary: apoc-cult-feast-summary
+  accent: "#D6AB67"
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: box
+  goals:
+  - CultCampaignFeastCellar
+  - CultCampaignFeastThieves
+  - CultCampaignFeastHearth
+  - CultCampaignFeastMeal
+  - CultCampaignFeastPatrol
+  - CultCampaignFeastShare
+  - CultCampaignFeastGuard
+  rewards:
+    CultCampaignFeastThieves: [MedievalTorch, MedievalBeeHoneyBandage]
+    CultCampaignFeastHearth: [MedievalCultCrystallRed]
+    CultCampaignFeastMeal: [MedievalFoodBreadRye, MedievalFoodBreadRye, MedievalRuneHealing]
+    CultCampaignFeastGuard: [MedievalClothingOuterArmorFur, MedievalFoodBreadRye, MedievalBeeHoneyBandage]
+  bonuses:
+    CultCampaignFeastThieves:
+      farmFoodDurationMultiplier: 1.3
+      description: campaign-bonus-farm-food-duration-30
+    CultCampaignFeastMeal:
+      heatDamageMultiplier: 0.88
+      description: campaign-bonus-heat-damage-12
+    CultCampaignFeastGuard:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10

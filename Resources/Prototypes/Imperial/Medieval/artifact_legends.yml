@@ -1,0 +1,90 @@
+- type: entity
+  id: MedievalLegendSeal
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: booktable_water
+  - type: MedievalLegendSeal
+
+- type: entity
+  id: MedievalLegendFlame
+  parent: MedievalGateDoorLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: PointLight
+    color: "#FFD692"
+    radius: 5
+    energy: 1.8
+
+- type: artifactLegend
+  id: A01
+  district: K01
+  trial: Compare
+  power: Harvest
+  gift: Supper
+
+- type: artifactLegend
+  id: A02
+  district: K02
+  trial: Heat
+  power: Tongs
+  gift: Brace
+
+- type: artifactLegend
+  id: A03
+  district: K03
+  trial: Trace
+  power: Buckle
+  gift: Lamp
+
+- type: artifactLegend
+  id: A04
+  district: K04
+  trial: Reverse
+  power: Needle
+  gift: Medicine
+
+- type: artifactLegend
+  id: A05
+  district: K05
+  trial: Sort
+  power: Bell
+  gift: Decoy
+
+- type: artifactLegend
+  id: A06
+  district: K06
+  trial: Swap
+  power: Lens
+  gift: Lookout
+
+- type: artifactLegend
+  id: A07
+  district: K07
+  trial: Rush
+  power: Horn
+  gift: Decoy
+
+- type: artifactLegend
+  id: A08
+  district: K08
+  trial: Balance
+  power: Scales
+  gift: Stock
+
+- type: artifactLegend
+  id: A09
+  district: K09
+  trial: Echo
+  power: Crest
+  gift: Shelter
+
+- type: artifactLegend
+  id: A10
+  district: K10
+  trial: Valves
+  power: Ember
+  gift: Brace

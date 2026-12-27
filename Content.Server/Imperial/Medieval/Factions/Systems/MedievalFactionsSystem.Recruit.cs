@@ -42,7 +42,7 @@ public sealed partial class MedievalFactionsSystem
         if (uid == args.User)
             return;
 
-        if (!TryComp<MedievalFactionMemberComponent>(args.User, out var leader) || leader.MenuAccess != FactionMenuAccess.Full)
+        if (!TryComp<MedievalFactionMemberComponent>(args.User, out var leader) || leader.EffectiveMenuAccess != FactionMenuAccess.Full)
             return;
 
         if (!Proto.TryIndex(leader.Faction, out var factionProto) || factionProto.RecruitJob == null)
@@ -98,7 +98,7 @@ public sealed partial class MedievalFactionsSystem
             return;
 
         if (!Exists(recruiter) || !TryComp<MedievalFactionMemberComponent>(recruiter, out var leader) ||
-            leader.MenuAccess != FactionMenuAccess.Full || leader.Faction != faction)
+            leader.EffectiveMenuAccess != FactionMenuAccess.Full || leader.Faction != faction)
         {
             _adminLogger.Add(LogType.MedievalFactionRecruit, LogImpact.Low,
                 $"{ToPrettyString(target):target} accepted a recruitment offer to faction {factionProto.Name:faction} but it was no longer valid (recruiter {ToPrettyString(recruiter):recruiter} is gone or lost leader access)");

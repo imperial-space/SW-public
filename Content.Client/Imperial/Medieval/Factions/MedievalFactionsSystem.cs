@@ -42,6 +42,7 @@ public sealed partial class MedievalFactionsSystem : SharedMedievalFactionsSyste
     {
         base.Initialize();
         SubscribeLocalEvent<FactionDataContainerComponent, AfterAutoHandleStateEvent>(AfterAutoHandleState);
+        SubscribeLocalEvent<MedievalFactionMemberComponent, AfterAutoHandleStateEvent>(OnFactionMemberState);
 
         SubscribeLocalEvent<MedievalFactionMemberComponent, GetStatusIconsEvent>(OnGetStatusIcons);
 
@@ -65,12 +66,20 @@ public sealed partial class MedievalFactionsSystem : SharedMedievalFactionsSyste
 
         FactionMenuData menuData = new(friends.Faction, val,
                                     comp.Relations,
-                                    friends.MenuAccess,
+                                    friends.EffectiveMenuAccess,
                                     selfData?.Group ?? FactionMemberGroup.None,
-                                    container.Value.Comp.Goals.GetOrNew(friends.Faction),
-                                    friends.MemberID);
+                                    container.Value.Comp.Goals.GetValueOrDefault(friends.Faction, new()),
+                                    friends.MemberID,
+                                    comp.GoalChoices.GetValueOrDefault(friends.Faction, new()),
+                                    comp.CampaignRoutes);
 
         _uiMan.GetUIController<FactionMenuUiController>().PopulateMenu(menuData);
+    }
+
+    private void OnFactionMemberState(EntityUid uid, MedievalFactionMemberComponent comp, ref AfterAutoHandleStateEvent args)
+    {
+        if (_player.LocalEntity == uid && TryGetFactionDataContainer(out var data))
+            AfterAutoHandleState(data.Value.Owner, data.Value.Comp, ref args);
     }
 
     private void OnGetStatusIcons(EntityUid uid, MedievalFactionMemberComponent comp, ref GetStatusIconsEvent args)
@@ -94,7 +103,7 @@ public sealed partial class MedievalFactionsSystem : SharedMedievalFactionsSyste
         {
             if (_identity.IsIdentityMasked(uid))
                 return;
-            var iconId = comp.MenuAccess == FactionMenuAccess.Full ? _headIcon : _friendIcon;
+            var iconId = comp.EffectiveMenuAccess == FactionMenuAccess.Full ? _headIcon : _friendIcon;
             args.StatusIcons.Add(_proto.Index(iconId));
         }
     }
@@ -135,10 +144,12 @@ public sealed partial class MedievalFactionsSystem : SharedMedievalFactionsSyste
 
             FactionMenuData menuData = new(friends.Faction, val,
                                         container.Value.Comp.Relations,
-                                        friends.MenuAccess,
+                                        friends.EffectiveMenuAccess,
                                         selfData?.Group ?? FactionMemberGroup.None,
-                                        container.Value.Comp.Goals.GetOrNew(friends.Faction),
-                                        friends.MemberID);
+                                        container.Value.Comp.Goals.GetValueOrDefault(friends.Faction, new()),
+                                        friends.MemberID,
+                                        container.Value.Comp.GoalChoices.GetValueOrDefault(friends.Faction, new()),
+                                        container.Value.Comp.CampaignRoutes);
 
             _uiMan.GetUIController<FactionMenuUiController>().PopulateMenu(menuData);
         }

@@ -112,7 +112,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
             return;
         if (!TryComp<MedievalFactionMemberComponent>(uid, out var friends))
             return;
-        if (friends.MenuAccess == FactionMenuAccess.Full)
+        if (friends.EffectiveMenuAccess == FactionMenuAccess.Full)
             return;
         foreach (var point in factions.Value.Comp.Points.GetOrNew(faction).GetOrNew(group))
         {
@@ -148,7 +148,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
             return;
         if (!TryComp<MedievalFactionMemberComponent>(uid, out var friends))
             return;
-        if (friends.MenuAccess != FactionMenuAccess.Full)
+        if (friends.EffectiveMenuAccess != FactionMenuAccess.Full)
             return;
         if (!_friends.TryGetFactionDataContainer(out var factions))
             return;
@@ -169,7 +169,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
             return;
         if (!TryComp<MedievalFactionMemberComponent>(uid, out var friends))
             return;
-        if (friends.MenuAccess != FactionMenuAccess.Full)
+        if (friends.EffectiveMenuAccess != FactionMenuAccess.Full)
             return;
         if (!_friends.TryGetFactionDataContainer(out var factions))
             return;

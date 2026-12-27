@@ -1,4 +1,4 @@
-﻿using Content.Shared.Imperial.Medieval.Factions.Components;
+using Content.Shared.Imperial.Medieval.Factions.Components;
 using Content.Shared.Actions;
 using Robust.Shared.Player;
 using Content.Server.Administration;
@@ -45,7 +45,7 @@ public sealed partial class MedievalFactionsSystem : SharedMedievalFactionsSyste
     public void OnCloackMessageAction(EntityUid uid, CloackMessageComponent comp, CloackMessageActionEvent args)
     {
         if (!_sharedPlayerManager.TryGetSessionByEntity(uid, out var session)) return;
-        _quickDialog.OpenDialog(session, "Весть", "Сообщение", (string message) =>
+        _quickDialog.OpenDialog(session, Loc.GetString("faction-menu-news"), Loc.GetString("faction-menu-message"), (string message) =>
         {
             var query = EntityQueryEnumerator<CloackRecieverComponent>();
             while (query.MoveNext(out var cloackOwner, out var cloack))

@@ -24,7 +24,7 @@
                             BorderRadius="25"
                             BackgroundPanelColor="#1f1f24">
                 <RichTextLabel Name="GroupNameText"
-                               Text="Без группы"
+                               Text="{Loc faction-menu-no-group}"
                                HorizontalExpand="True"
                                Margin="15 0"
                                VerticalExpand="True"
@@ -47,14 +47,14 @@
             <PanelContainer Name="ObjectiveEditPanel" Margin="15 10" HorizontalExpand="True" Visible="False">
                 <LineEdit Name="ObjectiveEdit" HorizontalExpand="True" VerticalExpand="True" >
                 </LineEdit>
-                <RichTextLabel Name="ObjectiveEditTip" Margin="5 5" HorizontalAlignment="Left" VerticalAlignment="Center" Text="[color=#46464df2]Не более 32 символов.[/color]" />
+                <RichTextLabel Name="ObjectiveEditTip" Margin="5 5" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{Loc faction-menu-task-limit}" />
             </PanelContainer>
             <Button Name="SetObjectiveButton"
                     ModulateSelfOverride="#00000000"
                     Margin="10"
                     VerticalExpand="True">
                 <RichTextLabel Name="SetObjectiveButtonText"
-                               Text="Назначить задачу"
+                               Text="{Loc faction-menu-assign-task}"
                                VerticalExpand="True"/>
             </Button>
             <RichTextLabel Name="AliveCounter"

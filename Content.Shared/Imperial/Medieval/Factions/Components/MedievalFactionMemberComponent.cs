@@ -5,7 +5,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.Imperial.Medieval.Factions.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class MedievalFactionMemberComponent : Component
 {
 
@@ -25,6 +25,13 @@ public sealed partial class MedievalFactionMemberComponent : Component
     [DataField]
     [AutoNetworkedField]
     public FactionMenuAccess MenuAccess = FactionMenuAccess.None;
+
+    [AutoNetworkedField]
+    public bool ActingHead;
+
+    public EntityUid? ActingHeadAction;
+
+    public FactionMenuAccess EffectiveMenuAccess => ActingHead ? FactionMenuAccess.Full : MenuAccess;
 
     [AutoNetworkedField]
     public int MemberID = 0;

@@ -32,7 +32,8 @@ public sealed partial class FactionGroupPanel : BorderedPanelContainer
             GroupNameText.Text = Loc.GetString($"group-{group}");
 
         Objective.Text = groupObjective;
-        SetObjectiveButtonText.Text = groupObjective != string.Empty ? "Изменить" : "Назначить задачу";
+        SetObjectiveButtonText.Text = Loc.GetString(groupObjective != string.Empty
+            ? "faction-menu-edit" : "faction-menu-assign-task");
         ObjectivePanel.Visible = groupObjective != string.Empty && group != FactionMemberGroup.None;
 
         SetObjectiveButton.Visible = access switch
@@ -66,7 +67,9 @@ public sealed partial class FactionGroupPanel : BorderedPanelContainer
 
     public void Update()
     {
-        AliveCounter.SetMessage($"Живые: {Box.Children.Where(x => x is FactionMenuEntry e && e.Alive).Count()} / {Box.Children.Where(x => x is FactionMenuEntry).Count()}", defaultColor: Color.White);
+        AliveCounter.SetMessage(Loc.GetString("faction-menu-alive",
+            ("alive", Box.Children.Count(x => x is FactionMenuEntry e && e.Alive)),
+            ("total", Box.Children.Count(x => x is FactionMenuEntry))), defaultColor: Color.White);
         BorderRadius /= Box.Children.Where(x => x is FactionMenuEntry e).Count();
     }
 }

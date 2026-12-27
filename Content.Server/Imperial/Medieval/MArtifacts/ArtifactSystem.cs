@@ -76,7 +76,8 @@ public sealed class ArtifactSystem : EntitySystem
             comp.OwnerUid = uid;
             RaiseLocalEvent(value, new ArtifactInit(uid));
         }
-        component.CurrentSprite = _random.Pick(_proto.Index<DatasetPrototype>(component.SpriteDataset).Values);
+        if (string.IsNullOrEmpty(component.CurrentSprite))
+            component.CurrentSprite = _random.Pick(_proto.Index<DatasetPrototype>(component.SpriteDataset).Values);
         Dirty(uid, component);
     }
 }

@@ -27,7 +27,8 @@ namespace Content.Server.MagicSpellcraft
 
         private void OnExamine(EntityUid uid, MagicSpellcraftComponent component, ExaminedEvent args)
         {
-            args.PushMarkup("[color=red]Текущий заряд " + Math.Round(component.Charge, 2) + " из " + Math.Round(component.MaxCharge, 2) + "[/color]");
+            args.PushMarkup(Loc.GetString("medieval-barrier-charge",
+                ("current", Math.Round(component.Charge, 2)), ("max", Math.Round(component.MaxCharge, 2))));
         }
         public override void Update(float frameTime)
         {

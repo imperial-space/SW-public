@@ -126,7 +126,7 @@ public sealed class MedievalCookChamberSystem : EntitySystem
             if (chamber.Progress < raw.Time)
                 return false;
 
-            Replace(uid, chamber, item, raw.Result);
+            Replace(uid, chamber, item, raw.Result, true);
             chamber.ReadyTimer = 0f;
             _audio.PlayPvs(chamber.ReadySound, uid);
             return true;
@@ -143,10 +143,12 @@ public sealed class MedievalCookChamberSystem : EntitySystem
         return true;
     }
 
-    private void Replace(EntityUid uid, MedievalCookChamber chamber, EntityUid item, EntProtoId result)
+    private void Replace(EntityUid uid, MedievalCookChamber chamber, EntityUid item, EntProtoId result, bool fresh = false)
     {
         Del(item);
         var cooked = SpawnInContainerOrDrop(result, uid, chamber.ContainerId);
+        if (fresh)
+            EntityManager.System<LastBells.LastBellsSystem>().MarkDish(uid, cooked);
 
         // hot until it leaves the chamber and cools down
         if (TryComp<DamageOnInteractComponent>(cooked, out var hot) && HasComp<MedievalCoolingComponent>(cooked))

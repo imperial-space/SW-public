@@ -1,4 +1,5 @@
 using Content.Server.Cult.Components;
+using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Robust.Shared.Audio.Systems;
@@ -427,6 +428,7 @@ namespace Content.Server.Cult
                 case "boat":
                     if (IsCultistsEnough(uid, 5) && CheckCrystals(uid, comp, 2, 2))
                     {
+                        EntityManager.System<FactionGoalsRuleSystem>().RecordAction(args.User, "CultBarrierRitual");
                         foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
                         {
                             barrier.Stability *= 0.85f;
@@ -721,6 +723,7 @@ namespace Content.Server.Cult
                     {
                         _adminLog.Add(LogType.Action, LogImpact.Low, $"Кристал {Spawn("MedievalCultCrystallBloody", coords)} призван от конвертации ");
                         Spawn("ShockWaveEffect", coords);
+                        EntityManager.System<FactionGoalsRuleSystem>().RecordAction(args.User, "CultCrystalConversion");
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Алые кристаллы успешно конвертированы в кровавый", InGameICChatType.Speak, false);
                     }
@@ -736,6 +739,7 @@ namespace Content.Server.Cult
                             speed = barrier.Lose;
                         }
                         Spawn("ShockWaveEffect", coords);
+                        EntityManager.System<FactionGoalsRuleSystem>().RecordAction(args.User, "CultBarrierReading");
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Стабильность барьера " + stab + ", скорость расхода стабильности " + speed, InGameICChatType.Speak, false);
                     }
@@ -771,6 +775,7 @@ namespace Content.Server.Cult
                             }
                         }
                         Spawn("ShockWaveEffect", coords);
+                        EntityManager.System<FactionGoalsRuleSystem>().RecordAction(args.User, "CultHealingRite");
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Все культисты, учавствующие в ритуале, восстановились от ран", InGameICChatType.Speak, false);
                     }
@@ -798,6 +803,7 @@ namespace Content.Server.Cult
                         Spawn("FoodMeatChickenCooked", coords);
                         Spawn("FoodBakedBunMeat", coords);
                         Spawn("ShockWaveEffect", coords);
+                        EntityManager.System<FactionGoalsRuleSystem>().RecordAction(args.User, "CultFeast");
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Да будет пиршество", InGameICChatType.Speak, false);
                     }

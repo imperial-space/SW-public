@@ -1,0 +1,662 @@
+- type: factionGoal
+  id: ApocalypseVillageAlliance
+  name: apocalypse-alliance-name
+  description: apocalypse-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:RelationsCounter
+    faction: Village
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseVillageRift
+  name: apocalypse-rift-name
+  description: apocalypse-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Village
+    id: ApocalypseRift
+    targetName: apocalypse-rift-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseVillageSupplies
+  name: apocalypse-remedies-name
+  description: apocalypse-remedies-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Village
+    requiredTags: [AlchemicIngredient]
+    requiredName: apocalypse-remedies-target
+    randomCount: [4, 5]
+
+- type: factionGoal
+  id: ApocalypseVillageSurvival
+  name: apocalypse-survival-name
+  description: apocalypse-survival-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionMembersDeathsCounter
+    faction: Village
+    lessThan: true
+    randomCount: [5, 6]
+
+- type: factionGoalsPack
+  id: ApocalypseVillageDefensePack
+  goals:
+  - ApocalypseVillageRift
+  - ApocalypseVillageSupplies
+  - ApocalypseVillageSurvival
+
+- type: factionGoalsPack
+  id: ApocalypseVillageCoalitionPack
+  goals:
+  - ApocalypseVillageAlliance
+  - ApocalypseVillageRift
+  - ApocalypseVillageSupplies
+
+- type: factionGoalsPack
+  id: ApocalypseVillageEvacuationPack
+  goals:
+  - ApocalypseVillageAlliance
+  - ApocalypseVillageSupplies
+  - ApocalypseVillageSurvival
+
+- type: factionGoal
+  id: ApocalypseLegionAlliance
+  name: apocalypse-alliance-name
+  description: apocalypse-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:RelationsCounter
+    faction: Legion
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseLegionRift
+  name: apocalypse-rift-name
+  description: apocalypse-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:MobKillCounter
+    faction: Legion
+    id: ApocalypseRift
+    targetName: apocalypse-rift-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseLegionSupplies
+  name: apocalypse-wards-name
+  description: apocalypse-wards-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Legion
+    requiredTags: [MagicScroll]
+    requiredName: apocalypse-wards-target
+    randomCount: [3, 4]
+
+- type: factionGoal
+  id: ApocalypseLegionSurvival
+  name: apocalypse-survival-name
+  description: apocalypse-survival-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:FactionMembersDeathsCounter
+    faction: Legion
+    lessThan: true
+    randomCount: [5, 6]
+
+- type: factionGoalsPack
+  id: ApocalypseLegionDefensePack
+  goals:
+  - ApocalypseLegionRift
+  - ApocalypseLegionSupplies
+  - ApocalypseLegionSurvival
+
+- type: factionGoalsPack
+  id: ApocalypseLegionCoalitionPack
+  goals:
+  - LegionCoalitionAlternative
+  - ApocalypseLegionRift
+  - ApocalypseLegionSupplies
+
+- type: factionGoalsPack
+  id: ApocalypseLegionEvacuationPack
+  goals:
+  - LegionCoalitionAlternative
+  - ApocalypseLegionSupplies
+  - ApocalypseLegionSurvival
+
+- type: factionGoal
+  id: ApocalypseInsurgencyAlliance
+  name: apocalypse-alliance-name
+  description: apocalypse-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: insurgency
+  completer: !type:RelationsCounter
+    faction: Insurgency
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseInsurgencyRift
+  name: apocalypse-rift-name
+  description: apocalypse-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: insurgency
+  completer: !type:MobKillCounter
+    faction: Insurgency
+    id: ApocalypseRift
+    targetName: apocalypse-rift-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseInsurgencySupplies
+  name: apocalypse-chitin-name
+  description: apocalypse-chitin-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: insurgency
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Insurgency
+    requiredTags: [MedievalAntHitin]
+    requiredName: apocalypse-chitin-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: ApocalypseInsurgencySurvival
+  name: apocalypse-survival-name
+  description: apocalypse-survival-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: insurgency
+  completer: !type:FactionMembersDeathsCounter
+    faction: Insurgency
+    lessThan: true
+    randomCount: [5, 6]
+
+- type: factionGoalsPack
+  id: ApocalypseInsurgencyDefensePack
+  goals:
+  - ApocalypseInsurgencyRift
+  - ApocalypseInsurgencySupplies
+  - ApocalypseInsurgencySurvival
+
+- type: factionGoalsPack
+  id: ApocalypseInsurgencyCoalitionPack
+  goals:
+  - ApocalypseInsurgencyAlliance
+  - ApocalypseInsurgencyRift
+  - ApocalypseInsurgencySupplies
+
+- type: factionGoalsPack
+  id: ApocalypseInsurgencyEvacuationPack
+  goals:
+  - ApocalypseInsurgencyAlliance
+  - ApocalypseInsurgencySupplies
+  - ApocalypseInsurgencySurvival
+
+- type: factionGoal
+  id: ApocalypseMercAlliance
+  name: apocalypse-alliance-name
+  description: apocalypse-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:RelationsCounter
+    faction: Merc
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseMercRift
+  name: apocalypse-rift-name
+  description: apocalypse-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Merc
+    id: ApocalypseRift
+    targetName: apocalypse-rift-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseMercSupplies
+  name: apocalypse-samples-name
+  description: apocalypse-samples-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Merc
+    requiredTags: [MonsterLoot]
+    requiredName: apocalypse-samples-target
+    randomCount: [3, 4]
+
+- type: factionGoal
+  id: ApocalypseMercSurvival
+  name: apocalypse-survival-name
+  description: apocalypse-survival-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionMembersDeathsCounter
+    faction: Merc
+    lessThan: true
+    randomCount: [5, 6]
+
+- type: factionGoalsPack
+  id: ApocalypseMercDefensePack
+  goals:
+  - ApocalypseMercRift
+  - ApocalypseMercSupplies
+  - ApocalypseMercSurvival
+
+- type: factionGoalsPack
+  id: ApocalypseMercCoalitionPack
+  goals:
+  - ApocalypseMercAlliance
+  - ApocalypseMercRift
+  - ApocalypseMercSupplies
+
+- type: factionGoalsPack
+  id: ApocalypseMercEvacuationPack
+  goals:
+  - ApocalypseMercAlliance
+  - ApocalypseMercSupplies
+  - ApocalypseMercSurvival
+
+- type: factionGoal
+  id: ApocalypseCollegiumAlliance
+  name: apocalypse-alliance-name
+  description: apocalypse-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: collegium
+  completer: !type:RelationsCounter
+    faction: Collegium
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseCollegiumRift
+  name: apocalypse-rift-name
+  description: apocalypse-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: collegium
+  completer: !type:MobKillCounter
+    faction: Collegium
+    id: ApocalypseRift
+    targetName: apocalypse-rift-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseCollegiumSupplies
+  name: apocalypse-runes-name
+  description: apocalypse-runes-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: collegium
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Collegium
+    requiredTags: [MedievalRune]
+    requiredName: apocalypse-runes-target
+    randomCount: [3, 6]
+
+- type: factionGoal
+  id: ApocalypseCollegiumSurvival
+  name: apocalypse-survival-name
+  description: apocalypse-survival-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: collegium
+  completer: !type:FactionMembersDeathsCounter
+    faction: Collegium
+    lessThan: true
+    randomCount: [5, 6]
+
+- type: factionGoalsPack
+  id: ApocalypseCollegiumDefensePack
+  goals:
+  - ApocalypseCollegiumRift
+  - ApocalypseCollegiumSupplies
+  - ApocalypseCollegiumSurvival
+
+- type: factionGoalsPack
+  id: ApocalypseCollegiumCoalitionPack
+  goals:
+  - ApocalypseCollegiumAlliance
+  - ApocalypseCollegiumRift
+  - ApocalypseCollegiumSupplies
+
+- type: factionGoalsPack
+  id: ApocalypseCollegiumEvacuationPack
+  goals:
+  - ApocalypseCollegiumAlliance
+  - ApocalypseCollegiumSupplies
+  - ApocalypseCollegiumSurvival
+
+- type: factionGoal
+  id: ApocalypseMinerAlliance
+  name: apocalypse-alliance-name
+  description: apocalypse-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: miner
+  completer: !type:RelationsCounter
+    faction: Miner
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseMinerRift
+  name: apocalypse-rift-name
+  description: apocalypse-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: miner
+  completer: !type:MobKillCounter
+    faction: Miner
+    id: ApocalypseRift
+    targetName: apocalypse-rift-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ApocalypseMinerSupplies
+  name: apocalypse-stone-name
+  description: apocalypse-stone-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: miner
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Miner
+    requiredTags: [MedievalStone]
+    requiredName: apocalypse-stone-target
+    randomCount: [8, 9]
+
+- type: factionGoal
+  id: ApocalypseMinerSurvival
+  name: apocalypse-survival-name
+  description: apocalypse-survival-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: miner
+  completer: !type:FactionMembersDeathsCounter
+    faction: Miner
+    lessThan: true
+    randomCount: [5, 6]
+
+- type: factionGoalsPack
+  id: ApocalypseMinerDefensePack
+  goals:
+  - ApocalypseMinerRift
+  - ApocalypseMinerSupplies
+  - ApocalypseMinerSurvival
+
+- type: factionGoalsPack
+  id: ApocalypseMinerCoalitionPack
+  goals:
+  - ApocalypseMinerAlliance
+  - ApocalypseMinerRift
+  - ApocalypseMinerSupplies
+
+- type: factionGoalsPack
+  id: ApocalypseMinerEvacuationPack
+  goals:
+  - ApocalypseMinerAlliance
+  - ApocalypseMinerSupplies
+  - ApocalypseMinerSurvival
+
+- type: factionGoal
+  id: ChainVillageContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Village
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoalsPack
+  id: ChainVillageExpeditionPack
+  goals:
+  - ApocalypseVillageSupplies
+  - ChainVillageContract
+  - ApocalypseVillageAlliance
+
+- type: factionGoalsPack
+  id: ChainVillageCoalitionPack
+  goals:
+  - ChainVillageContract
+  - ApocalypseVillageSupplies
+  - ApocalypseVillageAlliance
+
+- type: factionGoal
+  id: ChainLegionContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:MobKillCounter
+    faction: Legion
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoalsPack
+  id: ChainLegionExpeditionPack
+  name: legion-chain-expedition-name
+  goals:
+  - ChainLegionContract
+  - ApocalypseLegionSupplies
+  - LegionBuildFortifications
+  - ApocalypseLegionRift
+  rewards:
+    ChainLegionContract: [MedievalRevent100, MedievalBeeHoneyBandage]
+    ApocalypseLegionSupplies: [MedievalRiftKeyEarth, MedievalRiftKeyFire, MedievalRiftKeyWater, MedievalRiftKeyLight, MedievalGrenade, MedievalCryoGrenade]
+    LegionBuildFortifications: [MedievalBeeHoneyBandage]
+    ApocalypseLegionRift: [MedievalFactionArmorLegionJunOfficer, MedievalBeeHoneyBandage, MedievalGrenade]
+  bonuses:
+    ChainLegionContract:
+      constructionTimeMultiplier: 0.9
+      description: legion-bonus-expedition-logistics
+    ApocalypseLegionSupplies:
+      physicalDamageMultiplier: 0.97
+      description: legion-bonus-expedition-training
+    ApocalypseLegionRift:
+      physicalDamageMultiplier: 0.95
+      description: legion-bonus-expedition-victory
+
+- type: factionGoalsPack
+  id: ChainLegionCoalitionPack
+  name: legion-chain-coalition-name
+  goals:
+  - ApocalypseLegionSupplies
+  - LegionCoalitionAlternative
+  - LegionBuildFortifications
+  - ApocalypseLegionRift
+  rewards:
+    ApocalypseLegionSupplies: [MedievalRuneHealing, MedievalBeeHoneyBandage]
+    LegionCoalitionAlternative: [MedievalRevent100, MedievalRevent100, MedievalBeeHoneyBandage]
+    LegionBuildFortifications: [MedievalBeeHoneyBandage]
+    ApocalypseLegionRift: [MedievalFactionArmorLegionJunOfficer, MedievalGrenade, MedievalCryoGrenade]
+  bonuses:
+    ApocalypseLegionSupplies:
+      constructionTimeMultiplier: 0.95
+      description: legion-bonus-coalition-preparation
+    LegionCoalitionAlternative:
+      constructionTimeMultiplier: 0.9
+      description: legion-bonus-coalition-support
+    ApocalypseLegionRift:
+      physicalDamageMultiplier: 0.95
+      description: legion-bonus-coalition-victory
+
+- type: factionGoal
+  id: ChainInsurgencyContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: insurgency
+  completer: !type:MobKillCounter
+    faction: Insurgency
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ChainMercContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Merc
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ChainCollegiumContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: collegium
+  completer: !type:MobKillCounter
+    faction: Collegium
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoalsPack
+  id: ChainCollegiumExpeditionPack
+  goals:
+  - ApocalypseCollegiumSupplies
+  - ApocalypseCollegiumRift
+  - ChainCollegiumContract
+
+- type: factionGoalsPack
+  id: ChainCollegiumCoalitionPack
+  goals:
+  - ChainCollegiumContract
+  - ApocalypseCollegiumSupplies
+  - ApocalypseCollegiumRift
+
+- type: factionGoal
+  id: ChainMinerContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: miner
+  completer: !type:MobKillCounter
+    faction: Miner
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ChainCultContract
+  name: chain-contract-name
+  description: chain-contract-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Cult
+    id: ContractDelivered
+    targetName: chain-contract-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ChainCultCultRitual
+  name: chain-cultritual-name
+  description: chain-cultritual-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Cult
+    id: CultBarrierRitual
+    targetName: chain-cultritual-target
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: ChainCultSupplies
+  name: chain-cult-supplies-name
+  description: chain-cult-supplies-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Cult
+    requiredTags: [MonsterLoot]
+    requiredName: apocalypse-samples-target
+    randomCount: [3, 4]
+
+- type: factionGoal
+  id: ChainCultAlliance
+  name: chain-cult-alliance-name
+  description: chain-cult-alliance-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:RelationsCounter
+    faction: Cult
+    relation: Union
+    randomCount: [1, 2]
+
+- type: factionGoal
+  id: LegionCoalitionAlternative
+  name: legion-coalition-choice-name
+  description: legion-coalition-choice-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:RelationsCounter
+      faction: Legion
+      relation: Union
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Legion
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: LegionBuildFortifications
+  name: legion-goal-fortify-name
+  description: legion-goal-fortify-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: legion
+  completer: !type:MobKillCounter
+    faction: Legion
+    id: LegionFortificationBuilt
+    targetName: legion-goal-fortify-target
+    randomCount: [2, 3]

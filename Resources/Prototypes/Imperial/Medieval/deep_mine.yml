@@ -1,0 +1,565 @@
+# Only the headframe is intended for placement by mappers.
+- type: entity
+  id: MedievalMineFixture
+  parent: BaseStructure
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.42,-0.42,0.42,0.42"
+        hard: false
+        layer: []
+        mask: []
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    drawdepth: HighFloorObjects
+    noRot: true
+
+- type: entity
+  id: MedievalMineHeadframe
+  parent: MedievalMineFixture
+  components:
+  - type: Sprite
+    state: map
+  - type: DeepMineBoard
+  - type: UserInterface
+    interfaces:
+      enum.DeepMineUiKey.Board:
+        type: DeepMineBoundUserInterface
+
+- type: entity
+  id: MedievalMineRock
+  parent: BaseStructure
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: MedievalDiggAble
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 80
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
+  - type: Occluder
+  - type: Airtight
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 100
+        mask:
+          - FullTileMask
+        layer:
+          - WallLayer
+  - type: MedievalMeleeBadTarget # imperial medieval
+    safeToHitGroup: ore # imperial medieval
+  - type: NPCUnsmashable
+  - type: DeepMineRock
+  - type: Sprite
+    sprite: Imperial/Medieval/Walls/rock.rsi
+    state: rock
+    drawdepth: Walls
+
+- type: entity
+  id: MedievalMineBearing
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#DDAD82"
+
+- type: entity
+  id: MedievalMineVeinIron
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 95
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_iron
+
+- type: entity
+  id: MedievalMineVeinCoal
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 65
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_coal
+
+- type: entity
+  id: MedievalMineVeinSilver
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 150
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_silver
+
+- type: entity
+  id: MedievalMineVeinGold
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 150
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_gold
+
+- type: entity
+  id: MedievalMineVeinTopaz
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 310
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_topaz
+
+- type: entity
+  id: MedievalMineVeinSerd
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 310
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_serd
+
+- type: entity
+  id: MedievalMineVeinAdam
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 310
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_adam
+
+- type: entity
+  id: MedievalMineVeinAstrolit
+  parent: MedievalMineRock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Destructible
+    thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 310
+        behaviors:
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_astrolit
+
+- type: entity
+  id: MedievalMineCapstan
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: kolka
+  - type: DeepMineDevice
+    kind: Capstan
+
+- type: entity
+  id: MedievalMineSluice
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_water
+  - type: DeepMineDevice
+    kind: Sluice
+
+- type: entity
+  id: MedievalMineRune
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+  - type: DeepMineDevice
+    kind: Rune
+
+- type: entity
+  id: MedievalMineSeal
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll2
+  - type: DeepMineDevice
+    kind: Seal
+
+- type: entity
+  id: MedievalMineHeart
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_astrolit
+  - type: DeepMineDevice
+    kind: Heart
+  - type: PointLight
+    color: "#F7D49A"
+    radius: 3
+    energy: 0.8
+
+- type: entity
+  id: MedievalMineVent
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: trapdoor
+  - type: DeepMineDevice
+    kind: Vent
+
+- type: entity
+  id: MedievalMineGround
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: pole
+  - type: DeepMineDevice
+    kind: Ground
+
+- type: entity
+  id: MedievalMineCocoon
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags4
+  - type: DeepMineDevice
+    kind: Cocoon
+
+- type: entity
+  id: MedievalMineRubble
+  parent: MedievalGateScenery
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: barier
+  - type: Clickable
+  - type: InteractionOutline
+  - type: DeepMineDevice
+    kind: Rubble
+
+- type: entity
+  id: MedievalMineJournal
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll3
+  - type: DeepMineDevice
+    kind: Journal
+
+- type: entity
+  id: MedievalMineShortcut
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: door
+  - type: DeepMineDevice
+    kind: Shortcut
+
+- type: entity
+  id: MedievalMineCapsule
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: box
+  - type: DeepMineDevice
+    kind: Capsule
+
+- type: entity
+  id: MedievalMineFault
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: barier
+  - type: DeepMineDevice
+    kind: Fault
+
+- type: entity
+  id: MedievalMineDamper
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: trapdoor
+  - type: DeepMineDevice
+    kind: Damper
+
+- type: entity
+  id: MedievalMineBrake
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: storage_pallet
+  - type: DeepMineDevice
+    kind: Brake
+
+- type: entity
+  id: MedievalMineNote
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint2
+  - type: DeepMineDevice
+    kind: Note
+
+- type: entity
+  id: MedievalMineWard
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield2
+  - type: DeepMineDevice
+    kind: Ward
+
+- type: entity
+  id: MedievalMineCounterweight
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags5
+  - type: Item
+    size: Large
+
+- type: entity
+  id: MedievalMineLadder
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ladder
+  - type: DeepMineDevice
+    kind: Ladder
+
+- type: entity
+  id: MedievalMineSupplies
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags1
+
+- type: entity
+  id: MedievalMineCamp1
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: rack
+
+- type: entity
+  id: MedievalMineCamp2
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags3
+
+- type: entity
+  id: MedievalMineCamp3
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: jar3
+
+- type: entity
+  id: MedievalMineCamp4
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_fire
+
+- type: entity
+  id: MedievalMineCamp5
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_light
+
+- type: entity
+  id: MedievalMineNest
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: danger4
+
+- type: entity
+  id: MedievalMineChalk
+  abstract: true
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+
+- type: entity
+  id: MedievalMineTrace
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint1
+
+- type: entity
+  id: MedievalMineDust
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint2
+    color: "#E5D4C0"
+
+- type: entity
+  id: MedievalMineDanger
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: danger
+    color: "#FF6961"
+
+- type: entity
+  id: MedievalMineGas
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint1
+    color: "#EACE4E"
+
+- type: entity
+  id: MedievalMineWater
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint1
+    color: "#518ECC"
+
+- type: entity
+  id: MedievalMineHeat
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint1
+    color: "#FA6843"
+
+- type: entity
+  id: MedievalMineShock
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint1
+    color: "#71C6FF"

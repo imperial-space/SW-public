@@ -49,6 +49,7 @@ public sealed class TradingMarketItemState
     public int BaselineStackCount;
     public bool IsDamagedEquipment;
     public int? LowestSellPrice;
+    public int RoadPercent;
     public int? HighestBuyPrice;
     public int SellOfferCount;
     public int BuyOfferCount;
@@ -101,6 +102,7 @@ public sealed class TradingMarketOfferState
     public TradingParticipantKind ParticipantKind;
     public string ParticipantName;
     public int Price;
+    public int RoadPercent;
     public int ReceiptAmount;
     public bool IsOwn;
     public string DisplayName;
@@ -324,8 +326,9 @@ public sealed class TradingUpdateInterfaceMessage(TradingUpdateState state) : Bo
 public sealed class TradingRequestUpdateInterfaceMessage : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
-public sealed class TradingBuyMessage(Guid commodityId) : BoundUserInterfaceMessage
+public sealed class TradingBuyMessage(Guid commodityId, int quotedPrice) : BoundUserInterfaceMessage
 {
+    public int QuotedPrice = quotedPrice;
     public Guid CommodityId = commodityId;
 }
 
@@ -336,8 +339,9 @@ public sealed class TradingSellMessage(Guid commodityId) : BoundUserInterfaceMes
 }
 
 [Serializable, NetSerializable]
-public sealed class TradingBuyOfferMessage(Guid offerId) : BoundUserInterfaceMessage
+public sealed class TradingBuyOfferMessage(Guid offerId, int quotedPrice) : BoundUserInterfaceMessage
 {
+    public int QuotedPrice = quotedPrice;
     public Guid OfferId = offerId;
 }
 

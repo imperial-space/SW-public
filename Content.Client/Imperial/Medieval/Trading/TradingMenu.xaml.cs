@@ -34,9 +34,16 @@ public sealed partial class TradingMenu : DefaultWindow
 
     private readonly HandsSystem _hands;
 
-    public event Action<Guid>? OnBuy;
+    private static void ShowRoadRate(Button button, int rate)
+    {
+        button.Label.FontColorOverride = Color.FromHex("#FFE0A1");
+        button.Text = Loc.GetString("road-price", ("value", button.Text ?? ""), ("percent", rate));
+        button.ToolTip = Loc.GetString("road-price-tip", ("percent", rate));
+    }
+
+    public event Action<Guid, int>? OnBuy;
     public event Action<Guid>? OnSell;
-    public event Action<Guid>? OnBuyOffer;
+    public event Action<Guid, int>? OnBuyOffer;
     public event Action<Guid>? OnSellOffer;
     public event Action<Guid>? OnSelectCommodity;
     public event Action<Guid>? OnSelectOffer;
@@ -535,7 +542,9 @@ public sealed partial class TradingMenu : DefaultWindow
             StyleBoxOverride = CreateActionButtonStyle("#c79612", "#f0d36f"),
         };
         buy.Label.FontColorOverride = Color.White;
-        buy.OnPressed += _ => OnBuy?.Invoke(item.CommodityId);
+        if (item.RoadPercent > 0)
+            ShowRoadRate(buy, item.RoadPercent);
+        buy.OnPressed += _ => OnBuy?.Invoke(item.CommodityId, item.LowestSellPrice ?? -1);
         actions.AddChild(buy);
         if (!_state.IsPublic && HasSection(item, TradingMarketSection.Unique))
         {
@@ -678,10 +687,12 @@ public sealed partial class TradingMenu : DefaultWindow
                         : CreateActionButtonStyle("#b13a3a", "#e66b63"),
                 };
                 action.Label.FontColorOverride = Color.White;
+                if (offer.RoadPercent > 0)
+                    ShowRoadRate(action, offer.RoadPercent);
                 action.OnPressed += _ =>
                 {
                     if (offer.Side == TradingOfferSide.Sell)
-                        OnBuyOffer?.Invoke(offer.Id);
+                        OnBuyOffer?.Invoke(offer.Id, offer.Price);
                     else
                         OnSellOffer?.Invoke(offer.Id);
                 };

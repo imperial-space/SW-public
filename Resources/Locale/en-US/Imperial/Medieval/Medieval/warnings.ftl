@@ -39,7 +39,7 @@ medieval-warning-coll = General:
         - Minimize modern slang, spelling, and grammar mistakes in your speech to make your messages pleasant to read. Maintain the low-fantasy atmosphere.
 
         Collegium:
-        - Maintaining the barrier is the highest priority. Your faction determines the duration of the round, so use scrolls wisely and recharge the barrier in time.
+        - Use scrolls to maintain the barrier while it shields the island. If the barrier falls, the round continues without its protection.
         - Members of the Collegium are wise mages who study magic most of their lives. You should reflect this image. In simple terms—watch your language, avoid slang.
 
         Magic:

@@ -5,11 +5,14 @@ using Content.Server.MagicBarrier.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs;
 using Robust.Shared.Map;
+using Content.Server.Imperial.Medieval.Factions;
+using Content.Shared.Imperial.Medieval.Factions.Components;
 
 namespace Content.Server.MagicBarrier;
 
 public sealed class MagicBarrierRiftSystem : EntitySystem
 {
+    [Dependency] private readonly MedievalFactionsSystem _factions = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -33,6 +36,9 @@ public sealed class MagicBarrierRiftSystem : EntitySystem
             return;
 
         component.GuardiansSpawned = true;
+        component.InitiatorFaction = null;
+        if (TryComp<MedievalFactionMemberComponent>(args.User, out var member))
+            component.InitiatorFaction = member.Faction;
         component.Guardians.Clear();
         component.RemainingGuardians = 0;
         component.DestroyedLegitimately = false;
@@ -86,6 +92,13 @@ public sealed class MagicBarrierRiftSystem : EntitySystem
         Spawn("MedievalSkeletDespawnEffect", coords);
         riftComponent.State = MagicBarrierRiftState.Completed;
         riftComponent.DestroyedLegitimately = true;
+        if (riftComponent.InitiatorFaction is { } faction && _factions.TryGetFactionDataContainer(out var data))
+        {
+            if (!data.Value.Comp.MobKills.TryGetValue(faction, out var counts))
+                data.Value.Comp.MobKills[faction] = counts = new();
+            counts["ApocalypseRift"] = counts.GetValueOrDefault("ApocalypseRift") + 1;
+            _factions.UpdateGoals(data.Value);
+        }
         QueueDel(component.Rift);
     }
 
@@ -129,6 +142,7 @@ public sealed class MagicBarrierRiftSystem : EntitySystem
         component.State = MagicBarrierRiftState.Resetting;
         DeleteGuardians(component);
         component.DestroyedLegitimately = false;
+        component.InitiatorFaction = null;
         component.State = MagicBarrierRiftState.Ready;
     }
 

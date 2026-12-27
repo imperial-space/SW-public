@@ -19,10 +19,12 @@ public sealed partial class FactionGoalEntry : BoxContainer
     public void Refresh(FactionGoalData data)
     {
         var proto = IoCManager.Resolve<IPrototypeManager>().Index(data.GoalProto);
-        Name.SetMessage(proto.Name);
+        Name.SetMessage(Loc.GetString(proto.Name));
         Desc.SetMessage(data.Desctiption);
         Icon.Texture = proto.Icon.Frame0();
         Progress.Value = data.Progress;
-        ProgressText.SetMessage($"{data.Progress * 100f:0.00}%", defaultColor: Color.White);
+        ProgressText.SetMessage(data.Completed ? Loc.GetString("faction-chain-completed") : data.Active
+            ? Loc.GetString("faction-menu-progress", ("progress", (data.Progress * 100f).ToString("0.00")))
+            : Loc.GetString("faction-chain-locked"), defaultColor: Color.White);
     }
 }

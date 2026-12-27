@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Imperial.Medieval.Factions;
 using Content.Server.Nutrition.Components;
 using Content.Shared.Damage;
 using Content.Shared.Hands;
@@ -12,6 +13,7 @@ namespace Content.Server.Imperial.Medieval.Farmer;
 public sealed class FarmerBoostSystem : EntitySystem
 {
     [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private readonly MedievalFactionsSystem _factions = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
 
     public const string StatusEffectId = "MedievalFarmerBoost";
@@ -66,5 +68,5 @@ public sealed class FarmerBoostSystem : EntitySystem
     }
 
     private void OnBeforeFullyEaten(EntityUid uid, FarmerBoostOnConsumeComponent comp, FullyEatenEvent args)
-        => _status.TryAddStatusEffect<FarmerBoostComponent>(args.User, StatusEffectId, TimeSpan.FromMinutes(comp.Time), true);
+        => _status.TryAddStatusEffect<FarmerBoostComponent>(args.User, StatusEffectId, TimeSpan.FromMinutes(comp.Time * _factions.GetFarmFoodDurationMultiplier(args.User)), true);
 }

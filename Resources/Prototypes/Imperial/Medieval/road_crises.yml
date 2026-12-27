@@ -1,0 +1,522 @@
+- type: entity
+  id: MedievalRoadSignal
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: pole
+  - type: RoadSignal
+
+- type: entity
+  id: MedievalRoadCargo1
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: wheat1
+
+- type: entity
+  id: MedievalRoadCargo2
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: ore_iron
+
+- type: entity
+  id: MedievalRoadCargo3
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: bags4
+
+- type: entity
+  id: MedievalRoadCargo4
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jar1
+
+- type: entity
+  id: MedievalRoadCargo5
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: mogila1
+
+- type: entity
+  id: MedievalRoadCargo6
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: pero
+
+- type: entity
+  id: MedievalRoadCargo7
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: bags3
+
+- type: entity
+  id: MedievalRoadCargo8
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: box
+
+- type: entity
+  id: MedievalRoadCargo9
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: shield1
+
+- type: entity
+  id: MedievalRoadCargo10
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: torch_colone
+
+# Standalone NPCs. Never inherit ghost roles, equipment, drops or timed despawn.
+- type: entity
+  id: MedievalRoadEnemy
+  abstract: true
+  parent: SimpleMobBaseNoFood
+  components:
+  - type: RoadThreat
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask: [ MobMask ]
+        layer: [ MobLayer ]
+  - type: Appearance
+  - type: Bloodstream
+    bloodMaxVolume: 0
+  - type: NpcFactionMember
+    factions: [ Xeno ]
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 3.2
+  - type: Tag
+    tags: [ CannotSuicide, FootstepSound, MedievalMob ]
+
+- type: roadCrisis
+  id: K01
+  enemy: MedievalRoadCrab
+  cargo: [ MedievalRoadCargo1, MedievalRoadCargo3 ]
+  products: [ WheatSeeds, MedievalRyeSeeds, FoodBreadPlain, FoodBreadCorn, FoodOatmeal ]
+  percent: 25
+  tactic: Divide
+  waterfront: true
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadCrab
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/crab_mdv.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      24: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Blunt: 4
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K02
+  enemy: MedievalRoadKobold
+  cargo: [ MedievalRoadCargo2, MedievalRoadCargo8 ]
+  products: [ MedievalHammerBlacksmith, MedievalIronGloves, MedievalShieldRepairKit, MedievalPickaxeSteel ]
+  percent: 30
+  tactic: Snare
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadKobold
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/murlok.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: monkey
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: monkey
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      48: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 6
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K03
+  enemy: MedievalRoadWolf
+  cargo: [ MedievalRoadCargo3, MedievalRoadCargo7 ]
+  products: [ MedievalRope, MedievalSleepingBagRolled, MedievalClothingBackpackSatchelTraveller, MedievalWineskin ]
+  percent: 20
+  tactic: Lure
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadWolf
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/wolf.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: wolf
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: wolf
+      Dead:
+        Base: wolf_dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      39: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 5
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K04
+  enemy: MedievalRoadBee
+  cargo: [ MedievalRoadCargo4, MedievalRoadCargo3 ]
+  products: [ Gauze, Ointment, MedievalBrutepack, MedievalHealBag ]
+  percent: 25
+  tactic: Scatter
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadBee
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Bee/npc.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: killer
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: killer
+      Dead:
+        Base: killer-dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      22: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 4
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K05
+  enemy: MedievalRoadDrowned
+  cargo: [ MedievalRoadCargo5, MedievalRoadCargo8 ]
+  products: [ FoodMeatSalami, FoodMeatCooked, FoodMeatLizardCooked, MedievalHolySalt ]
+  percent: 20
+  tactic: Lure
+  waterfront: true
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadDrowned
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_weak.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      32: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 5
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K06
+  enemy: MedievalRoadSpider
+  cargo: [ MedievalRoadCargo6, MedievalRoadCargo4 ]
+  products: [ MedievalPaper, MedievalPen, MedievalRecipeBook, MedievalScrollBarrier ]
+  percent: 30
+  tactic: Weaken
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadSpider
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/spider.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: midwife
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: midwife
+      Dead:
+        Base: midwife_dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      35: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 5
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K07
+  enemy: MedievalRoadBoar
+  cargo: [ MedievalRoadCargo7, MedievalRoadCargo8 ]
+  products: [ MedievalClothingOuterArmorFur, MedievalClothingOuterArmorLeather, MedievalClothingShoesLeather, MedievalClothingBackpackLeather ]
+  percent: 25
+  tactic: Scatter
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadBoar
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/hog.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: bear
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: bear
+      Dead:
+        Base: bear_dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      55: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 6
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K08
+  enemy: MedievalRoadGoblin
+  cargo: [ MedievalRoadCargo8, MedievalRoadCargo10 ]
+  products: [ MedievalShovel, MedievalHoe, MedievalHatchet, MedievalPickaxe ]
+  percent: 20
+  tactic: Snare
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadGoblin
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/goblin.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: monkey
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: monkey
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      41: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 5
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K09
+  enemy: MedievalRoadSentry
+  cargo: [ MedievalRoadCargo9, MedievalRoadCargo5 ]
+  products: [ MedievalWoodenShield, MedievalWoodenShieldKnight, MedievalWoodenShieldBuckler, MedievalIronShieldBuckler, MedievalClothingOuterArmorIronCuirassLight ]
+  percent: 25
+  tactic: Divide
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadSentry
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/skelet_dagger.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      46: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 6
+        ParryAble: 1
+
+- type: roadCrisis
+  id: K10
+  enemy: MedievalRoadAnt
+  cargo: [ MedievalRoadCargo10, MedievalRoadCargo4 ]
+  products: [ Torch, MedievalDecorTorchColoneCraft, MedievalGlowStone ]
+  percent: 25
+  tactic: Weaken
+
+- type: entity
+  parent: MedievalRoadEnemy
+  id: MedievalRoadAnt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Imperial/Medieval/Mobs/ant.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: ant
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: ant
+      Dead:
+        Base: ant_dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      15: Dead
+  - type: MeleeWeapon
+    animation: WeaponArcFist
+    range: 1.45
+    attackRate: 0.8
+    hidden: true
+    angle: 0
+    damage:
+      types:
+        Slash: 3
+        ParryAble: 1

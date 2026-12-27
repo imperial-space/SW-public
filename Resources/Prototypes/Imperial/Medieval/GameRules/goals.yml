@@ -4,5 +4,12 @@
   components:
   - type: GameRule
   - type: FactionGoalsRule
+    leaderChoiceFactions: [Legion, Village, Collegium, Insurgency, Merc, Miner, Cult]
     goals:
-      Merc: [TestPack]
+      Village: [VillageCampaignHarvestPack, VillageCampaignWatchPack, VillageCampaignInfirmaryPack, VillageCampaignCompactPack, VillageCampaignEvacuationPack]
+      Legion: [LegionCampaignWarPack, LegionCampaignTradePack, LegionCampaignBarrierPack, LegionCampaignRefugePack, LegionCampaignScoutPack]
+      Insurgency: [ChainInsurgencyExpeditionPack, ChainInsurgencyCoalitionPack]
+      Merc: [ChainMercExpeditionPack, ChainMercCoalitionPack, MercCampaignBastionPack, MercCampaignHospicePack, MercCampaignRunnersPack]
+      Collegium: [CollegiumCampaignSealsPack, CollegiumCampaignArchivePack, CollegiumCampaignMercyPack, CollegiumCampaignConcordPack, CollegiumCampaignStormPack]
+      Miner: [ChainMinerExpeditionPack, ChainMinerCoalitionPack, MinerCampaignFoundryPack, MinerCampaignRescuePack, MinerCampaignVeinPack]
+      Cult: [ChainCultCovenantPack, ChainCultOfferingPack, CultCampaignOraclePack, CultCampaignChalicePack, CultCampaignFeastPack]

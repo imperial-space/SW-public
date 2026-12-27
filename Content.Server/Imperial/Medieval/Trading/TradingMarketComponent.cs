@@ -12,6 +12,8 @@ public sealed partial class TradingMarketComponent : Component
     public List<Guild> Guilds = new();
     public Dictionary<Guid, TradingMarketOffer> Offers = new();
     public int NextSequence;
+    public readonly Dictionary<EntProtoId, int> RoadRates = new();
+    public readonly HashSet<EntProtoId> GuildPurchases = new();
     public ProtoId<TradingMarketConfigPrototype> Config = "MedievalMarket";
     public float PriceWeightBase = 0.5f;
 }
@@ -64,6 +66,11 @@ public sealed class TradingMarketOffer
     public TradingParticipantKind ParticipantKind;
     public string ParticipantName = string.Empty;
     public int Price;
+    // Keep the order book, guild simulation and existing limit orders at their original prices.
+    public int RoadPercent;
+    public int Quote => ParticipantKind == TradingParticipantKind.Guild && Side == TradingOfferSide.Sell
+        ? (int) Math.Min(int.MaxValue, (Price * (100L + RoadPercent) + 99) / 100)
+        : Price;
     public Guid? GuildId;
     public EntityUid? Pit;
     public EntityUid? ImmediateRecipient;

@@ -12,6 +12,12 @@ using Robust.Shared.Audio.Systems;
 
 namespace Content.Server.Imperial.Medieval.ArmorIntegrity;
 
+internal sealed class ArmorRepairedEvent(EntityUid armor, float amount) : EntityEventArgs
+{
+    public readonly EntityUid Armor = armor;
+    public readonly float Amount = amount;
+}
+
 public sealed class MedievalArmorRepairSystem : EntitySystem
 {
     [Dependency] private readonly SharedAudioSystem _audio = default!;
@@ -145,6 +151,9 @@ public sealed class MedievalArmorRepairSystem : EntitySystem
         _armorIntegrity.SetMaxArmorHP(armor, armor.Comp.MaxArmorHP - maxArmorRemoval);
 
         args.Handled = true;
+
+        if (armor.Comp.CurrentArmorHP > oldCurrentArmorHp)
+            RaiseLocalEvent(args.User, new ArmorRepairedEvent(armor.Owner, armor.Comp.CurrentArmorHP - oldCurrentArmorHp));
 
         var armorChanged = !MathHelper.CloseTo(oldCurrentArmorHp, armor.Comp.CurrentArmorHP) ||
             !MathHelper.CloseTo(oldMaxArmorHp, armor.Comp.MaxArmorHP);

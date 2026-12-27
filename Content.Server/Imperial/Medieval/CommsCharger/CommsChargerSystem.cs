@@ -75,7 +75,7 @@ public sealed class CommsChargerSystem : EntitySystem
             if (cloackMessage.Faction != comp.Faction)
                 continue;
 
-            if (factionMember.MenuAccess != FactionMenuAccess.Full)
+            if (factionMember.EffectiveMenuAccess != FactionMenuAccess.Full)
                 continue;
 
             RemComp<CloackMessageComponent>(memberUid);

@@ -13,6 +13,8 @@ using Robust.Shared.Audio;
 using Robust.Shared.Player;
 using Content.Server.Chat.Systems;
 using Content.Shared.Storage.Components;
+using Content.Server.Imperial.Medieval.Factions;
+using Content.Server.Imperial.Medieval.GameTicking.Rules;
 
 namespace Content.Server.Quest;
 public partial class QuestSystem : EntitySystem
@@ -91,11 +93,14 @@ public partial class QuestSystem : EntitySystem
         int reward,
         string contractPartner)
     {
-        int remainingAmount = reward;
+        if (EntityManager.IsQueuedForDeletion(contract) || EntityManager.IsQueuedForDeletion(chest))
+            return;
         var xform = Transform(chest);
         var coords = xform.Coordinates;
         if (!CheckQuestArea(coords, contractPartner))
             return;
+        EntityManager.System<FactionGoalsRuleSystem>().RecordAction(user, "ContractDelivered");
+        var remainingAmount = EntityManager.System<MedievalFactionsSystem>().ApplyContractBonus(user, reward);
         while (remainingAmount >= 100)
         {
             Spawn("MedievalRevent100", coords);

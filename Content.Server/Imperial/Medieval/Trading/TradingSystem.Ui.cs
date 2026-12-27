@@ -168,11 +168,14 @@ public sealed partial class TradingSystem
                     commodity.HasStack,
                     commodity.BaselineStackCount,
                     damagedEquipment,
-                    lowestSellOffer?.Price,
+                    lowestSellOffer?.Quote,
                     traderBids.Count == 0 ? null : traderBids.Max(offer => offer.Price),
                     asks.Count,
                     bids.Count,
-                    new HashSet<ProtoId<GuildTypePrototype>>(commodity.Categories));
+                    new HashSet<ProtoId<GuildTypePrototype>>(commodity.Categories))
+                {
+                    RoadPercent = lowestSellOffer?.ParticipantKind == TradingParticipantKind.Guild ? lowestSellOffer.RoadPercent : 0,
+                };
             })
             .ToList();
 
@@ -180,7 +183,7 @@ public sealed partial class TradingSystem
             .Where(offer => offer.CommodityId == selectedCommodity || isOwner && offer.Pit == store)
             .OrderBy(offer => offer.Product.Id)
             .ThenBy(offer => offer.Side)
-            .ThenBy(offer => offer.Price)
+            .ThenBy(offer => offer.Quote)
             .Select(offer => CreateOfferState(market, store, offer, isOwner))
             .ToList();
 
@@ -379,13 +382,17 @@ public sealed partial class TradingSystem
             offer.Side,
             offer.ParticipantKind,
             offer.ParticipantName,
-            offer.Price,
+            offer.Quote,
             isOwner && offer.Pit == store && offer.Side == TradingOfferSide.Sell
                 ? GetPendingBidReceiptAmount(offer.Id)
                 : 0,
             isOwner && offer.Pit == store,
             displayName,
-            preview);
+            preview)
+        {
+            RoadPercent = offer.ParticipantKind == TradingParticipantKind.Guild && offer.Side == TradingOfferSide.Sell
+                ? offer.RoadPercent : 0,
+        };
     }
 
     private void UpdateAllInterfaces(Entity<TradingMarketComponent> market)
@@ -488,7 +495,7 @@ public sealed partial class TradingSystem
             return;
 
         var ask = GetLowestSellOffer(market.Comp.Offers.Values, msg.CommodityId, uid);
-        if (ask == null || component.Balance < ask.Price)
+        if (ask == null || !ConfirmQuote(uid, component, msg.Actor, ask, msg.QuotedPrice) || component.Balance < ask.Quote)
             return;
 
         if (!market.Comp.Commodities.TryGetValue(msg.CommodityId, out var commodity) ||
@@ -497,7 +504,7 @@ public sealed partial class TradingSystem
                 (uid, component),
                 MetaData(msg.Actor).EntityName,
                 commodity,
-                ask.Price,
+                ask.Quote,
                 msg.Actor,
                 out var bid))
         {
@@ -562,14 +569,15 @@ public sealed partial class TradingSystem
             !market.Comp.Offers.TryGetValue(msg.OfferId, out var ask) ||
             ask.Side != TradingOfferSide.Sell ||
             ask.Pit == uid ||
-            component.Balance < ask.Price ||
+            !ConfirmQuote(uid, component, msg.Actor, ask, msg.QuotedPrice) ||
+            component.Balance < ask.Quote ||
             !market.Comp.Commodities.TryGetValue(ask.CommodityId, out var commodity) ||
             !CreateTraderBuyOffer(
                 market,
                 (uid, component),
                 MetaData(msg.Actor).EntityName,
                 commodity,
-                ask.Price,
+                ask.Quote,
                 msg.Actor,
                 out var bid))
         {
@@ -1459,7 +1467,7 @@ public sealed partial class TradingSystem
             .Where(offer => offer.CommodityId == commodityId &&
                             offer.Side == TradingOfferSide.Sell &&
                             (excludedPit == null || offer.Pit != excludedPit))
-            .OrderBy(offer => offer.Price)
+            .OrderBy(offer => offer.Quote)
             .ThenBy(offer => offer.Sequence)
             .FirstOrDefault();
     }

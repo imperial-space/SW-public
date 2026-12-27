@@ -20,6 +20,15 @@ namespace Content.Server.SSDFree
 {
     public sealed partial class SSDFreeSystem : EntitySystem
     {
+        // These roles represent a single faction head for the entire round.
+        // Do not reopen their slots when their former owner respawns or goes SSD.
+        private static readonly HashSet<string> RoundUniqueHeadJobs = new()
+        {
+            "MedievalLegionLegat", "MedievalInsurgencyLegat", "MedievalKayotLeader",
+            "MedievalMercLeader", "MedievalCollegiumLeader", "MedievalTribeLeader",
+            "MedievalMinerLeader", "MedievalCultLeader", "MedievalVillagerLeader",
+        };
+
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
         [Dependency] protected readonly SharedAudioSystem Audio = default!;
@@ -143,6 +152,8 @@ namespace Content.Server.SSDFree
 
                     foreach (var job in jobs)
                     {
+                        if (RoundUniqueHeadJobs.Contains(job))
+                            continue;
                         _stationJobs.TryAdjustJobSlot(uniqueStation, job, 1, clamp: true);
                     }
 

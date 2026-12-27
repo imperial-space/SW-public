@@ -54,6 +54,6 @@ public sealed partial class RelationsCounter : FactionGoalCompleter
         return Loc.GetString(
             desctiptionString,
             ("count", Count),
-            ("relation", Loc.GetString(Relation)));
+            ("relation", IoCManager.Resolve<IPrototypeManager>().Index(Relation).Name));
     }
 }

@@ -45,10 +45,10 @@ public sealed partial class MedievalFactionsSystem
 
     private void OnGetAltVerbs(EntityUid uid, MedievalFactionMemberComponent comp, GetVerbsEvent<AlternativeVerb> args)
     {
-        if (comp.MenuAccess != FactionMenuAccess.Full)
+        if (comp.EffectiveMenuAccess != FactionMenuAccess.Full)
             return;
 
-        if (!TryComp<MedievalFactionMemberComponent>(args.User, out var friends) || friends.MenuAccess != FactionMenuAccess.Full)
+        if (!TryComp<MedievalFactionMemberComponent>(args.User, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full)
             return;
 
         if (friends.Faction == comp.Faction)
@@ -73,7 +73,7 @@ public sealed partial class MedievalFactionsSystem
 
     private void OnGetRequestVerbs(EntityUid uid, MedievalRelationRequestPaperComponent comp, GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!TryComp<MedievalFactionMemberComponent>(args.User, out var friends) || friends.MenuAccess != FactionMenuAccess.Full)
+        if (!TryComp<MedievalFactionMemberComponent>(args.User, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full)
             return;
 
         if (HasComp<MedievalFactionRelationsRequestComponent>(uid))
@@ -101,7 +101,7 @@ public sealed partial class MedievalFactionsSystem
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
         }
-        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.MenuAccess != FactionMenuAccess.Full || friends.Faction != ev.UserFaction)
+        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full || friends.Faction != ev.UserFaction)
         {
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
@@ -128,7 +128,7 @@ public sealed partial class MedievalFactionsSystem
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
         }
-        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.MenuAccess != FactionMenuAccess.Full || friends.Faction != ev.TargetFaction)
+        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full || friends.Faction != ev.TargetFaction)
         {
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
@@ -154,7 +154,7 @@ public sealed partial class MedievalFactionsSystem
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
         }
-        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.MenuAccess != FactionMenuAccess.Full || friends.Faction != request.To)
+        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full || friends.Faction != request.To)
         {
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
@@ -186,7 +186,7 @@ public sealed partial class MedievalFactionsSystem
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
         }
-        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.MenuAccess != FactionMenuAccess.Full || friends.Faction != ev.UserFaction)
+        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full || friends.Faction != ev.UserFaction)
         {
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
@@ -314,7 +314,7 @@ public sealed partial class MedievalFactionsSystem
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;
         }
-        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.MenuAccess != FactionMenuAccess.Full || friends.Faction != ev.UserFaction)
+        if (!TryComp<MedievalFactionMemberComponent>(senderUid, out var friends) || friends.EffectiveMenuAccess != FactionMenuAccess.Full || friends.Faction != ev.UserFaction)
         {
             BanPerson(senderSession, Loc.GetString("medieval-relations-error"));
             return;

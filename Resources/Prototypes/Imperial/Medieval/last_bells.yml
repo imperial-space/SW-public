@@ -1,0 +1,53 @@
+# Optional anchors for public crossroads. Lowland allows the flood event.
+- type: entity
+  id: MedievalLastBellSite
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Imperial/Medieval/Markers/cross.rsi
+      state: yellow
+  - type: LastBellSite
+
+- type: entity
+  id: MedievalLastBellLowland
+  parent: MedievalLastBellSite
+  components:
+  - type: LastBellSite
+    lowland: true
+
+- type: entity
+  id: MedievalLastBell
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: booktable_light
+  - type: LastBellStation
+  - type: PointLight
+    color: "#FFE6BB"
+    radius: 2.5
+    energy: 0.8
+
+- type: entity
+  id: MedievalLastBellWest
+  parent: MedievalLastBell
+  components:
+  - type: Sprite
+    state: scroll1
+
+- type: entity
+  id: MedievalLastBellEast
+  parent: MedievalLastBell
+  components:
+  - type: Sprite
+    state: scroll2
+
+- type: entity
+  id: MedievalLastBellRubble
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/rock/little_rock.rsi
+    state: rock_s6

@@ -36,6 +36,12 @@ public sealed partial class FactionDataContainerComponent : Component
     [ViewVariables(VVAccess.ReadOnly)]
     public Dictionary<ProtoId<MedievalFactionPrototype>, List<FactionGoalData>> Goals = new();
 
+    [AutoNetworkedField]
+    public Dictionary<ProtoId<FactionGoalsPackPrototype>, int> CampaignRoutes = new();
+
+    [AutoNetworkedField]
+    public Dictionary<ProtoId<MedievalFactionPrototype>, List<ProtoId<FactionGoalsPackPrototype>>> GoalChoices = new();
+
     /// <summary>
     /// Счётчик смертей для каждой фракции
     /// </summary>

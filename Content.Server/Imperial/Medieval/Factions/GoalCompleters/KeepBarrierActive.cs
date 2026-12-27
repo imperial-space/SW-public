@@ -12,7 +12,7 @@ public sealed partial class KeepBarrierActive : FactionGoalCompleter
 
     public override float GetCompletion(IEntityManager entMan)
     {
-        return MagicBarrierSystem.IsBarrierActive ? 1f : 0f;
+        return entMan.System<MagicBarrierSystem>().IsBarrierActive ? 1f : 0f;
     }
 
     public override string GetDesc(string desctiptionString)

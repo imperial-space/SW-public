@@ -1,0 +1,59 @@
+- type: factionGoal
+  id: CampaignReliefRelay
+  name: campaign-relief-relay-name
+  description: campaign-relief-relay-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:FactionReliefGoal
+    task: Relay
+
+- type: factionGoal
+  id: CampaignReliefDrill
+  name: campaign-relief-drill-name
+  description: campaign-relief-drill-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield2
+  completer: !type:FactionReliefGoal
+    task: Drill
+
+- type: factionGoal
+  id: CampaignReliefAid
+  name: campaign-relief-aid-name
+  description: campaign-relief-aid-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: jar3
+  completer: !type:FactionReliefGoal
+    task: Aid
+
+- type: factionGoal
+  id: CampaignReliefShoring
+  name: campaign-relief-shoring-name
+  description: campaign-relief-shoring-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: storage_pallet
+  completer: !type:FactionReliefGoal
+    task: Shoring
+
+- type: factionGoal
+  id: CampaignReliefWatch
+  name: campaign-relief-watch-name
+  description: campaign-relief-watch-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: pole
+  completer: !type:FactionReliefGoal
+    task: Watch
+
+- type: factionGoal
+  id: CampaignReliefSignal
+  name: campaign-relief-signal-name
+  description: campaign-relief-signal-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_light
+  completer: !type:FactionReliefGoal
+    task: Signal

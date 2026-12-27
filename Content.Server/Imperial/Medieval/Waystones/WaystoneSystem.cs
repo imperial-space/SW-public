@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Imperial.Medieval.LastBells;
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Server.DoAfter;
@@ -26,6 +27,7 @@ using Robust.Shared.Utility;
 
 public sealed class WaystoneSystem : EntitySystem
 {
+    [Dependency] private readonly LastBellsSystem _bells = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
@@ -204,7 +206,7 @@ public sealed class WaystoneSystem : EntitySystem
                 GetNetEntity(entityTarget),
                 entityTarget.Comp.Name,
                 CountDeparturePrice(entity, args.User),
-                CountArrivalPrice(entityTarget, args.User),
+                CountArrivalPrice(entity.Owner, entityTarget, args.User),
                 entityTarget.Comp.IsEnable,
                 isEnemy));
         }
@@ -214,8 +216,13 @@ public sealed class WaystoneSystem : EntitySystem
         args.Handled = true;
     }
 
+    private bool FreePassage(EntityUid source) =>
+        TryComp<FreePassageComponent>(source, out var pass) && pass.Until > _timing.CurTime;
+
     private int CountDeparturePrice(Entity<WaystoneComponent> entity, EntityUid user)
     {
+        if (FreePassage(entity.Owner))
+            return 0;
         if (!TryComp<MedievalFactionMemberComponent>(user, out var member) ||
             entity.Comp.Faction is not { Id: { Length: > 0 } } faction)
             return entity.Comp.DeparturePrice;
@@ -225,8 +232,10 @@ public sealed class WaystoneSystem : EntitySystem
         return depPrice;
     }
 
-    private int CountArrivalPrice(Entity<WaystoneComponent> entityTarget, EntityUid user)
+    private int CountArrivalPrice(EntityUid source, Entity<WaystoneComponent> entityTarget, EntityUid user)
     {
+        if (FreePassage(source))
+            return 0;
         if (!TryComp<MedievalFactionMemberComponent>(user, out var member) ||
             entityTarget.Comp.Faction is not { Id: { Length: > 0 } } targetFaction)
             return entityTarget.Comp.ArrivalPrice;
@@ -263,7 +272,7 @@ public sealed class WaystoneSystem : EntitySystem
         entity.Comp.BookedTime = _timing.CurTime + TimeSpan.FromSeconds(entity.Comp.BookedSeconds);
         entity.Comp.User = args.Actor;
 
-        int total = CountDeparturePrice(entity, args.Actor) + CountArrivalPrice(new(targetUid, targetComp), args.Actor);
+        int total = CountDeparturePrice(entity, args.Actor) + CountArrivalPrice(entity.Owner, new(targetUid, targetComp), args.Actor);
         if (total == 0)
             PrepareToTeleport(entity, args.Actor);
         else
@@ -283,7 +292,7 @@ public sealed class WaystoneSystem : EntitySystem
 
         Entity<WaystoneComponent> entityTarget = (targetUid, targetComp);
 
-        int total = CountArrivalPrice(entityTarget, args.User) + CountDeparturePrice(entity, args.User);
+        int total = CountArrivalPrice(entity.Owner, entityTarget, args.User) + CountDeparturePrice(entity, args.User);
         int needed = total - entity.Comp.CurrentPaid;
         if (needed <= 0)
             return;
@@ -326,7 +335,10 @@ public sealed class WaystoneSystem : EntitySystem
             entity.Comp.ActiveDoAfterId = doAfterId;
 
             entity.Comp.TeleportationMoney[0] = CountDeparturePrice(entity, user);
-            entity.Comp.TeleportationMoney[1] = CountArrivalPrice(entity, user);
+            entity.Comp.TeleportationMoney[1] = entity.Comp.SelectedWaystone is { } destination &&
+                TryComp<WaystoneComponent>(destination, out var target)
+                ? CountArrivalPrice(entity.Owner, new(destination, target), user)
+                : 0;
         }
     }
 
@@ -423,6 +435,7 @@ public sealed class WaystoneSystem : EntitySystem
 
         var user = args.User;
 
+        _bells.GetPilgrimVerbs(entity, ref args);
         if (entity.Comp.User == args.User && entity.Comp.CurrentPaid > 0)
         {
             AlternativeVerb verb = new()

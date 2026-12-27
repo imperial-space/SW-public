@@ -33,11 +33,13 @@ public sealed partial class WantedDeskEntry : Control
         Character.SetEntity(ent);
 
         Name.SetMessage(data.Profile.Name);
-        Faction.SetMessage($"Состоял в: {_proto.Index(data.Faction).Name.ToLower()}");
-        Job.SetMessage($"Должность: {_proto.Index<JobPrototype>(data.Job).LocalizedName.ToLower()}");
-        Species.SetMessage($"Раса: {Loc.GetString($"species-{data.Profile.Species}")}");
-        Sex.SetMessage($"Пол: {Loc.GetString($"humanoid-profile-editor-sex-{data.Profile.Sex.ToString().ToLower()}-text").ToLower()}");
-        Age.SetMessage($"Возраст: {data.Profile.Age} лет");
+        Faction.SetMessage(Loc.GetString("faction-menu-wanted-faction", ("faction", _proto.Index(data.Faction).Name)));
+        Job.SetMessage(Loc.GetString("faction-menu-wanted-job", ("job", _proto.Index<JobPrototype>(data.Job).LocalizedName)));
+        Species.SetMessage(Loc.GetString("faction-menu-wanted-species",
+            ("species", Loc.GetString($"species-{data.Profile.Species}"))));
+        Sex.SetMessage(Loc.GetString("faction-menu-wanted-sex",
+            ("sex", Loc.GetString($"humanoid-profile-editor-sex-{data.Profile.Sex.ToString().ToLowerInvariant()}-text"))));
+        Age.SetMessage(Loc.GetString("faction-menu-wanted-age", ("age", data.Profile.Age)));
 
         if (data.FlavorText != string.Empty)
         {

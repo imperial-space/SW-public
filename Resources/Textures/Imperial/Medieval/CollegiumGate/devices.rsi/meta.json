@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Spellward Collegium Gate sprites",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "key"
+    },
+    {
+      "name": "exit_key"
+    },
+    {
+      "name": "barrier"
+    },
+    {
+      "name": "dial"
+    },
+    {
+      "name": "relay"
+    },
+    {
+      "name": "tablet"
+    },
+    {
+      "name": "trap"
+    },
+    {
+      "name": "hourglass"
+    },
+    {
+      "name": "cipher"
+    },
+    {
+      "name": "shutter"
+    },
+    {
+      "name": "alarm"
+    },
+    {
+      "name": "mine"
+    },
+    {
+      "name": "arc"
+    }
+  ]
+}

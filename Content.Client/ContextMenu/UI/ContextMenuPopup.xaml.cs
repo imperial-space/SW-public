@@ -74,6 +74,8 @@ namespace Content.Client.ContextMenu.UI
         {
             MenuBody.OnChildRemoved -= ctrl => _uiController.OnRemoveElement(this, ctrl);
             ParentElement = null;
+            if (disposing && Visible)
+                Close();
             base.Dispose(disposing);
         }
     }

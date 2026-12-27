@@ -2,7 +2,6 @@ using Content.Server.MagicBarrier.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Audio.Systems;
 using Content.Server.Chat.Systems;
-using Content.Server.RoundEnd;
 using Content.Shared.Examine;
 using Robust.Shared.Audio;
 using Content.Shared.Damage;
@@ -30,12 +29,18 @@ using Content.Shared.Imperial.Medieval.Barrier;
 
 namespace Content.Server.MagicBarrier
 {
+    /// Raised once per round for world events. The round clock is independent of the barrier.
+    public sealed class MagicBarrierFallenEvent(EntityUid barrier) : EntityEventArgs
+    {
+        public EntityUid Barrier { get; } = barrier;
+        public string? Bulletin { get; set; }
+    }
+
     public sealed partial class MagicBarrierSystem : EntitySystem
     {
         [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly ChatSystem _chat = default!;
-        [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
         [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
         [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
@@ -49,7 +54,7 @@ namespace Content.Server.MagicBarrier
         [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
         [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
-        public static bool IsBarrierActive = true;
+        public bool IsBarrierActive { get; private set; } = true;
         private static readonly string[] ElementalRiftPrototypes =
         [
             "MedievalBarrierRiftEarth",
@@ -76,16 +81,31 @@ namespace Content.Server.MagicBarrier
             IsBarrierActive = true;
         }
 
+        private void Collapse(EntityUid uid, MagicBarrierComponent barrier)
+        {
+            barrier.Stability = 0f;
+            barrier.Lose = 0f;
+            UpdatePresentation(uid, barrier);
+            if (!IsBarrierActive)
+                return;
+
+            IsBarrierActive = false;
+            var fallen = new MagicBarrierFallenEvent(uid);
+            RaiseLocalEvent(fallen);
+            _chat.DispatchGlobalAnnouncement(fallen.Bulletin ?? Loc.GetString("medieval-hm-barrier-darkforce"),
+                playSound: false, colorOverride: Color.Red, sender: Loc.GetString("medieval-hm-barrier-barrier"));
+        }
+
         private void OnBarrierSuicideDoAfterEvent(EntityUid uid, MagicRuneKnowledgeComponent component, BarrierSuicideDoAfterEvent args)
         {
             if (args.Cancelled || args.Handled)
                 return;
 
-            var points = _rune.CalculateIntegrityGiven(args.User);
-            if (TryComp<MagicBarrierComponent>(args.Target, out var barrierComponent))
-            {
-                barrierComponent.Stability += points;
-            }
+            if (!IsBarrierActive || !TryComp<MagicBarrierComponent>(args.Target, out var barrierComponent) ||
+                barrierComponent.Stability <= 0f)
+                return;
+
+            barrierComponent.Stability += _rune.CalculateIntegrityGiven(args.User);
 
             var dspec = new DamageSpecifier();
             dspec.DamageDict.Add("Slash", 10000);
@@ -96,6 +116,9 @@ namespace Content.Server.MagicBarrier
 
         private void AddSuicideVerb(EntityUid uid, MagicBarrierComponent component, GetVerbsEvent<AlternativeVerb> args)
         {
+            if (!IsBarrierActive || component.Stability <= 0f)
+                return;
+
             AlternativeVerb verb = new()
             {
                 Text = Loc.GetString("medieval-hm-barrier-sacrifice"),
@@ -106,6 +129,9 @@ namespace Content.Server.MagicBarrier
 
         private void TrySuicide(EntityUid uid, EntityUid barrier)
         {
+            if (!IsBarrierActive || !TryComp<MagicBarrierComponent>(barrier, out var comp) || comp.Stability <= 0f)
+                return;
+
             if (!HasComp<MagicRuneKnowledgeComponent>(uid))
             {
                 _popupSystem.PopupEntity(Loc.GetString("medieval-hm-barrier-iamuseless"), uid, uid);
@@ -128,11 +154,17 @@ namespace Content.Server.MagicBarrier
 
         public bool OnUse(EntityUid? target, EntityUid user, EntityUid used, MagicScrollComponent comp)
         {
-            if (target == null)
+            if (target == null || EntityManager.IsQueuedForDeletion(used))
                 return false;
 
             if (TryComp<MagicBarrierComponent>(target, out var barrier))
             {
+                if (!IsBarrierActive || barrier.Stability <= 0f)
+                {
+                    _popupSystem.PopupEntity(Loc.GetString("medieval-barrier-ui-fallen"), user, user);
+                    return true;
+                }
+
                 barrier.Stability += comp.Power;
                 Spawn("MedievalBarrierChargeEffect", Transform(target.Value).Coordinates);
                 Spawn("MedievalBarrierChargeSparks", Transform(target.Value).Coordinates);
@@ -143,6 +175,7 @@ namespace Content.Server.MagicBarrier
                 target.Value);
 
                 QueueDel(used);
+                EntityManager.System<FactionGoalsRuleSystem>().RecordAction(user, "BarrierCharged");
 
                 _achievement.TryUpdateProgressAndGrant(
                 user,
@@ -201,6 +234,9 @@ namespace Content.Server.MagicBarrier
             Spawn("MedievalMagicStoneRandom", coords);
             RemComp(uid, component);
             QueueDel(uid);
+            if (!IsBarrierActive)
+                return;
+
             _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-wart"), playSound: false, colorOverride: Color.LimeGreen, sender: Loc.GetString("medieval-hm-barrier-barrier"));
             foreach (var comp in EntityManager.EntityQuery<MagicBarrierComponent>())
             {
@@ -210,7 +246,8 @@ namespace Content.Server.MagicBarrier
                 {
                     comp.MagicBarrierCurseEffect += comp.MagicBarrierCurseEM;
                 }
-                comp.Stability += 4f;
+                if (comp.Stability > 0f)
+                    comp.Stability += 4f;
             }
         }
 
@@ -243,6 +280,12 @@ namespace Content.Server.MagicBarrier
         private void OnExamine(EntityUid uid, MagicBarrierComponent component, ExaminedEvent args)
         {    /* TimeSpan.FromSeconds(5) is the time bettween every check to prevent spamming
                 TimeSpan.FromSeconds(5) — интервал между проверками, чтобы предотвратить спам */
+            if (!IsBarrierActive || component.Stability <= 0f)
+            {
+                args.PushMarkup(Loc.GetString("medieval-barrier-ui-fallen"), 1);
+                return;
+            }
+
             if (_timing.CurTime >= component.LastLoseCalculateTime + TimeSpan.FromSeconds(5))
             {
                 RecalculateLose(component);
@@ -386,6 +429,13 @@ namespace Content.Server.MagicBarrier
             base.Update(frameTime);
             foreach (var comp in EntityManager.EntityQuery<MagicBarrierComponent>())
             {
+                if (!IsBarrierActive || comp.Stability <= 0f)
+                {
+                    if (IsBarrierActive || comp.Stability != 0f || comp.Lose != 0f)
+                        Collapse(comp.Owner, comp);
+                    continue;
+                }
+
                 if (_timing.CurTime >= comp.NextVisualUpdate)
                 {
                     UpdatePresentation(comp.Owner, comp);
@@ -398,6 +448,9 @@ namespace Content.Server.MagicBarrier
                     var xform = Transform(comp.Owner);
                     var coords = xform.Coordinates;
 
+                    if (comp.Stability <= 100f)
+                        EntityManager.System<Content.Server.Imperial.Medieval.LastBells.LastBellsSystem>().Forecast();
+
                     if (comp.Stability <= 100f && comp.Stability > 50f)
                     {
                         _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-lowstab"), playSound: false, colorOverride: Color.GreenYellow, sender: Loc.GetString("medieval-magic-barrier-announcement-sender"));
@@ -407,25 +460,14 @@ namespace Content.Server.MagicBarrier
                         _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-verylowstab"), playSound: false, colorOverride: Color.IndianRed, sender: Loc.GetString("medieval-hm-barrier-barrier"));
                     }
 
-                    if (comp.Stability > 0f)
+                    RecalculateLose(comp);
+                    comp.Stability -= comp.Lose;
+                    if (comp.Stability <= 0f)
                     {
-                        var growthCount = EntityQuery<MagicBarrierCurseComponent>().Count();
-                        var riftCount = EntityQuery<MagicBarrierRiftComponent>().Count();
-
-                        comp.Lose = MagicBarrierDrainCalculator.Calculate(
-                         comp,
-                         growthCount,
-                         riftCount,
-                         _playerManager.PlayerCount);
-
-                        comp.Stability -= comp.Lose;
+                        Collapse(comp.Owner, comp);
+                        continue;
                     }
-                    else
-                    {
-                        _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-darkforce"), playSound: false, colorOverride: Color.Red, sender: Loc.GetString("medieval-hm-barrier-barrier"));
-                        _roundEndSystem.EndRound();
-                        //QueueDel(comp.Owner);
-                    }
+
                     if (comp.Stability > comp.MaxStability)
                     {
                         _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-toohighstab"), playSound: false, colorOverride: Color.SeaGreen, sender: Loc.GetString("medieval-hm-barrier-barrier"));
@@ -488,12 +530,6 @@ namespace Content.Server.MagicBarrier
                     //    _chat.DispatchGlobalAnnouncement("Fear them, for THEY are coming... Unity is the only hope of salvation.", playSound: true, colorOverride: Color.DeepPink, sender: "Barrier");
                     //}
 
-                    // if (comp.Cycle == 180)
-                    // {
-                    //     IsBarrierActive = false;
-                    //     _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-destroyed"), playSound: true, colorOverride: Color.Red, sender: Loc.GetString("medieval-hm-barrier-barrier"));
-                    //     _roundEndSystem.EndRound();
-                    // }
                 }
             }
         }
@@ -567,16 +603,17 @@ namespace Content.Server.MagicBarrier
             Spawn("ShockWaveEffect", starfallCoords);
             var coordX = starfallCoords.X.ToString();
             var coordY = starfallCoords.Y.ToString();
-            var side = chosenSpawner.Side;
+            var side = Loc.GetString(chosenSpawner.Side);
 
             if (randomise > 35)
             {
-                _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-fallingstar", ("side", $"{side}"), ("x", $"{coordX}"), ("y", $"{coordY}")), playSound: true, colorOverride: Color.Yellow, sender: Loc.GetString("medieval-hm-barrier-event"));
+                _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-fallingstar", ("side", side), ("x", coordX), ("y", coordY)), playSound: true, colorOverride: Color.Yellow, sender: Loc.GetString("medieval-hm-barrier-event"));
                 Spawn("MedievalSteroidRoomMarker", starfallCoords);
+                EntityManager.System<Content.Server.Imperial.Medieval.Mine.DeepMineSystem>().OnStarFall();
             }
             else
             {
-                _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-caravan", ("side", $"{side}"), ("x", $"{coordX}"), ("y", $"{coordY}")), playSound: true, colorOverride: Color.Yellow, sender: Loc.GetString("medieval-hm-barrier-event"));
+                _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-caravan", ("side", side), ("x", coordX), ("y", coordY)), playSound: true, colorOverride: Color.Yellow, sender: Loc.GetString("medieval-hm-barrier-event"));
                 Spawn("MedievalKaravanRoomMarker", starfallCoords);
             }
 
@@ -618,12 +655,13 @@ namespace Content.Server.MagicBarrier
             if (component.Spawner.HasValue && TryComp<MagicBarrierRiftSpawnComponent>(component.Spawner.Value, out var spawner))
                 spawner.Occupied = false;
 
-            if (!component.DestroyedLegitimately)
+            if (!component.DestroyedLegitimately || !IsBarrierActive)
                 return;
 
             foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
             {
-                barrier.Stability += 4f;
+                if (barrier.Stability > 0f)
+                    barrier.Stability += 4f;
             }
 
             _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-magic-barrier-rift-destroyed"), playSound: false, colorOverride: Color.LimeGreen, sender: Loc.GetString("medieval-magic-barrier-announcement-sender"));

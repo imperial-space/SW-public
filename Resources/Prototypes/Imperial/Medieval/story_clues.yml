@@ -1,0 +1,769 @@
+- type: entity
+  id: MedievalStoryClue
+  parent: MedievalMineFixture
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StoryClue
+  - type: Sprite
+    drawdepth: Objects
+
+- type: entity
+  id: MedievalStoryClueBread
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: rye_bread1-slice
+
+- type: entity
+  id: MedievalStoryClueSalt
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/salt.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueGrain
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags3
+
+- type: entity
+  id: MedievalStoryCluePost
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: pole
+
+- type: entity
+  id: MedievalStoryCluePlan
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map2
+
+- type: entity
+  id: MedievalStoryClueSluice
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/drain_medival.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueStone
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: stone
+
+- type: entity
+  id: MedievalStoryClueDough
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: rye-dough
+
+- type: entity
+  id: MedievalStoryClueStove
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/fireplate.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueSlip
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll3
+
+- type: entity
+  id: MedievalStoryClueLedger
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_books.rsi
+    state: bk2
+
+- type: entity
+  id: MedievalStoryClueBowl
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: bowl
+
+- type: entity
+  id: MedievalStoryClueBeam
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: wood_2
+
+- type: entity
+  id: MedievalStoryClueBelt
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: leather_belt
+
+- type: entity
+  id: MedievalStoryClueWheel
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/steeringwheel.rsi
+    state: wheel
+
+- type: entity
+  id: MedievalStoryClueSprout
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/white.rsi
+    state: stage-2
+
+- type: entity
+  id: MedievalStoryClueWater
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/pit.rsi
+    state: watertank
+
+- type: entity
+  id: MedievalStoryClueClay
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: glina
+
+- type: entity
+  id: MedievalStoryClueMould
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: glina_forma
+
+- type: entity
+  id: MedievalStoryClueForge
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/melt.rsi
+    state: furnace
+
+- type: entity
+  id: MedievalStoryClueHammer
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Melee/blacksmith_hammer.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueSlab
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: stone_brick
+
+- type: entity
+  id: MedievalStoryClueHatch
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: trapdoor
+
+- type: entity
+  id: MedievalStoryClueNails
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: rivets
+
+- type: entity
+  id: MedievalStoryClueParcel
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags4
+
+- type: entity
+  id: MedievalStoryClueSeal
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+
+- type: entity
+  id: MedievalStoryClueShield
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield1
+
+- type: entity
+  id: MedievalStoryClueLeather
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: leather_2
+
+- type: entity
+  id: MedievalStoryClueIron
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: iron_ingot
+
+- type: entity
+  id: MedievalStoryCluePlate
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: plate
+
+- type: entity
+  id: MedievalStoryClueCoal
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: coal
+
+- type: entity
+  id: MedievalStoryClueLoad
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags1
+
+- type: entity
+  id: MedievalStoryClueGear
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: gear
+
+- type: entity
+  id: MedievalStoryClueBasket
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Fishing/Objects/FishingBag/fishing_basket.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueLamp
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: torch
+
+- type: entity
+  id: MedievalStoryClueSign
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: sign_1
+
+- type: entity
+  id: MedievalStoryClueGlass
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/MagicStone/reliefstone.rsi
+    state: standart
+
+- type: entity
+  id: MedievalStoryClueBandage
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Bee/honey-bandage.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueBark
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: wood
+
+- type: entity
+  id: MedievalStoryClueRope
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: rope
+
+- type: entity
+  id: MedievalStoryCluePass
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/pasport.rsi
+    state: leg
+
+- type: entity
+  id: MedievalStoryClueCrate
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: box
+
+- type: entity
+  id: MedievalStoryClueBoot
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Shoes/blackboots.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryCluePrint
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: glina_forma_ready
+
+- type: entity
+  id: MedievalStoryClueRibbon
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: cloth_2
+
+- type: entity
+  id: MedievalStoryClueBanner
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_banner.rsi
+    state: banner_red
+
+- type: entity
+  id: MedievalStoryClueBeacon
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: torch_colone
+
+- type: entity
+  id: MedievalStoryClueCup
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Drinks/wooden_wineskin.rsi
+    state: beaker
+
+- type: entity
+  id: MedievalStoryClueJar
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: jar2
+
+- type: entity
+  id: MedievalStoryClueBarrel
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/pit.rsi
+    state: barrel
+
+- type: entity
+  id: MedievalStoryClueComb
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Bee/honey-combs.rsi
+    state: honey-comb_2
+
+- type: entity
+  id: MedievalStoryClueWax
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Bee/honey.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueHive
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Bee/hive-trap.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueSteam
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/kotel.rsi
+    state: kotel
+
+- type: entity
+  id: MedievalStoryClueBoards
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: wood_3
+
+- type: entity
+  id: MedievalStoryClueCloth
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: cloth_3
+
+- type: entity
+  id: MedievalStoryClueDummy
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: plushie_traveller
+
+- type: entity
+  id: MedievalStoryClueHerb
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/blood.rsi
+    state: produce
+
+- type: entity
+  id: MedievalStoryClueMortar
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/mortar.rsi
+    state: stupca
+
+- type: entity
+  id: MedievalStoryClueRoot
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/root.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueTicket
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll2
+
+- type: entity
+  id: MedievalStoryClueCase
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/secretbox.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueVial
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: jar3
+
+- type: entity
+  id: MedievalStoryClueNet
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: spider_hair
+
+- type: entity
+  id: MedievalStoryClueGoblet
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Drinks/wooden_beaker.rsi
+    state: beaker
+
+- type: entity
+  id: MedievalStoryClueChair
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/chair.rsi
+    state: chair
+
+- type: entity
+  id: MedievalStoryClueChime
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/whistle.rsi
+    state: default
+
+- type: entity
+  id: MedievalStoryClueRock
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/rock/little_rock.rsi
+    state: rockmoss_s4
+
+- type: entity
+  id: MedievalStoryClueBronze
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/ingots.rsi
+    state: copper
+
+- type: entity
+  id: MedievalStoryClueGrave
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: mogila2
+
+- type: entity
+  id: MedievalStoryClueLock
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: lock
+
+- type: entity
+  id: MedievalStoryClueChart
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/treasure_map.rsi
+    state: treasure_map
+
+- type: entity
+  id: MedievalStoryClueDoor
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: door
+
+- type: entity
+  id: MedievalStoryClueBook
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_books.rsi
+    state: bk1
+
+- type: entity
+  id: MedievalStoryClueModel
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_base
+
+- type: entity
+  id: MedievalStoryClueStars
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Astrolabe/astrolabe.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryCluePipe
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Bee/honey-sticks.rsi
+    state: pipes-2
+
+- type: entity
+  id: MedievalStoryCluePage
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/recipe.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueTrack
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: glina_pile
+
+- type: entity
+  id: MedievalStoryClueHide
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: bearskin
+
+- type: entity
+  id: MedievalStoryClueTrap
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/beartrap.rsi
+    state: mousetrap
+
+- type: entity
+  id: MedievalStoryClueWedge
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/scrap.rsi
+    state: scrap
+
+- type: entity
+  id: MedievalStoryCluePaint
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/paint_red.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueTool
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/repairkit.rsi
+    state: blacksmith_kit
+
+- type: entity
+  id: MedievalStoryClueDoll
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: plushie_archer
+
+- type: entity
+  id: MedievalStoryClueGem
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: topaz
+
+- type: entity
+  id: MedievalStoryClueCoin
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: revent_3
+
+- type: entity
+  id: MedievalStoryClueOrders
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/quest.rsi
+    state: leg
+
+- type: entity
+  id: MedievalStoryClueTablet
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: tablet
+
+- type: entity
+  id: MedievalStoryClueKey
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/keys.rsi
+    state: gate
+
+- type: entity
+  id: MedievalStoryClueFunnel
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/distiller.rsi
+    state: icon
+
+- type: entity
+  id: MedievalStoryClueNeedle
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/repairkit.rsi
+    state: needle
+
+- type: entity
+  id: MedievalStoryClueAsh
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: ash
+
+- type: entity
+  id: MedievalStoryClueResin
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: jar4
+
+- type: entity
+  id: MedievalStoryClueTorch
+  parent: MedievalStoryClue
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/torch.rsi
+    state: torch_spent

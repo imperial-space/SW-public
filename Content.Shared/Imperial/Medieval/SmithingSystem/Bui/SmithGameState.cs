@@ -14,6 +14,7 @@ public sealed class SmithGameState(int steps, float maxGameTime)
     public TimeSpan ForceEndTime;
     public TimeSpan StartTime;
 
+    public EntityUid? Smith;
     public bool Started { get; private set; }
     public int StepsTotal { get; } = steps;
 

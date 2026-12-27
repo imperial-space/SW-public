@@ -1,0 +1,725 @@
+- type: factionGoal
+  id: VillageCampaignHarvestCrops
+  name: village-campaign-harvest-crops-name
+  description: village-campaign-harvest-crops-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Village
+    id: VillageHarvest
+    targetName: village-campaign-harvest-target
+    randomCount: [8, 9]
+
+- type: factionGoal
+  id: VillageCampaignFindFields
+  name: village-campaign-find-fields-name
+  description: village-campaign-find-fields-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Recon
+    distance: 30
+
+- type: factionGoal
+  id: VillageCampaignHarvestHunt
+  name: village-campaign-harvest-hunt-name
+  description: village-campaign-harvest-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: VillageCampaignFillGranary
+  name: village-campaign-fill-granary-name
+  description: village-campaign-fill-granary-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+    kitPrototype: MedievalVillageSupplyLedger
+    acceptedSamples: [MedievalFoodBreadRye, MedievalFoodBreadTinLoaf]
+    requiredSamples: 4
+
+- type: factionGoal
+  id: VillageCampaignStudyBlight
+  name: village-campaign-study-blight-name
+  description: village-campaign-study-blight-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+
+- type: factionGoal
+  id: VillageCampaignDeliverGrain
+  name: village-campaign-deliver-grain-name
+  description: village-campaign-deliver-grain-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: VillageCampaignChooseGranary
+  name: village-campaign-choose-granary-name
+  description: village-campaign-choose-granary-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:RelationsCounter
+      faction: Village
+      relation: Union
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Village
+      id: VillageStockadeBuilt
+      targetName: village-campaign-stockade-target
+      randomCount: [2, 3]
+
+- type: factionGoal
+  id: VillageCampaignHarvestDefense
+  name: village-campaign-harvest-defense-name
+  description: village-campaign-harvest-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Defense
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: VillageCampaignFindBreach
+  name: village-campaign-find-breach-name
+  description: village-campaign-find-breach-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: VillageCampaignBuildWatch
+  name: village-campaign-build-watch-name
+  description: village-campaign-build-watch-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Village
+    id: VillageStockadeBuilt
+    targetName: village-campaign-stockade-target
+    randomCount: [3, 4]
+
+- type: factionGoal
+  id: VillageCampaignWatchHunt
+  name: village-campaign-watch-hunt-name
+  description: village-campaign-watch-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: VillageCampaignChooseWatch
+  name: village-campaign-choose-watch-name
+  description: village-campaign-choose-watch-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:RelationsCounter
+      faction: Village
+      relation: Union
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Village
+      id: VillageStockadeBuilt
+      targetName: village-campaign-stockade-target
+      randomCount: [2, 3]
+
+- type: factionGoal
+  id: VillageCampaignStudyWatch
+  name: village-campaign-study-watch-name
+  description: village-campaign-study-watch-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+
+- type: factionGoal
+  id: VillageCampaignWatchPact
+  name: village-campaign-watch-pact-name
+  description: village-campaign-watch-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Diplomacy
+    kitPrototype: MedievalVillageEmergencyOrders
+
+- type: factionGoal
+  id: VillageCampaignDeliverWatch
+  name: village-campaign-deliver-watch-name
+  description: village-campaign-deliver-watch-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Delivery
+    distance: 25
+
+- type: factionGoal
+  id: VillageCampaignWatchDefense
+  name: village-campaign-watch-defense-name
+  description: village-campaign-watch-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Defense
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: VillageCampaignStudySickness
+  name: village-campaign-study-sickness-name
+  description: village-campaign-study-sickness-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+
+- type: factionGoal
+  id: VillageCampaignInfirmaryHunt
+  name: village-campaign-infirmary-hunt-name
+  description: village-campaign-infirmary-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: VillageCampaignFindInfirmary
+  name: village-campaign-find-infirmary-name
+  description: village-campaign-find-infirmary-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Recon
+    distance: 30
+
+- type: factionGoal
+  id: VillageCampaignFillInfirmary
+  name: village-campaign-fill-infirmary-name
+  description: village-campaign-fill-infirmary-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+    kitPrototype: MedievalVillageSupplyLedger
+    acceptedSamples: [MedievalFoodBeet, MedievalFoodCucumber]
+    requiredSamples: 4
+
+- type: factionGoal
+  id: VillageCampaignDeliverMedicine
+  name: village-campaign-deliver-medicine-name
+  description: village-campaign-deliver-medicine-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Delivery
+    distance: 25
+
+- type: factionGoal
+  id: VillageCampaignInfirmaryPact
+  name: village-campaign-infirmary-pact-name
+  description: village-campaign-infirmary-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Diplomacy
+    kitPrototype: MedievalVillageEmergencyOrders
+
+- type: factionGoal
+  id: VillageCampaignInfirmaryDefense
+  name: village-campaign-infirmary-defense-name
+  description: village-campaign-infirmary-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Defense
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: VillageCampaignChooseCompact
+  name: village-campaign-choose-compact-name
+  description: village-campaign-choose-compact-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Village
+      id: ContractDelivered
+      targetName: village-campaign-contract-target
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Village
+      id: VillageHarvest
+      targetName: village-campaign-harvest-target
+      randomCount: [4, 5]
+
+- type: factionGoal
+  id: VillageCampaignFindRoad
+  name: village-campaign-find-road-name
+  description: village-campaign-find-road-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: VillageCampaignCompactHunt
+  name: village-campaign-compact-hunt-name
+  description: village-campaign-compact-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: VillageCampaignCompactPact
+  name: village-campaign-compact-pact-name
+  description: village-campaign-compact-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Diplomacy
+    kitPrototype: MedievalVillageEmergencyOrders
+
+- type: factionGoal
+  id: VillageCampaignDeliverRelief
+  name: village-campaign-deliver-relief-name
+  description: village-campaign-deliver-relief-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: VillageCampaignBuildDepot
+  name: village-campaign-build-depot-name
+  description: village-campaign-build-depot-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Village
+    id: VillageStockadeBuilt
+    targetName: village-campaign-stockade-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: VillageCampaignFillDepot
+  name: village-campaign-fill-depot-name
+  description: village-campaign-fill-depot-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+    kitPrototype: MedievalVillageSupplyLedger
+    acceptedSamples: [MedievalFoodBreadRye, MedievalFoodBreadTinLoaf]
+    requiredSamples: 3
+
+- type: factionGoal
+  id: VillageCampaignCompactDefense
+  name: village-campaign-compact-defense-name
+  description: village-campaign-compact-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Defense
+    enemies: [MedievalMobSkeletArcher, MedievalMobGoblin, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: VillageCampaignFindExit
+  name: village-campaign-find-exit-name
+  description: village-campaign-find-exit-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Recon
+    distance: 45
+
+- type: factionGoal
+  id: VillageCampaignPackRations
+  name: village-campaign-pack-rations-name
+  description: village-campaign-pack-rations-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+    kitPrototype: MedievalVillageSupplyLedger
+    acceptedSamples: [MedievalFoodBreadRye, MedievalFoodBreadBerry, MedievalFoodBreadTinLoaf]
+    requiredSamples: 3
+
+- type: factionGoal
+  id: VillageCampaignEvacuationHunt
+  name: village-campaign-evacuation-hunt-name
+  description: village-campaign-evacuation-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: VillageCampaignBuildCamp
+  name: village-campaign-build-camp-name
+  description: village-campaign-build-camp-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:MobKillCounter
+    faction: Village
+    id: VillageStockadeBuilt
+    targetName: village-campaign-stockade-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: VillageCampaignStudyExit
+  name: village-campaign-study-exit-name
+  description: village-campaign-study-exit-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Research
+
+- type: factionGoal
+  id: VillageCampaignDeliverEvacuation
+  name: village-campaign-deliver-evacuation-name
+  description: village-campaign-deliver-evacuation-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: VillageCampaignChooseCamp
+  name: village-campaign-choose-camp-name
+  description: village-campaign-choose-camp-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:RelationsCounter
+      faction: Village
+      relation: Union
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Village
+      id: VillageStockadeBuilt
+      targetName: village-campaign-stockade-target
+      randomCount: [2, 3]
+
+- type: factionGoal
+  id: VillageCampaignEvacuationDefense
+  name: village-campaign-evacuation-defense-name
+  description: village-campaign-evacuation-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  completer: !type:FactionFieldGoal
+    faction: Village
+    task: Defense
+    enemies: [MedievalMobSkeletArcher, MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoalsPack
+  id: VillageCampaignHarvestPack
+  ward: Hearth
+  gift: Stores
+  routes:
+  - mission: CampaignReliefShoring
+    order: [1, 2, 3, 4, 5, 0, 6, 7, 8]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 5, 3, 4, 6, 8, 7, 0]
+  - mission: CampaignReliefWatch
+    order: [1, 0, 2, 5, 3, 4, 8, 7, 6]
+  name: village-campaign-harvest-name
+  summary: village-campaign-harvest-summary
+  accent: "#C5B166"
+  icon:
+    sprite: Imperial/Medieval/Food/bread.rsi
+    state: rye_bread1
+  goals:
+  - VillageCampaignFindFields
+  - VillageCampaignHarvestHunt
+  - VillageCampaignHarvestCrops
+  - VillageCampaignFillGranary
+  - VillageCampaignStudyBlight
+  - VillageCampaignDeliverGrain
+  - VillageCampaignChooseGranary
+  - VillageCampaignHarvestDefense
+  rewards:
+    VillageCampaignHarvestHunt: [MedievalRyeSeeds, MedievalBeetSeeds, MedievalFoodBreadRye]
+    VillageCampaignFillGranary: [MedievalFoodCucumber, MedievalFoodBeet, MedievalBeeHoneyBandage]
+    VillageCampaignDeliverGrain: [MedievalStockadeCraft, MedievalStockadeCraft]
+    VillageCampaignHarvestDefense: [MedievalRyeSeeds, MedievalCucumberSeeds, MedievalFoodBreadRye, MedievalFoodBreadRye, MedievalRuneHealing]
+  bonuses:
+    VillageCampaignHarvestHunt:
+      farmFoodDurationMultiplier: 1.3
+      description: campaign-bonus-farm-food-duration-30
+    VillageCampaignFillGranary:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10
+    VillageCampaignHarvestDefense:
+      poisonDamageMultiplier: 0.86
+      description: campaign-bonus-poison-damage-14
+
+- type: factionGoalsPack
+  id: VillageCampaignWatchPack
+  ward: Tunnel
+  gift: Brace
+  routes:
+  - mission: CampaignReliefWatch
+    order: [1, 2, 4, 3, 0, 5, 6, 7, 8]
+  - mission: CampaignReliefDrill
+    order: [2, 1, 4, 3, 6, 5, 7, 8, 0]
+  - mission: CampaignReliefSignal
+    order: [1, 0, 2, 4, 3, 5, 7, 8, 6]
+  name: village-campaign-watch-name
+  summary: village-campaign-watch-summary
+  accent: "#BC8761"
+  icon:
+    sprite: Imperial/Medieval/CraftBosses/stockade.rsi
+    state: icon
+  goals:
+  - VillageCampaignFindBreach
+  - VillageCampaignWatchHunt
+  - VillageCampaignBuildWatch
+  - VillageCampaignStudyWatch
+  - VillageCampaignChooseWatch
+  - VillageCampaignChooseCompact
+  - VillageCampaignDeliverWatch
+  - VillageCampaignWatchDefense
+  rewards:
+    VillageCampaignWatchHunt: [MedievalStockadeCraft, MedievalStockadeCraft, MedievalStockadeHighCraft, MedievalWoodenShield]
+    VillageCampaignStudyWatch: [MedievalStockadeCraft, MedievalStockadeCraft]
+    VillageCampaignDeliverWatch: [MedievalBeeHoneyBandage, MedievalRuneFlash]
+    VillageCampaignWatchDefense: [MedievalClothingOuterArmorIronCuirassLight, MedievalWoodenShield]
+  bonuses:
+    VillageCampaignWatchHunt:
+      constructionTimeMultiplier: 0.84
+      description: campaign-bonus-construction-time-16
+    VillageCampaignStudyWatch:
+      physicalDamageMultiplier: 0.95
+      description: campaign-bonus-physical-damage-5
+    VillageCampaignWatchDefense:
+      staminaDamageMultiplier: 0.92
+      description: campaign-bonus-stamina-damage-8
+
+- type: factionGoalsPack
+  id: VillageCampaignInfirmaryPack
+  ward: Grounding
+  gift: Relief
+  routes:
+  - mission: CampaignReliefAid
+    order: [1, 4, 2, 3, 5, 0, 6, 7, 8]
+  - mission: CampaignReliefSignal
+    order: [7, 1, 2, 3, 4, 5, 6, 8, 0]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 5, 0, 3, 4, 8, 6, 7]
+  name: village-campaign-infirmary-name
+  summary: village-campaign-infirmary-summary
+  accent: "#A7BD87"
+  icon:
+    sprite: Imperial/Medieval/Bee/honey-bandage.rsi
+    state: icon
+  goals:
+  - VillageCampaignFindInfirmary
+  - VillageCampaignInfirmaryHunt
+  - VillageCampaignStudySickness
+  - ApocalypseVillageSupplies
+  - VillageCampaignFillInfirmary
+  - VillageCampaignDeliverMedicine
+  - VillageCampaignInfirmaryPact
+  - VillageCampaignInfirmaryDefense
+  rewards:
+    VillageCampaignInfirmaryHunt: [MedievalBeetSeeds, MedievalCucumberSeeds, MedievalFoodBeet, MedievalFoodCucumber, MedievalBeeHoneyBandage]
+    ApocalypseVillageSupplies: [MedievalRuneHealing, MedievalBeeHoneyBandage]
+    VillageCampaignDeliverMedicine: [MedievalHealthChemistryBottle, MedievalBeeHoneyBandage]
+    VillageCampaignInfirmaryDefense: [MedievalMedkit, MedievalRuneHealing]
+  bonuses:
+    VillageCampaignInfirmaryHunt:
+      poisonDamageMultiplier: 0.8
+      description: campaign-bonus-poison-damage-20
+    ApocalypseVillageSupplies:
+      radiationDamageMultiplier: 0.86
+      description: campaign-bonus-radiation-damage-14
+    VillageCampaignInfirmaryDefense:
+      physicalDamageMultiplier: 0.96
+      description: campaign-bonus-physical-damage-4
+
+- type: factionGoalsPack
+  id: VillageCampaignCompactPack
+  ward: Vigil
+  gift: Berths
+  routes:
+  - mission: CampaignReliefRelay
+    order: [4, 1, 2, 3, 0, 5, 6, 7, 8]
+  - mission: CampaignReliefShoring
+    order: [1, 4, 3, 2, 5, 7, 6, 8, 0]
+  - mission: CampaignReliefAid
+    order: [1, 0, 3, 2, 4, 7, 6, 8, 5]
+  name: village-campaign-compact-name
+  summary: village-campaign-compact-summary
+  accent: "#D5A76F"
+  icon:
+    sprite: Imperial/Medieval/Clothing/Belt/coin_bag.rsi
+    state: icon
+  goals:
+  - VillageCampaignFindRoad
+  - VillageCampaignCompactHunt
+  - VillageCampaignChooseCompact
+  - VillageCampaignCompactPact
+  - VillageCampaignDeliverRelief
+  - VillageCampaignBuildDepot
+  - VillageCampaignFillDepot
+  - VillageCampaignCompactDefense
+  rewards:
+    VillageCampaignCompactHunt: [MedievalRevent50, MedievalBeeHoneyBandage]
+    VillageCampaignCompactPact: [MedievalFoodBreadRye, MedievalRuneFlash]
+    VillageCampaignDeliverRelief: [MedievalStockadeCraft, MedievalStockadeCraft]
+    VillageCampaignCompactDefense: [MedievalRevent100, MedievalClothingBackpackSatchelTraveller, MedievalFoodBreadRye]
+  bonuses:
+    VillageCampaignCompactHunt:
+      contractRewardMultiplier: 1.16
+      description: campaign-bonus-contract-reward-16
+    VillageCampaignCompactPact:
+      constructionTimeMultiplier: 0.88
+      description: campaign-bonus-construction-time-12
+    VillageCampaignCompactDefense:
+      guildPurchaseRebate: 0.07
+      description: campaign-bonus-guild-purchase-rebate-7
+
+- type: factionGoalsPack
+  id: VillageCampaignEvacuationPack
+  ward: Beacon
+  gift: Refuge
+  routes:
+  - mission: CampaignReliefDrill
+    order: [1, 2, 3, 5, 0, 4, 6, 7, 8]
+  - mission: CampaignReliefWatch
+    order: [2, 1, 3, 5, 4, 8, 6, 7, 0]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 0, 5, 3, 4, 8, 7, 6]
+  name: village-campaign-evacuation-name
+  summary: village-campaign-evacuation-summary
+  accent: "#9EB7CB"
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  goals:
+  - VillageCampaignFindExit
+  - VillageCampaignEvacuationHunt
+  - VillageCampaignPackRations
+  - VillageCampaignBuildCamp
+  - VillageCampaignStudyExit
+  - VillageCampaignDeliverEvacuation
+  - VillageCampaignChooseCamp
+  - VillageCampaignEvacuationDefense
+  rewards:
+    VillageCampaignEvacuationHunt: [MedievalFoodBreadRye, MedievalTorch, MedievalBeeHoneyBandage]
+    VillageCampaignPackRations: [MedievalStockadeCraft, MedievalStockadeCraft]
+    VillageCampaignDeliverEvacuation: [MedievalStockadeCraft, MedievalStockadeCraft]
+    VillageCampaignEvacuationDefense: [MedievalClothingOuterArmorFur, MedievalClothingBackpackSatchelTraveller, MedievalRuneFlash, MedievalBeeHoneyBandage]
+  bonuses:
+    VillageCampaignEvacuationHunt:
+      staminaDamageMultiplier: 0.88
+      description: campaign-bonus-stamina-damage-12
+    VillageCampaignBuildCamp:
+      heatDamageMultiplier: 0.86
+      description: campaign-bonus-heat-damage-14
+    VillageCampaignEvacuationDefense:
+      shockDamageMultiplier: 0.86
+      description: campaign-bonus-shock-damage-14
+
+- type: entity
+  id: MedievalVillageEmergencyOrders
+  parent: MedievalFactionDeliveryKit
+
+- type: entity
+  id: MedievalVillageSupplyLedger
+  parent: MedievalFactionResearchKit

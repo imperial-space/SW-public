@@ -266,6 +266,8 @@ public sealed class CourierSystem : EntitySystem
             return;
 
         GrantReward(component);
+        if (component.LastCourierHeld is { } courier && courier != args.User && component.BalanceReward > 0)
+            RaiseLocalEvent(courier, new Content.Server.Imperial.Medieval.LastBells.DeliveredCommission(uid, args.User));
         OpenLetter(uid, component);
 
         RemComp(uid, component);

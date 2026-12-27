@@ -16,7 +16,7 @@ public sealed partial class DestroyFactionObeliskCondition : AchievementConditio
         
         var factionName = TargetFaction.Id;
         if (protoManager.TryIndex(TargetFaction, out var factionProto))
-            factionName = Loc.GetString(factionProto.Name);
+            factionName = factionProto.Name;
 
         msg.AddText(Loc.GetString("achievement-condition-destroy-specific-crystal", 
             ("count", RequiredCount), ("faction", factionName)));

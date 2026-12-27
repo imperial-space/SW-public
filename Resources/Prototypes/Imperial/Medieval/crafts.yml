@@ -11,10 +11,9 @@
     state: icon
   #- type: Damageable
   #- type: Anchorable
-  - type: SpawnAfterInteract
+  - type: MedievalFortificationKit
     prototype: WallNecropolis
-    doAfter: 9
-    deleteOnInteract: true
+    buildTime: 9
 
 - type: entity
   name: MedievalStoneLoopHoleCraft
@@ -24,10 +23,9 @@
   components:
   - type: Item
     size: Large
-  - type: SpawnAfterInteract
+  - type: MedievalFortificationKit
     prototype: MedievalStoneBrickWallLoopHole
-    doAfter: 9
-    deleteOnInteract: true
+    buildTime: 9
   - type: Sprite
     sprite: Imperial/Medieval/CraftBosses/stone_wall.rsi
     state: icon
@@ -60,10 +58,10 @@
   components:
   - type: Item
     size: Normal
-  - type: SpawnAfterInteract
+  - type: MedievalFortificationKit
     prototype: MedievalStockade
-    doAfter: 4
-    deleteOnInteract: true
+    buildTime: 4
+    goalAction: VillageStockadeBuilt
   - type: Sprite
     sprite: Imperial/Medieval/CraftBosses/stockade.rsi
     state: icon
@@ -78,10 +76,10 @@
   components:
   - type: Item
     size: Normal
-  - type: SpawnAfterInteract
+  - type: MedievalFortificationKit
     prototype: MedievalStockadeHigh
-    doAfter: 7
-    deleteOnInteract: true
+    buildTime: 7
+    goalAction: VillageStockadeBuilt
   - type: Sprite
     sprite: Imperial/Medieval/CraftBosses/stockade.rsi
     state: icon

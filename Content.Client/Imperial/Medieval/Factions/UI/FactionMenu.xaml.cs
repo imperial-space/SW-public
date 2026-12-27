@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client.Imperial.Medieval.Factions;
 using Content.Client.Imperial.Medieval.Factions.UI.Elements;
 using Content.Shared.Imperial.Medieval.Factions;
@@ -27,6 +28,7 @@ public sealed partial class FactionMenu : DefaultWindow
     public Action<int, bool>? SetLeaderPressed;
 
     public Action<ProtoId<MedievalFactionPrototype>>? WarPressed;
+    public Action<ProtoId<FactionGoalsPackPrototype>>? GoalPackSelected;
 
     public Action? SalariesRequested;
     public Action<string, int>? RoleSalarySet;
@@ -36,6 +38,7 @@ public sealed partial class FactionMenu : DefaultWindow
     public FactionMenuData Data = new();
 
     private int? _fireSelected;
+    private ProtoId<FactionGoalsPackPrototype>? _pendingGoalPack;
 
     public FactionMenu()
     {
@@ -138,7 +141,8 @@ public sealed partial class FactionMenu : DefaultWindow
                 }
 
                 _fireSelected = args;
-                ConfirmationLabel.SetMessage($"{item.Value.JobPrefix}{item.Value.Name} будет исключён из вашей фракции.");
+                ConfirmationLabel.SetMessage(Loc.GetString("faction-menu-dismiss-confirm",
+                    ("prefix", item.Value.JobPrefix), ("name", item.Value.Name)));
                 Main.Visible = false;
                 Confirmation.Visible = true;
                 Headhunt.Visible = IoCManager.Resolve<IPrototypeManager>().Index(Data.Faction).AllowHeadhunt;
@@ -215,11 +219,51 @@ public sealed partial class FactionMenu : DefaultWindow
     public void PopulateGoals(List<FactionGoalData> list)
     {
         Members.RemoveAllChildren();
+        if (list.Count == 0)
+        {
+            if (Data.GoalChoices is { Count: > 0 } choices)
+                Members.AddChild(BuildCampaignPicker(choices));
+            else
+                Members.AddChild(new Label { Text = Loc.GetString("faction-goals-unavailable") });
+            return;
+        }
+
+        _pendingGoalPack = null;
+        if (list.FirstOrDefault(goal => goal.Active && goal.CanRequestRoute) is { } current)
+        {
+            var row = new BoxContainer { Margin = new(6, 4), SeparationOverride = 8 };
+            var sites = new OptionButton { HorizontalExpand = true };
+            sites.AddItem(Loc.GetString("campaign-path-nearest"), 0);
+            foreach (var (id, location) in current.RouteDestinations)
+                sites.AddItem(location, id + 1);
+            sites.SelectId(0);
+            sites.OnItemSelected += args => sites.SelectId(args.Id);
+            if (current.RouteDestinations.Count > 1)
+                row.AddChild(sites);
+
+            var route = new Button
+            {
+                Text = Loc.GetString("campaign-path-button"),
+                ToolTip = Loc.GetString("campaign-path-tip"),
+                HorizontalExpand = true,
+            };
+            route.OnPressed += _ => _entMan.RaisePredictiveEvent(
+                new RequestFactionRouteEvent(sites.SelectedId == 0 ? null : sites.SelectedId - 1));
+            row.AddChild(route);
+            Members.AddChild(row);
+        }
+
         foreach (var item in list)
         {
             var entry = new FactionGoalEntry();
             Members.AddChild(entry);
             entry.Refresh(item);
+            if (item.Active && item.CanRequestFieldKit && Data.Access == FactionMenuAccess.Full)
+            {
+                var button = new Button { Text = Loc.GetString("legion-field-reissue") };
+                button.OnPressed += _ => _entMan.RaisePredictiveEvent(new RequestFactionFieldKitEvent());
+                Members.AddChild(button);
+            }
         }
     }
 

@@ -1,4 +1,5 @@
 using Content.Server.Chat.Systems;
+using Content.Server.Imperial.Medieval.CollegiumGate;
 using Content.Shared.Imperial.Medieval.Language;
 using Content.Shared.Chat;
 using Content.Shared.Speech;
@@ -80,6 +81,9 @@ public sealed partial class Generic : ILanguageType
         if (string.IsNullOrEmpty(coloredMessage))
             return;
 
+        var spoken = coloredMessage;
+        var obscured = coloredLanguageMessage;
+
         // Apply language color
         if (colorOverride != null)
         {
@@ -116,7 +120,10 @@ public sealed partial class Generic : ILanguageType
         success = true;
 
         var langProto = proto.Index(Language);
-        foreach (var (session, data) in chat.GetRecipients(uid, ChatSystem.VoiceRange))
+        var recipients = chat.GetRecipients(uid, ChatSystem.VoiceRange);
+        var gates = entMan.System<CollegiumGateSystem>();
+        var links = gates.AddSpeechListeners(uid, message, recipients);
+        foreach (var (session, data) in recipients)
         {
             EntityUid listener;
 
@@ -138,7 +145,12 @@ public sealed partial class Generic : ILanguageType
                 continue;
             var entHideChat = entRange == ChatSystem.MessageRangeCheckResult.HideChat;
 
-            if (!lang.CanUnderstand(listener, langProto))
+            var understood = lang.CanUnderstand(listener, langProto);
+            if (!entHideChat && links != null && links.TryGetValue(listener, out var console))
+                gates.ShowTransmission(console, listener, Identity.Name(uid, entMan, listener, !understood),
+                    understood ? spoken : obscured);
+
+            if (!understood)
             {
                 var wrappedLanguageMessage = Loc.GetString(verb.Bold && Font == null ? "chat-manager-entity-lang-say-bold-wrap-message" : "chat-manager-entity-lang-say-wrap-message",
                     ("entityName", Identity.Name(uid, entMan, listener, true)),
@@ -180,6 +192,8 @@ public sealed partial class Generic : ILanguageType
 
         var accentMessage = lang.AccentuateMessage(uid, Language, message);
         var languageMessage = lang.ObfuscateMessage(uid, message, Replacement, ObfuscateSyllables);
+        var spoken = accentMessage;
+        var obscured = languageMessage;
         var obfuscatedMessage = chat.ObfuscateMessageReadability(accentMessage, 0.2f);
         var obfuscatedLanguageMessage = chat.ObfuscateMessageReadability(languageMessage, 0.2f);
         resultMessage = FormattedMessage.EscapeText(accentMessage);
@@ -205,7 +219,10 @@ public sealed partial class Generic : ILanguageType
         success = true;
         var langProto = proto.Index(Language);
 
-        foreach (var (session, data) in chat.GetWhisperRecipients(uid, ChatSystem.WhisperClearRange, ChatSystem.WhisperMuffledRange))
+        var recipients = chat.GetWhisperRecipients(uid, ChatSystem.WhisperClearRange, ChatSystem.WhisperMuffledRange);
+        var gates = entMan.System<CollegiumGateSystem>();
+        var links = gates.AddSpeechListeners(uid, message, recipients);
+        foreach (var (session, data) in recipients)
         {
             EntityUid listener;
 
@@ -227,6 +244,10 @@ public sealed partial class Generic : ILanguageType
 
             if (!data.Muffled)
             {
+                if (links != null && links.TryGetValue(listener, out var console))
+                    gates.ShowTransmission(console, listener, Identity.Name(uid, entMan, listener, true),
+                        lang.CanUnderstand(listener, langProto) ? spoken : obscured);
+
                 var wrappedMessage = Loc.GetString("chat-manager-entity-lang-whisper-wrap-message",
                     ("entityName", Identity.Name(uid, entMan, listener, true)),
                     ("fontType", Font ?? "NotoSansDisplayItalic"),

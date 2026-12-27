@@ -57,7 +57,9 @@ public sealed partial class ManaSystem : EntitySystem
 
             component.EndTime = _timing.CurTime + component.ReloadTime;
 
-            TryChargeMana(uid, component.Regen, component);
+            var recovery = new ManaNaturalRecoveryEvent(1f);
+            RaiseLocalEvent(uid, ref recovery);
+            TryChargeMana(uid, component.Regen * recovery.Multiplier, component);
 
             // if (_net.IsServer)
             //     _alertsSystem.ShowAlert(uid, component.ManaAlert, (short)Math.Clamp(Math.Round(component.Mana / component.MaxMana * 5.05f), 0, 5));
@@ -198,3 +200,6 @@ public sealed partial class ManaSystem : EntitySystem
 
     #endregion
 }
+
+[ByRefEvent]
+public record struct ManaNaturalRecoveryEvent(float Multiplier);

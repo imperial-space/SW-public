@@ -12,14 +12,32 @@ public sealed class FactionGoalData
 
     public float Progress = 0f;
 
+    public bool Active;
+    public bool Completed;
+    public bool CanRequestFieldKit;
+    public Dictionary<int, string> RouteDestinations = new();
+    public bool CanRequestRoute => RouteDestinations.Count > 0;
+
     [NonSerialized]
     public FactionGoalCompleter Completer = default!;
+
+    [NonSerialized]
+    public List<EntProtoId> Rewards = new();
+
+    [NonSerialized]
+    public bool RewardsDelivered;
+
+    [NonSerialized]
+    public FactionGoalBonus? Bonus;
+
+    [NonSerialized]
+    public FactionGoalsPackPrototype? Campaign;
 
     public FactionGoalData(FactionGoalPrototype goalProto, IEntityManager entMan)
     {
         GoalProto = goalProto.ID;
         Completer = goalProto.Completer.CreateInstance();
         Desctiption = Completer.GetDesc(goalProto.Description);
-        Progress = Completer.GetCompletion(entMan);
+        Progress = 0f;
     }
 }

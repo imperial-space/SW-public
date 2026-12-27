@@ -116,7 +116,8 @@ public sealed class MagicBarrierWindow : DefaultWindow
         _value.Text = Loc.GetString("medieval-barrier-ui-stability",
             ("current", Math.Round(stability, 1)), ("max", Math.Round(max, 1)), ("percent", Math.Round(ratio * 100f)));
 
-        var status = ratio <= 0.1f ? "medieval-barrier-ui-critical"
+        var status = stability <= 0f ? "medieval-barrier-ui-fallen"
+            : ratio <= 0.1f ? "medieval-barrier-ui-critical"
             : ratio <= 0.25f ? "medieval-barrier-ui-unstable"
             : "medieval-barrier-ui-stable";
         _status.Text = Loc.GetString(status);
@@ -124,6 +125,7 @@ public sealed class MagicBarrierWindow : DefaultWindow
             : ratio <= 0.25f ? Color.FromHex("#efbd72") : Color.FromHex("#7debd4");
 
         _drain.Text = Loc.GetString("medieval-barrier-ui-drain", ("drain", Math.Round(state.Drain, 2)));
+        _time.Visible = _drain.Visible = stability > 0f;
         _time.Text = state.Drain > 0.01f
             ? Loc.GetString("medieval-barrier-ui-time", ("minutes", Math.Ceiling(stability / state.Drain)))
             : Loc.GetString("medieval-barrier-ui-no-drain");

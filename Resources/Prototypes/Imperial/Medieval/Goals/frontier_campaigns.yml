@@ -1,0 +1,919 @@
+- type: factionGoal
+  id: InsurgencyCampaignTrail
+  name: campaign-stage-trail-name
+  description: campaign-stage-trail-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: InsurgencyCampaignRaiders
+  name: campaign-stage-nest-name
+  description: campaign-stage-nest-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Hunt
+    enemies: [MedievalMobAnt, MedievalMobAnt, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: InsurgencyCampaignTrophy
+  name: campaign-stage-trophy-name
+  description: campaign-stage-trophy-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Research
+
+- type: factionGoal
+  id: InsurgencyCampaignRun
+  name: campaign-stage-run-name
+  description: campaign-stage-run-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Recon
+    distance: 45
+    returnSeconds: 30
+
+- type: factionGoal
+  id: InsurgencyCampaignCache
+  name: campaign-stage-cache-name
+  description: campaign-stage-cache-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: InsurgencyCampaignHoldPass
+  name: campaign-stage-holdpass-name
+  description: campaign-stage-holdpass-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Defense
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletMeat, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: InsurgencyCampaignShelter
+  name: campaign-stage-shelter-name
+  description: campaign-stage-shelter-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: InsurgencyCampaignBeasts
+  name: campaign-stage-nest-name
+  description: campaign-stage-nest-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Hunt
+    enemies: [MedievalMobAnt, MedievalMobAnt, MedievalMobWolf]
+
+- type: factionGoal
+  id: InsurgencyCampaignWalls
+  name: campaign-stage-walls-name
+  description: campaign-stage-walls-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:MobKillCounter
+    faction: Insurgency
+    id: LegionFortificationBuilt
+    targetName: legion-goal-fortify-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: InsurgencyCampaignPact
+  name: campaign-stage-pact-name
+  description: campaign-stage-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Diplomacy
+    kitPrototype: MedievalFactionDeliveryKit
+
+- type: factionGoal
+  id: InsurgencyCampaignRelief
+  name: campaign-stage-relief-name
+  description: campaign-stage-relief-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalBeeHoneyBandage
+
+- type: factionGoal
+  id: InsurgencyCampaignHoldShelter
+  name: campaign-stage-holdshelter-name
+  description: campaign-stage-holdshelter-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Insurgency
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MercCampaignTrail
+  name: campaign-stage-trail-name
+  description: campaign-stage-trail-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: MercCampaignRaiders
+  name: campaign-stage-raiders-name
+  description: campaign-stage-raiders-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MercCampaignTrophy
+  name: campaign-stage-trophy-name
+  description: campaign-stage-trophy-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Research
+
+- type: factionGoal
+  id: MercCampaignRift
+  name: campaign-stage-rift-name
+  description: campaign-stage-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Merc
+      id: ApocalypseRift
+      targetName: apocalypse-rift-target
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Merc
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: MercCampaignRun
+  name: campaign-stage-run-name
+  description: campaign-stage-run-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Recon
+    distance: 45
+    returnSeconds: 30
+
+- type: factionGoal
+  id: MercCampaignHoldPass
+  name: campaign-stage-holdpass-name
+  description: campaign-stage-holdpass-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: MercCampaignCaravan
+  name: campaign-stage-caravan-name
+  description: campaign-stage-caravan-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: MercCampaignBandits
+  name: campaign-stage-bandits-name
+  description: campaign-stage-bandits-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin]
+
+- type: factionGoal
+  id: MercCampaignRelief
+  name: campaign-stage-relief-name
+  description: campaign-stage-relief-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalBeeHoneyBandage
+
+- type: factionGoal
+  id: MercCampaignDeal
+  name: campaign-stage-deal-name
+  description: campaign-stage-deal-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Merc
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+    - !type:RelationsCounter
+      faction: Merc
+      relation: Union
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: MercCampaignWalls
+  name: campaign-stage-walls-name
+  description: campaign-stage-walls-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:MobKillCounter
+    faction: Merc
+    id: LegionFortificationBuilt
+    targetName: legion-goal-fortify-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: MercCampaignHoldCaravan
+  name: campaign-stage-holdcaravan-name
+  description: campaign-stage-holdcaravan-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Merc
+    task: Defense
+    enemies: [MedievalMobGoblin, MedievalMobGoblin, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: MinerCampaignMine
+  name: campaign-stage-mine-name
+  description: campaign-stage-mine-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: MinerCampaignBeasts
+  name: campaign-stage-pack-name
+  description: campaign-stage-pack-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: MinerCampaignTrophy
+  name: campaign-stage-trophy-name
+  description: campaign-stage-trophy-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Research
+
+- type: factionGoal
+  id: MinerCampaignRift
+  name: campaign-stage-rift-name
+  description: campaign-stage-rift-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Miner
+      id: ApocalypseRift
+      targetName: apocalypse-rift-target
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Miner
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: MinerCampaignRun
+  name: campaign-stage-run-name
+  description: campaign-stage-run-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Recon
+    distance: 45
+    returnSeconds: 30
+
+- type: factionGoal
+  id: MinerCampaignHoldMine
+  name: campaign-stage-holdmine-name
+  description: campaign-stage-holdmine-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: MinerCampaignCaravan
+  name: campaign-stage-caravan-name
+  description: campaign-stage-caravan-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: MinerCampaignBandits
+  name: campaign-stage-bandits-name
+  description: campaign-stage-bandits-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin]
+
+- type: factionGoal
+  id: MinerCampaignDeal
+  name: campaign-stage-deal-name
+  description: campaign-stage-deal-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Miner
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+    - !type:RelationsCounter
+      faction: Miner
+      relation: Union
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: MinerCampaignWalls
+  name: campaign-stage-walls-name
+  description: campaign-stage-walls-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:MobKillCounter
+    faction: Miner
+    id: LegionFortificationBuilt
+    targetName: legion-goal-fortify-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: MinerCampaignCache
+  name: campaign-stage-cache-name
+  description: campaign-stage-cache-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: MinerCampaignHoldCaravan
+  name: campaign-stage-holdcaravan-name
+  description: campaign-stage-holdcaravan-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Miner
+    task: Defense
+    enemies: [MedievalMobGoblin, MedievalMobSkeletArcher, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: CultCampaignShelter
+  name: campaign-stage-shelter-name
+  description: campaign-stage-shelter-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: CultCampaignRaiders
+  name: campaign-stage-raiders-name
+  description: campaign-stage-raiders-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: CultCampaignWalls
+  name: campaign-stage-walls-name
+  description: campaign-stage-walls-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:MobKillCounter
+    faction: Cult
+    id: LegionFortificationBuilt
+    targetName: legion-goal-fortify-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: CultCampaignPact
+  name: campaign-stage-pact-name
+  description: campaign-stage-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Diplomacy
+    kitPrototype: MedievalFactionDeliveryKit
+
+- type: factionGoal
+  id: CultCampaignRite
+  name: campaign-stage-rite-name
+  description: campaign-stage-rite-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Cult
+      id: CultBarrierRitual
+      targetName: chain-cultritual-target
+      randomCount: [1, 2]
+    - !type:ObjectsInInventoriesCounter
+      faction: Cult
+      requiredTags: [MonsterLoot]
+      requiredName: apocalypse-samples-target
+      randomCount: [6, 7]
+
+- type: factionGoal
+  id: CultCampaignHoldShelter
+  name: campaign-stage-holdshelter-name
+  description: campaign-stage-holdshelter-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Defense
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: CultCampaignTrail
+  name: campaign-stage-trail-name
+  description: campaign-stage-trail-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: CultCampaignBeasts
+  name: campaign-stage-pack-name
+  description: campaign-stage-pack-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: CultCampaignTrophy
+  name: campaign-stage-trophy-name
+  description: campaign-stage-trophy-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Research
+
+- type: factionGoal
+  id: CultCampaignRun
+  name: campaign-stage-run-name
+  description: campaign-stage-run-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Recon
+    distance: 45
+    returnSeconds: 30
+
+- type: factionGoal
+  id: CultCampaignHoldPass
+  name: campaign-stage-holdpass-name
+  description: campaign-stage-holdpass-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Cult
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoalsPack
+  id: ChainInsurgencyExpeditionPack
+  name: campaign-insurgency-expedition-name
+  summary: campaign-insurgency-expedition-summary
+  accent: "#DAB575"
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: insurgency
+  goals:
+  - InsurgencyCampaignTrail
+  - InsurgencyCampaignRaiders
+  - ApocalypseInsurgencySupplies
+  - InsurgencyCampaignRun
+  - InsurgencyCampaignTrophy
+  - InsurgencyCampaignCache
+  - InsurgencyCampaignHoldPass
+  rewards:
+    InsurgencyCampaignRaiders: [MedievalRuneFlash, MedievalBeeHoneyBandage]
+    InsurgencyCampaignRun: [MedievalFoodBreadRye, MedievalFoodBreadRye]
+    InsurgencyCampaignCache: [MedievalRuneArrow, MedievalBeeHoneyBandage]
+    InsurgencyCampaignHoldPass: [MedievalWoodenShield, MedievalRuneFlash]
+  bonuses:
+    InsurgencyCampaignRaiders:
+      staminaDamageMultiplier: 0.86
+      description: campaign-bonus-stamina-damage-14
+    InsurgencyCampaignRun:
+      heatDamageMultiplier: 0.88
+      description: campaign-bonus-heat-damage-12
+    InsurgencyCampaignHoldPass:
+      physicalDamageMultiplier: 0.96
+      description: campaign-bonus-physical-damage-4
+
+- type: factionGoalsPack
+  id: ChainInsurgencyCoalitionPack
+  name: campaign-insurgency-coalition-name
+  summary: campaign-insurgency-coalition-summary
+  accent: "#90BCB6"
+  icon:
+    sprite: Imperial/Medieval/CraftBosses/stone_wall.rsi
+    state: icon
+  goals:
+  - InsurgencyCampaignShelter
+  - InsurgencyCampaignBeasts
+  - InsurgencyCampaignWalls
+  - InsurgencyCampaignPact
+  - ApocalypseInsurgencySupplies
+  - InsurgencyCampaignRelief
+  - InsurgencyCampaignHoldShelter
+  rewards:
+    InsurgencyCampaignBeasts: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    InsurgencyCampaignPact: [MedievalBeeHoneyBandage, MedievalRuneHealing]
+    InsurgencyCampaignRelief: [MedievalFoodBreadRye, MedievalBeeHoneyBandage]
+    InsurgencyCampaignHoldShelter: [MedievalWoodenShield, MedievalHealthChemistryBottle]
+  bonuses:
+    InsurgencyCampaignBeasts:
+      constructionTimeMultiplier: 0.8
+      description: campaign-bonus-construction-time-20
+    InsurgencyCampaignPact:
+      poisonDamageMultiplier: 0.86
+      description: campaign-bonus-poison-damage-14
+    InsurgencyCampaignHoldShelter:
+      physicalDamageMultiplier: 0.95
+      description: campaign-bonus-physical-damage-5
+
+- type: factionGoalsPack
+  id: ChainMercExpeditionPack
+  ward: Tunnel
+  gift: Stores
+  routes:
+  - mission: CampaignReliefWatch
+    order: [1, 3, 2, 4, 0, 5, 6, 7]
+  - mission: CampaignReliefSignal
+    order: [2, 1, 3, 4, 6, 5, 7, 0]
+  - mission: CampaignReliefRelay
+    order: [1, 0, 2, 4, 3, 6, 7, 5]
+  name: campaign-merc-expedition-name
+  summary: campaign-merc-expedition-summary
+  accent: "#DAB575"
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: merc
+  goals:
+  - MercCampaignTrail
+  - MercCampaignRaiders
+  - ApocalypseMercSupplies
+  - MercCampaignTrophy
+  - MercCampaignRift
+  - MercCampaignRun
+  - MercCampaignHoldPass
+  rewards:
+    MercCampaignRaiders: [MedievalBeeHoneyBandage, MedievalRuneArrow]
+    MercCampaignTrophy: [MedievalRiftKeyEarth, MedievalRuneHealing]
+    MercCampaignRun: [MedievalRuneFlash]
+    MercCampaignHoldPass: [MedievalWoodenShield, MedievalRevent50]
+  bonuses:
+    MercCampaignRaiders:
+      physicalDamageMultiplier: 0.95
+      description: campaign-bonus-physical-damage-5
+    MercCampaignTrophy:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10
+    MercCampaignHoldPass:
+      heatDamageMultiplier: 0.88
+      description: campaign-bonus-heat-damage-12
+
+- type: factionGoalsPack
+  id: ChainMercCoalitionPack
+  ward: Hearth
+  gift: Berths
+  routes:
+  - mission: CampaignReliefRelay
+    order: [4, 1, 2, 6, 3, 5, 0, 7]
+  - mission: CampaignReliefAid
+    order: [1, 6, 2, 4, 5, 3, 7, 0]
+  - mission: CampaignReliefShoring
+    order: [1, 4, 2, 0, 5, 6, 7, 3]
+  name: campaign-merc-coalition-name
+  summary: campaign-merc-coalition-summary
+  accent: "#90BCB6"
+  icon:
+    sprite: Imperial/Medieval/Clothing/Belt/coin_bag.rsi
+    state: icon
+  goals:
+  - MercCampaignCaravan
+  - MercCampaignBandits
+  - MercCampaignRelief
+  - MercCampaignDeal
+  - MercCampaignWalls
+  - ApocalypseMercSupplies
+  - MercCampaignHoldCaravan
+  rewards:
+    MercCampaignBandits: [MedievalBeeHoneyBandage, MedievalRevent50]
+    MercCampaignDeal: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    ApocalypseMercSupplies: [MedievalFoodBreadRye, MedievalRuneFlash]
+    MercCampaignHoldCaravan: [MedievalRevent100, MedievalClothingBackpackSatchelTraveller]
+  bonuses:
+    MercCampaignBandits:
+      contractRewardMultiplier: 1.18
+      description: campaign-bonus-contract-reward-18
+    MercCampaignDeal:
+      guildPurchaseRebate: 0.06
+      description: campaign-bonus-guild-purchase-rebate-6
+    MercCampaignHoldCaravan:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10
+
+- type: factionGoalsPack
+  id: ChainMinerExpeditionPack
+  ward: Grounding
+  gift: Stores
+  routes:
+  - mission: CampaignReliefShoring
+    order: [1, 3, 2, 4, 5, 0, 6, 7]
+  - mission: CampaignReliefWatch
+    order: [3, 1, 2, 4, 5, 6, 7, 0]
+  - mission: CampaignReliefDrill
+    order: [6, 2, 1, 4, 0, 3, 7, 5]
+  name: campaign-miner-expedition-name
+  summary: campaign-miner-expedition-summary
+  accent: "#DAB575"
+  icon:
+    sprite: Imperial/Medieval/Interface/factions.rsi
+    state: miner
+  goals:
+  - MinerCampaignMine
+  - MinerCampaignBeasts
+  - ApocalypseMinerSupplies
+  - MinerCampaignTrophy
+  - MinerCampaignRift
+  - MinerCampaignRun
+  - MinerCampaignHoldMine
+  rewards:
+    MinerCampaignBeasts: [MedievalTorch, MedievalBeeHoneyBandage]
+    MinerCampaignTrophy: [MedievalRiftKeyEarth, MedievalRuneHealing]
+    MinerCampaignRun: [MedievalRuneFlash, MedievalFoodBreadRye]
+    MinerCampaignHoldMine: [MedievalWoodenShield, MedievalBeeHoneyBandage]
+  bonuses:
+    MinerCampaignBeasts:
+      heatDamageMultiplier: 0.86
+      description: campaign-bonus-heat-damage-14
+    MinerCampaignTrophy:
+      radiationDamageMultiplier: 0.82
+      description: campaign-bonus-radiation-damage-18
+    MinerCampaignHoldMine:
+      physicalDamageMultiplier: 0.96
+      description: campaign-bonus-physical-damage-4
+
+- type: factionGoalsPack
+  id: ChainMinerCoalitionPack
+  ward: Rampart
+  gift: Berths
+  routes:
+  - mission: CampaignReliefRelay
+    order: [4, 1, 2, 3, 0, 5, 6, 7]
+  - mission: CampaignReliefShoring
+    order: [1, 3, 2, 4, 5, 6, 7, 0]
+  - mission: CampaignReliefWatch
+    order: [1, 4, 2, 0, 5, 3, 7, 6]
+  name: campaign-miner-coalition-name
+  summary: campaign-miner-coalition-summary
+  accent: "#90BCB6"
+  icon:
+    sprite: Imperial/Medieval/Clothing/Belt/coin_bag.rsi
+    state: icon
+  goals:
+  - MinerCampaignCaravan
+  - MinerCampaignBandits
+  - ApocalypseMinerSupplies
+  - MinerCampaignDeal
+  - MinerCampaignWalls
+  - MinerCampaignCache
+  - MinerCampaignHoldCaravan
+  rewards:
+    MinerCampaignBandits: [MedievalTorch, MedievalFoodBreadRye]
+    MinerCampaignDeal: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    MinerCampaignCache: [MedievalBeeHoneyBandage, MedievalRuneFlash]
+    MinerCampaignHoldCaravan: [MedievalRevent100, MedievalClothingBackpackSatchelTraveller]
+  bonuses:
+    MinerCampaignBandits:
+      constructionTimeMultiplier: 0.8
+      description: campaign-bonus-construction-time-20
+    MinerCampaignDeal:
+      contractRewardMultiplier: 1.16
+      description: campaign-bonus-contract-reward-16
+    MinerCampaignHoldCaravan:
+      guildPurchaseRebate: 0.06
+      description: campaign-bonus-guild-purchase-rebate-6
+
+- type: factionGoalsPack
+  id: ChainCultCovenantPack
+  ward: Hearth
+  gift: Refuge
+  routes:
+  - mission: CampaignReliefShoring
+    order: [4, 1, 2, 3, 0, 5, 6, 7]
+  - mission: CampaignReliefWatch
+    order: [1, 5, 3, 2, 4, 6, 7, 0]
+  - mission: CampaignReliefAid
+    order: [2, 4, 0, 3, 1, 5, 7, 6]
+  name: campaign-cult-covenant-name
+  summary: campaign-cult-covenant-summary
+  accent: "#DAB575"
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: lun
+  goals:
+  - CultCampaignShelter
+  - CultCampaignRaiders
+  - CultCampaignWalls
+  - CultCampaignPact
+  - ChainCultSupplies
+  - CultCampaignRite
+  - CultCampaignHoldShelter
+  rewards:
+    CultCampaignRaiders: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    CultCampaignPact: [MedievalBeeHoneyBandage, MedievalRuneHealing]
+    ChainCultSupplies: [MedievalFoodBreadRye, MedievalTorch]
+    CultCampaignHoldShelter: [MedievalRuneFireBall, MedievalBeeHoneyBandage]
+  bonuses:
+    CultCampaignRaiders:
+      constructionTimeMultiplier: 0.82
+      description: campaign-bonus-construction-time-18
+    CultCampaignPact:
+      heatDamageMultiplier: 0.86
+      description: campaign-bonus-heat-damage-14
+    CultCampaignHoldShelter:
+      physicalDamageMultiplier: 0.95
+      description: campaign-bonus-physical-damage-5
+
+- type: factionGoalsPack
+  id: ChainCultOfferingPack
+  ward: Vigil
+  gift: Stores
+  routes:
+  - mission: CampaignReliefWatch
+    order: [1, 5, 2, 4, 3, 0, 6, 7]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 3, 4, 6, 5, 7, 0]
+  - mission: CampaignReliefSignal
+    order: [1, 3, 2, 0, 4, 5, 7, 6]
+  name: campaign-cult-offering-name
+  summary: campaign-cult-offering-summary
+  accent: "#90BCB6"
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: kael
+  goals:
+  - CultCampaignTrail
+  - CultCampaignBeasts
+  - ChainCultSupplies
+  - CultCampaignTrophy
+  - CultCampaignRun
+  - CultCampaignRite
+  - CultCampaignHoldPass
+  rewards:
+    CultCampaignBeasts: [MedievalBeeHoneyBandage, MedievalFoodBreadRye]
+    CultCampaignTrophy: [MedievalRuneHealing, MedievalTorch]
+    CultCampaignRun: [MedievalFoodBreadRye, MedievalRuneFlash]
+    CultCampaignHoldPass: [MedievalHealthChemistryBottle, MedievalRuneArrow]
+  bonuses:
+    CultCampaignBeasts:
+      poisonDamageMultiplier: 0.8
+      description: campaign-bonus-poison-damage-20
+    CultCampaignTrophy:
+      staminaDamageMultiplier: 0.88
+      description: campaign-bonus-stamina-damage-12
+    CultCampaignHoldPass:
+      farmFoodDurationMultiplier: 1.25
+      description: campaign-bonus-farm-food-duration-25

@@ -14,10 +14,15 @@ public struct FactionMenuData
     public FactionMemberGroup SelfGroup;
     public List<FactionGoalData> Goals;
     public int Self;
+    public List<ProtoId<FactionGoalsPackPrototype>> GoalChoices;
+
+    public Dictionary<ProtoId<FactionGoalsPackPrototype>, int> CampaignRoutes;
 
     public FactionMenuData(ProtoId<MedievalFactionPrototype> faction, Dictionary<int, FactionMemberData> members,
         Dictionary<ProtoId<MedievalFactionPrototype>, Dictionary<ProtoId<MedievalFactionPrototype>, ProtoId<FactionRelationsPrototype>>> relations,
-        FactionMenuAccess access, FactionMemberGroup selfGroup, List<FactionGoalData> goals, int self)
+        FactionMenuAccess access, FactionMemberGroup selfGroup, List<FactionGoalData> goals, int self,
+        List<ProtoId<FactionGoalsPackPrototype>> goalChoices,
+        Dictionary<ProtoId<FactionGoalsPackPrototype>, int> campaignRoutes)
     {
         Faction = faction;
         Members = members;
@@ -26,5 +31,7 @@ public struct FactionMenuData
         SelfGroup = selfGroup;
         Goals = goals;
         Self = self;
+        GoalChoices = goalChoices;
+        CampaignRoutes = campaignRoutes;
     }
 }

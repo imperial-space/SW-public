@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
+using Content.Shared.Imperial.Medieval.Factions.Prototypes;
 
 namespace Content.Server.MagicBarrier.Components
 {
@@ -51,5 +52,7 @@ namespace Content.Server.MagicBarrier.Components
         public EntityUid? Spawner;
 
         public bool DestroyedLegitimately;
+
+        public ProtoId<MedievalFactionPrototype>? InitiatorFaction;
     }
 }

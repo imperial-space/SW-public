@@ -1,0 +1,330 @@
+# Optional mapping anchor. The two work stations are five tiles west and east.
+- type: entity
+  id: MedievalRescueSite
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Imperial/Medieval/Markers/cross.rsi
+      state: yellow
+  - type: RescueSite
+
+- type: entity
+  id: MedievalRescueBoard
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: map
+  - type: RescueBoard
+  - type: UserInterface
+    interfaces:
+      enum.RescueUiKey.Board:
+        type: RescueBoundUserInterface
+
+- type: entity
+  id: MedievalRescueWest
+  parent: MedievalRescueBoard
+  components:
+  - type: Sprite
+    state: scroll1
+
+- type: entity
+  id: MedievalRescueEast
+  parent: MedievalRescueBoard
+  components:
+  - type: Sprite
+    state: scroll2
+
+- type: entity
+  id: MedievalRescueRing
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#FFE5A2"
+    drawdepth: HighFloorObjects
+    layers:
+    - sprite: Imperial/Medieval/Ships/CartographerTableMarkers.rsi
+      state: circle32x32
+      scale: 0.45,0.45
+      shader: unshaded
+      color: "#FFFFFF42"
+    - sprite: Imperial/Medieval/Ships/CartographerTableMarkers.rsi
+      state: circle32x32
+      scale: 0.19,0.19
+      shader: unshaded
+
+- type: entity
+  id: MedievalRescueArk0
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Ships/Oar.rsi
+    state: icon
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueArk1
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: storage_pallet
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueArk2
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags1
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueSun0
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield2
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueSun1
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_light
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueSun2
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield1
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueCity0
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ladder
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueCity1
+  parent: MedievalRescueBoard
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: trapdoor
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueCity2
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: box
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueGate0
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_topaz
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueGate1
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_water
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueGate2
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: ore_serd
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueGrove0
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: kolka
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueGrove1
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_fire
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalRescueGrove2
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: wheat2
+    drawdepth: HighFloorObjects
+
+- type: entity
+  id: MedievalCityControl
+  parent: MedievalRescueBoard
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#FFDA92"
+    radius: 3
+    energy: 1.15
+  - type: Sprite
+    drawdepth: Objects
+
+- type: entity
+  id: MedievalCityWest
+  parent: MedievalCityControl
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: booktable_water
+
+- type: entity
+  id: MedievalCityEast
+  parent: MedievalCityControl
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: booktable_water
+
+- type: entity
+  id: MedievalCityLift
+  parent: MedievalCityControl
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: ladder
+
+- type: entity
+  id: MedievalCityPlot
+  parent: MedievalCityControl
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: bags3
+
+- type: entity
+  id: MedievalCityWarning
+  parent: MedievalRescueRing
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#FF9070"
+  - type: PointLight
+    color: "#EC6737"
+    radius: 1.8
+    energy: 1.2
+
+- type: entity
+  id: MedievalArkLeak
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Ships/Wave/wave.rsi
+    state: default
+    drawdepth: HighFloorObjects
+  - type: PointLight
+    color: "#FB834A"
+    radius: 2.4
+    energy: 1.3
+
+- type: entity
+  id: MedievalArkSkiff
+  parent: MedievalRescueBoard
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Ships/SteeringWheel.rsi
+    state: wheel
+    drawdepth: Objects
+  - type: PointLight
+    color: "#FFDA92"
+    radius: 2.8
+    energy: 1.4
+
+- type: entity
+  id: MedievalSolarCrystal
+  parent: MedievalRescueBoard
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: topaz
+    drawdepth: Objects
+  - type: PointLight
+    color: "#FFE9AE"
+    radius: 3
+    energy: 1.45
+
+- type: entity
+  id: MedievalRescueGuideLight
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: FloorObjects
+    layers:
+    - sprite: Imperial/Medieval/Ships/CartographerTableMarkers.rsi
+      state: circle32x32
+      color: "#FFC364B0"
+      shader: unshaded
+  - type: PointLight
+    color: "#FFBD61"
+    radius: 2.8
+    energy: 1.65
+
+- type: entity
+  id: MedievalFadingRay
+  parent: MedievalRescueRing
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#80CBEF"

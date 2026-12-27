@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Spellward Collegium Gate sprites",
+  "size": {
+    "x": 96,
+    "y": 96
+  },
+  "states": [
+    {
+      "name": "gate"
+    },
+    {
+      "name": "portal"
+    },
+    {
+      "name": "exit"
+    }
+  ]
+}

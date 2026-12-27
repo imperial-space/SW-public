@@ -22,9 +22,9 @@ public sealed class TradingBoundUserInterface : BoundUserInterface
     {
         base.Open();
         _menu = this.CreateWindow<TradingMenu>();
-        _menu.OnBuy += commodity => SendPurchaseMessage(new TradingBuyMessage(commodity));
+        _menu.OnBuy += (commodity, price) => SendPurchaseMessage(new TradingBuyMessage(commodity, price));
         _menu.OnSell += commodity => SendOwnerMessage(new TradingSellMessage(commodity));
-        _menu.OnBuyOffer += offer => SendPurchaseMessage(new TradingBuyOfferMessage(offer));
+        _menu.OnBuyOffer += (offer, price) => SendPurchaseMessage(new TradingBuyOfferMessage(offer, price));
         _menu.OnSellOffer += offer => SendOwnerMessage(new TradingSellOfferMessage(offer));
         _menu.OnSelectCommodity += commodity => SendMessage(new TradingSelectCommodityMessage(commodity));
         _menu.OnSelectOffer += offer => SendMessage(new TradingSelectOfferMessage(offer));

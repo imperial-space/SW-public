@@ -2570,7 +2570,7 @@
     - sprite: Imperial/Medieval/Markers/cross.rsi
       state: yellow
   - type: StarFall
-    side: "на острове"
+    side: medieval-event-side-island
 
 - type: entity
   name: starfall 1
@@ -2578,7 +2578,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в северо-западной стороне острова"
+    side: medieval-event-side-northwest
 
 - type: entity
   name: starfall 2
@@ -2586,7 +2586,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в северной стороне острова"
+    side: medieval-event-side-north
 
 - type: entity
   name: starfall 3
@@ -2594,7 +2594,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в северо-восточной стороне острова"
+    side: medieval-event-side-northeast
 
 - type: entity
   name: starfall 4
@@ -2602,7 +2602,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в западной стороне острова"
+    side: medieval-event-side-west
 
 - type: entity
   name: starfall 6
@@ -2610,7 +2610,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в восточной стороне острова"
+    side: medieval-event-side-east
 
 - type: entity
   name: starfall 7
@@ -2618,7 +2618,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в юго-западной стороне острова"
+    side: medieval-event-side-southwest
 
 - type: entity
   name: starfall 8
@@ -2626,7 +2626,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в южной стороне острова"
+    side: medieval-event-side-south
 
 - type: entity
   name: starfall 9
@@ -2634,7 +2634,7 @@
   parent: MedievalStarfallPointBase
   components:
   - type: StarFall
-    side: "в юго-восточной стороне острова"
+    side: medieval-event-side-southeast
 
 - type: entity
   name: MedievalTimedSpawnerMedievalMobNastyGrowth

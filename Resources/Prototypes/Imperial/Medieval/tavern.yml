@@ -1,0 +1,380 @@
+- type: entity
+  id: MedievalTavernBook
+  parent: MedievalMineFixture
+  components:
+  - type: Sprite
+    state: booktable_light
+  - type: TavernBook
+
+- type: entity
+  id: MedievalTavernParcel
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags2
+
+- type: entity
+  id: MedievalTavernPostBase
+  abstract: true
+  parent: MedievalMineFixture
+  components:
+  - type: TavernPost
+  - type: Appearance
+  - type: Sprite
+    layers:
+    - state: sign_1
+      map: [ "post" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.TavernPostVisuals.Symbol:
+        post:
+          Tavern: { state: sign_1 }
+          Smith: { state: sign_2 }
+          Market: { state: sign_3 }
+          Guard: { state: sign_4 }
+          Herbs: { state: sign_5 }
+          Bread: { state: sign_6 }
+          Mug: { state: sign_7 }
+          Kettle: { state: sign_10 }
+          Inspected: { state: scroll1 }
+          Torch: { state: torch }
+          Load: { state: bags2 }
+          Crate: { state: box }
+          Shield: { state: shield2 }
+          Table: { state: map }
+          Cups: { state: jar1 }
+
+- type: entity
+  id: MedievalTavernWest
+  parent: MedievalTavernPostBase
+
+- type: entity
+  id: MedievalTavernCentre
+  parent: MedievalTavernPostBase
+
+- type: entity
+  id: MedievalTavernEast
+  parent: MedievalTavernPostBase
+
+- type: tavernErrand
+  id: T01
+  district: K01
+  cost: 1
+  reward: MedievalFoodCheeseGoatPiece
+  aid: Lookout
+  stages: [Lowest]
+
+- type: tavernErrand
+  id: T02
+  district: K01
+  cost: 2
+  reward: MedievalFoodBreadRye
+  aid: Rations
+  stages: [Scales, Relay]
+
+- type: tavernErrand
+  id: T03
+  district: K01
+  cost: 2
+  reward: MedievalFoodBreadRye
+  aid: Ambush
+  stages: [Sprint, Brace]
+
+- type: tavernErrand
+  id: T04
+  district: K01
+  cost: 3
+  reward: MedievalFoodSoupFish
+  aid: Remedy
+  stages: [Echo, Scales, Brace]
+
+- type: tavernErrand
+  id: T05
+  district: K02
+  cost: 1
+  reward: MedievalFoodBreadBerrySlice
+  aid: Lookout
+  stages: [Highest]
+
+- type: tavernErrand
+  id: T06
+  district: K02
+  cost: 1
+  reward: MedievalFoodBreadBerrySlice
+  aid: Rations
+  stages: [Lowest]
+
+- type: tavernErrand
+  id: T07
+  district: K02
+  cost: 2
+  reward: MedievalFoodBreadBerry
+  aid: Ambush
+  stages: [Relay, Brace]
+
+- type: tavernErrand
+  id: T08
+  district: K02
+  cost: 3
+  reward: MedievalFoodSoupCheese
+  aid: Remedy
+  stages: [Echo, Lights, Mirror]
+
+- type: tavernErrand
+  id: T09
+  district: K03
+  cost: 1
+  reward: MedievalFoodBreadRyeSlice
+  aid: Lookout
+  stages: [Odd]
+
+- type: tavernErrand
+  id: T10
+  district: K03
+  cost: 1
+  reward: MedievalFoodBreadRyeSlice
+  aid: Rations
+  stages: [Highest]
+
+- type: tavernErrand
+  id: T11
+  district: K03
+  cost: 2
+  reward: MedievalFoodSausageCooked
+  aid: Ambush
+  stages: [Odd, Sprint]
+
+- type: tavernErrand
+  id: T12
+  district: K03
+  cost: 3
+  reward: MedievalFoodSoupCrab
+  aid: Remedy
+  stages: [Lights, Relay, Sprint]
+
+- type: tavernErrand
+  id: T13
+  district: K04
+  cost: 1
+  reward: MedievalFoodCheeseGoatPiece
+  aid: Lookout
+  stages: [Highest]
+
+- type: tavernErrand
+  id: T14
+  district: K04
+  cost: 1
+  reward: MedievalFoodCheeseGoatPiece
+  aid: Rations
+  stages: [Lowest]
+
+- type: tavernErrand
+  id: T15
+  district: K04
+  cost: 2
+  reward: MedievalFoodBreadRye
+  aid: Ambush
+  stages: [Scales, Lights]
+
+- type: tavernErrand
+  id: T16
+  district: K04
+  cost: 3
+  reward: MedievalFoodSoupFish
+  aid: Remedy
+  stages: [Odd, Mirror, Relay]
+
+- type: tavernErrand
+  id: T17
+  district: K05
+  cost: 1
+  reward: MedievalFoodBreadBerrySlice
+  aid: Lookout
+  stages: [Cups]
+
+- type: tavernErrand
+  id: T18
+  district: K05
+  cost: 2
+  reward: MedievalFoodBreadBerry
+  aid: Rations
+  stages: [Lights, Lowest]
+
+- type: tavernErrand
+  id: T19
+  district: K05
+  cost: 2
+  reward: MedievalFoodBreadBerry
+  aid: Ambush
+  stages: [Echo, Mirror]
+
+- type: tavernErrand
+  id: T20
+  district: K05
+  cost: 3
+  reward: MedievalFoodSoupCheese
+  aid: Remedy
+  stages: [Relay, Cups, Trade]
+
+- type: tavernErrand
+  id: T21
+  district: K06
+  cost: 1
+  reward: MedievalFoodBreadRyeSlice
+  aid: Lookout
+  stages: [Odd]
+
+- type: tavernErrand
+  id: T22
+  district: K06
+  cost: 2
+  reward: MedievalFoodSausageCooked
+  aid: Rations
+  stages: [Relay, Mirror]
+
+- type: tavernErrand
+  id: T23
+  district: K06
+  cost: 2
+  reward: MedievalFoodSausageCooked
+  aid: Ambush
+  stages: [Mirror, Echo]
+
+- type: tavernErrand
+  id: T24
+  district: K06
+  cost: 3
+  reward: MedievalFoodSoupCrab
+  aid: Remedy
+  stages: [Lowest, Sprint, Lights]
+
+- type: tavernErrand
+  id: T25
+  district: K07
+  cost: 1
+  reward: MedievalFoodCheeseGoatPiece
+  aid: Lookout
+  stages: [Highest]
+
+- type: tavernErrand
+  id: T26
+  district: K07
+  cost: 1
+  reward: MedievalFoodCheeseGoatPiece
+  aid: Rations
+  stages: [Odd]
+
+- type: tavernErrand
+  id: T27
+  district: K07
+  cost: 2
+  reward: MedievalFoodBreadRye
+  aid: Ambush
+  stages: [Sprint, Mirror]
+
+- type: tavernErrand
+  id: T28
+  district: K07
+  cost: 3
+  reward: MedievalFoodSoupFish
+  aid: Remedy
+  stages: [Brace, Relay, Scales]
+
+- type: tavernErrand
+  id: T29
+  district: K08
+  cost: 1
+  reward: MedievalFoodBreadBerrySlice
+  aid: Lookout
+  stages: [Odd]
+
+- type: tavernErrand
+  id: T30
+  district: K08
+  cost: 1
+  reward: MedievalFoodBreadBerrySlice
+  aid: Rations
+  stages: [Cups]
+
+- type: tavernErrand
+  id: T31
+  district: K08
+  cost: 2
+  reward: MedievalFoodBreadBerry
+  aid: Ambush
+  stages: [Cups, Scales]
+
+- type: tavernErrand
+  id: T32
+  district: K08
+  cost: 3
+  reward: MedievalFoodSoupCheese
+  aid: Remedy
+  stages: [Scales, Trade, Echo]
+
+- type: tavernErrand
+  id: T33
+  district: K09
+  cost: 1
+  reward: MedievalFoodBreadRyeSlice
+  aid: Lookout
+  stages: [Lowest]
+
+- type: tavernErrand
+  id: T34
+  district: K09
+  cost: 2
+  reward: MedievalFoodSausageCooked
+  aid: Rations
+  stages: [Brace, Mirror]
+
+- type: tavernErrand
+  id: T35
+  district: K09
+  cost: 2
+  reward: MedievalFoodSausageCooked
+  aid: Ambush
+  stages: [Mirror, Lights]
+
+- type: tavernErrand
+  id: T36
+  district: K09
+  cost: 3
+  reward: MedievalFoodSoupCrab
+  aid: Remedy
+  stages: [Lights, Sprint, Brace]
+
+- type: tavernErrand
+  id: T37
+  district: K10
+  cost: 1
+  reward: MedievalFoodCheeseGoatPiece
+  aid: Lookout
+  stages: [Cups]
+
+- type: tavernErrand
+  id: T38
+  district: K10
+  cost: 2
+  reward: MedievalFoodBreadRye
+  aid: Rations
+  stages: [Lowest, Echo]
+
+- type: tavernErrand
+  id: T39
+  district: K10
+  cost: 2
+  reward: MedievalFoodBreadRye
+  aid: Ambush
+  stages: [Scales, Sprint]
+
+- type: tavernErrand
+  id: T40
+  district: K10
+  cost: 3
+  reward: MedievalFoodSoupFish
+  aid: Remedy
+  stages: [Relay, Lights, Echo]

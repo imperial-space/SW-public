@@ -22,10 +22,10 @@
                 HorizontalExpand="True"
                 VerticalExpand="True"
                 SizeFlagsStretchRatio="4">
-                <RichTextLabel Name="Name" Text="Бла бла" Margin="8 4"/>
-                <RichTextLabel Name="Desc" Text="Бла бла" Margin="8 4" HorizontalAlignment="Left" MaxWidth="850"/>
+                <RichTextLabel Name="Name" Text="" Margin="8 4"/>
+                <RichTextLabel Name="Desc" Text="" Margin="8 4" HorizontalAlignment="Left" MaxWidth="850"/>
                 <ProgressBar Name="Progress" Margin="8 4 4 8" MaxValue="1">
-                    <RichTextLabel Name="ProgressText" Text="Бла бла" Margin="4" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <RichTextLabel Name="ProgressText" Text="" Margin="4" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </ProgressBar>
             </BoxContainer>
             <TextureRect

@@ -26,7 +26,7 @@
                               SizeFlagsStretchRatio="3"
                               Margin="15">
                     <RichTextLabel Name="Name"
-                                   Text="Вася Пупкин"
+                                   Text=""
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Top"/>
                     <SpriteView Name="Character"
@@ -50,26 +50,26 @@
                             HScrollEnabled="False">
                             <BoxContainer Orientation="Vertical">
                                 <BoxContainer Name="Info"  Orientation="Vertical" Margin="0 4">
-                                    <RichTextLabel Text="[bold]Основная информация:[/bold]"
+                                    <RichTextLabel Text="{Loc faction-menu-wanted-info}"
                                                 HorizontalAlignment="Left"/>
                                     <RichTextLabel Name="Faction"
-                                                Text="Тут будет написана фракция"
+                                                Text=""
                                                 HorizontalAlignment="Left"/>
                                     <RichTextLabel Name="Job"
-                                                Text="Тут будет написана должность"
+                                                Text=""
                                                 HorizontalAlignment="Left"/>
                                     <RichTextLabel Name="Species"
-                                                Text="Тут будет написана раса"
+                                                Text=""
                                                 HorizontalAlignment="Left"/>
                                     <RichTextLabel Name="Sex"
-                                                Text="Тут будет написан пол"
+                                                Text=""
                                                 HorizontalAlignment="Left"/>
                                     <RichTextLabel Name="Age"
-                                                Text="Тут будет написан возраст"
+                                                Text=""
                                                 HorizontalAlignment="Left"/>
                                 </BoxContainer>
                                 <BoxContainer Name="Details"  Orientation="Vertical" Margin="0 4">
-                                    <RichTextLabel Text="[bold]Детали:[/bold]"
+                                    <RichTextLabel Text="{Loc faction-menu-wanted-details}"
                                                 HorizontalAlignment="Left"/>
                                 </BoxContainer>
                             </BoxContainer>
@@ -87,7 +87,7 @@
                             VerticalExpand="True"
                             SizeFlagsStretchRatio="3"
                             HorizontalAlignment="Left">
-                        <RichTextLabel Text="За наградой обращаться к:"/>
+                        <RichTextLabel Text="{Loc faction-menu-wanted-contact}"/>
                         <RichTextLabel Name="RewardHeadName"/>
                     </BoxContainer>
                     <BoxContainer HorizontalExpand="True"

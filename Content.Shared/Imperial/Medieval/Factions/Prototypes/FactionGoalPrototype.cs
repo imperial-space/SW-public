@@ -29,6 +29,7 @@ public sealed class FactionGoalPrototype : IPrototype
 [ImplicitDataDefinitionForInheritors]
 public abstract partial class FactionGoalCompleter
 {
+    public virtual void Activate(IEntityManager entMan) { }
     public virtual FactionGoalCompleter CreateInstance()
     {
         return this;

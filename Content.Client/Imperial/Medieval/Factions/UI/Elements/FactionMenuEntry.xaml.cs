@@ -28,7 +28,7 @@ public sealed partial class FactionMenuEntry : Control
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        NameLabel.SetMessage($"{data.JobPrefix} {data.Name}");
+        NameLabel.SetMessage(Loc.GetString("faction-menu-member-name", ("prefix", data.JobPrefix), ("name", data.Name)));
         RemoveButton.Visible = access == FactionMenuAccess.Full && ent != self;
         YouText.Visible = ent == self;
 
@@ -36,7 +36,7 @@ public sealed partial class FactionMenuEntry : Control
         {
             Alive = false;
             MainPanel.BackgroundPanelColor = Color.FromHex("#291e1e");
-            FireText.SetMessage("Вычеркнуть");
+            FireText.SetMessage(Loc.GetString("faction-menu-strike"));
         }
 
         if (data.Group == FactionMemberGroup.None)
@@ -80,7 +80,8 @@ public sealed partial class FactionMenuEntry : Control
                         LeaderPanel.Visible = ent != self;
                         LeaderPanel.BackgroundPanelColor = data.Leader ? Color.FromHex("#474747") : Color.FromHex("#2b2b2b");
                         SetLeaderButton.OnPressed += args => SetLeaderPressed?.Invoke(ent, !data.Leader);
-                        SetLeaderButton.ToolTip = data.Leader ? "Снять с поста" : "Назначить лидером";
+                        SetLeaderButton.ToolTip = Loc.GetString(data.Leader
+                            ? "faction-menu-demote" : "faction-menu-promote");
                         break;
                     }
                 default:

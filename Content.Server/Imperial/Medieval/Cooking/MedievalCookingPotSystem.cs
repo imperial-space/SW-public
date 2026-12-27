@@ -302,6 +302,8 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         var sturdy = TryComp<DestructibleComponent>(bowl, out var destructible) && destructible.Thresholds.Count == 0;
         Del(bowl);
         var portion = Spawn(result, Transform(user).Coordinates);
+        if (pot.State == MedievalPotState.Ready)
+            EntityManager.System<LastBells.LastBellsSystem>().MarkDish(uid, portion);
         if (bowlId != null)
             _dishes.SetBowl(portion, bowlId);
         // unbreakable bowls stay unbreakable

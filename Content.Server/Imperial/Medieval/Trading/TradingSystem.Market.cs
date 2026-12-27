@@ -44,6 +44,11 @@ public sealed partial class TradingSystem
         }
 
         var uid = Spawn(null, new EntityCoordinates(map, 0f, 0f));
+        // The global order book and escrow must survive removal of a grid under the map origin.
+        var transform = Transform(uid);
+        transform.GridTraversal = false;
+        if (transform.ParentUid != map)
+            EntityManager.System<SharedTransformSystem>().SetParent(uid, map);
         var market = EnsureComp<TradingMarketComponent>(uid);
         EnsureComp<PublicListingBoardComponent>(uid);
         _market = uid;
@@ -263,6 +268,7 @@ public sealed partial class TradingSystem
         Entity<TradingMarketComponent> market,
         TradingMarketOffer offer)
     {
+        offer.RoadPercent = market.Comp.RoadRates.GetValueOrDefault(offer.Product);
         market.Comp.Offers.Add(offer.Id, offer);
         AddOfferToBook(
             market.Comp.Commodities[offer.CommodityId],
@@ -296,7 +302,7 @@ public sealed partial class TradingSystem
             .ToList();
         var asks = commodityOffers
             .Where(offer => offer.Side == TradingOfferSide.Sell)
-            .OrderBy(offer => offer.Price)
+            .OrderBy(offer => offer.Quote)
             .ThenBy(offer => offer.Sequence)
             .ToList();
         var bids = commodityOffers
@@ -332,7 +338,7 @@ public sealed partial class TradingSystem
 
     internal static bool CanMatchOffers(TradingMarketOffer ask, TradingMarketOffer bid)
     {
-        return bid.Price >= ask.Price &&
+        return bid.Price >= (bid.ParticipantKind == TradingParticipantKind.Trader ? ask.Quote : ask.Price) &&
                !IsSameParticipant(ask, bid) &&
                !(ask.ParticipantKind == TradingParticipantKind.Trader &&
                  bid.ParticipantKind == TradingParticipantKind.Guild);
@@ -388,7 +394,11 @@ public sealed partial class TradingSystem
             }
         }
 
-        var executionPrice = ask.Sequence < bid.Sequence ? ask.Price : bid.Price;
+        var guildSale = ask.ParticipantKind == TradingParticipantKind.Guild &&
+                        bid.ParticipantKind == TradingParticipantKind.Trader;
+        if (guildSale)
+            market.Comp.GuildPurchases.Add(ask.Product);
+        var executionPrice = ask.Sequence < bid.Sequence ? (guildSale ? ask.Quote : ask.Price) : bid.Price;
         var receiptAmount = CompleteBidReceipts(ask);
         var sellerRevenue = Math.Max(0, executionPrice - receiptAmount);
         var sellerPayoutDeferred = ArchiveTrade(
@@ -404,6 +414,14 @@ public sealed partial class TradingSystem
             TryComp<TradingComponent>(buyerPit, out var buyer))
         {
             buyer.Balance += bid.Price - executionPrice;
+        }
+
+        if (ask.ParticipantKind == TradingParticipantKind.Guild &&
+            bid.Pit is { } guildPurchasePit && TryComp<TradingComponent>(guildPurchasePit, out var purchasingPit) &&
+            (bid.ImmediateRecipient ?? purchasingPit.AccountOwner) is { } purchaser)
+        {
+            purchasingPit.Balance += EntityManager.System<Content.Server.Imperial.Medieval.Factions.MedievalFactionsSystem>()
+                .GetGuildPurchaseRebate(purchaser, executionPrice);
         }
 
         if (!sellerPayoutDeferred &&

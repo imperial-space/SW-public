@@ -5,7 +5,7 @@
     xmlns:imp="clr-namespace:Content.Client.Imperial.Roadmap.UI"
     Orientation="Vertical"
     Margin="0 10">
-    <RichTextLabel Name="JobLabel" Text="Нет должности" Margin="12 5 5 5"/>
+    <RichTextLabel Name="JobLabel" Text="{Loc faction-menu-no-job}" Margin="12 5 5 5"/>
     <imp:BorderedPanelContainer Name="BorderedPanel"
             ModulateSelfOverride="White"
             BorderRadius="25"

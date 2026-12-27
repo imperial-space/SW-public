@@ -7,6 +7,6 @@ namespace Content.Server.MagicBarrier.Components
         public bool Active = true;
 
         [DataField]
-        public string Side = "в небе";
+        public LocId Side = "medieval-event-side-sky";
     }
 }

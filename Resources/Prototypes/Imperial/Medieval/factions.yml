@@ -1,11 +1,11 @@
 - type: medievalFaction
   id: Village
-  name: деревня
+  name: medieval-faction-name-village
   showKnown: false
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: merc
-  wantedText: "[color=red]Изгнанник[/color]"
+  wantedText: medieval-faction-recognize-exile
   defaultRelations:
     Legion: Trading
     Miner: Trading
@@ -14,14 +14,14 @@
 
 - type: medievalFaction
   id: Legion
-  name: легион
+  name: medieval-faction-name-legion
   color: "#2c518a"
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: legion
   knownFactions:
-    Insurgency: "[color=red]Чертов предатель, сбежал(а) из легиона![/color]"
-  wantedText: "[color=red]Дезертир![/color]"
+    Insurgency: medieval-faction-recognize-rebel
+  wantedText: medieval-faction-recognize-deserter
   defaultRelations:
     Insurgency: War
     Merc: Trading
@@ -37,14 +37,14 @@
 
 - type: medievalFaction
   id: Insurgency
-  name: мятежники
+  name: medieval-faction-name-insurgency
   color: "#a82e2b"
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: insurgency
   knownFactions:
-    Legion: "[color=red]Бывший сослуживец, грязный легионер![/color]"
-  wantedText: "[color=red]Изменник![/color]"
+    Legion: medieval-faction-recognize-legionary
+  wantedText: medieval-faction-recognize-traitor
   defaultRelations:
     Legion: War
     Merc: Trading
@@ -60,12 +60,12 @@
 
 - type: medievalFaction
   id: Bandit
-  name: банда
+  name: medieval-faction-name-bandit
   color: "#5f6263"
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: bandit
-  wantedText: "[color=red]Изгнанник[/color]"
+  wantedText: medieval-faction-recognize-exile
   defaultRelations:
     #Kayot: War
     Legion: War
@@ -84,7 +84,7 @@
 #  icon:
 #    sprite: Imperial/Medieval/Interface/factions.rsi
 #    state: bandit
-#  wantedText: "[color=red]Изгнанник[/color]"
+#  wantedText: medieval-faction-recognize-exile
 #  defaultRelations:
 #    Bandit: War
 #    Legion: War
@@ -95,11 +95,11 @@
 
 - type: medievalFaction
   id: Merc
-  name: наёмники
+  name: medieval-faction-name-merc
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: merc
-  wantedText: "[color=red]Предатель[/color]"
+  wantedText: medieval-faction-recognize-betrayer
   defaultRelations:
     Insurgency: Trading
     Legion: Trading
@@ -111,11 +111,11 @@
 
 - type: medievalFaction
   id: Collegium
-  name: коллегия
+  name: medieval-faction-name-collegium
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: collegium
-  wantedText: "[color=red]Проклятый![/color]"
+  wantedText: medieval-faction-recognize-cursed
   defaultRelations:
     Cult: War
   blockedRelations:
@@ -128,12 +128,12 @@
 
 - type: medievalFaction
   id: Miner
-  name: шахтёры
+  name: medieval-faction-name-miner
   color: "#397a44"
   icon:
     sprite: Imperial/Medieval/Interface/factions.rsi
     state: miner
-  wantedText: "[color=red]Уволен[/color]"
+  wantedText: medieval-faction-recognize-dismissed
   defaultRelations:
     Legion: Trading
     Insurgency: Trading
@@ -148,14 +148,14 @@
 #  id: Tribe
 #  name: племя
 #  allowHeadhunt: false
-#  wantedText: "[color=red]Изгнанник[/color]"
+#  wantedText: medieval-faction-recognize-exile
 #  envelopeProto: MedievalPaperEnvelopeTribe
 
 - type: medievalFaction
   id: Cult
-  name: культ
+  name: medieval-faction-name-cult
   allowHeadhunt: false
-  wantedText: "[color=red]Неверный![/color]"
+  wantedText: medieval-faction-recognize-heretic
   defaultRelations:
     Collegium: War
     Insurgency: War
@@ -168,7 +168,7 @@
 
 - type: factionRelations
   id: Neutral
-  name: Нейтральные
+  name: medieval-relation-name-neutral
   color: "#aaaaaa"
   icon:
     sprite: Imperial/Medieval/Interface/faction_relations.rsi
@@ -176,7 +176,7 @@
 
 - type: factionRelations
   id: War
-  name: Война
+  name: medieval-relation-name-war
   color: "#ff4a3d"
   icon:
     sprite: Imperial/Medieval/Interface/faction_relations.rsi
@@ -184,7 +184,7 @@
 
 - type: factionRelations
   id: Union
-  name: Союз
+  name: medieval-relation-name-alliance
   color: "#7aee56"
   icon:
     sprite: Imperial/Medieval/Interface/faction_relations.rsi
@@ -193,7 +193,7 @@
 - type: factionRelations
   id: Trading
   color: "#eebe56"
-  name: Торговые
+  name: medieval-relation-name-trade
   icon:
     sprite: Imperial/Medieval/Interface/faction_relations.rsi
     state: trading

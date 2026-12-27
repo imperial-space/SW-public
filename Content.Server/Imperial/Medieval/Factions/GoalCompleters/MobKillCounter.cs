@@ -20,6 +20,20 @@ public sealed partial class MobKillCounter : FactionGoalCompleter
     public string TargetName;
 
     public int Count = 1;
+    private int _baseline;
+
+    public override void Activate(IEntityManager entMan)
+    {
+        _baseline = GetCount(entMan);
+    }
+
+    private int GetCount(IEntityManager entMan)
+    {
+        var factionSystem = entMan.System<MedievalFactionsSystem>();
+        return factionSystem.TryGetFactionDataContainer(out var container)
+            ? container.Value.Comp.MobKills.GetValueOrDefault(Faction, new()).GetValueOrDefault(Id, 0)
+            : 0;
+    }
 
     public override FactionGoalCompleter CreateInstance()
     {
@@ -29,6 +43,7 @@ public sealed partial class MobKillCounter : FactionGoalCompleter
         {
             Faction = this.Faction,
             Id = this.Id,
+            TargetName = this.TargetName,
             Count = random.Next(RandomCount.Item1, RandomCount.Item2)
         };
     }
@@ -39,8 +54,7 @@ public sealed partial class MobKillCounter : FactionGoalCompleter
         if (!factionSystem.TryGetFactionDataContainer(out var container))
             return 0f;
 
-        var kills = container.Value.Comp.MobKills.GetValueOrDefault(Faction, new());
-        var targetKills = kills.GetValueOrDefault(Id, 0);
+        var targetKills = Math.Max(0, GetCount(entMan) - _baseline);
 
         var result = targetKills / (float)Count;
         result = Math.Clamp(result, 0, 1);

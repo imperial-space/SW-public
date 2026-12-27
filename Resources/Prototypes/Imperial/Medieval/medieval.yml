@@ -104,6 +104,8 @@
               doAfter: 6
     - node: medievalstockade
       entity: MedievalStockade
+      transformLogic:
+        - !type:VillageStockadeBuiltTransform {}
       edges:
         - to: start
           completed:
@@ -185,6 +187,8 @@
               doAfter: 16
     - node: medievalstockadeHigh
       entity: MedievalStockadeHigh
+      transformLogic:
+        - !type:VillageStockadeBuiltTransform {}
       edges:
         - to: start
           completed:
@@ -7617,7 +7621,7 @@
 - type: dungeonRoom
   id: MedievalSteroid9x9a
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_steroid.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_steroid.yml
   offset: 0,0
   tags:
   - SteroidMap
@@ -7625,7 +7629,7 @@
 - type: dungeonRoom
   id: MedievalKaravan9x9a
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_steroid.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_steroid.yml
   offset: 10,0
   tags:
   - KaravanMap
@@ -7633,7 +7637,7 @@
 - type: dungeonRoom
   id: MedievalKaravan9x9b
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_steroid.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_steroid.yml
   offset: 20,0
   tags:
   - KaravanMap
@@ -7641,7 +7645,7 @@
 - type: dungeonRoom
   id: MedievalKaravan9x9c
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_steroid.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_steroid.yml
   offset: 30,0
   tags:
   - KaravanMap
@@ -7649,7 +7653,7 @@
 - type: dungeonRoom
   id: MedievalKaravan9x9d
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_steroid.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_steroid.yml
   offset: 40,0
   tags:
   - KaravanMap
@@ -7657,7 +7661,7 @@
 - type: dungeonRoom
   id: MedievalKaravan9x9e
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_steroid.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_steroid.yml
   offset: 50,0
   tags:
   - KaravanMap

@@ -28,7 +28,7 @@
                           HorizontalExpand="True"
                           SizeFlagsStretchRatio="3">
                 <RichTextLabel Name="NameLabel"
-                               Text="Тест тестович"
+                               Text=""
                                HorizontalAlignment="Left"/>
             </BoxContainer>
             <BoxContainer Name="GroupInfo"
@@ -61,7 +61,7 @@
                                             Margin="-7.5 -4"
                                             BorderRadius="25">
                                 <RichTextLabel
-                                    Text="Назначить группу"
+                                    Text="{Loc group-None}"
                                     HorizontalExpand="True"
                                     VerticalExpand="True"
                                     Margin="4"
@@ -105,7 +105,7 @@
                                     Visible="False"
                                     BorderRadius="25">
                         <RichTextLabel Name="Objective"
-                                       Text="Test test"
+                                       Text=""
                                        HorizontalExpand="True"
                                        VerticalExpand="True"
                                        Margin="4 4"
@@ -144,13 +144,13 @@
         <BoxContainer Margin="8 0"
                       HorizontalAlignment="Right">
             <RichTextLabel  Name="YouText"
-                            Text="[color=green]Это вы[/color]"
+                            Text="{Loc faction-menu-self}"
                             Margin="10 0"
                             Visible="False"/>
             <Button Name="RemoveButton"
                     ModulateSelfOverride="#00000000">
                 <RichTextLabel  Name="FireText"
-                                Text="Уволить"
+                                Text="{Loc faction-menu-dismiss}"
                                 HorizontalAlignment="Left"/>
             </Button>
         </BoxContainer>

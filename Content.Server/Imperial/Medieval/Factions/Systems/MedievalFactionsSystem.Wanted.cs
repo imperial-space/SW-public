@@ -30,6 +30,7 @@ public sealed partial class MedievalFactionsSystem
     private void OnRestartCleanup(RoundRestartCleanupEvent args)
     {
         WantedList.Clear();
+        ResetSuccession();
     }
 
     public void AddWanted(EntityUid uid, string job, string performer, string details, ProtoId<MedievalFactionPrototype> proto)

@@ -1,0 +1,889 @@
+- type: factionGoal
+  id: CollegiumCampaignSealsSurvey
+  name: collegium-campaign-seals-survey-name
+  description: collegium-campaign-seals-survey-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Recon
+    distance: 35
+
+- type: factionGoal
+  id: CollegiumCampaignSealsHunt
+  name: collegium-campaign-seals-hunt-name
+  description: collegium-campaign-seals-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: CollegiumCampaignSealsStudy
+  name: collegium-campaign-seals-study-name
+  description: collegium-campaign-seals-study-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+
+- type: factionGoal
+  id: CollegiumCampaignSealsChannel
+  name: collegium-campaign-seals-channel-name
+  description: collegium-campaign-seals-channel-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: mira
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    manaCost: 20
+
+- type: factionGoal
+  id: CollegiumCampaignSealsChoice
+  name: collegium-campaign-seals-choice-name
+  description: collegium-campaign-seals-choice-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Collegium
+      id: ApocalypseRift
+      targetName: apocalypse-rift-target
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Collegium
+      id: LegionFortificationBuilt
+      targetName: collegium-campaign-stonework-target
+      randomCount: [2, 3]
+
+- type: factionGoal
+  id: CollegiumCampaignSealsRecharge
+  name: collegium-campaign-seals-recharge-name
+  description: collegium-campaign-seals-recharge-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Collegium
+      id: BarrierCharged
+      targetName: collegium-campaign-barrier-target
+      randomCount: [2, 3]
+    - !type:MobKillCounter
+      faction: Collegium
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: CollegiumCampaignSealsDelivery
+  name: collegium-campaign-seals-delivery-name
+  description: collegium-campaign-seals-delivery-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalRiftKeyLight
+
+- type: factionGoal
+  id: CollegiumCampaignSealsBreach
+  name: collegium-campaign-seals-breach-name
+  description: collegium-campaign-seals-breach-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: weak
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobSkeletArcher, MedievalMobSkeletWeak, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: CollegiumCampaignSealsCircuit
+  name: collegium-campaign-seals-circuit-name
+  description: collegium-campaign-seals-circuit-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: thar
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    channelSites: 4
+    distance: 12
+    manaCost: 10
+
+- type: factionGoal
+  id: CollegiumCampaignSealsDefense
+  name: collegium-campaign-seals-defense-name
+  description: collegium-campaign-seals-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveChannel
+  name: collegium-campaign-archive-channel-name
+  description: collegium-campaign-archive-channel-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: mira
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    manaCost: 14
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveSurvey
+  name: collegium-campaign-archive-survey-name
+  description: collegium-campaign-archive-survey-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveHunt
+  name: collegium-campaign-archive-hunt-name
+  description: collegium-campaign-archive-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveCatalog
+  name: collegium-campaign-archive-catalog-name
+  description: collegium-campaign-archive-catalog-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: ryn
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+    acceptedSamples: [MedievalMagicStoneKael, MedievalMagicStoneRyn]
+    requiredSamples: 2
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveDelivery
+  name: collegium-campaign-archive-delivery-name
+  description: collegium-campaign-archive-delivery-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalMagicStoneRyn
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveChoice
+  name: collegium-campaign-archive-choice-name
+  description: collegium-campaign-archive-choice-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:RelationsCounter
+      faction: Collegium
+      relation: Union
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Collegium
+      id: LegionFortificationBuilt
+      targetName: collegium-campaign-stonework-target
+      randomCount: [2, 3]
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveVerify
+  name: collegium-campaign-archive-verify-name
+  description: collegium-campaign-archive-verify-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: skeletonjaw
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveRaiders
+  name: collegium-campaign-archive-raiders-name
+  description: collegium-campaign-archive-raiders-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: goblin
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin, MedievalMobGoblin]
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveDecode
+  name: collegium-campaign-archive-decode-name
+  description: collegium-campaign-archive-decode-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: lun
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+    acceptedSamples: [MedievalMagicStoneKael, MedievalMagicStoneRyn, MedievalMagicStoneLun]
+    shuffleSamples: true
+
+- type: factionGoal
+  id: CollegiumCampaignArchiveDefense
+  name: collegium-campaign-archive-defense-name
+  description: collegium-campaign-archive-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Defense
+    enemies: [MedievalMobSkeletFighter, MedievalMobSkeletArcher, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: CollegiumCampaignMercySurvey
+  name: collegium-campaign-mercy-survey-name
+  description: collegium-campaign-mercy-survey-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Recon
+    distance: 30
+
+- type: factionGoal
+  id: CollegiumCampaignMercyHunt
+  name: collegium-campaign-mercy-hunt-name
+  description: collegium-campaign-mercy-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak]
+
+- type: factionGoal
+  id: CollegiumCampaignMercyHerbs
+  name: collegium-campaign-mercy-herbs-name
+  description: collegium-campaign-mercy-herbs-desc
+  icon:
+    sprite: Imperial/Medieval/Chem/Garden/vetr.rsi
+    state: produce
+  completer: !type:ObjectsInInventoriesCounter
+    faction: Collegium
+    requiredTags: [AlchemicIngredient]
+    requiredName: apocalypse-remedies-target
+    randomCount: [4, 5]
+
+- type: factionGoal
+  id: CollegiumCampaignMercyStudy
+  name: collegium-campaign-mercy-study-name
+  description: collegium-campaign-mercy-study-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+
+- type: factionGoal
+  id: CollegiumCampaignMercyChannel
+  name: collegium-campaign-mercy-channel-name
+  description: collegium-campaign-mercy-channel-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: mira
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    manaCost: 16
+
+- type: factionGoal
+  id: CollegiumCampaignMercyDelivery
+  name: collegium-campaign-mercy-delivery-name
+  description: collegium-campaign-mercy-delivery-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalBeeHoneyBandage
+
+- type: factionGoal
+  id: CollegiumCampaignMercyPact
+  name: collegium-campaign-mercy-pact-name
+  description: collegium-campaign-mercy-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll2
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Diplomacy
+    kitPrototype: MedievalCollegiumEmergencyProtocol
+
+- type: factionGoal
+  id: CollegiumCampaignMercyOutbreak
+  name: collegium-campaign-mercy-outbreak-name
+  description: collegium-campaign-mercy-outbreak-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: wolf
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: CollegiumCampaignMercyRemedy
+  name: collegium-campaign-mercy-remedy-name
+  description: collegium-campaign-mercy-remedy-desc
+  icon:
+    sprite: Imperial/Medieval/Gun/rune_health.rsi
+    state: base
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+    sampleTag: AlchemicIngredient
+    requiredSamples: 3
+
+- type: factionGoal
+  id: CollegiumCampaignMercyDefense
+  name: collegium-campaign-mercy-defense-name
+  description: collegium-campaign-mercy-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Defense
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: CollegiumCampaignConcordPact
+  name: collegium-campaign-concord-pact-name
+  description: collegium-campaign-concord-pact-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll2
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Diplomacy
+    kitPrototype: MedievalCollegiumEmergencyProtocol
+
+- type: factionGoal
+  id: CollegiumCampaignConcordSurvey
+  name: collegium-campaign-concord-survey-name
+  description: collegium-campaign-concord-survey-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Recon
+    distance: 40
+
+- type: factionGoal
+  id: CollegiumCampaignConcordHunt
+  name: collegium-campaign-concord-hunt-name
+  description: collegium-campaign-concord-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin]
+
+- type: factionGoal
+  id: CollegiumCampaignConcordDelivery
+  name: collegium-campaign-concord-delivery-name
+  description: collegium-campaign-concord-delivery-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalRuneFlash
+
+- type: factionGoal
+  id: CollegiumCampaignConcordChoice
+  name: collegium-campaign-concord-choice-name
+  description: collegium-campaign-concord-choice-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Collegium
+      id: BarrierCharged
+      targetName: collegium-campaign-barrier-target
+      randomCount: [2, 3]
+    - !type:MobKillCounter
+      faction: Collegium
+      id: LegionFortificationBuilt
+      targetName: collegium-campaign-stonework-target
+      randomCount: [2, 3]
+
+- type: factionGoal
+  id: CollegiumCampaignConcordChannel
+  name: collegium-campaign-concord-channel-name
+  description: collegium-campaign-concord-channel-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: mira
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    manaCost: 18
+
+- type: factionGoal
+  id: CollegiumCampaignConcordRelief
+  name: collegium-campaign-concord-relief-name
+  description: collegium-campaign-concord-relief-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll1
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalScrollBarrierNovice
+
+- type: factionGoal
+  id: CollegiumCampaignConcordAmbush
+  name: collegium-campaign-concord-ambush-name
+  description: collegium-campaign-concord-ambush-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: goblin2
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobGoblin, MedievalMobGoblin, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: CollegiumCampaignConcordRelay
+  name: collegium-campaign-concord-relay-name
+  description: collegium-campaign-concord-relay-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: vel
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    channelSites: 2
+    distance: 40
+    manaCost: 12
+
+- type: factionGoal
+  id: CollegiumCampaignConcordDefense
+  name: collegium-campaign-concord-defense-name
+  description: collegium-campaign-concord-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Defense
+    enemies: [MedievalMobSkeletArcher, MedievalMobGoblin, MedievalMobSkeletMeat]
+
+- type: factionGoal
+  id: CollegiumCampaignStormSurvey
+  name: collegium-campaign-storm-survey-name
+  description: collegium-campaign-storm-survey-desc
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Recon
+    distance: 45
+
+- type: factionGoal
+  id: CollegiumCampaignStormHunt
+  name: collegium-campaign-storm-hunt-name
+  description: collegium-campaign-storm-hunt-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobWolf, MedievalMobWolf]
+
+- type: factionGoal
+  id: CollegiumCampaignStormStudy
+  name: collegium-campaign-storm-study-name
+  description: collegium-campaign-storm-study-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_water.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Research
+
+- type: factionGoal
+  id: CollegiumCampaignStormBuild
+  name: collegium-campaign-storm-build-name
+  description: collegium-campaign-storm-build-desc
+  icon:
+    sprite: Imperial/Medieval/CraftBosses/stone_wall.rsi
+    state: icon
+  completer: !type:MobKillCounter
+    faction: Collegium
+    id: LegionFortificationBuilt
+    targetName: collegium-campaign-stonework-target
+    randomCount: [2, 3]
+
+- type: factionGoal
+  id: CollegiumCampaignStormChannel
+  name: collegium-campaign-storm-channel-name
+  description: collegium-campaign-storm-channel-desc
+  icon:
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: mira
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Channel
+    manaCost: 24
+
+- type: factionGoal
+  id: CollegiumCampaignStormChoice
+  name: collegium-campaign-storm-choice-name
+  description: collegium-campaign-storm-choice-desc
+  icon:
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map
+  completer: !type:AnyFactionGoal
+    alternatives:
+    - !type:MobKillCounter
+      faction: Collegium
+      id: ApocalypseRift
+      targetName: apocalypse-rift-target
+      randomCount: [1, 2]
+    - !type:MobKillCounter
+      faction: Collegium
+      id: ContractDelivered
+      targetName: chain-contract-target
+      randomCount: [1, 2]
+
+- type: factionGoal
+  id: CollegiumCampaignStormDelivery
+  name: collegium-campaign-storm-delivery-name
+  description: collegium-campaign-storm-delivery-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_fire.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Delivery
+    distance: 25
+    deliveryReward: MedievalFoodBreadRye
+
+- type: factionGoal
+  id: CollegiumCampaignStormSurge
+  name: collegium-campaign-storm-surge-name
+  description: collegium-campaign-storm-surge-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: meat
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Hunt
+    enemies: [MedievalMobSkeletMeat, MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+
+- type: factionGoal
+  id: CollegiumCampaignStormRun
+  name: collegium-campaign-storm-run-name
+  description: collegium-campaign-storm-run-desc
+  icon:
+    sprite: Imperial/Medieval/Gun/rune_lighting.rsi
+    state: base
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Recon
+    distance: 35
+    returnSeconds: 25
+
+- type: factionGoal
+  id: CollegiumCampaignStormDefense
+  name: collegium-campaign-storm-defense-name
+  description: collegium-campaign-storm-defense-desc
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  completer: !type:FactionFieldGoal
+    faction: Collegium
+    task: Defense
+    enemies: [MedievalMobSkeletArcher, MedievalMobSkeletFighter, MedievalMobSkeletWeak]
+
+- type: factionGoalsPack
+  id: CollegiumCampaignSealsPack
+  ward: Grounding
+  gift: Brace
+  routes:
+  - mission: CampaignReliefSignal
+    order: [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  - mission: CampaignReliefWatch
+    order: [2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 0]
+  - mission: CampaignReliefShoring
+    order: [1, 2, 3, 0, 4, 5, 6, 7, 10, 9, 8]
+  name: collegium-campaign-seals-name
+  summary: collegium-campaign-seals-summary
+  accent: "#C39968"
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_earth.rsi
+    state: icon
+  goals:
+  - CollegiumCampaignSealsSurvey
+  - CollegiumCampaignSealsHunt
+  - CollegiumCampaignSealsStudy
+  - CollegiumCampaignSealsChannel
+  - CollegiumCampaignSealsChoice
+  - CollegiumCampaignSealsBreach
+  - CollegiumCampaignSealsCircuit
+  - CollegiumCampaignSealsRecharge
+  - CollegiumCampaignSealsDelivery
+  - CollegiumCampaignSealsDefense
+  rewards:
+    CollegiumCampaignSealsHunt: [MedievalScrollBarrier, MedievalScrollBarrierNovice, MedievalRiftKeyEarth]
+    CollegiumCampaignSealsChannel: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft, MedievalScrollBarrierNovice]
+    CollegiumCampaignSealsBreach: [MedievalScrollBarrier, MedievalScrollBarrierNovice]
+    CollegiumCampaignSealsCircuit: [MedievalRuneHealing, MedievalBeeHoneyBandage, MedievalBeeHoneyBandage]
+    CollegiumCampaignSealsDefense: [MedievalScrollBarrier, MedievalRiftKeyLight, MedievalRiftKeyWater, MedievalRiftKeyFire, MedievalRuneHealing]
+  bonuses:
+    CollegiumCampaignSealsHunt:
+      heatDamageMultiplier: 0.88
+      description: campaign-bonus-heat-damage-12
+    CollegiumCampaignSealsChoice:
+      constructionTimeMultiplier: 0.84
+      description: campaign-bonus-construction-time-16
+    CollegiumCampaignSealsDefense:
+      radiationDamageMultiplier: 0.82
+      description: campaign-bonus-radiation-damage-18
+
+- type: factionGoalsPack
+  id: CollegiumCampaignArchivePack
+  ward: Tunnel
+  gift: Refuge
+  routes:
+  - mission: CampaignReliefWatch
+    order: [1, 3, 2, 4, 0, 6, 7, 5, 8, 9, 10]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 3, 4, 7, 5, 6, 10, 8, 9, 0]
+  - mission: CampaignReliefSignal
+    order: [1, 0, 2, 3, 4, 6, 7, 5, 8, 10, 9]
+  name: collegium-campaign-archive-name
+  summary: collegium-campaign-archive-summary
+  accent: "#AC93D3"
+  icon:
+    sprite: Imperial/Medieval/Misc/rift_key_light.rsi
+    state: icon
+  goals:
+  - CollegiumCampaignArchiveSurvey
+  - CollegiumCampaignArchiveHunt
+  - CollegiumCampaignArchiveChannel
+  - CollegiumCampaignArchiveCatalog
+  - CollegiumCampaignArchiveDelivery
+  - CollegiumCampaignArchiveVerify
+  - CollegiumCampaignArchiveRaiders
+  - CollegiumCampaignArchiveDecode
+  - CollegiumCampaignArchiveChoice
+  - CollegiumCampaignArchiveDefense
+  rewards:
+    CollegiumCampaignArchiveHunt: [MedievalMagicStoneKael, MedievalMagicStoneRyn, MedievalBeeHoneyBandage]
+    CollegiumCampaignArchiveDelivery: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    CollegiumCampaignArchiveRaiders: [MedievalMagicStoneKael, MedievalMagicStoneRyn, MedievalMagicStoneLun]
+    CollegiumCampaignArchiveDecode: [MedievalRuneFlash, MedievalRuneArrow, MedievalScrollBarrierNovice]
+    CollegiumCampaignArchiveDefense: [MedievalSpellBookRecodeCollegiumWeakHoly, MedievalRuneFlash, MedievalScrollBarrierNovice, MedievalScrollBarrierNovice]
+  bonuses:
+    CollegiumCampaignArchiveHunt:
+      manaRecoveryMultiplier: 1.1
+      description: campaign-bonus-mana-recovery-10
+    CollegiumCampaignArchiveDelivery:
+      staminaDamageMultiplier: 0.92
+      description: campaign-bonus-stamina-damage-8
+    CollegiumCampaignArchiveDefense:
+      physicalDamageMultiplier: 0.96
+      description: campaign-bonus-physical-damage-4
+
+- type: factionGoalsPack
+  id: CollegiumCampaignMercyPack
+  ward: Vigil
+  gift: Relief
+  routes:
+  - mission: CampaignReliefAid
+    order: [1, 3, 2, 4, 0, 5, 6, 7, 8, 9, 10]
+  - mission: CampaignReliefWatch
+    order: [9, 1, 2, 3, 4, 5, 6, 7, 8, 10, 0]
+  - mission: CampaignReliefRelay
+    order: [2, 1, 3, 0, 4, 5, 6, 7, 10, 8, 9]
+  name: collegium-campaign-mercy-name
+  summary: collegium-campaign-mercy-summary
+  accent: "#83B598"
+  icon:
+    sprite: Imperial/Medieval/Bee/honey-bandage.rsi
+    state: icon
+  goals:
+  - CollegiumCampaignMercySurvey
+  - CollegiumCampaignMercyHunt
+  - CollegiumCampaignMercyHerbs
+  - CollegiumCampaignMercyStudy
+  - CollegiumCampaignMercyChannel
+  - CollegiumCampaignMercyOutbreak
+  - CollegiumCampaignMercyRemedy
+  - CollegiumCampaignMercyDelivery
+  - CollegiumCampaignMercyPact
+  - CollegiumCampaignMercyDefense
+  rewards:
+    CollegiumCampaignMercyHunt: [MedievalBeeHoneyBandage, MedievalBeeHoneyBandage, MedievalRuneHealing, MedievalHealthChemistryBottle]
+    CollegiumCampaignMercyOutbreak: [MedievalBeeHoneyBandage, MedievalBeeHoneyBandage]
+    CollegiumCampaignMercyRemedy: [MedievalHealthChemistryBottle, MedievalHealthChemistryBottle, MedievalRuneHealing]
+    CollegiumCampaignMercyDefense: [MedievalMedkit, MedievalBeeHoneyBandage, MedievalBeeHoneyBandage, MedievalRuneHealing, MedievalRuneHealing]
+  bonuses:
+    CollegiumCampaignMercyHunt:
+      poisonDamageMultiplier: 0.8
+      description: campaign-bonus-poison-damage-20
+    CollegiumCampaignMercyChannel:
+      farmFoodDurationMultiplier: 1.2
+      description: campaign-bonus-farm-food-duration-20
+    CollegiumCampaignMercyDefense:
+      staminaDamageMultiplier: 0.9
+      description: campaign-bonus-stamina-damage-10
+
+- type: factionGoalsPack
+  id: CollegiumCampaignConcordPack
+  ward: Beacon
+  gift: Berths
+  routes:
+  - mission: CampaignReliefRelay
+    order: [3, 1, 2, 4, 6, 5, 0, 7, 8, 9, 10]
+  - mission: CampaignReliefDrill
+    order: [1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 0]
+  - mission: CampaignReliefSignal
+    order: [2, 1, 3, 0, 4, 6, 5, 7, 8, 10, 9]
+  name: collegium-campaign-concord-name
+  summary: collegium-campaign-concord-summary
+  accent: "#D9B673"
+  icon:
+    sprite: Imperial/Medieval/Clothing/Belt/coin_bag.rsi
+    state: icon
+  goals:
+  - CollegiumCampaignConcordSurvey
+  - CollegiumCampaignConcordHunt
+  - CollegiumCampaignConcordPact
+  - CollegiumCampaignConcordDelivery
+  - CollegiumCampaignConcordChoice
+  - CollegiumCampaignConcordChannel
+  - CollegiumCampaignConcordAmbush
+  - CollegiumCampaignConcordRelay
+  - CollegiumCampaignConcordRelief
+  - CollegiumCampaignConcordDefense
+  rewards:
+    CollegiumCampaignConcordHunt: [MedievalRuneFlash, MedievalScrollBarrierNovice, MedievalRevent50]
+    CollegiumCampaignConcordDelivery: [MedievalScrollBarrierNovice, MedievalStoneWallCraft, MedievalStoneLoopHoleCraft]
+    CollegiumCampaignConcordAmbush: [MedievalRuneFlash, MedievalRevent50]
+    CollegiumCampaignConcordRelay: [MedievalScrollBarrier, MedievalRuneHealing]
+    CollegiumCampaignConcordDefense: [MedievalScrollBarrier, MedievalRuneFlash, MedievalRuneFlash, MedievalRevent100]
+  bonuses:
+    CollegiumCampaignConcordHunt:
+      constructionTimeMultiplier: 0.86
+      description: campaign-bonus-construction-time-14
+    CollegiumCampaignConcordChoice:
+      guildPurchaseRebate: 0.06
+      description: campaign-bonus-guild-purchase-rebate-6
+    CollegiumCampaignConcordDefense:
+      contractRewardMultiplier: 1.15
+      description: campaign-bonus-contract-reward-15
+
+- type: factionGoalsPack
+  id: CollegiumCampaignStormPack
+  ward: Rampart
+  gift: Stores
+  routes:
+  - mission: CampaignReliefShoring
+    order: [1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10]
+  - mission: CampaignReliefSignal
+    order: [2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 0]
+  - mission: CampaignReliefRelay
+    order: [1, 0, 2, 3, 4, 5, 6, 8, 10, 7, 9]
+  name: collegium-campaign-storm-name
+  summary: collegium-campaign-storm-summary
+  accent: "#83BAE0"
+  icon:
+    sprite: Imperial/Medieval/Ships/Compass/medieval_compass.rsi
+    state: compass-n
+  goals:
+  - CollegiumCampaignStormSurvey
+  - CollegiumCampaignStormHunt
+  - CollegiumCampaignStormStudy
+  - CollegiumCampaignStormBuild
+  - CollegiumCampaignStormChannel
+  - CollegiumCampaignStormSurge
+  - CollegiumCampaignStormChoice
+  - CollegiumCampaignStormRun
+  - CollegiumCampaignStormDelivery
+  - CollegiumCampaignStormDefense
+  rewards:
+    CollegiumCampaignStormHunt: [MedievalStoneWallCraft, MedievalStoneLoopHoleCraft, MedievalRiftKeyEarth, MedievalBeeHoneyBandage]
+    CollegiumCampaignStormSurge: [MedievalRuneLighting, MedievalRuneFlash]
+    CollegiumCampaignStormRun: [MedievalScrollBarrier, MedievalBeeHoneyBandage, MedievalRuneHealing]
+    CollegiumCampaignStormDefense: [MedievalSpellBookRecodeCollegiumWeakWater, MedievalRuneFlash, MedievalRuneLighting, MedievalScrollBarrierNovice]
+  bonuses:
+    CollegiumCampaignStormHunt:
+      shockDamageMultiplier: 0.82
+      description: campaign-bonus-shock-damage-18
+    CollegiumCampaignStormChannel:
+      heatDamageMultiplier: 0.9
+      description: campaign-bonus-heat-damage-10
+    CollegiumCampaignStormDefense:
+      manaRecoveryMultiplier: 1.1
+      description: campaign-bonus-mana-recovery-10
+
+- type: entity
+  id: MedievalCollegiumReturnSign
+  parent: MedievalFactionDefenseSign
+
+- type: entity
+  id: MedievalFactionChannelFocus
+  parent: MedievalFactionResearchKit
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/MagicStone/stone.rsi
+    state: mira
+
+- type: entity
+  id: MedievalCollegiumEmergencyProtocol
+  parent: MedievalFactionDeliveryKit

@@ -34,12 +34,12 @@ public abstract partial class SharedMedievalFactionsSystem : EntitySystem
         var otherFaction = Proto.Index(comp.Faction);
 
         if (myFaction == otherFaction && myFaction.ShowKnown)
-            args.PushMarkup("[color=green]Из моей фракции, это [/color] " + data.Job.ToLower());
+            args.PushMarkup(Loc.GetString("faction-menu-member", ("job", data.Job.ToLower())));
         else if (myFaction.KnownFactions.TryGetValue(comp.Faction, out var str))
-            args.PushMarkup(str);
+            args.PushMarkup(Loc.GetString(str));
 
         if (comp.Wanted != null && comp.Wanted.Value.Key == me.Faction)
-            args.PushMarkup(comp.Wanted.Value.Value);
+            args.PushMarkup(Loc.GetString(comp.Wanted.Value.Value));
     }
 
     private void OnFactionMenuAction(EntityUid uid, MedievalFactionMemberComponent comp, OpenFactionMenuActionEvent args)
@@ -50,7 +50,7 @@ public abstract partial class SharedMedievalFactionsSystem : EntitySystem
         if (!TryGetFactionDataContainer(out var container))
             return;
 
-        OpenMenu(comp.Faction, container.Value.Comp.CachedMembers.GetOrNew(comp.Faction), comp.MenuAccess);
+        OpenMenu(comp.Faction, container.Value.Comp.CachedMembers.GetOrNew(comp.Faction), comp.EffectiveMenuAccess);
     }
 
     private void OnMeleeHit(EntityUid uid, MedievalFactionMemberComponent comp, MeleeHitEvent args)

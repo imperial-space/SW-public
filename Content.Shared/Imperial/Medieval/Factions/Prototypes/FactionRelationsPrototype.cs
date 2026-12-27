@@ -9,8 +9,10 @@ public sealed class FactionRelationsPrototype : IPrototype
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    [DataField(required: true)]
-    public string Name = default!;
+    [DataField("name", required: true)]
+    private LocId _name;
+
+    public string Name => Loc.GetString(_name);
 
     [DataField(required: true)]
     public SpriteSpecifier Icon = default!;

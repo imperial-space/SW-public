@@ -31,6 +31,7 @@ public sealed class FactionMenuUiController : UIController
             _menu.FirePressed += args => Fire(args, "", false);
             _menu.HeadhuntPressed += (id, details) => Fire(id, details, true);
             _menu.WarPressed += DispatchWar;
+            _menu.GoalPackSelected += SelectGoalPack;
             _menu.SalariesRequested += RequestSalaries;
             _menu.RoleSalarySet += SetRoleSalary;
             _menu.PersonalSalarySet += SetPersonalSalary;
@@ -45,6 +46,7 @@ public sealed class FactionMenuUiController : UIController
             _menu.FirePressed -= args => Fire(args, "", false);
             _menu.HeadhuntPressed -= (id, details) => Fire(id, details, true);
             _menu.WarPressed -= DispatchWar;
+            _menu.GoalPackSelected -= SelectGoalPack;
             _menu.SalariesRequested -= RequestSalaries;
             _menu.RoleSalarySet -= SetRoleSalary;
             _menu.PersonalSalarySet -= SetPersonalSalary;
@@ -69,7 +71,7 @@ public sealed class FactionMenuUiController : UIController
                 break;
             case FactionMenu.MenuMode.Relations:
                 // the networked state generator clones Dictionary fields, data.Relations is a fresh instance on every state.
-                if (ReferenceEquals(data.Relations, previous.Relations))
+                if (data.Access == previous.Access && ReferenceEquals(data.Relations, previous.Relations))
                     return;
 
                 _menu.PopulateRelations(data);
@@ -91,6 +93,11 @@ public sealed class FactionMenuUiController : UIController
     private void RequestSalaries()
     {
         _entityManager.RaisePredictiveEvent(new RequestSalaryStateMessage());
+    }
+
+    private void SelectGoalPack(ProtoId<FactionGoalsPackPrototype> pack)
+    {
+        _entityManager.RaisePredictiveEvent(new SelectFactionGoalPackEvent(pack));
     }
 
     private void SetRoleSalary(string roleType, int amount)

@@ -11,6 +11,11 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Imperial.Medieval.SmithingSystem;
 
+internal sealed class SmithingProductEvent(EntityUid product) : EntityEventArgs
+{
+    public readonly EntityUid Product = product;
+}
+
 public sealed partial class SmithingSystem : SharedSmithingSystem
 {
     [Dependency] private readonly IGameTiming _gameTiming = default!;
@@ -88,7 +93,10 @@ public sealed partial class SmithingSystem : SharedSmithingSystem
 
     private void OnClientStartedGame(Entity<SmithingWorkplaceComponent> ent, ref ClientStartedGameEvent args)
     {
-        ent.Comp.GameState?.Start(_gameTiming.CurTime);
+        if (ent.Comp.GameState is not { Started: false } state)
+            return;
+        state.Smith = args.Actor;
+        state.Start(_gameTiming.CurTime);
     }
 
     private void OnBuiClosed(Entity<SmithingWorkplaceComponent> ent, ref BoundUIClosedEvent args)
@@ -110,7 +118,7 @@ public sealed partial class SmithingSystem : SharedSmithingSystem
 
         _itemSlots.SetLock(ent, ent.Comp.WorkpieceSlot, false);
 
-        var ev = new SmithingCompleteEvent(score);
+        var ev = new SmithingCompleteEvent(score, state.Smith);
         RaiseLocalEvent(ent.Comp.Workpiece.Value, ref ev);
 
         _ui.CloseUis(ent.Owner);
@@ -124,6 +132,10 @@ public sealed partial class SmithingSystem : SharedSmithingSystem
         var ev = new SmithingApplyBehaviorsEvent(itemUid, args.Score);
         RaiseLocalEvent(ent, ref ev);
 
+        // A failed workpiece can be destroyed by a quality behaviour.
+        if (args.Smith is { } smith && !TerminatingOrDeleted(smith) && !TerminatingOrDeleted(itemUid) &&
+            !EntityManager.IsQueuedForDeletion(itemUid))
+            RaiseLocalEvent(smith, new SmithingProductEvent(itemUid));
         QueueDel(ent);
     }
 

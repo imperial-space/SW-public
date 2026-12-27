@@ -1,0 +1,148 @@
+# Optional landmark. Each rescue project also receives a shrine three tiles to its south.
+- type: entity
+  id: MedievalNineShrine
+  parent: MedievalMineFixture
+  components:
+  - type: Sprite
+    state: booktable_fire
+  - type: PointLight
+    color: "#FFC887"
+    radius: 3
+    energy: 1.3
+  - type: NineShrine
+  - type: UserInterface
+    interfaces:
+      enum.ShrineKey.Oaths:
+        type: ShrineBoundUserInterface
+
+- type: entity
+  id: MedievalVotiveStone
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: mogila1
+    drawdepth: HighFloorObjects
+  - type: VotiveStone
+
+- type: entity
+  id: MedievalTerraNursery
+  parent: hydroponicsSoil
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CraftBosses/dirt.rsi
+    state: icon
+
+# Non-blocking traces, linked to one named inquiry by the server.
+- type: entity
+  id: MedievalMemorialTrace
+  abstract: true
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: MemorialTrace
+  - type: PointLight
+    color: "#EBB57D"
+    radius: 2.3
+    energy: 0.75
+
+- type: entity
+  id: MedievalMemorialLetter
+  parent: MedievalMemorialTrace
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: scroll3
+
+- type: entity
+  id: MedievalMemorialUrn
+  parent: MedievalMemorialTrace
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jar2
+
+- type: entity
+  id: MedievalVotiveTrail
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: paint2
+    color: "#FFDA92"
+  - type: PointLight
+    color: "#FFCF80"
+    radius: 2.5
+    energy: 1.2
+
+- type: entity
+  id: MedievalRootBridge
+  parent: MedievalMineChalk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/wooden.rsi
+    state: wood
+    drawdepth: FloorTiles
+
+# Personal consignments are issued by shrines and retired with the vow.
+- type: entity
+  id: MedievalKrezaParcel
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VotiveLoad
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags3
+
+- type: entity
+  id: MedievalVotiveSledge
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VotiveLoad
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Pullable
+    fixedRotation: true
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    drawdepth: Objects
+    noRot: true
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      cargo:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 12
+        layer: []
+        mask:
+        - MobMask
+
+- type: entity
+  id: MedievalSomaStretcher
+  parent: MedievalVotiveSledge
+  components:
+  - type: Sprite
+    state: bed2
+  - type: HeldSpeedModifier
+    walkModifier: 0.65
+    sprintModifier: 0.65
+
+- type: entity
+  id: MedievalZaigoDecoy
+  parent: MedievalVotiveSledge
+  components:
+  - type: Sprite
+    layers:
+    - state: storage_pallet
+    - state: bags1

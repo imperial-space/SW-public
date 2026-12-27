@@ -51,7 +51,7 @@ public sealed partial class ExecutionsCounter : FactionGoalCompleter
         var proto = IoCManager.Resolve<IPrototypeManager>().Index(TargetFaction);
         return Loc.GetString(
             desctiptionString,
-            ("targetFaction", Loc.GetString(proto.Name)),
+            ("targetFaction", proto.Name),
             ("count", Count));
     }
 }

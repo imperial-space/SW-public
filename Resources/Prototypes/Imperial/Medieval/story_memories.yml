@@ -1,0 +1,789 @@
+# Rooms are read north to south. A dash is void. The floor is edged with solid walls.
+# E door, S arrival, @ witness, abc shuffled objects, 1-4 furniture, L light, = path.
+- type: entity
+  id: MedievalMemoryFixture
+  parent: MedievalMineFixture
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StoryMemoryFixture
+  - type: PointLight
+    color: "#FFE2AA"
+    radius: 2.4
+    energy: 0.9
+  - type: Sprite
+    drawdepth: Objects
+
+- type: entity
+  id: MedievalMemoryExit
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: door
+
+- type: entity
+  id: MedievalMemoryDecorGrain
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags3
+
+- type: entity
+  id: MedievalMemoryDecorBeam
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: wood_2
+
+- type: entity
+  id: MedievalMemoryDecorWheat
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: wheat1
+
+- type: entity
+  id: MedievalMemoryDecorBarrel
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/pit.rsi
+    state: barrel
+
+- type: entity
+  id: MedievalMemoryDecorCoal
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: coal
+
+- type: entity
+  id: MedievalMemoryDecorIron
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: iron_ingot
+
+- type: entity
+  id: MedievalMemoryDecorCrate
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: box
+
+- type: entity
+  id: MedievalMemoryDecorTool
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/repairkit.rsi
+    state: blacksmith_kit
+
+- type: entity
+  id: MedievalMemoryDecorBanner
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_banner.rsi
+    state: banner_red
+
+- type: entity
+  id: MedievalMemoryDecorSign
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: sign_1
+
+- type: entity
+  id: MedievalMemoryDecorBed
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bed
+
+- type: entity
+  id: MedievalMemoryDecorHerb
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/blood.rsi
+    state: produce
+
+- type: entity
+  id: MedievalMemoryDecorJar
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: jar2
+
+- type: entity
+  id: MedievalMemoryDecorCloth
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: cloth_3
+
+- type: entity
+  id: MedievalMemoryDecorChain
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: chain
+
+- type: entity
+  id: MedievalMemoryDecorGrave
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: mogila2
+
+- type: entity
+  id: MedievalMemoryDecorBook
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_books.rsi
+    state: bk1
+
+- type: entity
+  id: MedievalMemoryDecorChair
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/chair.rsi
+    state: chair
+
+- type: entity
+  id: MedievalMemoryDecorChart
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/treasure_map.rsi
+    state: treasure_map
+
+- type: entity
+  id: MedievalMemoryDecorLamp
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: torch
+
+- type: entity
+  id: MedievalMemoryDecorRock
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/rock/little_rock.rsi
+    state: rockmoss_s4
+
+- type: entity
+  id: MedievalMemoryDecorRoot
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/root.rsi
+    state: icon
+
+- type: entity
+  id: MedievalMemoryDecorHide
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: wolfskin
+
+- type: entity
+  id: MedievalMemoryDecorShield
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield2
+
+- type: entity
+  id: MedievalMemoryDecorOrders
+  parent: MedievalMineFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/quest.rsi
+    state: leg
+
+- type: entity
+  id: MedievalMemoryWitnessK01
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/crow.rsi
+    state: crow
+
+- type: entity
+  id: MedievalMemoryObjectK01A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/millstones.rsi
+    state: millstones
+
+- type: entity
+  id: MedievalMemoryObjectK01B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: bags2
+
+- type: entity
+  id: MedievalMemoryObjectK01C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/steeringwheel.rsi
+    state: wheel
+
+- type: storyMemory
+  memorialRegister: true
+  id: K01
+  surface: Archive
+  witness: MedievalMemoryWitnessK01
+  objects: [MedievalMemoryObjectK01A, MedievalMemoryObjectK01B, MedievalMemoryObjectK01C]
+  furniture: [MedievalMemoryDecorGrain, MedievalMemoryDecorBeam, MedievalMemoryDecorWheat, MedievalMemoryDecorBarrel]
+  layout:
+  - "----1..b..3----"
+  - "----..L....----"
+  - "122-..===..-334"
+  - ".a===..=..===c."
+  - "..L.=..=..=.L.."
+  - "..4.=======.42."
+  - "---...@=...----"
+  - "---.2..S.1.----"
+  - "----..=E=.-----"
+
+- type: entity
+  id: MedievalMemoryWitnessK02
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/goblin.rsi
+    state: monkey
+
+- type: entity
+  id: MedievalMemoryObjectK02A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/cooling_bath.rsi
+    state: icon
+
+- type: entity
+  id: MedievalMemoryObjectK02B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/foundry.rsi
+    state: icon
+
+- type: entity
+  id: MedievalMemoryObjectK02C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Lathe/blacksmith.rsi
+    state: icon
+
+- type: storyMemory
+  memorialRegister: true
+  id: K02
+  surface: Forge
+  witness: MedievalMemoryWitnessK02
+  objects: [MedievalMemoryObjectK02A, MedievalMemoryObjectK02B, MedievalMemoryObjectK02C]
+  furniture: [MedievalMemoryDecorCoal, MedievalMemoryDecorIron, MedievalMemoryDecorCrate, MedievalMemoryDecorTool]
+  layout:
+  - "1.2...---...2.1"
+  - "..a.L..-..L.b.."
+  - "..===..3..===.."
+  - "-..=..===..=..-"
+  - "---===.@.===---"
+  - "-..=..===..=..-"
+  - "..===..S..===.."
+  - "..4.L..=..L.c.."
+  - "1.3...=E=...3.2"
+
+- type: entity
+  id: MedievalMemoryWitnessK03
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/fox.rsi
+    state: fox
+
+- type: entity
+  id: MedievalMemoryObjectK03A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: map1
+
+- type: entity
+  id: MedievalMemoryObjectK03B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: torch_colone
+
+- type: entity
+  id: MedievalMemoryObjectK03C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/materials.rsi
+    state: wood_3
+
+- type: storyMemory
+  memorialRegister: true
+  id: K03
+  surface: Grove
+  witness: MedievalMemoryWitnessK03
+  objects: [MedievalMemoryObjectK03A, MedievalMemoryObjectK03B, MedievalMemoryObjectK03C]
+  furniture: [MedievalMemoryDecorBeam, MedievalMemoryDecorGrain, MedievalMemoryDecorBanner, MedievalMemoryDecorSign]
+  layout:
+  - "--2...---4...--"
+  - "--.a.1---..c.--"
+  - "-..==.L..L==..-"
+  - "...=========..2"
+  - ".1..3..@..3...."
+  - "3....==S==...41"
+  - "---.==.=.==.---"
+  - "---.b..=..2.---"
+  - "----4..E.4.----"
+
+- type: entity
+  id: MedievalMemoryWitnessK04
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/pnya.rsi
+    state: peni
+
+- type: entity
+  id: MedievalMemoryObjectK04A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/mortar.rsi
+    state: stupca
+
+- type: entity
+  id: MedievalMemoryObjectK04B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Bee/custom-hive.rsi
+    state: icon
+
+- type: entity
+  id: MedievalMemoryObjectK04C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/pit.rsi
+    state: watertank
+
+- type: storyMemory
+  memorialRegister: true
+  id: K04
+  surface: Grove
+  witness: MedievalMemoryWitnessK04
+  objects: [MedievalMemoryObjectK04A, MedievalMemoryObjectK04B, MedievalMemoryObjectK04C]
+  furniture: [MedievalMemoryDecorBed, MedievalMemoryDecorHerb, MedievalMemoryDecorJar, MedievalMemoryDecorCloth]
+  layout:
+  - "-----4.b.4-----"
+  - "-1.1..===..1.1-"
+  - "-...L..=..L...-"
+  - "-3..=..@..=..3-"
+  - "--..=======..--"
+  - "2.==...S...==.2"
+  - ".a..-..=..-..c."
+  - "..L.-..=..-.L.."
+  - "-3.--.2E2.--.3-"
+
+- type: entity
+  id: MedievalMemoryWitnessK05
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/plague_ghost.rsi
+    state: ghost
+
+- type: entity
+  id: MedievalMemoryObjectK05A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: rope
+
+- type: entity
+  id: MedievalMemoryObjectK05B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Drinks/wooden_beaker.rsi
+    state: beaker
+
+- type: entity
+  id: MedievalMemoryObjectK05C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/secretbox.rsi
+    state: icon
+
+- type: storyMemory
+  memorialRegister: true
+  id: K05
+  surface: Mines
+  witness: MedievalMemoryWitnessK05
+  objects: [MedievalMemoryObjectK05A, MedievalMemoryObjectK05B, MedievalMemoryObjectK05C]
+  furniture: [MedievalMemoryDecorBarrel, MedievalMemoryDecorChain, MedievalMemoryDecorGrave, MedievalMemoryDecorCrate]
+  layout:
+  - "1.a.1---2.c.2--"
+  - "..=..---..=...."
+  - "4.=.L---L.=.3.4"
+  - "..=========...."
+  - "---..@.=..---.-"
+  - "--..===S==....-"
+  - "--..=.4=.=.L..-"
+  - "--.b=.2=.===..-"
+  - "--4..1.E...2.1-"
+
+- type: entity
+  id: MedievalMemoryWitnessK06
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/dark_mage.rsi
+    state: darkmage
+
+- type: entity
+  id: MedievalMemoryObjectK06A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Astrolabe/astrolabe.rsi
+    state: icon
+
+- type: entity
+  id: MedievalMemoryObjectK06B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/MagicStone/reliefstone.rsi
+    state: standart
+
+- type: entity
+  id: MedievalMemoryObjectK06C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: booktable_base
+
+- type: storyMemory
+  memorialRegister: true
+  id: K06
+  surface: Archive
+  witness: MedievalMemoryWitnessK06
+  objects: [MedievalMemoryObjectK06A, MedievalMemoryObjectK06B, MedievalMemoryObjectK06C]
+  furniture: [MedievalMemoryDecorBook, MedievalMemoryDecorChair, MedievalMemoryDecorChart, MedievalMemoryDecorLamp]
+  layout:
+  - ".1b.1..2..1.1.."
+  - ".L===..=..===L."
+  - "..=.-..=..-.=.."
+  - "1.a.-.3@3.-.c.1"
+  - "..=.-..=..-.=.."
+  - ".L===========L."
+  - ".2..4..S..4..2."
+  - "----..===..----"
+  - "----.1.E.1.----"
+
+- type: entity
+  id: MedievalMemoryWitnessK07
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/hunter.rsi
+    state: base
+
+- type: entity
+  id: MedievalMemoryObjectK07A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_loot.rsi
+    state: bearskin
+
+- type: entity
+  id: MedievalMemoryObjectK07B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/beartrap.rsi
+    state: mousetrap
+
+- type: entity
+  id: MedievalMemoryObjectK07C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Fishing/Objects/FishingBag/fishing_basket.rsi
+    state: icon
+
+- type: storyMemory
+  memorialRegister: true
+  id: K07
+  surface: Grove
+  witness: MedievalMemoryWitnessK07
+  objects: [MedievalMemoryObjectK07A, MedievalMemoryObjectK07B, MedievalMemoryObjectK07C]
+  furniture: [MedievalMemoryDecorRock, MedievalMemoryDecorRoot, MedievalMemoryDecorHide, MedievalMemoryDecorBeam]
+  layout:
+  - "-----1.4.2-----"
+  - "-2.1..L=..4----"
+  - "-...a===..=..4-"
+  - "1.L..-.@.-===c."
+  - "2.==.-.=.-..L.."
+  - "-.==.==S==.1.3-"
+  - "-.b...==.=..---"
+  - "--3.4..=..2.---"
+  - "-----1.E.4-----"
+
+- type: entity
+  id: MedievalMemoryWitnessK08
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/hobgoblin.rsi
+    state: hobgoblin
+
+- type: entity
+  id: MedievalMemoryObjectK08A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Misc/mdv_books.rsi
+    state: bk2
+
+- type: entity
+  id: MedievalMemoryObjectK08B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: plushie_archer
+
+- type: entity
+  id: MedievalMemoryObjectK08C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: revent_7
+
+- type: storyMemory
+  memorialRegister: true
+  id: K08
+  surface: Archive
+  witness: MedievalMemoryWitnessK08
+  objects: [MedievalMemoryObjectK08A, MedievalMemoryObjectK08B, MedievalMemoryObjectK08C]
+  furniture: [MedievalMemoryDecorChair, MedievalMemoryDecorCloth, MedievalMemoryDecorJar, MedievalMemoryDecorCrate]
+  layout:
+  - "1.2.-..b..-.2.1"
+  - "..L.-.===.-.L.."
+  - ".a=======.===c."
+  - ".3..=..=..=..3."
+  - "--.4=..@..=4.--"
+  - "..3.=..=..=.3.."
+  - "1.L.===S===.L.1"
+  - "-2....===....2-"
+  - "----.4.E.4.----"
+
+- type: entity
+  id: MedievalMemoryWitnessK09
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/skelet_legion.rsi
+    state: base
+
+- type: entity
+  id: MedievalMemoryObjectK09A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_banner.rsi
+    state: banner_red_gold
+
+- type: entity
+  id: MedievalMemoryObjectK09B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: shield1
+
+- type: entity
+  id: MedievalMemoryObjectK09C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Materials/mdv.rsi
+    state: gear
+
+- type: storyMemory
+  memorialRegister: true
+  id: K09
+  surface: Mines
+  witness: MedievalMemoryWitnessK09
+  objects: [MedievalMemoryObjectK09A, MedievalMemoryObjectK09B, MedievalMemoryObjectK09C]
+  furniture: [MedievalMemoryDecorShield, MedievalMemoryDecorBanner, MedievalMemoryDecorOrders, MedievalMemoryDecorLamp]
+  layout:
+  - "...2.1.4.1.2..."
+  - ".a==..===..==b."
+  - ".1.=.L.=.L.=.1."
+  - "---=.3.@.3.=---"
+  - "---=========---"
+  - ".1...=.S.=...1."
+  - ".4.c.=.=.===.4."
+  - "..L===.===..L.."
+  - "2.1..-.E.-..1.2"
+
+- type: entity
+  id: MedievalMemoryWitnessK10
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Mobs/golem.rsi
+    state: golem
+
+- type: entity
+  id: MedievalMemoryObjectK10A
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/kotel.rsi
+    state: kotel
+
+- type: entity
+  id: MedievalMemoryObjectK10B
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/distiller.rsi
+    state: icon
+
+- type: entity
+  id: MedievalMemoryObjectK10C
+  parent: MedievalMemoryFixture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: torch
+
+- type: storyMemory
+  memorialRegister: true
+  id: K10
+  surface: Forge
+  witness: MedievalMemoryWitnessK10
+  objects: [MedievalMemoryObjectK10A, MedievalMemoryObjectK10B, MedievalMemoryObjectK10C]
+  furniture: [MedievalMemoryDecorCoal, MedievalMemoryDecorJar, MedievalMemoryDecorBeam, MedievalMemoryDecorBarrel]
+  layout:
+  - "---2.a...4.1---"
+  - "---..=.L.=..---"
+  - "--3..=====..2--"
+  - ".c===..@..===b."
+  - "..L.=..=..=.L.."
+  - ".4.3=.===.=3.4."
+  - "----.==S==.----"
+  - "----.1.=.2.----"
+  - "----...E...----"

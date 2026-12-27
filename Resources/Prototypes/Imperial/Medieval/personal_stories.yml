@@ -1,0 +1,611 @@
+- type: entity
+  id: MedievalStoryEvidence
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+    state: scroll2
+  - type: StoryEvidence
+
+- type: personalStory
+  id: S01
+  district: K01
+  testimony: [0, 1]
+  clues: [MedievalStoryClueBread, MedievalStoryClueSalt, MedievalStoryClueGrain]
+  calling: Craft
+  trials: [Compare, Trace, Sort]
+  west: Supper
+  east: Seeds
+
+- type: personalStory
+  id: S02
+  district: K01
+  testimony: [2, 0]
+  clues: [MedievalStoryCluePost, MedievalStoryCluePlan, MedievalStoryClueSluice]
+  calling: Scout
+  trials: [Trace, Sort, Valves]
+  west: Berth
+  east: Flood
+
+- type: personalStory
+  id: S03
+  district: K01
+  testimony: [1, 0]
+  clues: [MedievalStoryClueStone, MedievalStoryClueDough, MedievalStoryClueStove]
+  calling: Craft
+  trials: [Compare, Weigh, Heat]
+  west: Provisions
+  east: Ash
+
+- type: personalStory
+  id: S04
+  district: K01
+  testimony: [1, 2]
+  clues: [MedievalStoryClueSlip, MedievalStoryClueLedger, MedievalStoryClueBowl]
+  calling: Bargain
+  trials: [Sort, Compare, Trace]
+  west: Supper
+  east: Provisions
+
+- type: personalStory
+  id: S05
+  district: K01
+  testimony: [0, 2]
+  clues: [MedievalStoryClueBeam, MedievalStoryClueBelt, MedievalStoryClueWheel]
+  calling: Device
+  trials: [Trace, Work, Balance]
+  west: Flood
+  east: Stock
+
+- type: personalStory
+  id: S06
+  district: K01
+  testimony: [2, 1]
+  clues: [MedievalStoryClueSprout, MedievalStoryClueWater, MedievalStoryClueSprout]
+  calling: Research
+  trials: [Sort, Valves, Compare]
+  west: Lookout
+  east: Seeds
+
+- type: personalStory
+  id: S07
+  district: K02
+  testimony: [1, 2]
+  clues: [MedievalStoryClueClay, MedievalStoryClueMould, MedievalStoryClueForge]
+  calling: Craft
+  trials: [Work, Compare, Heat]
+  west: Blade
+  east: Brace
+
+- type: personalStory
+  id: S08
+  district: K02
+  testimony: [2, 0]
+  clues: [MedievalStoryClueHammer, MedievalStoryClueSlab, MedievalStoryClueHatch]
+  calling: Rescue
+  trials: [Echo, Compare, Work]
+  west: Pick
+  east: Shelter
+
+- type: personalStory
+  id: S09
+  district: K02
+  testimony: [2, 1]
+  clues: [MedievalStoryClueNails, MedievalStoryClueParcel, MedievalStoryClueSeal]
+  calling: Mystery
+  trials: [Compare, Work, Reverse]
+  west: Rumours
+  east: Steel
+
+- type: personalStory
+  id: S10
+  district: K02
+  testimony: [0, 2]
+  clues: [MedievalStoryClueShield, MedievalStoryClueSeal, MedievalStoryClueLeather]
+  calling: Bargain
+  trials: [Work, Witness, Swap]
+  west: Shield
+  east: Berth
+
+- type: personalStory
+  id: S11
+  district: K02
+  testimony: [1, 0]
+  clues: [MedievalStoryClueIron, MedievalStoryCluePlate, MedievalStoryClueCoal]
+  calling: Rescue
+  trials: [Heat, Weigh, Rush]
+  west: Ash
+  east: Medicine
+
+- type: personalStory
+  id: S12
+  district: K02
+  testimony: [0, 1]
+  clues: [MedievalStoryClueLoad, MedievalStoryClueGear, MedievalStoryClueBasket]
+  calling: Device
+  trials: [Weigh, Balance, Valves]
+  west: Brace
+  east: Rope
+
+- type: personalStory
+  id: S13
+  district: K03
+  testimony: [1, 0]
+  clues: [MedievalStoryClueLamp, MedievalStoryClueSign, MedievalStoryClueGlass]
+  calling: Scout
+  trials: [Trace, Compare, Reverse]
+  west: Torches
+  east: Road
+
+- type: personalStory
+  id: S14
+  district: K03
+  testimony: [2, 0]
+  clues: [MedievalStoryClueBandage, MedievalStoryClueBark, MedievalStoryClueRope]
+  calling: Rescue
+  trials: [Compare, Trace, Work]
+  west: Shelter
+  east: Rope
+
+- type: personalStory
+  id: S15
+  district: K03
+  testimony: [0, 2]
+  clues: [MedievalStoryCluePass, MedievalStoryClueSeal, MedievalStoryClueCrate]
+  calling: Bargain
+  trials: [Sort, Witness, Rush]
+  west: Berth
+  east: Road
+
+- type: personalStory
+  id: S16
+  district: K03
+  testimony: [0, 1]
+  clues: [MedievalStoryClueClay, MedievalStoryClueBoot, MedievalStoryCluePrint]
+  calling: Mystery
+  trials: [Work, Reverse, Trace]
+  west: Provisions
+  east: Decoy
+
+- type: personalStory
+  id: S17
+  district: K03
+  testimony: [2, 1]
+  clues: [MedievalStoryClueRibbon, MedievalStoryClueBanner, MedievalStoryClueBark]
+  calling: Scout
+  trials: [Echo, Sort, Trace]
+  west: Lookout
+  east: Road
+
+- type: personalStory
+  id: S18
+  district: K03
+  testimony: [1, 2]
+  clues: [MedievalStoryClueLamp, MedievalStoryClueGear, MedievalStoryClueBeacon]
+  calling: Device
+  trials: [Valves, Work, Balance]
+  west: Stock
+  east: Lamp
+
+- type: personalStory
+  id: S19
+  district: K04
+  testimony: [2, 0]
+  clues: [MedievalStoryClueCup, MedievalStoryClueStove, MedievalStoryClueBarrel]
+  calling: Research
+  trials: [Compare, Heat, Swap]
+  west: Medicine
+  east: Honey
+
+- type: personalStory
+  id: S20
+  district: K04
+  testimony: [1, 2]
+  clues: [MedievalStoryClueComb, MedievalStoryClueWax, MedievalStoryClueHive]
+  calling: Scout
+  trials: [Weigh, Trace, Work]
+  west: Honey
+  east: Lamp
+
+- type: personalStory
+  id: S21
+  district: K04
+  testimony: [0, 2]
+  clues: [MedievalStoryClueBandage, MedievalStoryClueSteam, MedievalStoryClueHatch]
+  calling: Mystery
+  trials: [Reverse, Heat, Trace]
+  west: Medicine
+  east: Shield
+
+- type: personalStory
+  id: S22
+  district: K04
+  testimony: [1, 0]
+  clues: [MedievalStoryClueBoards, MedievalStoryClueCloth, MedievalStoryClueDummy]
+  calling: Rescue
+  trials: [Compare, Work, Rush]
+  west: Shelter
+  east: Lookout
+
+- type: personalStory
+  id: S23
+  district: K04
+  testimony: [0, 1]
+  clues: [MedievalStoryClueSeal, MedievalStoryClueHerb, MedievalStoryClueMortar]
+  calling: Bargain
+  trials: [Witness, Compare, Balance]
+  west: Medicine
+  east: Honey
+
+- type: personalStory
+  id: S24
+  district: K04
+  testimony: [2, 1]
+  clues: [MedievalStoryClueRope, MedievalStoryClueBoards, MedievalStoryClueRoot]
+  calling: Device
+  trials: [Balance, Valves, Weigh]
+  west: Medicine
+  east: Flood
+
+- type: personalStory
+  id: S25
+  district: K05
+  testimony: [0, 2]
+  clues: [MedievalStoryClueTicket, MedievalStoryClueRope, MedievalStoryClueCase]
+  calling: Mystery
+  trials: [Work, Echo, Swap]
+  west: Berth
+  east: Lamp
+
+- type: personalStory
+  id: S26
+  district: K05
+  testimony: [2, 0]
+  clues: [MedievalStoryClueRope, MedievalStoryClueLoad, MedievalStoryClueWheel]
+  calling: Device
+  trials: [Compare, Balance, Valves]
+  west: Flood
+  east: Brace
+
+- type: personalStory
+  id: S27
+  district: K05
+  testimony: [1, 2]
+  clues: [MedievalStoryClueVial, MedievalStoryClueCloth, MedievalStoryClueNet]
+  calling: Research
+  trials: [Sort, Compare, Reverse]
+  west: Rope
+  east: Flood
+
+- type: personalStory
+  id: S28
+  district: K05
+  testimony: [2, 1]
+  clues: [MedievalStoryClueGoblet, MedievalStoryClueChair, MedievalStoryClueGoblet]
+  calling: Bargain
+  trials: [Echo, Witness, Sort]
+  west: Decoy
+  east: Supper
+
+- type: personalStory
+  id: S29
+  district: K05
+  testimony: [0, 1]
+  clues: [MedievalStoryClueWater, MedievalStoryClueRock, MedievalStoryClueBronze]
+  calling: Scout
+  trials: [Compare, Rush, Work]
+  west: Lookout
+  east: Rope
+
+- type: personalStory
+  id: S30
+  district: K05
+  testimony: [1, 0]
+  clues: [MedievalStoryClueGrave, MedievalStoryClueSlab, MedievalStoryClueLock]
+  calling: Rescue
+  trials: [Work, Balance, Valves]
+  west: Road
+  east: Rumours
+
+- type: personalStory
+  id: S31
+  district: K06
+  testimony: [2, 1]
+  clues: [MedievalStoryClueChart, MedievalStoryCluePlan, MedievalStoryClueDoor]
+  calling: Research
+  trials: [Trace, Sort, Work]
+  west: Road
+  east: Stock
+
+- type: personalStory
+  id: S32
+  district: K06
+  testimony: [1, 2]
+  clues: [MedievalStoryClueLamp, MedievalStoryClueGlass, MedievalStoryCluePage]
+  calling: Device
+  trials: [Echo, Valves, Reverse]
+  west: Torches
+  east: Lamp
+
+- type: personalStory
+  id: S33
+  district: K06
+  testimony: [2, 0]
+  clues: [MedievalStoryClueModel, MedievalStoryClueGear, MedievalStoryClueModel]
+  calling: Bargain
+  trials: [Valves, Balance, Witness]
+  west: Hammer
+  east: Brace
+
+- type: personalStory
+  id: S34
+  district: K06
+  testimony: [0, 2]
+  clues: [MedievalStoryClueBook, MedievalStoryClueLedger, MedievalStoryClueStars]
+  calling: Craft
+  trials: [Sort, Weigh, Reverse]
+  west: Rumours
+  east: Brace
+
+- type: personalStory
+  id: S35
+  district: K06
+  testimony: [0, 1]
+  clues: [MedievalStoryClueChime, MedievalStoryCluePipe, MedievalStoryCluePipe]
+  calling: Scout
+  trials: [Echo, Compare, Balance]
+  west: Lookout
+  east: Quake
+
+- type: personalStory
+  id: S36
+  district: K06
+  testimony: [1, 0]
+  clues: [MedievalStoryClueBook, MedievalStoryCluePage, MedievalStoryClueParcel]
+  calling: Rescue
+  trials: [Work, Valves, Rush]
+  west: Torches
+  east: Storm
+
+- type: personalStory
+  id: S37
+  district: K07
+  testimony: [2, 0]
+  clues: [MedievalStoryClueTrack, MedievalStoryCluePrint, MedievalStoryClueTrack]
+  calling: Scout
+  trials: [Compare, Rush, Sort]
+  west: Honey
+  east: Decoy
+
+- type: personalStory
+  id: S38
+  district: K07
+  testimony: [0, 2]
+  clues: [MedievalStoryClueHide, MedievalStoryCluePost, MedievalStoryClueRoot]
+  calling: Craft
+  trials: [Heat, Balance, Reverse]
+  west: Rumours
+  east: Lamp
+
+- type: personalStory
+  id: S39
+  district: K07
+  testimony: [1, 2]
+  clues: [MedievalStoryClueChime, MedievalStoryClueBark, MedievalStoryClueRock]
+  calling: Research
+  trials: [Echo, Trace, Work]
+  west: Lookout
+  east: Road
+
+- type: personalStory
+  id: S40
+  district: K07
+  testimony: [1, 0]
+  clues: [MedievalStoryClueTrap, MedievalStoryClueRope, MedievalStoryClueWedge]
+  calling: Rescue
+  trials: [Work, Balance, Heat]
+  west: Lookout
+  east: Brace
+
+- type: personalStory
+  id: S41
+  district: K07
+  testimony: [0, 1]
+  clues: [MedievalStoryCluePaint, MedievalStoryClueRoot, MedievalStoryClueCrate]
+  calling: Bargain
+  trials: [Trace, Sort, Rush]
+  west: Road
+  east: Seeds
+
+- type: personalStory
+  id: S42
+  district: K07
+  testimony: [2, 1]
+  clues: [MedievalStoryClueRope, MedievalStoryClueGear, MedievalStoryClueLoad]
+  calling: Device
+  trials: [Trace, Reverse, Weigh]
+  west: Decoy
+  east: Rope
+
+- type: personalStory
+  id: S43
+  district: K08
+  testimony: [0, 2]
+  clues: [MedievalStoryClueJar, MedievalStoryClueWax, MedievalStoryClueCoin]
+  calling: Mystery
+  trials: [Compare, Trace, Swap]
+  west: Provisions
+  east: Hammer
+
+- type: personalStory
+  id: S44
+  district: K08
+  testimony: [2, 0]
+  clues: [MedievalStoryClueCase, MedievalStoryClueTool, MedievalStoryClueCrate]
+  calling: Bargain
+  trials: [Swap, Work, Rush]
+  west: Pick
+  east: Stock
+
+- type: personalStory
+  id: S45
+  district: K08
+  testimony: [1, 0]
+  clues: [MedievalStoryClueTablet, MedievalStoryClueDoll, MedievalStoryClueGem]
+  calling: Research
+  trials: [Swap, Echo, Work]
+  west: Lookout
+  east: Rumours
+
+- type: personalStory
+  id: S46
+  district: K08
+  testimony: [0, 1]
+  clues: [MedievalStoryCluePlan, MedievalStoryClueChair, MedievalStoryClueBronze]
+  calling: Bargain
+  trials: [Sort, Valves, Witness]
+  west: Road
+  east: Supper
+
+- type: personalStory
+  id: S47
+  district: K08
+  testimony: [2, 1]
+  clues: [MedievalStoryClueCoin, MedievalStoryClueCloth, MedievalStoryClueNet]
+  calling: Device
+  trials: [Sort, Swap, Reverse]
+  west: Rumours
+  east: Hammer
+
+- type: personalStory
+  id: S48
+  district: K08
+  testimony: [1, 2]
+  clues: [MedievalStoryClueLedger, MedievalStoryClueBowl, MedievalStoryClueHatch]
+  calling: Craft
+  trials: [Compare, Weigh, Trace]
+  west: Supper
+  east: Berth
+
+- type: personalStory
+  id: S49
+  district: K09
+  testimony: [0, 2]
+  clues: [MedievalStoryClueOrders, MedievalStoryCluePlan, MedievalStoryClueBanner]
+  calling: Bargain
+  trials: [Echo, Sort, Rush]
+  west: Shelter
+  east: Berth
+
+- type: personalStory
+  id: S50
+  district: K09
+  testimony: [1, 0]
+  clues: [MedievalStoryClueShield, MedievalStoryClueShield, MedievalStoryClueDummy]
+  calling: Mystery
+  trials: [Heat, Compare, Sort]
+  west: Decoy
+  east: Shield
+
+- type: personalStory
+  id: S51
+  district: K09
+  testimony: [2, 1]
+  clues: [MedievalStoryClueTablet, MedievalStoryClueSlab, MedievalStoryClueKey]
+  calling: Rescue
+  trials: [Unarmed, Trace, Work]
+  west: Shelter
+  east: Shield
+
+- type: personalStory
+  id: S52
+  district: K09
+  testimony: [1, 2]
+  clues: [MedievalStoryClueWheel, MedievalStoryClueNet, MedievalStoryClueGear]
+  calling: Craft
+  trials: [Balance, Reverse, Valves]
+  west: Lookout
+  east: Rope
+
+- type: personalStory
+  id: S53
+  district: K09
+  testimony: [2, 0]
+  clues: [MedievalStoryCluePipe, MedievalStoryCluePage, MedievalStoryClueClay]
+  calling: Device
+  trials: [Valves, Echo, Work]
+  west: Brace
+  east: Decoy
+
+- type: personalStory
+  id: S54
+  district: K09
+  testimony: [0, 1]
+  clues: [MedievalStoryClueGrave, MedievalStoryClueChart, MedievalStoryClueTablet]
+  calling: Scout
+  trials: [Trace, Reverse, Compare]
+  west: Decoy
+  east: Lookout
+
+- type: personalStory
+  id: S55
+  district: K10
+  testimony: [0, 1]
+  clues: [MedievalStoryClueSteam, MedievalStoryClueSteam, MedievalStoryClueFunnel]
+  calling: Device
+  trials: [Weigh, Heat, Valves]
+  west: Stock
+  east: Ash
+
+- type: personalStory
+  id: S56
+  district: K10
+  testimony: [2, 1]
+  clues: [MedievalStoryClueBark, MedievalStoryClueGem, MedievalStoryClueNeedle]
+  calling: Scout
+  trials: [Echo, Trace, Unarmed]
+  west: Storm
+  east: Quake
+
+- type: personalStory
+  id: S57
+  district: K10
+  testimony: [1, 2]
+  clues: [MedievalStoryClueAsh, MedievalStoryClueCloth, MedievalStoryCluePipe]
+  calling: Rescue
+  trials: [Heat, Compare, Valves]
+  west: Ash
+  east: Supper
+
+- type: personalStory
+  id: S58
+  district: K10
+  testimony: [0, 2]
+  clues: [MedievalStoryClueBoards, MedievalStoryClueResin, MedievalStoryClueStove]
+  calling: Research
+  trials: [Compare, Sort, Heat]
+  west: Brace
+  east: Stock
+
+- type: personalStory
+  id: S59
+  district: K10
+  testimony: [2, 0]
+  clues: [MedievalStoryClueLamp, MedievalStoryClueTorch, MedievalStoryClueSeal]
+  calling: Bargain
+  trials: [Work, Compare, Witness]
+  west: Lamp
+  east: Torches
+
+- type: personalStory
+  id: S60
+  district: K10
+  testimony: [1, 0]
+  clues: [MedievalStoryClueClay, MedievalStoryClueLock, MedievalStoryClueMould]
+  calling: Craft
+  trials: [Work, Reverse, Weigh]
+  west: Torches
+  east: Road

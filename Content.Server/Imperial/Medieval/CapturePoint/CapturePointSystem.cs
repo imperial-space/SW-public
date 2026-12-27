@@ -71,6 +71,7 @@ public sealed class CapturePointSystem : SharedCapturePointSystem
         SubscribeLocalEvent<CapturePointComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<CapturePointComponent, StartCapturePointMessage>(OnStartCapture);
         SubscribeLocalEvent<SpawnAfterInteractComponent, BeforeSpawnAfterInteractEvent>(OnBeforeSpawn);
+        SubscribeLocalEvent<MedievalFortificationKitComponent, BeforeSpawnAfterInteractEvent>(OnBeforeFortification);
     }
 
     private void OnInteractHand(Entity<CapturePointComponent> ent, ref InteractHandEvent args)
@@ -534,7 +535,7 @@ public sealed class CapturePointSystem : SharedCapturePointSystem
         var query = EntityQueryEnumerator<MedievalFactionMemberComponent>();
         while (query.MoveNext(out var uid, out var member))
         {
-            if (member.Faction != enemy.Value || member.MenuAccess != FactionMenuAccess.Full)
+            if (member.Faction != enemy.Value || member.EffectiveMenuAccess != FactionMenuAccess.Full)
                 continue;
 
             if (!_playerManager.TryGetSessionByEntity(uid, out var session))
@@ -657,6 +658,16 @@ public sealed class CapturePointSystem : SharedCapturePointSystem
     }
 
     private void OnBeforeSpawn(Entity<SpawnAfterInteractComponent> ent, ref BeforeSpawnAfterInteractEvent args)
+    {
+        CheckConstructionZone(ent.Owner, ref args);
+    }
+
+    private void OnBeforeFortification(Entity<MedievalFortificationKitComponent> ent, ref BeforeSpawnAfterInteractEvent args)
+    {
+        CheckConstructionZone(ent.Owner, ref args);
+    }
+
+    private void CheckConstructionZone(EntityUid ent, ref BeforeSpawnAfterInteractEvent args)
     {
         if (args.User is not { } user)
             return;

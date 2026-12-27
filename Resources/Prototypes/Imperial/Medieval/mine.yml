@@ -27,7 +27,7 @@
   id: MedievalMineCave9x9a
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 0,0
   tags:
   - MineCave
@@ -36,7 +36,7 @@
   id: MedievalMineCave9x9b
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 10,0
   tags:
   - MineCave
@@ -45,7 +45,7 @@
   id: MedievalMineCave9x9c
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 20,0
   tags:
   - MineCave
@@ -54,7 +54,7 @@
   id: MedievalMineCave9x9d
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 30,0
   tags:
   - MineCave
@@ -63,7 +63,7 @@
   id: MedievalMineCave9x9e
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 40,0
   tags:
   - MineCave
@@ -72,7 +72,7 @@
   id: MedievalMineCave9x9f
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 50,0
   tags:
   - MineCave
@@ -81,7 +81,7 @@
   id: MedievalMineCave9x9g
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 60,0
   tags:
   - MineCave
@@ -90,7 +90,7 @@
   id: MedievalMineCave9x9h
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 70,0
   tags:
   - MineCave
@@ -99,7 +99,7 @@
   id: MedievalMineCave9x9k
   ignoreTile: FloorShuttlePurple
   size: 9,9
-  atlas: /Maps/Dungeon/medieval_mine.yml
+  atlas: /Maps/Imperial/Medieval/Dungeon/medieval_mine.yml
   offset: 80,0
   tags:
   - MineCave

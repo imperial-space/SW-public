@@ -1,0 +1,789 @@
+- type: tile
+  id: MedievalGateArchive
+  name: collegium-bio-archive
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/archive.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepWood
+
+- type: tile
+  id: MedievalGateArchiveWorn
+  name: collegium-bio-archive
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/archiveworn.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepWood
+
+- type: tile
+  id: MedievalGateArchiveInlay
+  name: collegium-bio-archive
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/archiveinlay.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepWood
+
+- type: tile
+  id: MedievalGateArchivePath
+  name: collegium-bio-archive
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/archivepath.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepWood
+
+- type: entity
+  id: MedievalGateRoomLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: PointLight
+    color: "#FFE9CD"
+    radius: 6.5
+    energy: 0.85
+
+- type: entity
+  id: MedievalGatePassageLight
+  parent: MedievalGateRoomLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    radius: 5
+    energy: 0.75
+
+- type: entity
+  id: MedievalGateDoorLight
+  parent: MedievalGateRoomLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#FFE6BB"
+    radius: 3
+    energy: 1.25
+
+- type: entity
+  abstract: true
+  id: MedievalGateWallBase
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1000
+        mask: [ FullTileMask ]
+        layer: [ WallLayer ]
+  - type: Tag
+    tags: [ Wall ]
+  - type: Occluder
+  - type: Airtight
+  - type: IsRoof
+  - type: BlockWeather
+  - type: Sprite
+    drawdepth: Walls
+
+- type: entity
+  id: MedievalGateArchiveWall
+  parent: MedievalGateWallBase
+  components:
+  - type: Icon
+    sprite: Imperial/Medieval/Walls/stone_wall_ancient.rsi
+    state: full
+  - type: IconSmooth
+    key: walls
+    base: stone
+  - type: Sprite
+    sprite: Imperial/Medieval/Walls/stone_wall_ancient.rsi
+
+- type: tile
+  id: MedievalGateForge
+  name: collegium-bio-forge
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/forge.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepTile
+
+- type: tile
+  id: MedievalGateForgeWorn
+  name: collegium-bio-forge
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/forgeworn.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepTile
+
+- type: tile
+  id: MedievalGateForgeInlay
+  name: collegium-bio-forge
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/forgeinlay.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepTile
+
+- type: tile
+  id: MedievalGateForgePath
+  name: collegium-bio-forge
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/forgepath.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepTile
+
+- type: entity
+  id: MedievalGateForgeWall
+  parent: MedievalGateWallBase
+  components:
+  - type: Icon
+    sprite: Imperial/Medieval/Walls/stone_wall_dark.rsi
+    state: full
+  - type: IconSmooth
+    key: walls
+    base: stone
+  - type: Sprite
+    sprite: Imperial/Medieval/Walls/stone_wall_dark.rsi
+
+- type: tile
+  id: MedievalGateMines
+  name: collegium-bio-mines
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/mines.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepAsteroid
+
+- type: tile
+  id: MedievalGateMinesWorn
+  name: collegium-bio-mines
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/minesworn.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepAsteroid
+
+- type: tile
+  id: MedievalGateMinesInlay
+  name: collegium-bio-mines
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/minesinlay.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepAsteroid
+
+- type: tile
+  id: MedievalGateMinesPath
+  name: collegium-bio-mines
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/minespath.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepAsteroid
+
+- type: entity
+  id: MedievalGateMinesWall
+  parent: MedievalGateWallBase
+  components:
+  - type: Icon
+    sprite: Imperial/Medieval/Walls/rock.rsi
+    state: rock
+  - type: IconSmooth
+    key: walls
+    mode: NoSprite
+  - type: SmoothEdge
+  - type: Sprite
+    sprite: Imperial/Medieval/Walls/rock.rsi
+    netsync: false
+    layers:
+    - state: rock
+    - map: [ "enum.EdgeLayer.South" ]
+      state: rock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: rock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: rock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: rock_west
+
+- type: tile
+  id: MedievalGateGrove
+  name: collegium-bio-grove
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/grove.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepGrass
+
+- type: tile
+  id: MedievalGateGroveWorn
+  name: collegium-bio-grove
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/groveworn.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepGrass
+
+- type: tile
+  id: MedievalGateGroveInlay
+  name: collegium-bio-grove
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/groveinlay.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepGrass
+
+- type: tile
+  id: MedievalGateGrovePath
+  name: collegium-bio-grove
+  sprite: /Textures/Imperial/Medieval/CollegiumGate/grovepath.png
+  baseTurf: Space
+  isSpace: true
+  indestructible: true
+  footstepSounds:
+    collection: FootstepGrass
+
+- type: entity
+  id: MedievalGateGroveWall
+  parent: MedievalGateWallBase
+  components:
+  - type: Icon
+    sprite: Imperial/Medieval/Walls/stone_wall_ancient.rsi
+    state: full
+  - type: IconSmooth
+    key: walls
+    base: stone
+  - type: Sprite
+    sprite: Imperial/Medieval/Walls/stone_wall_ancient.rsi
+
+# Compact fixtures leave adjacent passage tiles clear.
+- type: entity
+  abstract: true
+  id: MedievalGateScenery
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.32
+        density: 100
+        mask: [ MachineMask ]
+        layer: [ MidImpassable ]
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: Imperial/Medieval/Decor/medieval_decor.rsi
+
+- type: entity
+  id: MedievalGateJar
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: jar2
+
+- type: entity
+  id: MedievalGateBooks
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: scroll3
+
+- type: entity
+  id: MedievalGateMap
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: map1
+
+- type: entity
+  id: MedievalGateBarrel
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/pit.rsi
+    state: barrel
+
+- type: entity
+  id: MedievalGateBush
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/GrassBush.rsi
+    scale: 0.5, 0.5
+    state: grass_high_bush1
+
+- type: entity
+  id: MedievalGateMoonflowers
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Chem/Garden/luna.rsi
+    state: stage-3
+
+- type: entity
+  id: MedievalGateSupport
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/mines.rsi
+    state: support
+
+- type: entity
+  id: MedievalGateShelf
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/bookshelf.rsi
+    layers:
+    - state: base
+    - state: book-12
+
+- type: entity
+  id: MedievalGateCoal
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: ore_coal
+
+- type: entity
+  id: MedievalGateIron
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: ore_iron
+
+- type: entity
+  id: MedievalGateBox
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: box
+
+- type: entity
+  id: MedievalGateSacks
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: bags2
+
+- type: entity
+  id: MedievalGateGrave
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: mogila2
+
+- type: entity
+  id: MedievalGateStones
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/rock/little_rock.rsi
+    state: rock_s4
+
+- type: entity
+  id: MedievalGateRubble
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Decor/rock/little_rock.rsi
+    state: rock_s6
+
+- type: entity
+  id: MedievalGateDesk
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: booktable_base
+
+- type: entity
+  id: MedievalGateRack
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: rack
+
+- type: entity
+  id: MedievalGateUrn
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: jar4
+
+- type: entity
+  id: MedievalGateBarrow
+  parent: MedievalGateScenery
+  components:
+  - type: Sprite
+    state: mogila1
+
+- type: collegiumBiome
+  id: Archive
+  name: collegium-bio-archive
+  summary: collegium-bio-archive-desc
+  floor: MedievalGateArchive
+  accentWall: MedievalGateForgeWall
+  scenery: [MedievalGateDesk, MedievalGateMap, MedievalGateShelf, MedievalGateBooks, MedievalGateBox, MedievalGateJar]
+  color: "#668C99"
+  trapDamage: Cold
+  enemies: [MedievalMobSkeletWeak, MedievalMobSkeletArcher]
+  loot: [MedievalScrollBarrierNovice, MedievalMagicStoneRyn, MedievalMagicStoneLun, MedievalRuneFlash]
+
+- type: collegiumBiome
+  id: Forge
+  name: collegium-bio-forge
+  summary: collegium-bio-forge-desc
+  floor: MedievalGateForge
+  accentWall: MedievalGateArchiveWall
+  scenery: [MedievalGateRack, MedievalGateBox, MedievalGateCoal, MedievalGateIron, MedievalGateBarrel, MedievalGateSacks]
+  color: "#AA775B"
+  trapDamage: Heat
+  enemies: [MedievalMobSkeletMeat, MedievalMobSkeletFighter]
+  loot: [MedievalClothingOuterArmorIronCuirassLight, MedievalRevent50, MedievalSpearRusty, MedievalBeeHoneyBandage]
+
+- type: collegiumBiome
+  id: Mines
+  name: collegium-bio-mines
+  summary: collegium-bio-mines-desc
+  floor: MedievalGateMines
+  accentWall: MedievalGateForgeWall
+  scenery: [MedievalGateSupport, MedievalGateBarrel, MedievalGateBox, MedievalGateSacks, MedievalGateIron, MedievalGateCoal]
+  color: "#88807D"
+  trapDamage: Piercing
+  enemies: [MedievalMobGoblin, MedievalMobHobGoblin, MedievalMobSpiderCave, MedievalMobSkeletWeak]
+  loot: [MedievalRevent50, MedievalRevent100, MedievalLootWeak, MedievalBeeHoneyBandage]
+
+- type: collegiumBiome
+  id: Grove
+  name: collegium-bio-grove
+  summary: collegium-bio-grove-desc
+  floor: MedievalGateGrove
+  accentWall: MedievalGateMinesWall
+  scenery: [MedievalGateGrave, MedievalGateBush, MedievalGateBarrow, MedievalGateUrn, MedievalGateBush, MedievalGateMoonflowers]
+  color: "#7A9071"
+  trapDamage: Poison
+  enemies: [MedievalMobWolf, MedievalMobSpider]
+  loot: [MedievalFoodBreadRye, MedievalBeeHoneyBandage, MedievalRuneHealing, MedievalCucumberSeeds]
+
+- type: entity
+  id: MedievalCollegiumGatePlatform
+  parent: BaseStructure
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-1.5,1.5,1.5"
+        hard: false
+        layer: []
+        mask: []
+  - type: InteractionOutline
+
+- type: entity
+  id: MedievalCollegiumGate
+  parent: MedievalCollegiumGatePlatform
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/arch.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: gate
+      map: [ arch ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CollegiumGateVisual.EntryOpen:
+        arch:
+          True: { state: portal }
+          False: { state: gate }
+  - type: PointLight
+    enabled: false
+    color: "#A796DA"
+    radius: 3
+    energy: 1.4
+  - type: Icon
+    sprite: Imperial/Medieval/CollegiumGate/arch.rsi
+    state: gate
+  - type: CollegiumGate
+  - type: UserInterface
+    interfaces:
+      enum.CollegiumGateUiKey.Key:
+        type: CollegiumGateBoundUserInterface
+
+- type: entity
+  id: MedievalCollegiumGateExit
+  parent: MedievalCollegiumGatePlatform
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/arch.rsi
+    state: exit
+    drawdepth: HighFloorObjects
+  - type: PointLight
+    color: "#D4AC64"
+    radius: 2.4
+    energy: 1.2
+  - type: CollegiumGateEndpoint
+
+- type: entity
+  id: MedievalCollegiumGateOpeningKey
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: key
+  - type: Item
+    size: Tiny
+  - type: CollegiumGateOpeningKey
+
+- type: entity
+  id: MedievalCollegiumGateExitKey
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: exit_key
+  - type: Item
+    size: Tiny
+  - type: CollegiumGateExitKey
+
+- type: entity
+  id: MedievalCollegiumGateBarrier
+  parent: BaseStructure
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: barrier
+    drawdepth: Walls
+  - type: Icon
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: barrier
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      barrier:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1000
+        layer: [ WallLayer ]
+  - type: Occluder
+
+- type: entity
+  id: MedievalCollegiumGateDial
+  components:
+  - type: UserInterface
+    interfaces:
+      enum.CollegiumGateUiKey.Device:
+        type: GateDeviceBoundUserInterface
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: dial
+  - type: Clickable
+  - type: InteractionOutline
+  - type: CollegiumGateMechanism
+    kind: Seal
+
+- type: entity
+  id: MedievalCollegiumGateRelay
+  parent: MedievalCollegiumGateDial
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: tablet
+  - type: CollegiumGateMechanism
+    kind: Relay
+
+- type: entity
+  id: MedievalCollegiumGateClue
+  components:
+  - type: UserInterface
+    interfaces:
+      enum.CollegiumGateUiKey.Device:
+        type: GateDeviceBoundUserInterface
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: tablet
+  - type: Clickable
+  - type: InteractionOutline
+  - type: CollegiumGateClue
+
+- type: entity
+  parent: StatusEffectSlowdown
+  id: MedievalGateFrost
+
+- type: entity
+  parent: StatusEffectSlowdown
+  id: MedievalGateVenom
+
+- type: entity
+  id: MedievalCollegiumGateTrap
+  parent: MedievalCollegiumGateDial
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    drawdepth: FloorTiles
+    state: trap
+  - type: CollegiumGateMechanism
+    kind: Trap
+  - type: StepTrigger
+    requiredTriggeredSpeed: 0
+    intersectRatio: 0.15
+    stepOn: true
+  - type: CollisionWake
+    enabled: false
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      trap:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        layer: [ SlipLayer ]
+
+- type: alert
+  id: MedievalCollegiumGateCountdown
+  icons:
+  - sprite: /Textures/Imperial/Medieval/CollegiumGate/devices.rsi
+    state: hourglass
+  name: collegium-gate-countdown-name
+  description: collegium-gate-countdown-desc
+
+- type: entity
+  id: MedievalCollegiumGateRouteMarker
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/arch.rsi
+    state: exit
+    scale: 0.28, 0.28
+    drawdepth: HighFloorObjects
+  - type: PointLight
+    color: "#EAC56E"
+    radius: 2
+    energy: 1
+  - type: TimedDespawn
+    lifetime: 20
+
+- type: entity
+  id: MedievalCollegiumGateCipherClue
+  parent: MedievalCollegiumGateClue
+  components:
+  - type: Sprite
+    state: cipher
+
+- type: entity
+  id: MedievalCollegiumGateCipher
+  parent: MedievalCollegiumGateDial
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: cipher
+  - type: CollegiumGateMechanism
+    kind: Cipher
+
+- type: entity
+  id: MedievalCollegiumGateShutter
+  parent: MedievalCollegiumGateDial
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    state: shutter
+  - type: CollegiumGateMechanism
+    kind: Shutter
+
+- type: entity
+  id: MedievalCollegiumGateAlarm
+  parent: MedievalCollegiumGateTrap
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    drawdepth: FloorTiles
+    state: alarm
+  - type: PointLight
+    enabled: false
+    color: "#EB8B4F"
+    radius: 2.2
+    energy: 1.4
+  - type: CollegiumGateMechanism
+    kind: Alarm
+
+- type: entity
+  id: MedievalCollegiumGateMine
+  parent: MedievalCollegiumGateAlarm
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    drawdepth: FloorTiles
+    state: mine
+  - type: PointLight
+    enabled: false
+    color: "#FE6B67"
+    radius: 2
+    energy: 1.6
+  - type: CollegiumGateMechanism
+    kind: Mine
+
+- type: entity
+  id: MedievalCollegiumGateArc
+  parent: MedievalCollegiumGateAlarm
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/devices.rsi
+    drawdepth: FloorTiles
+    state: arc
+  - type: PointLight
+    enabled: false
+    color: "#B58DFF"
+    radius: 2.6
+    energy: 1.6
+  - type: CollegiumGateMechanism
+    kind: Arc
+
+- type: entity
+  id: MedievalCollegiumGateHiddenVent
+  components:
+  - type: CollegiumGateMechanism
+    kind: Vent
+  - type: CollegiumGatePoisonRoom
+
+- type: entity
+  id: MedievalCollegiumGatePoisonMist
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/CollegiumGate/poison_mist.rsi
+    state: mist
+    color: "#FFFFFF60"
+    scale: 4.8, 4.8
+    drawdepth: Effects
+  - type: PointLight
+    color: "#A8C571"
+    radius: 3
+    energy: 1.4

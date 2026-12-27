@@ -113,7 +113,7 @@ public abstract partial class AchievementCondition
 
                 if (proto.TryIndex<MedievalFactionPrototype>(factionId, out var factionProto))
                 {
-                    name = Loc.GetString(factionProto.Name);
+                    name = factionProto.Name;
                     color = factionProto.Color;
                 }
 
