@@ -13,9 +13,14 @@ public abstract class SharedNeedSleepSystem : EntitySystem
     public short GetSleepStage(NeedSleepComponent component)
     {
         if (component.MaxSleepLevel <= 0f)
-            return 0;
+            return -1;
 
-        return (short)Math.Clamp(Math.Round(component.SleepLevel / component.MaxSleepLevel * 4.1f), 0, 4);
+        var ratio = component.SleepLevel / component.MaxSleepLevel;
+        if (ratio < 0.5f)
+            return -1;
+
+        var normalized = (ratio - 0.5f) / 0.5f;
+        return (short)Math.Clamp((int)(normalized * 5f), 0, 4);
     }
 
     private void OnRefreshMovementSpeed(Entity<NeedSleepComponent> ent, ref RefreshMovementSpeedModifiersEvent args)

@@ -34,8 +34,8 @@ public sealed partial class NeedSleepComponent : Component
         set => _sleepLevel = Math.Clamp(value, 0f, MaxSleepLevel);
     }
 
-    public short LastSleepStage = 0;
-    public short CurrentSleepStage = 0;
+    public short LastSleepStage = -1;
+    public short CurrentSleepStage = -1;
 
     /// <summary>
     /// Максимальная сонливость

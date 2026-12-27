@@ -122,7 +122,7 @@ public sealed partial class NeedSleepSystem : SharedNeedSleepSystem
 
     private void TryShowAlert(Entity<NeedSleepComponent> ent, short sleepStage)
     {
-        if (sleepStage > 0)
+        if (sleepStage != -1)
             _alerts.ShowAlert(ent.Owner, ent.Comp.TiredAlert, sleepStage);
         else
             _alerts.ClearAlert(ent.Owner, ent.Comp.TiredAlert);
