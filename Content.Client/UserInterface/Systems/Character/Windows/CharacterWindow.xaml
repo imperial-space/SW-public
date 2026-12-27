@@ -31,6 +31,22 @@
                                  VerticalAlignment="Center"/>
                 </Button>
                 <!-- Imperial medieval diet button end -->
+                <!-- Imperial medieval diet button start -->
+                <Button Name="DietButton"
+                        Access="Public"
+                        Visible="False"
+                        VerticalAlignment="Center"
+                        Margin="8 0 8 0"
+                        MinSize="44 44"
+                        ToolTip="{Loc 'alerts-medieval-diet-desc'}">
+                    <TextureRect Name="DietButtonIcon"
+                                 Access="Public"
+                                 Stretch="KeepAspectCentered"
+                                 SetSize="32 32"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                </Button>
+                <!-- Imperial medieval diet button end -->
             </BoxContainer>
             <!-- Imperial medieval faction menu start -->
             <Label Name="FactionLabel" Access="Public" Text="{Loc 'character-info-faction-label'}" HorizontalAlignment="Center"/>
