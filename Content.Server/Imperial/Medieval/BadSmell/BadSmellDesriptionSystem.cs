@@ -14,6 +14,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Map.Components;
 using Content.Shared.Maps;
 using Content.Shared.Clothing.Components;
+using Content.Shared.Imperial.Medieval.Perfume;
 
 namespace Content.Server.BadSmell
 {
@@ -36,7 +37,7 @@ namespace Content.Server.BadSmell
 
         //private readonly Dictionary<EntityUid, float> _cachedWashValues = new(); // Кэш значений "мытья"
         private readonly Dictionary<EntityUid, TimeSpan> _nextSoundPlayTime = new(); // Таймеры для звуков
-        private readonly Dictionary<EntityUid, float> _previousSmellLevels = new(); // Кэшируем предыдущий уровень запаха для сущности
+
 
         public override void Initialize()
         {
@@ -81,8 +82,9 @@ namespace Content.Server.BadSmell
         private void OnStart(EntityUid uid, BadSmellComponent component, ComponentStartup args)
         {
             _nextSoundPlayTime[uid] = _timing.CurTime; // Инициализируем таймер звука
-            var alertLevel = (short)Math.Clamp(Math.Round(component.SmellLevel / component.MaxSmellLevel * 4.1f), 0, 4);
-            _alerts.ShowAlert(component.Owner, component.SmellAlert, alertLevel);
+            var alertLevel = GetAlertLevel(uid);
+            if (alertLevel != 0)
+                _alerts.ShowAlert(component.Owner, component.SmellAlert, alertLevel);
             if (TryComp<BadSmellRaceModifierComponent>(uid, out var race))
                 component.GrowTemp *= race.Modifier;
         }
@@ -120,7 +122,7 @@ namespace Content.Server.BadSmell
             else if (component.SmellLevel < 25f)
                 args.PushMarkup(Loc.GetString("bad-smell-level-fresh"));
         }
-        
+
         TimeSpan StartTime = TimeSpan.FromSeconds(0f);
         TimeSpan EndTime = TimeSpan.FromSeconds(0f);
         TimeSpan ReloadTime = TimeSpan.FromSeconds(25f);
@@ -179,15 +181,16 @@ namespace Content.Server.BadSmell
             PerformSmellEffects(uid, comp, curTime, coords);
         }
 
-        private void PerformSmellEffects(EntityUid uid, BadSmellComponent comp, TimeSpan curTime, EntityCoordinates coords)
+        public void PerformSmellEffects(EntityUid uid, BadSmellComponent comp, TimeSpan curTime, EntityCoordinates coords)
         {
-            var alertLevel = (short)Math.Clamp(Math.Round(comp.SmellLevel / comp.MaxSmellLevel * 4.1f), 0, 4);
-            // Обновляем алерт только если уровень запаха изменился
-            if (!_previousSmellLevels.TryGetValue(uid, out var previousLevel) || Math.Abs(previousLevel - comp.SmellLevel) > 0.01f)
-            {
-                _alerts.ShowAlert(comp.Owner, comp.SmellAlert, alertLevel);
-                _previousSmellLevels[uid] = comp.SmellLevel;  // Обновляем закэшированный уровень
-            }
+            if (HasComp<PerfumeTargetComponent>(uid))
+                return;
+
+            var alertLevel = GetAlertLevel(uid);
+            if (alertLevel != 0)
+                _alerts.ShowAlert(uid, comp.SmellAlert, alertLevel);
+            else
+                _alerts.ClearAlert(uid, comp.SmellAlert);
 
             // Звуки проигрываем с ограничением по времени
             if (_random.Prob(comp.SmellLevel / 120f) && comp.SmellLevel > 55 && curTime > _nextSoundPlayTime.GetValueOrDefault(uid, TimeSpan.Zero))
@@ -241,6 +244,12 @@ namespace Content.Server.BadSmell
             return 0f;
         }
 
+        public short GetAlertLevel(EntityUid uid)
+        {
+            if (!TryComp<BadSmellComponent>(uid, out var comp))
+                return 0;
+            return (short)Math.Clamp(Math.Round(comp.SmellLevel / comp.MaxSmellLevel * 4.1f), 0, 4);
+        }
 
     }
 }
