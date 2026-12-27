@@ -53,6 +53,7 @@
   description: Вам, как и всем, надо периодически спать. Если этого делать не будете - можете свалиться от усталости прямо посреди битвы.
   minSeverity: 0
   maxSeverity: 4
+  clickEvent: !type:NeedSleepAlertClickEvent
 
 - type: alert
   id: CultCurse

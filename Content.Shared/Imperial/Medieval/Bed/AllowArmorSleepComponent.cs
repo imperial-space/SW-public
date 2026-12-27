@@ -1,4 +1,4 @@
-namespace Content.Server.Armor.Components;
+namespace Content.Shared.Armor.Components;
 
 
 [RegisterComponent]

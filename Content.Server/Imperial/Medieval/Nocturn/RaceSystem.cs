@@ -21,7 +21,7 @@ using Robust.Shared.Audio;
 using Content.Server.Stunnable;
 using Content.Shared.Movement.Systems;
 using Content.Server.Chat.Systems;
-using Content.Server.NeedSleep.Components;
+using Content.Shared.Imperial.Medieval.NeedSleep;
 using Content.Server.Nutrition.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Chat;
