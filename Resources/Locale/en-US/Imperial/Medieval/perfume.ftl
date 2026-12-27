@@ -13,6 +13,7 @@ perfume-scent-strong = {$scent} (strong)
 bad-smell-level-moderate = [color=sandybrown]Stinks of garbage[/color]
 bad-smell-level-heavy = [color=orange]Stinks horribly of garbage[/color]
 bad-smell-level-fresh = [color=green]Smells fresh[/color]
+bad-smell-popup-sharp = You catch a sharp, foul stench.
 
 # Scent examine descriptions
 perfume-scent-rose = roses

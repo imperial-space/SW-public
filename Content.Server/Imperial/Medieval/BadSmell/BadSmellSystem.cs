@@ -84,7 +84,7 @@ namespace Content.Server.BadSmell
             _nextSoundPlayTime[uid] = _timing.CurTime; // Инициализируем таймер звука
             var alertLevel = GetAlertLevel(uid);
             if (alertLevel != -1)
-                _alerts.ShowAlert(component.Owner, component.SmellAlert, alertLevel);
+                _alerts.ShowAlert(uid, component.SmellAlert, alertLevel);
             if (TryComp<BadSmellRaceModifierComponent>(uid, out var race))
                 component.GrowTemp *= race.Modifier;
         }
@@ -94,6 +94,7 @@ namespace Content.Server.BadSmell
             if (TryComp<BadSmellComponent>(uid, out var feel))
                 feel.GrowTemp = feel.GrowTemp / 2f;
         }
+
         private void OnExamine(EntityUid uid, BadSmellComponent component, ExaminedEvent args)
         {
             if (TryComp<BadSmellFeelComponent>(args.Examiner, out var feel) && !feel.DescEnabled)
@@ -115,17 +116,22 @@ namespace Content.Server.BadSmell
                 return;
             }
 
-            if (component.SmellLevel > 60f && component.SmellLevel <= 80f)
+            var alertLevel = GetAlertLevel(uid);
+            var ratio = component.MaxSmellLevel > 0f
+                ? component.SmellLevel / component.MaxSmellLevel
+                : 0f;
+
+            if (alertLevel is 1 or 2)
                 args.PushMarkup(Loc.GetString("bad-smell-level-moderate"));
-            else if (component.SmellLevel > 80f)
+            else if (alertLevel >= 3)
                 args.PushMarkup(Loc.GetString("bad-smell-level-heavy"));
-            else if (component.SmellLevel < 25f)
+            else if (ratio < 0.25f)
                 args.PushMarkup(Loc.GetString("bad-smell-level-fresh"));
         }
 
-        TimeSpan StartTime = TimeSpan.FromSeconds(0f);
-        TimeSpan EndTime = TimeSpan.FromSeconds(0f);
-        TimeSpan ReloadTime = TimeSpan.FromSeconds(25f);
+        TimeSpan _startTime = TimeSpan.FromSeconds(0f);
+        TimeSpan _endTime = TimeSpan.FromSeconds(0f);
+        TimeSpan _reloadTime = TimeSpan.FromSeconds(25f);
 
         public override void Update(float frameTime)
         {
@@ -133,10 +139,10 @@ namespace Content.Server.BadSmell
 
             var curTime = _timing.CurTime;
 
-            if (curTime > EndTime)
+            if (curTime > _endTime)
             {
-                StartTime = _timing.CurTime;
-                EndTime = StartTime + ReloadTime;
+                _startTime = _timing.CurTime;
+                _endTime = _startTime + _reloadTime;
 
                 foreach (var comp in EntityManager.EntityQuery<BadSmellComponent>())
                 {
@@ -167,15 +173,18 @@ namespace Content.Server.BadSmell
 
                 comp.SmellLevel += grow;
             }
+
             if (comp.SmellLevel > comp.MaxSmellLevel)
             {
                 comp.SmellLevel = comp.MaxSmellLevel;
-                if (_mobState.IsAlive(comp.Owner))
+                if (_mobState.IsAlive(uid))
                     comp.WorstSmell++;
             }
+
             if (comp.SmellLevel < 0)
                 comp.SmellLevel = 0;
-            if (comp.SmellLevel < 40f && _mobState.IsAlive(comp.Owner))
+
+            if (comp.MaxSmellLevel > 0f && comp.SmellLevel / comp.MaxSmellLevel < 0.4f && _mobState.IsAlive(uid))
                 comp.BestSmell++;
 
             PerformSmellEffects(uid, comp, curTime, coords);
@@ -192,32 +201,32 @@ namespace Content.Server.BadSmell
             else
                 _alerts.ClearAlert(uid, comp.SmellAlert);
 
+            if (comp.IsDirtyVisible)
+                _appearance.SetData(uid, BadSmellVisuals.Dirt, Math.Max(0, (int)alertLevel));
+
+            if (alertLevel <= 0)
+                return;
+
             // Звуки проигрываем с ограничением по времени
-            if (_random.Prob(comp.SmellLevel / 120f) && comp.SmellLevel > 55 && curTime > _nextSoundPlayTime.GetValueOrDefault(uid, TimeSpan.Zero))
+            if (_random.Prob(alertLevel * 0.2f) && curTime > _nextSoundPlayTime.GetValueOrDefault(uid, TimeSpan.Zero))
             {
                 if (comp.IsDirtyVisible)
-                    _audio.PlayPvs(new SoundPathSpecifier(comp.EffectSound), comp.Owner, AudioParams.Default.WithVolume(20f));
+                    _audio.PlayPvs(new SoundPathSpecifier(comp.EffectSound), uid, AudioParams.Default.WithVolume(20f));
                 else
-                    _audio.PlayPredicted(new SoundPathSpecifier(comp.EffectSound), comp.Owner, uid, AudioParams.Default.WithVolume(20f));
+                    _audio.PlayPredicted(new SoundPathSpecifier(comp.EffectSound), uid, uid, AudioParams.Default.WithVolume(20f));
 
                 _nextSoundPlayTime[uid] = curTime + TimeSpan.FromSeconds(5f); // Задержка между звуками
             }
-            if (comp.SmellLevel > 60)
+
+            var popupProb = alertLevel * 0.125f;
+            foreach (var entity in _lookup.GetEntitiesInRange<BadSmellFeelComponent>(coords, 3f, flags: LookupFlags.Dynamic))
             {
-                foreach (var entity in _lookup.GetEntitiesInRange<BadSmellFeelComponent>(coords, 3f, flags: LookupFlags.Dynamic))
+                if (TryComp<BadSmellFeelComponent>(entity, out var feel) && feel.Enabled && entity.Owner != uid)
                 {
-                    if (TryComp<BadSmellFeelComponent>(entity, out var feel) && feel.Enabled && entity.Owner != comp.Owner)
-                    {
-
-                        if (_random.Prob(comp.SmellLevel / 200f))
-                            _popup.PopupEntity("Вы чувствуете резкий запах вони", feel.Owner, feel.Owner, PopupType.LargeCaution);
-
-                    }
+                    if (_random.Prob(popupProb))
+                        _popup.PopupEntity(Loc.GetString("bad-smell-popup-sharp"), entity, entity, PopupType.LargeCaution);
                 }
             }
-
-            if (comp.IsDirtyVisible)
-                _appearance.SetData(uid, BadSmellVisuals.Dirt, Math.Min(Math.Floor(comp.SmellLevel / 20f), 4));
         }
 
         public void ApplyStinky(EntityUid uid, float amount, BadSmellComponent? comp = null)
