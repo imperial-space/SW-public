@@ -1,14 +1,17 @@
 using System.Linq;
 using Content.Client.CharacterInfo;
 using Content.Client.Gameplay;
+using Content.Client.Imperial.Medieval.Diet;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Character.Controls;
 using Content.Client.UserInterface.Systems.Character.Windows;
 using Content.Client.UserInterface.Systems.Objectives.Controls;
+using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Input;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
+using Content.Shared.Nutrition.Components;
 using Content.Shared.Roles;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
@@ -25,14 +28,17 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 namespace Content.Client.UserInterface.Systems.Character;
 
 [UsedImplicitly]
-public sealed class CharacterUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>, IOnSystemChanged<CharacterInfoSystem>
+public sealed class CharacterUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>, IOnSystemChanged<CharacterInfoSystem>, IOnSystemChanged<MedievalDietUiSystem>
 {
     [Dependency] private readonly IEntityManager _ent = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     [UISystemDependency] private readonly CharacterInfoSystem _characterInfo = default!;
+    [UISystemDependency] private readonly MedievalDietUiSystem _dietUi = default!;
     [UISystemDependency] private readonly SpriteSystem _sprite = default!;
+
+    private static readonly ResPath DietAlertRsiPath = new("/Textures/Imperial/Medieval/Interface/Alerts/diet.rsi");
 
     public override void Initialize()
     {
@@ -53,6 +59,7 @@ public sealed class CharacterUIController : UIController, IOnStateEntered<Gamepl
 
         _window.OnClose += DeactivateButton;
         _window.OnOpen += ActivateButton;
+        _window.DietButton.OnPressed += DietButtonPressed;
 
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.OpenCharacterMenu,
@@ -64,6 +71,7 @@ public sealed class CharacterUIController : UIController, IOnStateEntered<Gamepl
     {
         if (_window != null)
         {
+            _window.DietButton.OnPressed -= DietButtonPressed;
             _window.Close();
             _window = null;
         }
@@ -81,6 +89,16 @@ public sealed class CharacterUIController : UIController, IOnStateEntered<Gamepl
     {
         system.OnCharacterUpdate -= CharacterUpdated;
         _player.LocalPlayerDetached -= CharacterDetached;
+    }
+
+    public void OnSystemLoaded(MedievalDietUiSystem system)
+    {
+        system.OnDietStateChanged += OnDietStateChanged;
+    }
+
+    public void OnSystemUnloaded(MedievalDietUiSystem system)
+    {
+        system.OnDietStateChanged -= OnDietStateChanged;
     }
 
     public void UnloadButton()
@@ -138,6 +156,7 @@ public sealed class CharacterUIController : UIController, IOnStateEntered<Gamepl
 
         _window.NameLabel.Text = entityName;
         _window.SubText.Text = job;
+        UpdateDietButton(entity);
         _window.Objectives.RemoveAllChildren();
         _window.ObjectivesLabel.Visible = objectives.Any();
 
@@ -235,6 +254,38 @@ public sealed class CharacterUIController : UIController, IOnStateEntered<Gamepl
 
         _window.RoleType.Text = Loc.GetString(proto?.Name ?? "role-type-crew-aligned-name");
         _window.RoleType.FontColorOverride = proto?.Color ?? Color.White;
+    }
+
+    private void DietButtonPressed(ButtonEventArgs args)
+    {
+        if (_player.LocalEntity is { } entity)
+            _dietUi.ToggleWindow(entity);
+    }
+
+    private void OnDietStateChanged(EntityUid uid)
+    {
+        if (_window == null || !_window.IsOpen || uid != _player.LocalEntity)
+            return;
+
+        UpdateDietButton(uid);
+    }
+
+    private void UpdateDietButton(EntityUid? entity)
+    {
+        if (_window == null)
+            return;
+
+        if (entity is not { } uid ||
+            !_ent.TryGetComponent<MedievalDietComponent>(uid, out var diet) ||
+            !diet.BloodDiet && !_ent.HasComponent<HungerComponent>(uid))
+        {
+            _window.DietButton.Visible = false;
+            return;
+        }
+
+        _window.DietButton.Visible = true;
+        var level = Math.Clamp(diet.Level, 0, 2);
+        _window.DietButtonIcon.Texture = _sprite.Frame0(new SpriteSpecifier.Rsi(DietAlertRsiPath, $"level{level}"));
     }
 
     private void CharacterDetached(EntityUid uid)
