@@ -83,7 +83,7 @@ namespace Content.Server.BadSmell
         {
             _nextSoundPlayTime[uid] = _timing.CurTime; // Инициализируем таймер звука
             var alertLevel = GetAlertLevel(uid);
-            if (alertLevel != 0)
+            if (alertLevel != -1)
                 _alerts.ShowAlert(component.Owner, component.SmellAlert, alertLevel);
             if (TryComp<BadSmellRaceModifierComponent>(uid, out var race))
                 component.GrowTemp *= race.Modifier;
@@ -187,7 +187,7 @@ namespace Content.Server.BadSmell
                 return;
 
             var alertLevel = GetAlertLevel(uid);
-            if (alertLevel != 0)
+            if (alertLevel != -1)
                 _alerts.ShowAlert(uid, comp.SmellAlert, alertLevel);
             else
                 _alerts.ClearAlert(uid, comp.SmellAlert);
@@ -246,9 +246,15 @@ namespace Content.Server.BadSmell
 
         public short GetAlertLevel(EntityUid uid)
         {
-            if (!TryComp<BadSmellComponent>(uid, out var comp))
-                return 0;
-            return (short)Math.Clamp(Math.Round(comp.SmellLevel / comp.MaxSmellLevel * 4.1f), 0, 4);
+            if (!TryComp<BadSmellComponent>(uid, out var comp) || comp.MaxSmellLevel <= 0f)
+                return -1;
+
+            var ratio = comp.SmellLevel / comp.MaxSmellLevel;
+            if (ratio < 0.5f)
+                return -1;
+
+            var normalized = (ratio - 0.5f) / 0.5f;
+            return (short)Math.Clamp((int)(normalized * 5f), 0, 4);
         }
 
     }
