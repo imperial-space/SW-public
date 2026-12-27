@@ -24,6 +24,8 @@ public sealed class MedievalDietUiSystem : EntitySystem
     private bool _shownBloodDiet;
     private bool _shownHungry;
 
+    public event Action<EntityUid>? OnDietStateChanged;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -42,7 +44,16 @@ public sealed class MedievalDietUiSystem : EntitySystem
     private void OnAlertClicked(EntityUid uid, MedievalDietComponent component, MedievalDietAlertEvent args)
     {
         args.Handled = true;
-        if (!_timing.IsFirstTimePredicted || uid != _player.LocalEntity ||
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        ToggleWindow(uid);
+    }
+
+    public void ToggleWindow(EntityUid uid)
+    {
+        if (uid != _player.LocalEntity ||
+            !TryComp<MedievalDietComponent>(uid, out var component) ||
             !component.BloodDiet && !HasComp<HungerComponent>(uid))
             return;
 
@@ -72,6 +83,9 @@ public sealed class MedievalDietUiSystem : EntitySystem
 
     private void OnAfterState(EntityUid uid, MedievalDietComponent component, ref AfterAutoHandleStateEvent args)
     {
+        if (uid == _player.LocalEntity)
+            OnDietStateChanged?.Invoke(uid);
+
         if (uid == _owner && uid == _player.LocalEntity)
             Refresh(uid, component);
     }

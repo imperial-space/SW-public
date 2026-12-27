@@ -10,10 +10,27 @@
             <Label Name="RoleType" VerticalAlignment="Top" Margin="0 6 0 10" HorizontalAlignment="Center" StyleClasses="LabelHeading" Access="Public"/>
             <BoxContainer Orientation="Horizontal">
                 <SpriteView OverrideDirection="South" Scale="2 2" Name="SpriteView" Access="Public" SetSize="64 64"/>
-                <BoxContainer Orientation="Vertical" VerticalAlignment="Top">
+                <!-- Imperial medieval diet button: HorizontalExpand added -->
+                <BoxContainer Orientation="Vertical" VerticalAlignment="Top" HorizontalExpand="True">
                     <Label Name="NameLabel" Access="Public"/>
                     <Label Name="SubText" VerticalAlignment="Top" StyleClasses="LabelSubText" Access="Public"/>
                 </BoxContainer>
+                <!-- Imperial medieval diet button start -->
+                <Button Name="DietButton"
+                        Access="Public"
+                        Visible="False"
+                        VerticalAlignment="Center"
+                        Margin="8 0 8 0"
+                        MinSize="44 44"
+                        ToolTip="{Loc 'alerts-medieval-diet-desc'}">
+                    <TextureRect Name="DietButtonIcon"
+                                 Access="Public"
+                                 Stretch="KeepAspectCentered"
+                                 SetSize="32 32"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                </Button>
+                <!-- Imperial medieval diet button end -->
             </BoxContainer>
             <!-- Imperial medieval faction menu start -->
             <Label Name="FactionLabel" Access="Public" Text="{Loc 'character-info-faction-label'}" HorizontalAlignment="Center"/>
