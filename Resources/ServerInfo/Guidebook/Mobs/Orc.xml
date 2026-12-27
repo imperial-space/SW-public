@@ -1,0 +1,49 @@
+<!-- imperial medieval start -->
+<Document>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
+    <GuideEntityEmbed Entity="MobOrc" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Орки
+
+      [bold]Предубеждения:[/bold] все расы считают орков глупыми, но в то же время сильными и честными воителями, ведь у них не хватает ума идти на уловки.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] Валтору и Нексару
+
+      [bold]Языки:[/bold] Всеобщий, Орочий (понимание и разговор), Племенной (понимание)
+    </Box>
+  </Box>
+
+  Раса, что прямо олицетворяет поговорку "Сила есть - ума не надо". Самая глупая и сильная в физическом плане, из-за этого самая малоразвитая. Несмотря на это, гонениям не подвергались ввиду воинственного нрава и упрямства, однако зачастую эксплуатировалась, как дешёвая рабочая сила для тяжёлых работ.
+
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
+
+        - +10% к стандартному уровню здоровья.
+        - Урон кулаком наносит 8 тупого урона, вместо 5.
+        - Получают на 20% меньше урона от удушья.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Потребность во сне на 40% выше.
+        - Скорость атаки кулаком на 20% ниже.
+        - Не могут пользоваться магией.
+        - Потребность в гигиене увеличена на 15%
+        - Плотоядность.
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Продолжительность жизни
+
+  - Примерная продолжительность жизни: 50 лет.
+  - Молодые: от 18 до 24 лет.
+  - Средние: от 25 до 39 лет.
+  - Старые: от 40 до 50 лет.
+</Document>
+<!-- imperial medieval end -->

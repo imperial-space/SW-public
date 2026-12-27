@@ -10,6 +10,12 @@
   femaleFirstNames: NamesSkeletonFirst
   dollPrototype: MobSkeletonPersonDummy
   skinColoration: SkeletonColors
+  # imperial medieval start
+  minAge: 18
+  maxAge: 999
+  oldAge: 666
+  youngAge: 333
+  # imperial medieval end
 
 - type: speciesBaseSprites
   id: MobSkeletonSprites

@@ -1,0 +1,43 @@
+<!-- imperial medieval start -->
+<Document>
+  <Box Orientation="Horizontal" HorizontalAlignment="Left">
+    <GuideEntityEmbed Entity="MobBeastmen" Caption=""/>
+
+    <Box Orientation="Vertical">
+      # Зверолюды
+
+      [bold]Предубеждения:[/bold] все расы считают зверолюдов либо полукровками, либо прародителями таких рас как человек и мунвульф.
+
+      [bold]Чаще всего представители этой расы поклоняются:[/bold] Терра, Зайго
+
+      [bold]Языки:[/bold] Всеобщий (понимание и разговор)
+    </Box>
+  </Box>
+
+  Раса, мало чем отличающаяся от людей, однако людьми не считающаяся, как и мунвульфы, с которыми у них есть определённое сходство. Одни говорят, что зверолюды появились в результате слияния человека и мунвульфа, другие утверждают, что от зверолюдей произошли люди и мунвульфы.
+
+  <Table Columns="2">
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Плюсы
+
+        - Повышенный шанс успешной кражи.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#1e1e1e" OutlineColor="#333333" OutlineThickness="1" Margin="4">
+      <Box Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="8">
+        ## Минусы
+
+        - Потребность во сне на 8% выше.
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Продолжительность жизни
+
+  - Примерная продолжительность жизни: 90 лет.
+  - Молодые: от 18 до 34 лет.
+  - Средние: от 35 до 69 лет.
+  - Старые: от 70 до 90 лет.
+</Document>
+<!-- imperial medieval end -->
