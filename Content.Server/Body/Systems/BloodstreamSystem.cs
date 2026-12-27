@@ -11,6 +11,7 @@ using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Forensics;
+using Content.Shared.FixedPoint;
 
 namespace Content.Server.Body.Systems;
 
@@ -22,6 +23,28 @@ public sealed class BloodstreamSystem : SharedBloodstreamSystem
 
         SubscribeLocalEvent<BloodstreamComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<BloodstreamComponent, GenerateDnaEvent>(OnDnaGenerated);
+    }
+
+    // imperial medieval
+    public bool TryTakeBlood(Entity<BloodstreamComponent?> entity, FixedPoint2 amount, int? portions = null)
+    {
+        if (amount <= 0 || !Resolve(entity, ref entity.Comp, false))
+            return false;
+
+        if (portions is { } count)
+        {
+            if (count <= 0)
+                return false;
+
+            amount = FixedPoint2.Min(amount, FixedPoint2.FromCents(entity.Comp.BloodMaxVolume.Value / count));
+        }
+
+        if (amount <= 0 ||
+            !SolutionContainer.ResolveSolution(entity.Owner, entity.Comp.BloodSolutionName, ref entity.Comp.BloodSolution, out var bloodSolution) ||
+            bloodSolution.Volume < amount)
+            return false;
+
+        return TryModifyBloodLevel(entity, -amount);
     }
 
     // not sure if we can move this to shared or not

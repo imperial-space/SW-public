@@ -104,6 +104,8 @@
   id: BaseMobLamian
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietLamian
   - type: Hunger
     baseDecayRate: 0.0096
   - type: Thirst

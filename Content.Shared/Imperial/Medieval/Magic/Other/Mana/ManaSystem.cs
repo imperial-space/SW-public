@@ -1,6 +1,7 @@
 using System.Linq;
 // using Content.Shared.Alert;
 using Content.Shared.Damage;
+using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Network;
@@ -16,6 +17,7 @@ public sealed partial class ManaSystem : EntitySystem
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
     [Dependency] private readonly DamageableSystem _damageableSystem = default!;
+    [Dependency] private readonly SharedMedievalDietBonusSystem _diet = default!;
 
 
     public override void Initialize()
@@ -57,7 +59,8 @@ public sealed partial class ManaSystem : EntitySystem
 
             component.EndTime = _timing.CurTime + component.ReloadTime;
 
-            TryChargeMana(uid, component.Regen, component);
+            var bonus = component.Regen > 0f ? _diet.GetBonus(uid, MedievalDietBonus.ManaRegen) : 0f;
+            TryChargeMana(uid, component.Regen * (1f + bonus), component);
 
             // if (_net.IsServer)
             //     _alertsSystem.ShowAlert(uid, component.ManaAlert, (short)Math.Clamp(Math.Round(component.Mana / component.MaxMana * 5.05f), 0, 5));

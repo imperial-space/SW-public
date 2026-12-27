@@ -7,6 +7,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Imperial.Medieval.Diet;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Collections;
@@ -21,6 +22,7 @@ namespace Content.Server.Imperial.Medieval.BloodRegenBed
         [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
         [Dependency] private readonly DamageableSystem _damageable = default!;
         [Dependency] private readonly IPrototypeManager _prototype = default!;
+        [Dependency] private readonly SharedMedievalDietBonusSystem _diet = default!;
 
         private static readonly TimeSpan RegenInterval = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan HealInterval = TimeSpan.FromSeconds(1);
@@ -158,7 +160,9 @@ namespace Content.Server.Imperial.Medieval.BloodRegenBed
             if (total <= 0f)
                 return;
 
-            var multiplier = HasComp<SleepingComponent>(uid) ? bed.DamageHealSleepMultiplier : 1f;
+            var multiplier = 1f;
+            if (HasComp<SleepingComponent>(uid))
+                multiplier = bed.DamageHealSleepMultiplier * (1f + _diet.GetBonus(uid, MedievalDietBonus.SleepHealing));
             var heal = MathF.Min(total, (total * bed.DamageHealFraction + bed.DamageHealFlat) * multiplier);
 
             var spec = new DamageSpecifier();

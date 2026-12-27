@@ -20,6 +20,7 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Eye.Blinding.Systems;
+using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Imperial.Medieval.Plague;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
@@ -54,6 +55,7 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly TagSystem _tag = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly SharedMedievalDietBonusSystem _diet = default!;
     [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
     [Dependency] private readonly BlindableSystem _blind = default!;
@@ -138,7 +140,7 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         };
     }
 
-    public bool TryInfect(EntityUid uid, float additionalMod = 1f, bool addPoint = true)
+    public bool TryInfect(EntityUid uid, float additionalMod = 1f, bool addPoint = true, bool applyDietResistance = true)
     {
         if (!HasComp<MedievalCanBeInfectedComponent>(uid) || HasComp<MedievalPlagueInfectedComponent>(uid))
             return false;
@@ -149,7 +151,11 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
         var ev = new MedievalPlagueInfectionAttemptEvent();
         RaiseLocalEvent(uid, ref ev);
 
-        if (!_random.Prob(ev.Probability * additionalMod))
+        var probability = ev.Probability * additionalMod;
+        if (applyDietResistance)
+            probability *= 1f - _diet.GetHealthBonus(uid, MedievalDietHealthBonus.PlagueResistance);
+
+        if (!_random.Prob(probability))
             return false;
 
         Infect(uid, addPoint);

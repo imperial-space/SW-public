@@ -5,6 +5,8 @@
   id: BaseMobDiona
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietDiona
   - type: HumanoidAppearance
     species: Diona
   - type: Hunger

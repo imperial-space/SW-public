@@ -1,0 +1,51 @@
+- type: medievalDietProfile
+  id: MedievalDietCarnivore
+  allowedGroups: [ MedievalMeat, MedievalFruits ]
+  levelFillThresholds: [ 0.4, 0.6 ]
+  nativeGroups: [ MedievalMeat ]
+  extraBonuses:
+    MedievalMeat:
+      StaminaRegen: [ 0.05, 0.08 ]
+
+- type: medievalDietProfile
+  id: MedievalDietLamian
+  allowedGroups: [ MedievalMeat, MedievalFruits ]
+  levelFillThresholds: [ 0.4, 0.6 ]
+  nativeGroups: [ MedievalMeat ]
+  nativeFoods: [ FishRawLevel1Base, FishCookedLevel1Base, MedievalFoodSoupFish ]
+  extraBonuses:
+    MedievalMeat:
+      StaminaRegen: [ 0.05, 0.08 ]
+
+- type: medievalDietProfile
+  id: MedievalDietHuman
+  drainScale: 0.85
+
+- type: medievalDietProfile
+  id: MedievalDietDwarf
+  nativeGroups: [ MedievalMeat ]
+  extraReagents:
+    MedievalGrains: [ Beer, Ale, Mead ]
+
+- type: medievalDietProfile
+  id: MedievalDietElf
+  nativeGroups: [ MedievalFruits ]
+  groupDrainScales:
+    MedievalFruits: 0.5
+
+- type: medievalDietProfile
+  id: MedievalDietDarkElf
+  nativeGroups: [ MedievalVegetables ]
+
+- type: medievalDietProfile
+  id: MedievalDietRatling
+  nativeGroups: [ MedievalGrains ]
+
+- type: medievalDietProfile
+  id: MedievalDietTifling
+  nativeGroups: [ MedievalVegetables ]
+  nativeFoods: [ MedievalFoodSweetPepper, FoodChiliPepper ]
+
+- type: medievalDietProfile
+  id: MedievalDietDiona
+  nativeGroups: [ MedievalVegetables, MedievalFruits, MedievalGrains ]

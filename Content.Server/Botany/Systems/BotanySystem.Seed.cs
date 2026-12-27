@@ -164,6 +164,15 @@ public sealed partial class BotanySystem : EntitySystem
                 totalYield = proto.Yield * yieldMod;
 
             totalYield = Math.Max(1, totalYield);
+
+            // Imperial medieval start
+            if (user.HasValue)
+            {
+                var yieldEv = new MedievalHarvestYieldEvent();
+                RaiseLocalEvent(user.Value, ref yieldEv);
+                totalYield += yieldEv.Extra;
+            }
+            // Imperial medieval end
         }
 
         var products = new List<EntityUid>();
@@ -193,14 +202,6 @@ public sealed partial class BotanySystem : EntitySystem
                 _metaData.SetEntityDescription(entity,
                     metaData.EntityDescription + " " + Loc.GetString("botany-mysterious-description-addon"), metaData);
             }
-
-            // Imperial medieval start
-            if (!user.HasValue)
-                continue;
-
-            var ev = new UserAfterHarvestEvent(entity);
-            RaiseLocalEvent(user.Value, ref ev);
-            // Imperial medieval end
         }
 
         return products;

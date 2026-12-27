@@ -2,6 +2,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
+using Content.Shared.Imperial.Medieval.Diet; // imperial medieval
 using Content.Shared.Localizations;
 using Robust.Shared.Prototypes;
 using System.Linq;
@@ -116,10 +117,14 @@ namespace Content.Shared.EntityEffects.Effects
                 }
             }
 
+            var scaledDamage = damageSpec * scale;
+            if (args is EntityEffectReagentArgs)
+                args.EntityManager.System<SharedMedievalDietBonusSystem>().ApplyPoisonResistance(args.TargetEntity, scaledDamage);
+
             args.EntityManager.System<DamageableSystem>()
                 .TryChangeDamage(
                     args.TargetEntity,
-                    damageSpec * scale,
+                    scaledDamage,
                     IgnoreResistances,
                     interruptsDoAfters: false, origin: args.EntityManager
                         .System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().IsArena(args.TargetEntity)

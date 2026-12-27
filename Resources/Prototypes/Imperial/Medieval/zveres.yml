@@ -104,6 +104,8 @@
   id: BaseMobZveres
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietCarnivore
   - type: Hunger
   - type: Thirst
   - type: Icon

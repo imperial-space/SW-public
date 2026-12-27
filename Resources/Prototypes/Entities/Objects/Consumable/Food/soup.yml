@@ -1123,6 +1123,8 @@
   description: A thick, hot beet soup that leaves nobody hungry.
   # Imperial Medieval End
   components:
+  - type: Tag # imperial medieval
+    tags: [ Soup, VoxFood, ReptilianFood ]
   # Imperial Medieval Start
   - type: Sprite
     sprite: Imperial/Medieval/Food/bowls.rsi

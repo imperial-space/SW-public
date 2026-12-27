@@ -409,7 +409,7 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithTraitPreference(ProtoId<TraitPrototype> traitId, IPrototypeManager protoManager)
         {
             // null category is assumed to be default.
-            if (!protoManager.TryIndex(traitId, out var traitProto))
+            if (!protoManager.TryIndex(traitId, out var traitProto) || !traitProto.AllowsSpecies(Species)) // imperial medieval
                 return new(this);
 
             var category = traitProto.Category;
@@ -702,7 +702,7 @@ namespace Content.Shared.Preferences
 
             foreach (var trait in traits)
             {
-                if (!protoManager.TryIndex(trait, out var traitProto))
+                if (!protoManager.TryIndex(trait, out var traitProto) || !traitProto.AllowsSpecies(Species)) // imperial medieval
                     continue;
 
                 // Always valid.

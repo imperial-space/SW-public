@@ -5,6 +5,8 @@
   id: BaseMobReptilian
   abstract: true
   components:
+  - type: MedievalDiet # imperial medieval
+    profile: MedievalDietCarnivore
   - type: HumanoidAppearance
     species: Reptilian
     hideLayersOnEquip:

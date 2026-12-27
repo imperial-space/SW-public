@@ -40,8 +40,8 @@ public sealed class TraitSystem : EntitySystem
                 return;
             }
 
-            if (_whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) ||
-                _whitelistSystem.IsBlacklistPass(traitPrototype.Blacklist, args.Mob))
+            if (!traitPrototype.AllowsSpecies(args.Profile.Species) || // imperial medieval
+                _whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) || _whitelistSystem.IsBlacklistPass(traitPrototype.Blacklist, args.Mob))
                 continue;
 
             // Add all components required by the prototype

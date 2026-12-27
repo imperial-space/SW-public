@@ -1,0 +1,26 @@
+<ui:MedievalWindow
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Content.Client.Imperial.Medieval.Diet.MedievalDietWindow"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:ui="clr-namespace:Content.Client.Imperial.Medieval.CapturePoint.UI.MedievalWindow"
+    xmlns:style="clr-namespace:Content.Client.Imperial.Medieval.UserInterface.Elements"
+    Title="{Loc 'medieval-diet-window-title'}"
+    Resizable="False">
+    <BoxContainer Orientation="Vertical" SetWidth="320" Margin="4">
+        <Label Name="LevelLabel" />
+        <Label Name="StatusLabel" StyleClasses="LabelSubText" />
+
+        <controls:HLine Color="{x:Static style:MedievalUiStyle.Border}" Thickness="1" Margin="0 6 0 6" />
+
+        <BoxContainer Name="RowsBox" Orientation="Vertical" />
+
+        <controls:HLine Color="{x:Static style:MedievalUiStyle.Border}" Thickness="1" Margin="0 6 0 4" />
+        <Label Text="{Loc 'medieval-diet-health-bonuses'}" />
+        <Label Name="PlagueBonusLabel" StyleClasses="LabelSubText" />
+        <Label Name="PoisonBonusLabel" StyleClasses="LabelSubText" />
+        <Label Name="SleepinessBonusLabel" StyleClasses="LabelSubText" />
+        <controls:HLine Color="{x:Static style:MedievalUiStyle.Border}" Thickness="1" Margin="0 6 0 4" />
+        <Label Name="FooterLabel" Text="{Loc 'medieval-diet-window-footer'}" StyleClasses="LabelSubText" />
+    </BoxContainer>
+</ui:MedievalWindow>
