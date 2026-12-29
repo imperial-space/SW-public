@@ -3,10 +3,11 @@ using Robust.Shared.Prototypes;
 using Content.Shared.Alert;
 using Content.Shared.Chat.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Set;
+using Robust.Shared.GameStates;
 
-namespace Content.Server.NeedSleep.Components;
+namespace Content.Shared.Imperial.Medieval.NeedSleep;
 
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentState, NetworkedComponent]
 public sealed partial class NeedSleepComponent : Component
 {
     /// <summary>
@@ -24,7 +25,7 @@ public sealed partial class NeedSleepComponent : Component
     /// <summary>
     /// Грубо говоря, сама сонливость.
     /// </summary>
-    [DataField("sleepLevel")]
+    [DataField("sleepLevel"), AutoNetworkedField]
     private float _sleepLevel = 0f;
 
     public float SleepLevel
@@ -32,6 +33,9 @@ public sealed partial class NeedSleepComponent : Component
         get => Math.Clamp(_sleepLevel, 0f, MaxSleepLevel);
         set => _sleepLevel = Math.Clamp(value, 0f, MaxSleepLevel);
     }
+
+    public short LastSleepStage = -1;
+    public short CurrentSleepStage = -1;
 
     /// <summary>
     /// Максимальная сонливость

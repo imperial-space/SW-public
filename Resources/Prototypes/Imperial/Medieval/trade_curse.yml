@@ -49,10 +49,11 @@
     state: 3
   - sprite: /Textures/Imperial/Medieval/Misc/need_sleep.rsi
     state: 4
-  name: Бодрость
+  name: Усталость
   description: Вам, как и всем, надо периодически спать. Если этого делать не будете - можете свалиться от усталости прямо посреди битвы.
   minSeverity: 0
   maxSeverity: 4
+  clickEvent: !type:NeedSleepAlertClickEvent
 
 - type: alert
   id: CultCurse
