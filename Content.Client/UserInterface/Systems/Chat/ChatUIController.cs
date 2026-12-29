@@ -967,7 +967,7 @@ public sealed partial class ChatUIController : UIController
     // Imperial Medieval start
     public string GetChatMessage()
     {
-        if (_chats.FirstOrDefault()?.ChatInput.ChannelSelector.SelectedChannel is not ChatSelectChannel.Local or ChatSelectChannel.Whisper or ChatSelectChannel.Radio)
+        if (_chats.FirstOrDefault()?.ChatInput.ChannelSelector.SelectedChannel != ChatSelectChannel.Local)
             return string.Empty;
 
         return _chats.FirstOrDefault()?.ChatInput.Input.Text ?? string.Empty;

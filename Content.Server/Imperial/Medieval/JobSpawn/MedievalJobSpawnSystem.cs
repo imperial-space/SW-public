@@ -12,7 +12,7 @@ namespace Content.Server.MagicPotionsMaker
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
         [Dependency] private readonly TransformSystem _transformSystem = default!;
 
@@ -30,13 +30,13 @@ namespace Content.Server.MagicPotionsMaker
             if (!component.Enabled)
                 return;
             if (TryComp<MedievalJobSpawnTravellerComponent>(uid, out var travelPriority) && HasComp<MedievalTravellerComponent>(uid)) component.SpawnType = travelPriority.SpawnType;
-            var spawns = EntityManager.EntityQuery<MedievalJobPointComponent>().ToList();
+            var spawns = EntityQuery<MedievalJobPointComponent>().ToList();
             _random.Shuffle(spawns);
             foreach (var spawn in spawns)
             {
                 if (spawn.SpawnType == component.SpawnType)
                 {
-                    if (!TryComp<TransformComponent>(spawn.Owner, out var pointTransform) || !spawn.Enabled) continue;
+                    if (!TryComp(spawn.Owner, out TransformComponent? pointTransform) || !spawn.Enabled) continue;
                     _transformSystem.SetCoordinates(uid, pointTransform.Coordinates);
                     _transformSystem.AttachToGridOrMap(uid);
                 }

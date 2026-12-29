@@ -136,16 +136,13 @@ public sealed class UniversalLockableServerSystem : EntitySystem
         Span<byte> saltSpan = stackalloc byte[saltByteCount];
         Encoding.UTF8.GetBytes(factionId, saltSpan);
 
-        using (var kdf = new Rfc2898DeriveBytes(secretKeyBytes, saltSpan.ToArray(), iterations: 1, HashAlgorithmName.SHA256))
+        var buffer = Rfc2898DeriveBytes.Pbkdf2(secretKeyBytes, saltSpan, 1, HashAlgorithmName.SHA256, length * 4);
+        for (var i = 0; i < length; i++)
         {
-            byte[] buffer = kdf.GetBytes(length * 4);
-
-            for (int i = 0; i < length; i++)
-            {
-                int rawRandom = BitConverter.ToInt32(buffer, i * 4) & int.MaxValue;
-                result[i] = rawRandom % (maxValue + 1);
-            }
+            var rawRandom = BitConverter.ToInt32(buffer, i * 4) & int.MaxValue;
+            result[i] = rawRandom % (maxValue + 1);
         }
+
         return result;
     }
 

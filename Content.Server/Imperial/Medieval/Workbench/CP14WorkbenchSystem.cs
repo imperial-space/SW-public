@@ -91,7 +91,7 @@ public sealed partial class CP14WorkbenchSystem : SharedCP14WorkbenchSystem
             var requiredCount = requiredIngredient.Value;
             foreach (var placedEntity in placedEntities)
             {
-                if (!TryComp<MetaDataComponent>(placedEntity, out var metaData) || metaData.EntityPrototype is null)
+                if (!TryComp(placedEntity, out MetaDataComponent? metaData) || metaData.EntityPrototype is null)
                     continue;
 
                 var placedProto = metaData.EntityPrototype.ID;
@@ -139,7 +139,7 @@ public sealed partial class CP14WorkbenchSystem : SharedCP14WorkbenchSystem
         if (TryComp<AffectRoundStatsComponent>(args.User, out var player))
         {
             player.Crafts++;
-            foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+            foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
             {
                 barrier.TotalCrafts++;
             }

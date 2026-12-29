@@ -9,7 +9,7 @@ namespace Content.Server.CustomDoorKey
 {
     public sealed partial class CustomDoorKeySystem : EntitySystem
     {
-        [Dependency] protected readonly SharedAudioSystem _audio = default!;
+        [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly SharedDoorSystem _door = default!;
 

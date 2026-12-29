@@ -10,6 +10,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Imperial.Medieval.Boss;
 
+[Virtual]
 public class BossExecutionLineOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> Unshaded = "unshaded";

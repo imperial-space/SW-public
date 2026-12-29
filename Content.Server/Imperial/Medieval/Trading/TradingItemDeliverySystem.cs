@@ -21,7 +21,7 @@ public sealed class TradingItemDeliverySystem : EntitySystem
 
     public void Deliver(EntityUid item, EntityUid recipient)
     {
-        if (!IsRemaining(item) || !TryComp<TransformComponent>(recipient, out var recipientTransform))
+        if (!IsRemaining(item) || !TryComp(recipient, out TransformComponent? recipientTransform))
             return;
 
         _transform.SetCoordinates(item, recipientTransform.Coordinates);

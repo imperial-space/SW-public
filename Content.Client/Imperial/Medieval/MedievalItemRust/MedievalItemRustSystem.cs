@@ -13,6 +13,8 @@ namespace Content.Client.Imperial.Medieval;
 /// </summary>
 public sealed partial class MedievalItemRustSystem : EntitySystem
 {
+    private static readonly ProtoId<ShaderPrototype> MedievalRustShader = "MedievalRust";
+
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
@@ -41,7 +43,7 @@ public sealed partial class MedievalItemRustSystem : EntitySystem
     {
         _shaders.Add(
             uid,
-            _prototypeManager.Index<ShaderPrototype>("MedievalRust").InstanceUnique()
+            _prototypeManager.Index(MedievalRustShader).InstanceUnique()
         );
 
         component.Seed = MathF.Floor(_random.NextFloat() * 100);

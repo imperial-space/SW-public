@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Imperial.Medieval.Weapons;
 
-[Prototype("meleeSwingStyle")]
+[Prototype]
 public sealed partial class MeleeSwingStylePrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;

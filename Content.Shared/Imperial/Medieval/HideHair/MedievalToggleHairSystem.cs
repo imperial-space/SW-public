@@ -27,7 +27,7 @@ public sealed partial class MedievalToggleHairSystem : EntitySystem
 
     private void OnGotEquipped(EntityUid uid, MedievalToggleHairComponent comp, GotEquippedEvent ev)
     {
-        if (!TryComp<MetaDataComponent>(ev.Equipment, out var meta) || meta.EntityPrototype == null) return;
+        if (!TryComp(ev.Equipment, out MetaDataComponent? meta) || meta.EntityPrototype == null) return;
         _actions.AddAction(ev.EquipTarget, ref comp.Action, out var action, comp.PrototypeID);
         if (action != null && comp.Action != null)
         {

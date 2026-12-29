@@ -21,6 +21,9 @@ namespace Content.Server.Imperial.Medieval.Boss;
 
 public sealed class BossArenaAmmunitionSystem : EntitySystem
 {
+    private static readonly ProtoId<TagPrototype> ArrowTag = "Arrow";
+    private static readonly ProtoId<TagPrototype> BoltTag = "Bolt";
+
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly CloningSystem _cloning = default!;
@@ -94,7 +97,7 @@ public sealed class BossArenaAmmunitionSystem : EntitySystem
     {
         if (Terminating(entity) || !TryArena(entity, out var arena) || !IsQuiver(entity) ||
             !Exists(args.ItemUid) || Terminating(args.ItemUid) ||
-            !(_tags.HasTag(args.ItemUid, "Arrow") || _tags.HasTag(args.ItemUid, "Bolt")) ||
+            !(_tags.HasTag(args.ItemUid, ArrowTag) || _tags.HasTag(args.ItemUid, BoltTag)) ||
             HasComp<BossArenaAmmoComponent>(args.ItemUid)) return;
         var copy = CopyAmmo(args.ItemUid, Transform(entity).Coordinates);
         if (copy is not { } replacement) return;

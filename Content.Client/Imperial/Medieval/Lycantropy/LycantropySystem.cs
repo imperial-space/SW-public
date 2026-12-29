@@ -13,6 +13,8 @@ namespace Content.Client.Imperial.Medieval.Lycantropy;
 
 public sealed partial class LycantropySystem : SharedLycantropySystem
 {
+    private static readonly ProtoId<FactionIconPrototype> MedievalLycantropyId = "MedievalLycantropy";
+
     [Dependency] private readonly IUserInterfaceManager _ui = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
@@ -74,7 +76,7 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
 
     private void OnGetLycantropyIcon(EntityUid uid, LycantropyComponent comp, ref GetStatusIconsEvent args)
     {
-        var proto = _proto.Index<FactionIconPrototype>("MedievalLycantropy");
+        var proto = _proto.Index(MedievalLycantropyId);
 
         args.StatusIcons.Add(proto);
     }

@@ -15,7 +15,6 @@ public sealed partial class ColorSelectorControl : Control
     public List<Color> Colors = new();
     public Action<Color>? OnColorChanged;
     public Dictionary<Color, BaseButton> Buttons = new();
-    private float _buttonWidth;
 
     public ColorSelectorControl()
     {

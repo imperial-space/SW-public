@@ -15,6 +15,10 @@ namespace Content.Server.Imperial.Medieval.Artifacts;
 
 public sealed class ArtifactSystem : EntitySystem
 {
+    private static readonly ProtoId<DatasetPrototype> ArtifactFirstNameId = "artifactFirstName";
+    private static readonly ProtoId<DatasetPrototype> ArtifactLastNameId = "artifactLastName";
+    private static readonly ProtoId<DatasetPrototype> ArtifactAbilitiesId = "artifactabilities";
+
     [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -53,8 +57,8 @@ public sealed class ArtifactSystem : EntitySystem
     public void Init(EntityUid uid, ArtifactComponent component, MapInitEvent args)
     {
         var abilities = new List<string>();
-        abilities.AddRange(_proto.Index<DatasetPrototype>("artifactabilities").Values);
-        _meta.SetEntityName(uid, $"{_random.Pick(_proto.Index<DatasetPrototype>("artifactFirstName").Values)} {_random.Pick(_proto.Index<DatasetPrototype>("artifactLastName").Values)}");
+        abilities.AddRange(_proto.Index(ArtifactAbilitiesId).Values);
+        _meta.SetEntityName(uid, $"{_random.Pick(_proto.Index(ArtifactFirstNameId).Values)} {_random.Pick(_proto.Index(ArtifactLastNameId).Values)}");
         if (component.StartAbilities != null)
         {
             foreach (var ability in component.StartAbilities)

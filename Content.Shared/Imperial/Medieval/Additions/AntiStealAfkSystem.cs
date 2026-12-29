@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.Additions;
 
-public partial class AntiStealAfkSystem : EntitySystem
+public sealed partial class AntiStealAfkSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _tick = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;

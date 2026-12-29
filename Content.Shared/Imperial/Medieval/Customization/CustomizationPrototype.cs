@@ -2,7 +2,7 @@
 
 namespace Content.Shared.Imperial.Medieval.Customization;
 
-[Prototype("customization")]
+[Prototype]
 public sealed partial class CustomizationPrototype : IPrototype
 {
     [IdDataField]

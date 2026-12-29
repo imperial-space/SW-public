@@ -23,7 +23,7 @@ public sealed partial class AchievementSystem : EntitySystem
     [Dependency] private readonly ActorSystem _actor = default!;
     [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
     [Dependency] private readonly JobAchievementManager _jobAchievement = default!;
-    [Dependency] protected readonly IGameTiming Timing = default!;
+    [Dependency] private readonly IGameTiming Timing = default!;
 
     private readonly Dictionary<Guid, HashSet<string>> _playerAchievements = new();
     private readonly Dictionary<Guid, Dictionary<string, Dictionary<string, int>>> _roundProgression = new();
@@ -74,7 +74,7 @@ public sealed partial class AchievementSystem : EntitySystem
                     }
                 }
 
-                TryGrantAchievement(guid, AchievementFirstJoin, args.Session);
+                await TryGrantAchievement(guid, AchievementFirstJoin, args.Session);
                 break;
 
             case SessionStatus.Disconnected:

@@ -203,9 +203,9 @@ namespace Content.Server.MagicBarrier
             RemComp(uid, component);
             QueueDel(uid);
             _chat.DispatchGlobalAnnouncement(Loc.GetString("medieval-hm-barrier-wart"), playSound: false, colorOverride: Color.LimeGreen, sender: Loc.GetString("medieval-hm-barrier-barrier"));
-            foreach (var comp in EntityManager.EntityQuery<MagicBarrierComponent>())
+            foreach (var comp in EntityQuery<MagicBarrierComponent>())
             {
-                var growthCount = EntityManager.EntityQuery<MagicBarrierCurseComponent>().Count();
+                var growthCount = EntityQuery<MagicBarrierCurseComponent>().Count();
                 //comp.MagicBarrierCursePE++;
                 if (growthCount < 10)
                 {
@@ -262,7 +262,7 @@ namespace Content.Server.MagicBarrier
             int sector9 = 0;
             int sector0 = 0;
 
-            foreach (var comp in EntityManager.EntityQuery<MagicBarrierCurseComponent>())
+            foreach (var comp in EntityQuery<MagicBarrierCurseComponent>())
             {
                 var t = Transform(comp.Owner);
                 if (TryComp<CultMapBlockerComponent>(t.ParentUid, out var blocker))
@@ -325,7 +325,7 @@ namespace Content.Server.MagicBarrier
             int riftSector9 = 0;
             int riftSector0 = 0;
 
-            foreach (var rift in EntityManager.EntityQuery<MagicBarrierRiftComponent>())
+            foreach (var rift in EntityQuery<MagicBarrierRiftComponent>())
             {
                 var riftTransform = Transform(rift.Owner);
                 if (TryComp<CultMapBlockerComponent>(riftTransform.ParentUid, out var riftBlocker))
@@ -385,7 +385,7 @@ namespace Content.Server.MagicBarrier
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
-            foreach (var comp in EntityManager.EntityQuery<MagicBarrierComponent>())
+            foreach (var comp in EntityQuery<MagicBarrierComponent>())
             {
                 if (_timing.CurTime >= comp.NextVisualUpdate)
                 {
@@ -437,7 +437,7 @@ namespace Content.Server.MagicBarrier
                     comp.Cycle += 1;
                     if (comp.Cycle % 10 == 0)
                     {
-                        var cursespawners = EntityManager.EntityQuery<MagicBarrierCurseSpawnComponent>().ToArray();
+                        var cursespawners = EntityQuery<MagicBarrierCurseSpawnComponent>().ToArray();
                         if (cursespawners.Length > 0)
                         {
                             var choosenSpawner = _random.Pick(cursespawners);
@@ -501,7 +501,7 @@ namespace Content.Server.MagicBarrier
 
         private void SpawnRandomElementalRift()
         {
-            var riftSpawners = EntityManager.EntityQuery<MagicBarrierRiftSpawnComponent>().ToList();
+            var riftSpawners = EntityQuery<MagicBarrierRiftSpawnComponent>().ToList();
             while (riftSpawners.Count > 0)
             {
                 var chosenSpawner = _random.Pick(riftSpawners);
@@ -550,7 +550,7 @@ namespace Content.Server.MagicBarrier
             if (randomise > 35f && randomise <= 35f + blackSpireChance)
                 return TryStartBlackSpireEvent();
 
-            var availableSpawners = EntityManager.EntityQuery<StarFallComponent>()
+            var availableSpawners = EntityQuery<StarFallComponent>()
                 .Where(candidate => candidate.Active)
                 .ToArray();
 
@@ -622,7 +622,7 @@ namespace Content.Server.MagicBarrier
             if (!component.DestroyedLegitimately)
                 return;
 
-            foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
+            foreach (var barrier in EntityQuery<MagicBarrierComponent>())
             {
                 barrier.Stability += 4f;
             }

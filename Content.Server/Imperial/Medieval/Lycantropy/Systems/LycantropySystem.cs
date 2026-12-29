@@ -50,6 +50,11 @@ namespace Content.Server.Imperial.Medieval.Lycantropy;
 
 public sealed partial class LycantropySystem : SharedLycantropySystem
 {
+    private static readonly EntProtoId LycantropyHowlActionId = "LycantropyHowlAction";
+    private static readonly EntProtoId LycantropyProgressMenuActionId = "LycantropyProgressMenuAction";
+    private static readonly EntProtoId SelectWerewolfFormActionId = "SelectWerewolfFormAction";
+    private static readonly EntProtoId WerewolfInfectActionId = "WerewolfInfectAction";
+
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly PolymorphSystem _polymorph = default!;
@@ -152,11 +157,11 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
     private void OnMapInit(EntityUid uid, LycantropyComponent comp, MapInitEvent args)
     {
         EntityUid? formEntity = null;
-        if (_actions.AddAction(uid, ref formEntity, "SelectWerewolfFormAction"))
+        if (_actions.AddAction(uid, ref formEntity, SelectWerewolfFormActionId))
             comp.Actions.Add("Form", formEntity.Value);
 
         EntityUid? shopEntity = null;
-        if (_actions.AddAction(uid, ref shopEntity, "LycantropyProgressMenuAction"))
+        if (_actions.AddAction(uid, ref shopEntity, LycantropyProgressMenuActionId))
             comp.Actions.Add("Menu", shopEntity.Value);
     }
 
@@ -202,8 +207,8 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
 
     private void OnWerewolfMapInit(EntityUid uid, WerewolfComponent comp, MapInitEvent args)
     {
-        _actions.AddAction(uid, ref comp.InfectAction, "WerewolfInfectAction");
-        _actions.AddAction(uid, "LycantropyHowlAction");
+        _actions.AddAction(uid, ref comp.InfectAction, WerewolfInfectActionId);
+        _actions.AddAction(uid, LycantropyHowlActionId);
     }
 
     private void OnWerewolfHowl(EntityUid uid, WerewolfComponent comp, WerewolfHowlActionEvent args)

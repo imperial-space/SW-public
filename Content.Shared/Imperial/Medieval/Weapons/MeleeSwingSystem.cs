@@ -36,7 +36,7 @@ public sealed class MeleeSwingSystem : EntitySystem
             !TryComp<MeleeWeaponComponent>(weapon, out var melee) ||
             !TryComp<MeleeSwingComponent>(weapon, out var swing) ||
             !_prototypes.TryIndex(swing.Style, out var style) || !MeleeSwingVisuals.IsValid(style) ||
-            !TryComp<TransformComponent>(user, out var xform) || xform.MapUid == null ||
+            !TryComp(user, out TransformComponent? xform) || xform.MapUid == null ||
             !aim.IsValid(EntityManager))
             return false;
 

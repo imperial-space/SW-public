@@ -6,7 +6,7 @@ namespace Content.Shared.Imperial.Medieval.BoardGame;
 /// Declares a turn-based game: how many sides it has and which confirmed buttons the shell shows.
 /// The rules class and the client view register themselves under the same id.
 /// </summary>
-[Prototype("medievalBoardGame")]
+[Prototype]
 public sealed partial class MedievalBoardGamePrototype : IPrototype
 {
     [IdDataField]

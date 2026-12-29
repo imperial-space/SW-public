@@ -343,6 +343,8 @@ public sealed partial class NrpMessagesSystem : EntitySystem
         return matches;
     }
 
+    private Regex? _lastWordPattern;
+
     private string WrapBannedWordsInTag(string input, Dictionary<string, bool> bannedWords, string openingTag, string closingTag)
     {
         if (string.IsNullOrEmpty(input) || bannedWords.Count == 0)
@@ -367,11 +369,12 @@ public sealed partial class NrpMessagesSystem : EntitySystem
         if (patterns.Any())
         {
             var combinedPattern = string.Join("|", patterns);
-            result = Regex.Replace(
-                result,
-                combinedPattern,
-                match => $"{openingTag}{match.Value}{closingTag}",
-                RegexOptions.IgnoreCase);
+            // The same matches are formatted for both the admin message and the log.
+            var regex = _lastWordPattern;
+            if (regex == null || regex.ToString() != combinedPattern)
+                _lastWordPattern = regex = new Regex(combinedPattern, RegexOptions.IgnoreCase);
+
+            result = regex.Replace(result, match => $"{openingTag}{match.Value}{closingTag}");
         }
 
         return result;

@@ -10,6 +10,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._CP14.Workbench;
 
+[Virtual]
 public class SharedCP14WorkbenchSystem : EntitySystem
 {
 }

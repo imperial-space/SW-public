@@ -16,7 +16,7 @@ public sealed partial class AlcoholDrinkEffectSystem : EntityEffectSystem<MetaDa
         if (TryComp<AffectRoundStatsComponent>(entity, out var player))
             player.Alcohol++;
 
-        foreach (var counter in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+        foreach (var counter in EntityQuery<RoundStatCounterRuleComponent>())
             counter.AlcoholDrink++;
     }
 }

@@ -14,7 +14,7 @@ namespace Content.Server.MedievalMobSpawner
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
 
@@ -63,7 +63,7 @@ namespace Content.Server.MedievalMobSpawner
             spawner.Cooldown = spawner.MaxCoolDown;
 
             float currentChance = spawner.Chance;
-            foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
+            foreach (var barrier in EntityQuery<MagicBarrierComponent>())
             {
                 float halfChance = currentChance / 2;
                 float unstability = (barrier.MaxStability - barrier.Stability) / barrier.MaxStability;

@@ -20,7 +20,7 @@ namespace Content.Server.MagicPotionsMaker
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
         [Dependency] private readonly TransformSystem _transformSystem = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
@@ -67,7 +67,7 @@ namespace Content.Server.MagicPotionsMaker
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
-            foreach (var comp in EntityManager.EntityQuery<SlowMobSpawnComponent>())
+            foreach (var comp in EntityQuery<SlowMobSpawnComponent>())
             {
 
                 if (_timing.CurTime > comp.EndTime && comp.Active)

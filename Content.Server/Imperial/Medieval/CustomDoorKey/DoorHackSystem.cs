@@ -21,7 +21,7 @@ namespace Content.Server.CustomDoorKey
 {
     public sealed partial class DoorHackSystem : EntitySystem
     {
-        [Dependency] protected readonly SharedAudioSystem _audio = default!;
+        [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly SharedDoorSystem _door = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
@@ -162,7 +162,7 @@ namespace Content.Server.CustomDoorKey
                         if (TryComp<AffectRoundStatsComponent>(sender.AttachedEntity, out var player))
                         {
                             player.Lockpicks++;
-                            foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+                            foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
                             {
                                 barrier.TotalLockpicks++;
                             }

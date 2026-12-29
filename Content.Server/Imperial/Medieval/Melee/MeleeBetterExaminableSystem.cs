@@ -4,7 +4,6 @@ using Content.Shared.MedievalMeleeResource.Components;
 using Content.Shared.MeleeParry.Components;
 using Robust.Shared.Maths;
 using Content.Server.MedievalPotionChecker.Components;
-using Content.Shared.MedievalMeleeResource.Components;
 using Content.Shared.Imperial.Medieval.ChargedAttack;
 
 namespace Content.Server.MeleeBetterExaminable

@@ -4,7 +4,7 @@ using Content.Shared.Examine;
 using Content.Shared.Damage;
 
 namespace Content.Server.DamageCheck;
-public partial class DamageCheckSystem : EntitySystem
+public sealed partial class DamageCheckSystem : EntitySystem
 {
     [Dependency] private readonly DamageableSystem _damage = default!;
     public override void Initialize()

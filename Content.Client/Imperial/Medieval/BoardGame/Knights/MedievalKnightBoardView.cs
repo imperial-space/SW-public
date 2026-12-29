@@ -18,6 +18,8 @@ namespace Content.Client.Imperial.Medieval.BoardGame.Knights;
 
 public sealed class MedievalKnightBoardView : IMedievalBoardGameView
 {
+    private static readonly ProtoId<GuideEntryPrototype> MedievalKnightBattleId = "MedievalKnightBattle";
+
     private readonly BoxContainer _root;
     private readonly MedievalKnightBoardControl _board;
     private readonly Label _detail;
@@ -513,7 +515,7 @@ public sealed class MedievalKnightBoardView : IMedievalBoardGameView
     private static void OpenRules()
     {
         var prototypes = IoCManager.Resolve<IPrototypeManager>();
-        if (!prototypes.TryIndex<GuideEntryPrototype>("MedievalKnightBattle", out var guide))
+        if (!prototypes.TryIndex(MedievalKnightBattleId, out var guide))
             return;
 
         var guidebook = IoCManager.Resolve<IUserInterfaceManager>().GetUIController<GuidebookUIController>();

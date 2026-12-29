@@ -118,7 +118,7 @@ public sealed class LocationAudioSystem : EntitySystem
 
         void PlayRandomSound()
         {
-            if (!EntityManager.EntityExists(player))
+            if (!Exists(player))
                 return;
 
             if (!TryComp(player, out PlayerLocationComponent? c) || c != comp)

@@ -45,7 +45,7 @@ public sealed class SeaMatrixInitSystem : EntitySystem
     public void SetMapPos(EntityUid uid, int x, int y)
     {
         var mapId = _transform.GetMapId(uid);
-        foreach (var seasGenerationState in EntityManager.EntityQuery<SeasGenerationStateComponent>())
+        foreach (var seasGenerationState in EntityQuery<SeasGenerationStateComponent>())
         {
             if (seasGenerationState.SeaMatrix is null)
                 continue;

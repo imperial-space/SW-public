@@ -6,7 +6,7 @@ namespace Content.Shared.Imperial.Medieval.Ships.Sea;
 /// Прототип острова — содержит конфигурацию для генерации.
 /// Используется для определения типа, размера и других параметров.
 /// </summary>
-[Prototype("island")]
+[Prototype]
 public sealed partial class IslandPrototype : IPrototype
 {
     /// <inheritdoc/>

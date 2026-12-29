@@ -5,11 +5,14 @@ using Robust.Shared.Timing;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Content.Shared.Coordinates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Imperial.Medieval.Surrender;
 
 public sealed class SurrenderSystem : EntitySystem
 {
+    private static readonly EntProtoId ActionSurrenderId = "ActionSurrender";
+
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly IGameTiming _tick = default!;
     [Dependency] private readonly AppearanceSystem _appearance = default!;
@@ -23,7 +26,7 @@ public sealed class SurrenderSystem : EntitySystem
     {
         if (HasComp<PacifiedComponent>(uid))
             return;
-        _actions.AddAction(uid, "ActionSurrender");
+        _actions.AddAction(uid, ActionSurrenderId);
     }
     private void Surrender(EntityUid uid, CanSurrenderComponent component, MedievalSurrenderEvent args)
     {

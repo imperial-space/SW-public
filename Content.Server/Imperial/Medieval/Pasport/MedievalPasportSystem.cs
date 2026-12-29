@@ -17,7 +17,7 @@ namespace Content.Server.MedievalPasport
     {
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly MetaDataSystem _metaData = default!;
         [Dependency] private readonly SharedHandsSystem _hands = default!;
 
@@ -53,7 +53,7 @@ namespace Content.Server.MedievalPasport
             comp.PasportEntity = Spawn(comp.Pasport, coords);
             _hands.TryPickupAnyHand(uid, comp.PasportEntity.Value);
             var pasport = EnsureComp<MedievalPasportComponent>(comp.PasportEntity.Value);
-            if (TryComp<MetaDataComponent>(uid, out var metadata))
+            if (TryComp(uid, out MetaDataComponent? metadata))
                 pasport.PersonName = metadata.EntityName;
             if (TryComp<HumanoidProfileComponent>(uid, out var appearance))
             {

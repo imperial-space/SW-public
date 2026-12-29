@@ -33,7 +33,7 @@ public sealed partial class AlchemySystem
 
     private bool TryGetRoundState([NotNullWhen(true)] out AlchemyRoundComponent? state)
     {
-        var query = EntityManager.AllEntityQueryEnumerator<AlchemyRoundComponent>();
+        var query = AllEntityQuery<AlchemyRoundComponent>();
         while (query.MoveNext(out var uid, out var component))
         {
             if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))

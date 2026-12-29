@@ -30,7 +30,7 @@ public sealed class IgnitPocketFlamesSystem : EntitySystem
             StartTime = _timing.CurTime;
             EndTime = StartTime + ReloadTime;
 
-            foreach (var comp in EntityManager.EntityQuery<IgnitPocketFlamesComponent>())
+            foreach (var comp in EntityQuery<IgnitPocketFlamesComponent>())
             {
                 var xform = Transform(comp.Owner);
                 var coords = xform.Coordinates;

@@ -23,7 +23,7 @@ namespace Content.Server.SSDFree
     {
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly PolymorphSystem _polymorphSystem = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -89,7 +89,7 @@ namespace Content.Server.SSDFree
                 StartTime = _timing.CurTime;
                 EndTime = StartTime + ReloadTime;
 
-                foreach (var comp in EntityManager.EntityQuery<SSDFreeComponent>())
+                foreach (var comp in EntityQuery<SSDFreeComponent>())
                 {
                     if (comp.Enabled)
                     {

@@ -127,7 +127,7 @@ public sealed class ServerWindSystem : EntitySystem
     private int FindShips()
     {
         var count = 0;
-        foreach (var seaComp in EntityManager.EntityQuery<SeaComponent>())
+        foreach (var seaComp in EntityQuery<SeaComponent>())
         {
             if (seaComp.Disabled)
                 continue;
@@ -178,7 +178,7 @@ public sealed class ServerWindSystem : EntitySystem
         var stormLevelReached = stormLevel >= _cfg.GetCVar(ShipsCCVars.StormStormLevel);
 
         var seaMaps = new HashSet<MapId>();
-        foreach (var seaComp in EntityManager.EntityQuery<SeaComponent>())
+        foreach (var seaComp in EntityQuery<SeaComponent>())
         {
             if (seaComp.Disabled)
                 continue;
@@ -243,7 +243,7 @@ public sealed class ServerWindSystem : EntitySystem
     private void UpdateStormParallax(float stormLevel)
     {
         var seaMaps = new HashSet<MapId>();
-        foreach (var seaComp in EntityManager.EntityQuery<SeaComponent>())
+        foreach (var seaComp in EntityQuery<SeaComponent>())
         {
             if (seaComp.Disabled)
                 continue;

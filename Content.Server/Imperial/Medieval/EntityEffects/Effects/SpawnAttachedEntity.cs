@@ -19,6 +19,6 @@ public sealed partial class SpawnAttachedEntitySystem : EntityEffectSystem<MetaD
 {
     protected override void Effect(Entity<MetaDataComponent> entity, ref EntityEffectEvent<SpawnAttachedEntity> args)
     {
-        EntityManager.SpawnAttachedTo(args.Effect.Entity, new EntityCoordinates(entity, System.Numerics.Vector2.Zero));
+        SpawnAttachedTo(args.Effect.Entity, new EntityCoordinates(entity, System.Numerics.Vector2.Zero));
     }
 }

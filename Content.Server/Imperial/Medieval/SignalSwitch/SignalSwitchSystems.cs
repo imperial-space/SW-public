@@ -32,7 +32,7 @@ public sealed class SignalSwitchImperialSystem : EntitySystem
 
     private void OnActivated(EntityUid uid, SignalSwitchImperialComponent comp, ActivateInWorldEvent args)
     {
-        if (args.Handled || !args.Complex || args.Target == null || HasComp<SignalSwitchImperialHelpComponent>(args.User))
+        if (args.Handled || !args.Complex || HasComp<SignalSwitchImperialHelpComponent>(args.User))
             return;
 
         var ev = new CheckSignalSwitchActivationTimeEvent(1f);

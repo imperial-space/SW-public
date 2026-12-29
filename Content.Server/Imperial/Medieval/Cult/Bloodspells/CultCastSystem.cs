@@ -229,7 +229,7 @@ public sealed class CultCastSystem : EntitySystem
         if (spell.ReplacementItem == null)
             return;
 
-        EntityManager.DeleteEntity(heldItem.Value);
+        Del(heldItem.Value);
         var newItem = Spawn(spell.ReplacementItem.Value, Transform(caster).Coordinates);
         _handsSystem.TryPickup(caster, newItem, checkActionBlocker: false);
 
@@ -262,7 +262,7 @@ public sealed class CultCastSystem : EntitySystem
             }
 
             ConsumeMaterials(materials);
-            EntityManager.DeleteEntity(existingOutfit.Value);
+            Del(existingOutfit.Value);
             var armor = Spawn(spell.SpawnProto.Value, Transform(caster).Coordinates);
             _inventorySystem.TryEquip(caster, armor, spell.EquipmentSlot, silent: true, force: true, inventory: inventory);
         }
@@ -314,13 +314,13 @@ public sealed class CultCastSystem : EntitySystem
         {
             if (!TryComp<StackComponent>(entity, out var stack))
             {
-                EntityManager.DeleteEntity(entity);
+                Del(entity);
                 continue;
             }
 
             if (stack.Count <= takeCount)
             {
-                EntityManager.DeleteEntity(entity);
+                Del(entity);
             }
             else
             {

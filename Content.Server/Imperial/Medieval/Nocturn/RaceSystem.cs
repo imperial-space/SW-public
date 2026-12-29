@@ -35,17 +35,21 @@ using Content.Server.Imperial.Medieval.Skills;
 using Content.Shared.Random.Helpers;
 using Content.Server.Imperial.Medieval.Diet;
 using Content.Shared.Nutrition.EntitySystems;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Nocturn
 {
     public sealed partial class RaceSystem : EntitySystem
     {
+        private static readonly EntProtoId NocturnDrinkActionId = "NocturnDrinkAction";
+        private static readonly EntProtoId ZveresScreamActionId = "ZveresScreamAction";
+
         [Dependency] private readonly MedievalDietSystem _diet = default!;
         [Dependency] private readonly IngestionSystem _ingestion = default!;
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem _audio = default!;
+        [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
         [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
@@ -202,21 +206,21 @@ namespace Content.Server.Nocturn
 
         public void OnZveresStart(EntityUid uid, ZveresScreamComponent component, ComponentStartup args)
         {
-            _action.AddAction(uid, "ZveresScreamAction", uid);
+            _action.AddAction(uid, ZveresScreamActionId, uid);
         }
         public void OnStart(EntityUid uid, NocturnComponent component, ComponentStartup args)
         {
             if (TryComp<HungerComponent>(uid, out var hunger))
             {
-                EntityManager.RemoveComponent<HungerComponent>(hunger.Owner);
+                RemComp<HungerComponent>(hunger.Owner);
             }
             if (TryComp<ThirstComponent>(uid, out var thirst))
             {
-                EntityManager.RemoveComponent<ThirstComponent>(thirst.Owner);
+                RemComp<ThirstComponent>(thirst.Owner);
             }
 
             _diet.EnableBloodDiet(uid);
-            _action.AddAction(uid, "NocturnDrinkAction", uid);
+            _action.AddAction(uid, NocturnDrinkActionId, uid);
         }
 
         public void OnZveresScreamAction(EntityUid uid, ZveresScreamComponent comp, ZveresScreamActionEvent args)

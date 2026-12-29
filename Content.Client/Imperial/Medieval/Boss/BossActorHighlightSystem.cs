@@ -40,13 +40,13 @@ public sealed class BossActorHighlightSystem : EntitySystem
     {
         base.FrameUpdate(frameTime);
         var desired = new Dictionary<EntityUid, Color>();
-        var query = EntityManager.AllEntityQueryEnumerator<BossActorMarkerComponent>();
+        var query = AllEntityQuery<BossActorMarkerComponent>();
         while (query.MoveNext(out _, out var mark))
         {
             if (mark.Kind is not (BossActorMarkerKind.Spread or BossActorMarkerKind.Stack or BossActorMarkerKind.TankBuster) ||
-                !TryComp<TransformComponent>(mark.Target, out var xform) || xform.MapUid is not { } map ||
+                !TryComp(mark.Target, out TransformComponent? xform) || xform.MapUid is not { } map ||
                 !HasComp<BossArenaRulesComponent>(map) ||
-                !TryComp<TransformComponent>(mark.Boss, out var bossXform) || bossXform.MapUid != map ||
+                !TryComp(mark.Boss, out TransformComponent? bossXform) || bossXform.MapUid != map ||
                 !TryComp<SpriteComponent>(mark.Target, out var sprite) || !sprite.Visible || sprite.ContainerOccluded ||
                 !_prototypes.TryIndex(mark.Style, out var style))
                 continue;

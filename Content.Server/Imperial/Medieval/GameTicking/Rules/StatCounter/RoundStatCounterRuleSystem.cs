@@ -36,7 +36,7 @@ public sealed class RoundStatCounterRuleSystem : GameRuleSystem<RoundStatCounter
             return;
 
         comp.Screams++;
-        foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+        foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
         {
             barrier.Screams++;
         }
@@ -47,7 +47,7 @@ public sealed class RoundStatCounterRuleSystem : GameRuleSystem<RoundStatCounter
         if (args.NewMobState != MobState.Dead)
             return;
 
-        foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+        foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
         {
             barrier.HumanDeath++;
             if (barrier.FirstDeath == "nobody")
@@ -59,13 +59,13 @@ public sealed class RoundStatCounterRuleSystem : GameRuleSystem<RoundStatCounter
     {
         if (args.Damage.DamageDict.TryGetValue("Heat", out var heat) && HasComp<MedievalZveresHeatComponent>(uid) && heat > 0)
         {
-            foreach (var barrierheat in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+            foreach (var barrierheat in EntityQuery<RoundStatCounterRuleComponent>())
                 barrierheat.ZveresHeat += heat.Float();
         }
         if (args.Damage.GetTotal() < 4)
             return;
         comp.HitCount++;
-        foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+        foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
             barrier.HumanHurt++;
     }
 
@@ -146,7 +146,7 @@ public sealed class RoundStatCounterRuleSystem : GameRuleSystem<RoundStatCounter
 
         int legion = 0;
         int insurgency = 0;
-        foreach (var flag in EntityManager.EntityQuery<MedievalFactionFlagComponent>())
+        foreach (var flag in EntityQuery<MedievalFactionFlagComponent>())
         {
             switch (flag.Faction)
             {

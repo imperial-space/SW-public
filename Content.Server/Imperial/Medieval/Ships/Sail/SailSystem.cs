@@ -146,7 +146,7 @@ public sealed class SailSystem : EntitySystem
         if (args.Handled || args.Cancelled)
             return;
 
-        if (!TryComp<TransformComponent>(uid, out var transformComponent))
+        if (!TryComp(uid, out TransformComponent? transformComponent))
             return;
 
         var delta = args.RotateLeft ? 45f : -45f;

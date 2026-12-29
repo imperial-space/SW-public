@@ -48,7 +48,7 @@ public sealed class SpawnWindWaveSystem : EntitySystem
         var waveForce = float.IsFinite(configuredWaveForce) ? MathF.Max(0f, configuredWaveForce) : 0f;
 
         _activeSeaMaps.Clear();
-        foreach (var seaComponent in EntityManager.EntityQuery<SeaComponent>())
+        foreach (var seaComponent in EntityQuery<SeaComponent>())
         {
             if (seaComponent.Disabled)
                 continue;

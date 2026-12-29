@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Calendar;
 
-[Prototype("calendarEvent")]
+[Prototype]
 public sealed partial class CalendarEventPrototype : IPrototype
 {
     [IdDataField]

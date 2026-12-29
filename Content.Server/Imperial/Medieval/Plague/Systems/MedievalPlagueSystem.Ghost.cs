@@ -10,11 +10,15 @@ using Content.Shared.Imperial.Medieval.Plague;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Imperial.Medieval.Plague;
 
 public sealed partial class MedievalPlagueSystem
 {
+    private static readonly EntProtoId OpenPlagueMenuActionId = "OpenPlagueMenuAction";
+    private static readonly EntProtoId PlagueInfectActionId = "PlagueInfectAction";
+
     private void InitializeGhost()
     {
         SubscribeLocalEvent<MedievalPlagueGhostComponent, ComponentInit>(OnGhostInit);
@@ -40,8 +44,8 @@ public sealed partial class MedievalPlagueSystem
 
     private void OnGhostInit(EntityUid uid, MedievalPlagueGhostComponent comp, ComponentInit args)
     {
-        _actions.AddAction(uid, "OpenPlagueMenuAction");
-        _actions.AddAction(uid, ref comp.InfectAction, "PlagueInfectAction");
+        _actions.AddAction(uid, OpenPlagueMenuActionId);
+        _actions.AddAction(uid, ref comp.InfectAction, PlagueInfectActionId);
 
         UpdateInfectAction();
         _alerts.ShowAlert(uid, comp.AlertId);

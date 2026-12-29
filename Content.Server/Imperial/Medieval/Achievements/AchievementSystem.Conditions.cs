@@ -228,18 +228,18 @@ public sealed partial class AchievementSystem
         if (!visited.Add(uid))
             return;
 
-        if (!EntityManager.TryGetComponent<ContainerManagerComponent>(uid, out var containerManager))
+        if (!TryComp<ContainerManagerComponent>(uid, out var containerManager))
             return;
 
         foreach (var container in containerManager.Containers.Values)
         {
             foreach (var item in container.ContainedEntities)
             {
-                var meta = EntityManager.GetComponent<MetaDataComponent>(item);
+                var meta = MetaData(item);
                 if (meta.EntityPrototype != null)
                 {
                     var protoId = meta.EntityPrototype.ID;
-                    var count = EntityManager.TryGetComponent<StackComponent>(item, out var stack)
+                    var count = TryComp<StackComponent>(item, out var stack)
                         ? stack.Count
                         : 1;
                     counts[protoId] = counts.GetValueOrDefault(protoId, 0) + count;
@@ -252,7 +252,7 @@ public sealed partial class AchievementSystem
 
     private int GetItemCount(EntityUid item)
     {
-        return EntityManager.TryGetComponent<StackComponent>(item, out var stack)
+        return TryComp<StackComponent>(item, out var stack)
             ? stack.Count
             : 1;
     }

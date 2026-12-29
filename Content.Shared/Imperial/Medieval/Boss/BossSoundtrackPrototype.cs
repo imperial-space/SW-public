@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Boss;
 
-[Prototype("bossSoundtrack")]
+[Prototype]
 public sealed partial class BossSoundtrackPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;

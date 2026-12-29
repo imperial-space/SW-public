@@ -2,7 +2,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Ships.ShipBuyTerminal;
 
-[Prototype("shipGridOffer")]
+[Prototype]
 public sealed partial class ShipGridOfferPrototype : IPrototype
 {
     [IdDataField]

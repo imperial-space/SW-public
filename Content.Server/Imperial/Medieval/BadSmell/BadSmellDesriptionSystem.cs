@@ -22,7 +22,7 @@ namespace Content.Server.BadSmell
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem _audio = default!;
+        [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
@@ -136,7 +136,7 @@ namespace Content.Server.BadSmell
                 StartTime = _timing.CurTime;
                 EndTime = StartTime + ReloadTime;
 
-                foreach (var comp in EntityManager.EntityQuery<BadSmellComponent>())
+                foreach (var comp in EntityQuery<BadSmellComponent>())
                 {
                     UpdateSmell(comp.Owner, comp, curTime);
                 }

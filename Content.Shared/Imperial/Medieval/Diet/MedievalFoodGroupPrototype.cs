@@ -6,7 +6,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Imperial.Medieval.Diet;
 
-[Prototype("medievalFoodGroup")]
+[Prototype]
 public sealed partial class MedievalFoodGroupPrototype : IPrototype
 {
     [IdDataField]

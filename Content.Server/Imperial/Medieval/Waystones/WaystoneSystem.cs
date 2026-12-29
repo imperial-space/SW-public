@@ -365,7 +365,7 @@ public sealed class WaystoneSystem : EntitySystem
     private void ExecuteTeleport(Entity<WaystoneComponent> entity, Entity<WaystoneComponent> entityTarget)
     {
         if (entity.Comp.User is not { } user ||
-            !EntityManager.EntityExists(user))
+            !Exists(user))
             return;
 
         var xform = Transform(entityTarget);
@@ -378,7 +378,7 @@ public sealed class WaystoneSystem : EntitySystem
         EntityUid? mount = null;
         if (TryComp<BuckleComponent>(user, out var buckle) &&
             buckle.BuckledTo is { } buckledTo &&
-            EntityManager.EntityExists(buckledTo))
+            Exists(buckledTo))
         {
             mount = buckledTo;
         }

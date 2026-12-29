@@ -32,7 +32,7 @@ public sealed class RandomPoolSpawnerSystem : EntitySystem
     {
         var spawners = new List<(EntityUid uid, RandomPoolSpawnerComponent comp)>();
 
-        var query = EntityManager.AllEntityQueryEnumerator<RandomPoolSpawnerComponent>();
+        var query = AllEntityQuery<RandomPoolSpawnerComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
             if (comp.GroupId == groupId && Exists(uid))

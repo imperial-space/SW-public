@@ -67,14 +67,14 @@ public sealed class BedSystem : EntitySystem
         EnsureComp<HealOnBuckleHealingComponent>(bed);
         if (_inventorySystem.TryGetSlotEntity(args.Buckle.Owner, "outerClothing", out var existingOutfit) && !HasComp<AllowArmorSleepComponent>(existingOutfit.Value))
         {
-            var meta = EntityManager.GetComponent<MetaDataComponent>(existingOutfit.Value);
+            var meta = MetaData(existingOutfit.Value);
             _popup.PopupEntity(Loc.GetString("Как неудобно спать в " + meta.EntityName), args.Buckle.Owner);
             return;
         }
 
         if (_inventorySystem.TryGetSlotEntity(args.Buckle.Owner, "head", out var existingHead) && !HasComp<AllowArmorSleepComponent>(existingHead.Value))
         {
-            var meta = EntityManager.GetComponent<MetaDataComponent>(existingHead.Value);
+            var meta = MetaData(existingHead.Value);
             _popup.PopupEntity(Loc.GetString("Как неудобно спать в " + meta.EntityName), args.Buckle.Owner);
             return;
         }

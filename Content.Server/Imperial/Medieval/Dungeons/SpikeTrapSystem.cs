@@ -20,7 +20,7 @@ namespace Content.Server.MagicPotionsMaker
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
         [Dependency] private readonly TransformSystem _transformSystem = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
@@ -76,7 +76,7 @@ namespace Content.Server.MagicPotionsMaker
 
             var curTime = _timing.CurTime; // Кэшируем время
 
-            foreach (var comp in EntityManager.EntityQuery<SpikeTrapComponent>())
+            foreach (var comp in EntityQuery<SpikeTrapComponent>())
             {
                 if (!comp.Enabled)
                     continue;
@@ -116,7 +116,7 @@ namespace Content.Server.MagicPotionsMaker
                 if (TryComp<MedievalSpikeTargetComponent>(entity, out var target) && target.Enabled && _mobState.IsAlive(entity))
                 {
                     _damageableSystem.TryChangeDamage(entity, comp.SpikeDamage, false, true);
-                    foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+                    foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
                     {
                         barrier.SpikeTrapActiveted++;
                     }

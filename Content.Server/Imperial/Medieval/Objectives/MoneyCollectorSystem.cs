@@ -19,7 +19,7 @@ public sealed class MoneyCollectorSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        foreach (var comp in EntityManager.EntityQuery<MoneyCollectorComponent>())
+        foreach (var comp in EntityQuery<MoneyCollectorComponent>())
         {
             if (_timing.CurTime > comp.EndTime)
             {

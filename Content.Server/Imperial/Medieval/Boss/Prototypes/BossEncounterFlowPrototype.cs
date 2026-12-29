@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Imperial.Medieval.Boss;
 
-[Prototype("bossEncounterFlow")]
+[Prototype]
 public sealed partial class BossEncounterFlowPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;

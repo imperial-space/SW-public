@@ -36,7 +36,7 @@ public sealed class ShipTeleportSystem : EntitySystem
         _nextCheckTime = curTime + TimeSpan.FromSeconds(delay);
 
         _activeSeaMaps.Clear();
-        foreach (var seaComponent in EntityManager.EntityQuery<SeaComponent>())
+        foreach (var seaComponent in EntityQuery<SeaComponent>())
         {
             if (seaComponent.Disabled)
                 continue;
@@ -66,7 +66,7 @@ public sealed class ShipTeleportSystem : EntitySystem
         var tpDist = mapScale + tpRange;
         var newcoords = coords.Position;
 
-        foreach (var seasGenerationState in EntityManager.EntityQuery<SeasGenerationStateComponent>())
+        foreach (var seasGenerationState in EntityQuery<SeasGenerationStateComponent>())
         {
             var seematrix = seasGenerationState.SeaMatrix;
             if (seematrix is null)

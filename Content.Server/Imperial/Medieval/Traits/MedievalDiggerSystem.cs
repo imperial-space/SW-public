@@ -30,7 +30,7 @@ namespace Content.Server.MedievalDigger
             if (TryComp<AffectRoundStatsComponent>(args.User, out var player))
             {
                 player.Diggs++;
-                foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+                foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
                 {
                     barrier.TotalDiggs++;
                 }

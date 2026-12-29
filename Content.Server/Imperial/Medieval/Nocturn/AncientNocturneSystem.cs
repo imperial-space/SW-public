@@ -167,7 +167,7 @@ public sealed class AncientNocturneSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!EntityManager.TryGetEntity(args.Event.Action, out var action) || action is not { } actionUid)
+        if (!TryGetEntity(args.Event.Action, out var action) || action is not { } actionUid)
         {
             args.Cancel();
             return;
@@ -182,7 +182,7 @@ public sealed class AncientNocturneSystem : EntitySystem
         ref AncientNocturneConversionDoAfterEvent args)
     {
         if (args.Handled ||
-            !EntityManager.TryGetEntity(args.Action, out var action) ||
+            !TryGetEntity(args.Action, out var action) ||
             action is not { } actionUid)
             return;
 
@@ -256,7 +256,7 @@ public sealed class AncientNocturneSystem : EntitySystem
 
         foreach (var actionUid in actionGrant.ActionEntities)
         {
-            if (!TryComp<MetaDataComponent>(actionUid, out var metadata) ||
+            if (!TryComp(actionUid, out MetaDataComponent? metadata) ||
                 metadata.EntityPrototype?.ID != ancient.BatAction.Id)
                 continue;
 

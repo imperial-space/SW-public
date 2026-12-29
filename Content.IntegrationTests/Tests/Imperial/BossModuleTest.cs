@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Imperial.Medieval.Boss;

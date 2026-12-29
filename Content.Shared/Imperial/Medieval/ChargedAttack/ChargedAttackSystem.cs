@@ -82,7 +82,7 @@ public sealed class ChargedAttackSystem : EntitySystem
 
         var user = args.Container.Owner;
 
-        if (TryComp<TransformComponent>(user, out var xform) && xform.ParentUid.IsValid())
+        if (TryComp(user, out TransformComponent? xform) && xform.ParentUid.IsValid())
         {
             if (HasComp<HandsComponent>(xform.ParentUid))
                 user = xform.ParentUid;

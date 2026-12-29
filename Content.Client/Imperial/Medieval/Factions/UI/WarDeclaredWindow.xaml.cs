@@ -15,6 +15,8 @@ namespace Content.Client.Imperial.Medieval.Factions.UI;
 [GenerateTypedNameReferences]
 public sealed partial class WarDeclaredWindow : MedievalWindow
 {
+    private static readonly ProtoId<FactionRelationsPrototype> WarId = "War";
+
     public WarDeclaredWindow(MedievalWarDeclaredEvent ev)
     {
         RobustXamlLoader.Load(this);
@@ -38,7 +40,7 @@ public sealed partial class WarDeclaredWindow : MedievalWindow
 
         HeadlineLabel.SetMessage(
             Loc.GetString(key, ("declarer", declarer), ("target", target)),
-            defaultColor: proto.Index<FactionRelationsPrototype>("War").Color);
+            defaultColor: proto.Index(WarId).Color);
 
         var hasReason = !string.IsNullOrWhiteSpace(ev.Reason);
         ReasonHeaderLabel.Visible = hasReason;

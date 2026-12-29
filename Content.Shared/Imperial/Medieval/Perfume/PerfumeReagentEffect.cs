@@ -35,7 +35,7 @@ public sealed partial class PerfumeReagentEffectSystem : EntityEffectSystem<Meta
         if (addedSeconds <= 0f)
             return;
 
-        var comp = EntityManager.EnsureComponent<PerfumeTargetComponent>(entity.Owner);
+        var comp = EnsureComp<PerfumeTargetComponent>(entity.Owner);
 
         var currentSeconds = 0f;
         if (comp.Scents.TryGetValue(args.Effect.ScentId, out var existing))
@@ -51,6 +51,6 @@ public sealed partial class PerfumeReagentEffectSystem : EntityEffectSystem<Meta
             Duration = TimeSpan.FromSeconds(newSeconds)
         };
 
-        EntityManager.Dirty(entity.Owner, comp);
+        Dirty(entity.Owner, comp);
     }
 }

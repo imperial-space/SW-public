@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Imperial.Medieval.Lycantropy;
 
-[Prototype("lycantropyAbility")]
+[Prototype]
 public sealed partial class LycantropyAbilityPrototype : IPrototype
 {
     [IdDataField]

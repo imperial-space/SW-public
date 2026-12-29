@@ -15,7 +15,7 @@ namespace Content.Server.ShieldRegen
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly DamageableSystem _damageableSystem = default!;
         public override void Initialize()
         {
@@ -25,7 +25,7 @@ namespace Content.Server.ShieldRegen
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
-            foreach (var comp in EntityManager.EntityQuery<ShieldRegenComponent>())
+            foreach (var comp in EntityQuery<ShieldRegenComponent>())
             {
 
                 if (_timing.CurTime > comp.EndTime)

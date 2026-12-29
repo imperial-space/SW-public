@@ -14,7 +14,7 @@ namespace Content.Server.MagicSpellcraft
     {
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly AlertsSystem _alerts = default!;
 
@@ -33,7 +33,7 @@ namespace Content.Server.MagicSpellcraft
         {
             base.Update(frameTime);
 
-            foreach (var comp in EntityManager.EntityQuery<MagicSpellcraftComponent>())
+            foreach (var comp in EntityQuery<MagicSpellcraftComponent>())
             {
                 if (_timing.CurTime > comp.EndScrollTime)
                 {

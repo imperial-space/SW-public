@@ -15,6 +15,9 @@ namespace Content.Client.Imperial.Medieval.Boss;
 
 public sealed class BossCommunionFogOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> RevenantCommunionFogShader = "RevenantCommunionFog";
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
@@ -31,8 +34,8 @@ public sealed class BossCommunionFogOverlay : Overlay
         _transform = entities.System<SharedTransformSystem>();
         _metadata = entities.System<MetaDataSystem>();
         _prototypes = prototypes; _resources = resources; _timing = timing;
-        _shader = prototypes.Index<ShaderPrototype>("RevenantCommunionFog").InstanceUnique();
-        _edgeShader = prototypes.Index<ShaderPrototype>("unshaded").Instance();
+        _shader = prototypes.Index(RevenantCommunionFogShader).InstanceUnique();
+        _edgeShader = prototypes.Index(UnshadedShader).Instance();
         ZIndex = 700;
     }
 
@@ -98,6 +101,8 @@ public sealed class BossCommunionFogOverlay : Overlay
 
 public sealed class BossCommunionLanternOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
@@ -116,7 +121,7 @@ public sealed class BossCommunionLanternOverlay : Overlay
         _metadata = entities.System<MetaDataSystem>();
         _sprites = entities.System<SpriteSystem>();
         _prototypes = prototypes; _resources = resources; _timing = timing;
-        _shader = prototypes.Index<ShaderPrototype>("unshaded").Instance();
+        _shader = prototypes.Index(UnshadedShader).Instance();
         ZIndex = 1050;
     }
 

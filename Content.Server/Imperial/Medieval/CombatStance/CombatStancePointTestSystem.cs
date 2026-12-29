@@ -210,7 +210,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("medieval-cant-place-toomuch-stancepoints"), uid.Value, uid.Value);
             return;
         }
-        var ent = Spawn("StancePoint", EntityManager.GetCoordinates(msg.Coords));
+        var ent = Spawn("StancePoint", GetCoordinates(msg.Coords));
         foreach (var session in pvslist)
         {
             _pvs.AddForceSend(ent, session);
@@ -405,7 +405,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
     }
 }
 
-public class RecursivePointData
+public sealed class RecursivePointData
 {
     public List<EntityUid> Points = new();
     public List<EntityUid> Participants = new();
