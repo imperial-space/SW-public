@@ -24,6 +24,14 @@ public sealed class MedievalFontTest : GameTest
     [Test]
     public async Task AreaTitleUsesVinqueAtConfiguredSize()
     {
+        await CheckAreaTitle();
+        await Pair.Disconnect();
+        await Pair.Connect();
+        await CheckAreaTitle();
+    }
+
+    private async Task CheckAreaTitle()
+    {
         var client = Pair.Client;
         await client.WaitAssertion(() =>
         {
@@ -38,6 +46,7 @@ public sealed class MedievalFontTest : GameTest
                 var ev = new AreaMarkerAnnounceEvent(message);
                 client.EntMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
                 var title = view.Children.OfType<RichTextLabel>().Single();
+                Assert.That(title.Nodes, Is.Not.Empty, "The area marker did not reach the HUD.");
                 var expected = new RichTextLabel { Text = $"[font=\"Vinque\" size=24] - {area} - [/font]" };
                 // Compare the intrinsic text width, independently of the HUD's fixed 450px slot.
                 title.SetWidth = float.NaN;

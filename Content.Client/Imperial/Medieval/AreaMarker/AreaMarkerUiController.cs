@@ -3,13 +3,13 @@ using Robust.Client.UserInterface.Controllers;
 
 namespace Content.Client.Imperial.Medieval.AreaMarker;
 
-public sealed class AreaMarkerUiController : UIController
+public sealed class AreaMarkerUiController : UIController, IOnSystemLoaded<AreaMarkerSystem>
 {
     public event Action<string>? AreaEntered;
 
-    public override void Initialize()
+    // The client recreates event subscriptions on each connection.
+    public void OnSystemLoaded(AreaMarkerSystem system)
     {
-        base.Initialize();
         SubscribeLocalEvent<AreaMarkerAnnounceEvent>(OnAreaMarkerAnnounce);
     }
 
