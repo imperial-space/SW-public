@@ -1,0 +1,63 @@
+- type: entity
+  parent: ClothingNeckTieDet
+  id: MedievalAmuletSpeakWithDead
+  name: medallion of lost voices
+  description: A silver medallion of the Collegium Archmage with a dark amethyst stone.
+  components:
+  - type: Sprite
+    sprite: Imperial/Medieval/Clothing/Medaljons/speak_with_dead_amulet.rsi
+  - type: Clothing
+    slots:
+    - ears
+    sprite: Imperial/Medieval/Clothing/Medaljons/speak_with_dead_amulet.rsi
+  - type: SpeakWithDeadAmulet
+  - type: ActionGrant
+    actions:
+    - SpeakWithDeadAction
+  - type: ItemActionGrant
+    actions:
+    - SpeakWithDeadAction
+
+- type: entity
+  id: SpeakWithDeadAction
+  categories: [ HideSpawnMenu ]
+  name: Speak with Dead
+  description: Choose a corpse within reach to ask its spirit five questions.
+  components:
+  - type: Action
+    useDelay: 600
+    itemIconStyle: BigAction
+    icon:
+      sprite: Imperial/Medieval/Clothing/Medaljons/speak_with_dead_amulet.rsi
+      state: icon
+    sound: !type:SoundPathSpecifier
+      path: /Audio/Imperial/Medieval/Effects/rune-spawn.ogg
+  - type: TargetAction
+    range: 4
+    checkCanAccess: true
+    interactOnMiss: false
+  - type: EntityTargetAction
+    canTargetSelf: false
+    event: !type:SpeakWithDeadActionEvent
+
+- type: entity
+  id: MedievalSpeakWithDeadAura
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    sprite: Imperial/Medieval/Magic/MultiCurrency/WeakeningWave/icons.rsi
+    state: senior
+  - type: MedievalParticles
+    color: "#b58cff"
+    speed: 0.45
+    particlesCount: 28
+    gravity: -0.12
+    inverted: true
+    collapseOnMinDistance: true
+  - type: PointLight
+    enabled: true
+    color: "#a98bff"
+    energy: 2.2
+    radius: 2.5
+    softness: 1.2

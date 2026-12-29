@@ -34,6 +34,14 @@ public sealed partial class MedievalCCVars : CVars
     // Работа возрождений
     public static readonly CVarDef<bool> GhostRevive =
     CVarDef.Create("medieval.ghost_revive", true, CVar.SERVER | CVar.REPLICATED);
+
+    // Таймаут ответа призрака на вопрос заклинания «Разговор с мёртвыми», в секундах
+    public static readonly CVarDef<float> SpeakWithDeadGhostTimeout =
+        CVarDef.Create("medieval.speak_with_dead_ghost_timeout", 60f, CVar.SERVER);
+
+    // Через сколько секунд молчания заклинателя труп засыпает, а медальон уходит на КД.
+    public static readonly CVarDef<float> SpeakWithDeadIdleTimeout =
+        CVarDef.Create("medieval.speak_with_dead_idle_timeout", 180f, CVar.SERVER);
     // Количество убийств духов для возрождения
     public static readonly CVarDef<int> GhostKillsToRevive =
     CVarDef.Create("medieval.ghost_kills_to_revive", 12, CVar.SERVER | CVar.REPLICATED);

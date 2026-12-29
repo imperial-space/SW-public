@@ -1,0 +1,326 @@
+- type: speakWithDeadAnimalSpeech
+  id: MobCat
+  phrases:
+  - speak-with-dead-animal-cat-1
+  - speak-with-dead-animal-cat-2
+  - speak-with-dead-animal-cat-3
+  angryPhrases:
+  - speak-with-dead-animal-cat-angry-1
+  - speak-with-dead-animal-cat-angry-2
+
+- type: speakWithDeadAnimalSpeech
+  id: MobCorgiBase
+  phrases:
+  - speak-with-dead-animal-dog-1
+  - speak-with-dead-animal-dog-2
+  - speak-with-dead-animal-dog-3
+  angryPhrases:
+  - speak-with-dead-animal-dog-angry-1
+  - speak-with-dead-animal-dog-angry-2
+
+- type: speakWithDeadAnimalSpeech
+  id: MobCow
+  phrases:
+  - speak-with-dead-animal-cow-1
+  - speak-with-dead-animal-cow-2
+  - speak-with-dead-animal-cow-3
+  angryPhrases:
+  - speak-with-dead-animal-cow-angry-1
+  - speak-with-dead-animal-cow-angry-2
+
+- type: speakWithDeadAnimalSpeech
+  id: MobGoat
+  phrases:
+  - speak-with-dead-animal-goat-1
+  - speak-with-dead-animal-goat-2
+  angryPhrases:
+  - speak-with-dead-animal-goat-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobChicken
+  phrases:
+  - speak-with-dead-animal-chicken-1
+  - speak-with-dead-animal-chicken-2
+  angryPhrases:
+  - speak-with-dead-animal-chicken-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalHorse
+  phrases:
+  - speak-with-dead-animal-horse-1
+  - speak-with-dead-animal-horse-2
+  - speak-with-dead-animal-horse-3
+  angryPhrases:
+  - speak-with-dead-animal-horse-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobWolf
+  phrases:
+  - speak-with-dead-animal-wolf-1
+  - speak-with-dead-animal-wolf-2
+  - speak-with-dead-animal-wolf-3
+  angryPhrases:
+  - speak-with-dead-animal-wolf-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobFox
+  phrases:
+  - speak-with-dead-animal-fox-1
+  - speak-with-dead-animal-fox-2
+  angryPhrases:
+  - speak-with-dead-animal-fox-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobFox
+  phrases:
+  - speak-with-dead-animal-fox-1
+  - speak-with-dead-animal-fox-2
+  angryPhrases:
+  - speak-with-dead-animal-fox-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobBear
+  phrases:
+  - speak-with-dead-animal-bear-1
+  - speak-with-dead-animal-bear-2
+  angryPhrases:
+  - speak-with-dead-animal-bear-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobRabbit
+  phrases:
+  - speak-with-dead-animal-rabbit-1
+  - speak-with-dead-animal-rabbit-2
+  angryPhrases:
+  - speak-with-dead-animal-rabbit-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobHog
+  phrases:
+  - speak-with-dead-animal-hog-1
+  - speak-with-dead-animal-hog-2
+  angryPhrases:
+  - speak-with-dead-animal-hog-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobMouse
+  phrases:
+  - speak-with-dead-animal-mouse-1
+  - speak-with-dead-animal-mouse-2
+  angryPhrases:
+  - speak-with-dead-animal-mouse-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobCrab
+  phrases:
+  - speak-with-dead-animal-crab-1
+  - speak-with-dead-animal-crab-2
+  angryPhrases:
+  - speak-with-dead-animal-crab-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobDuckMallard
+  phrases:
+  - speak-with-dead-animal-duck-1
+  - speak-with-dead-animal-duck-2
+  angryPhrases:
+  - speak-with-dead-animal-duck-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobGoose
+  phrases:
+  - speak-with-dead-animal-goose-1
+  - speak-with-dead-animal-goose-2
+  angryPhrases:
+  - speak-with-dead-animal-goose-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobParrotBase
+  phrases:
+  - speak-with-dead-animal-parrot-1
+  - speak-with-dead-animal-parrot-2
+  angryPhrases:
+  - speak-with-dead-animal-parrot-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobBat
+  phrases:
+  - speak-with-dead-animal-bat-1
+  - speak-with-dead-animal-bat-2
+  angryPhrases:
+  - speak-with-dead-animal-bat-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobSpiderBase
+  phrases:
+  - speak-with-dead-animal-spider-1
+  - speak-with-dead-animal-spider-2
+  angryPhrases:
+  - speak-with-dead-animal-spider-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobSpider
+  phrases:
+  - speak-with-dead-animal-spider-1
+  - speak-with-dead-animal-spider-2
+  angryPhrases:
+  - speak-with-dead-animal-spider-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobSpiderCave
+  phrases:
+  - speak-with-dead-animal-spider-1
+  - speak-with-dead-animal-spider-2
+  angryPhrases:
+  - speak-with-dead-animal-spider-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobSpiderStrongCave
+  phrases:
+  - speak-with-dead-animal-spider-1
+  - speak-with-dead-animal-spider-2
+  angryPhrases:
+  - speak-with-dead-animal-spider-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobSpiderKing
+  phrases:
+  - speak-with-dead-animal-spider-1
+  - speak-with-dead-animal-spider-2
+  angryPhrases:
+  - speak-with-dead-animal-spider-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobKangaroo
+  phrases:
+  - speak-with-dead-animal-kangaroo-1
+  - speak-with-dead-animal-kangaroo-2
+  angryPhrases:
+  - speak-with-dead-animal-kangaroo-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobGorilla
+  phrases:
+  - speak-with-dead-animal-gorilla-1
+  - speak-with-dead-animal-gorilla-2
+  angryPhrases:
+  - speak-with-dead-animal-gorilla-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobMonkey
+  phrases:
+  - speak-with-dead-animal-monkey-1
+  - speak-with-dead-animal-monkey-2
+  angryPhrases:
+  - speak-with-dead-animal-monkey-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobPossum
+  phrases:
+  - speak-with-dead-animal-possum-1
+  - speak-with-dead-animal-possum-2
+  angryPhrases:
+  - speak-with-dead-animal-possum-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MobRaccoon
+  phrases:
+  - speak-with-dead-animal-raccoon-1
+  - speak-with-dead-animal-raccoon-2
+  angryPhrases:
+  - speak-with-dead-animal-raccoon-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobPetSlime
+  phrases:
+  - speak-with-dead-animal-slime-1
+  - speak-with-dead-animal-slime-2
+  angryPhrases:
+  - speak-with-dead-animal-slime-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobAnt
+  phrases:
+  - speak-with-dead-animal-ant-1
+  - speak-with-dead-animal-ant-2
+  angryPhrases:
+  - speak-with-dead-animal-ant-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobCrab
+  phrases:
+  - speak-with-dead-animal-lakecrab-1
+  - speak-with-dead-animal-lakecrab-2
+  - speak-with-dead-animal-lakecrab-3
+  angryPhrases:
+  - speak-with-dead-animal-lakecrab-angry-1
+  - speak-with-dead-animal-lakecrab-angry-2
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobCrabDevil
+  phrases:
+  - speak-with-dead-animal-devilcrab-1
+  - speak-with-dead-animal-devilcrab-2
+  - speak-with-dead-animal-devilcrab-3
+  angryPhrases:
+  - speak-with-dead-animal-devilcrab-angry-1
+  - speak-with-dead-animal-devilcrab-angry-2
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobAngler
+  phrases:
+  - speak-with-dead-animal-angler-1
+  - speak-with-dead-animal-angler-2
+  - speak-with-dead-animal-angler-3
+  angryPhrases:
+  - speak-with-dead-animal-angler-angry-1
+  - speak-with-dead-animal-angler-angry-2
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobDevilMouse
+  phrases:
+  - speak-with-dead-animal-devilmouse-1
+  - speak-with-dead-animal-devilmouse-2
+  angryPhrases:
+  - speak-with-dead-animal-devilmouse-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobPnya
+  phrases:
+  - speak-with-dead-animal-stump-1
+  - speak-with-dead-animal-stump-2
+  angryPhrases:
+  - speak-with-dead-animal-stump-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobShieldSlug
+  phrases:
+  - speak-with-dead-animal-slug-1
+  - speak-with-dead-animal-slug-2
+  angryPhrases:
+  - speak-with-dead-animal-slug-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobNastyGrowth
+  phrases:
+  - speak-with-dead-animal-growth-1
+  - speak-with-dead-animal-growth-2
+  angryPhrases:
+  - speak-with-dead-animal-growth-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobWingedShadow
+  phrases:
+  - speak-with-dead-animal-shadow-1
+  - speak-with-dead-animal-shadow-2
+  angryPhrases:
+  - speak-with-dead-animal-shadow-angry-1
+
+- type: speakWithDeadAnimalSpeech
+  id: MedievalMobVendigo
+  phrases:
+  - speak-with-dead-animal-vendigo-1
+  - speak-with-dead-animal-vendigo-2
+  angryPhrases:
+  - speak-with-dead-animal-vendigo-angry-1
+  - speak-with-dead-animal-vendigo-angry-2

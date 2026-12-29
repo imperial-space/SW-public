@@ -4864,6 +4864,7 @@
     outerClothing: MedievalClothingOuterArmorCharmer
     head: MedievalClothingHeadHelmetCharmer
     shoes: MedievalShoesChamber
+    ears: MedievalAmuletSpeakWithDead
   storage:
     back:
     - MedievalSpellBookRecodeCollegiumStrong
