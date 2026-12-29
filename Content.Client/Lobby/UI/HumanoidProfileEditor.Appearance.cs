@@ -105,15 +105,18 @@ public sealed partial class HumanoidProfileEditor
         var skin = _prototypeManager.Index<SpeciesPrototype>(Profile.Species).SkinColoration;
         var strategy = _prototypeManager.Index(skin).Strategy;
 
+        // Imperial medieval SkinColorSelector start
         SelectorControl.Visible = strategy.InputType == SkinColorationStrategyInput.Selector;
         if (SelectorControl.Visible)
         {
             Skin.Visible = false;
             RgbSkinColorContainer.Visible = false;
         }
+        // Imperial medieval SkinColorSelector end
 
         switch (strategy.InputType)
         {
+            // Imperial medieval SkinColorSelector start
             case SkinColorationStrategyInput.Selector:
             {
                 if (strategy is SelectorColoration selector)
@@ -126,6 +129,7 @@ public sealed partial class HumanoidProfileEditor
 
                 break;
             }
+            // Imperial medieval SkinColorSelector end
             case SkinColorationStrategyInput.Unary:
                 {
                     if (!Skin.Visible)
@@ -199,7 +203,7 @@ public sealed partial class HumanoidProfileEditor
     private void SetSpecies(string newSpecies)
     {
         Profile = Profile?.WithSpecies(newSpecies);
-        // imperial medieval
+        // Imperial medieval SpeciesTraits start
         if (Profile != null)
         {
             foreach (var trait in Profile.TraitPreferences.ToArray())
@@ -209,6 +213,7 @@ public sealed partial class HumanoidProfileEditor
             }
         }
         RefreshTraits();
+        // Imperial medieval SpeciesTraits end
         OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
         _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
         _markingsModel.ValidateMarkings();
@@ -289,15 +294,18 @@ public sealed partial class HumanoidProfileEditor
         var skin = _prototypeManager.Index<SpeciesPrototype>(Profile.Species).SkinColoration;
         var strategy = _prototypeManager.Index(skin).Strategy;
 
+        // Imperial medieval SkinColorSelector start
         SelectorControl.Visible = strategy.InputType == SkinColorationStrategyInput.Selector;
         if (SelectorControl.Visible)
         {
             Skin.Visible = false;
             RgbSkinColorContainer.Visible = false;
         }
+        // Imperial medieval SkinColorSelector end
 
         switch (strategy.InputType)
         {
+            // Imperial medieval SkinColorSelector start
             case SkinColorationStrategyInput.Selector:
             {
                 var color = strategy.ClosestSkinColor(SelectorControl.SelectedColor);
@@ -309,6 +317,7 @@ public sealed partial class HumanoidProfileEditor
 
                 break;
             }
+            // Imperial medieval SkinColorSelector end
             case SkinColorationStrategyInput.Unary:
                 {
                     if (!Skin.Visible)

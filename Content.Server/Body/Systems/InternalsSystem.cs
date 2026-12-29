@@ -57,7 +57,9 @@ public sealed class InternalsSystem : SharedInternalsSystem
             // TODO ATMOS: TODO BODY: This is an incredibly stupid workaround to stop Urist McHands from horfing all 5 litres of the gas tank in 10 seconds.
             args.Gas = _gasTank.RemoveAirOutput((ent.Comp.GasTankEntity.Value, gasTank), args.Respirator.BreathVolume);
             // TODO ATMOS: Should listen to gas tank updates instead I guess?
-            // Imperial Medieval disables the internals alert.
+            // Imperial medieval InternalsAlerts start
+            // Keep the internals alert disabled.
+            // Imperial medieval InternalsAlerts end
         }
     }
 }

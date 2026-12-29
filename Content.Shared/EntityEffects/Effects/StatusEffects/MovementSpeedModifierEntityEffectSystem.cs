@@ -21,9 +21,11 @@ public sealed partial class MovementSpeedModifierEntityEffectSystem : EntityEffe
         var sprintMod = args.Effect.SprintSpeedModifier;
         var walkMod = args.Effect.WalkSpeedModifier;
 
+        // Imperial medieval BossArena start
         if ((walkMod < 1 || sprintMod < 1) &&
             EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().BlocksControl(entity.Owner, args.User))
             return;
+        // Imperial medieval BossArena end
 
         switch (args.Effect.Type)
         {

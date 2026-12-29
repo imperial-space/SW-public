@@ -3,7 +3,9 @@ using System.Numerics;
 using Content.Client.Lobby;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
+// Imperial medieval PacifistCrafting start
 using Content.Shared.CombatMode.Pacification;
+// Imperial medieval PacifistCrafting end
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Whitelist;
 using Robust.Client.GameObjects;
@@ -279,7 +281,9 @@ namespace Content.Client.Construction.UI
 
                 if (_playerManager.LocalSession == null
                     || _playerManager.LocalEntity == null
+                    // Imperial medieval PacifistCrafting start
                     || recipe.BlockForPacifist && _entManager.HasComponent<PacifiedComponent>(_playerManager.LocalEntity.Value)
+                    // Imperial medieval PacifistCrafting end
                     || _whitelistSystem.IsWhitelistFail(recipe.EntityWhitelist, _playerManager.LocalEntity.Value))
                     continue;
 

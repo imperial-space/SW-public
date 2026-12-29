@@ -489,8 +489,10 @@ public enum LogType
     /// </summary>
     MedievalFactionRecruit = 105,
 
+    // Imperial medieval ConnectionLogs start
     /// <summary>
     /// Events related to players connecting/disconnecting.
     /// </summary>
     Connection = 106,
+    // Imperial medieval ConnectionLogs end
 }

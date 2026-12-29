@@ -373,11 +373,13 @@ public sealed class MobThresholdSystem : EntitySystem
         _mobStateSystem.UpdateMobState(target, mobState, origin);
     }
 
+    // Imperial medieval StatusBars start
     private void UpdateAlerts(EntityUid target, MobState currentMobState, MobThresholdsComponent? threshold = null,
         DamageableComponent? damageable = null)
     {
-        // Imperial Medieval displays health on the custom status bars.
+        // Health is displayed on the custom status bars.
     }
+    // Imperial medieval StatusBars end
 
     private void OnDamaged(EntityUid target, MobThresholdsComponent thresholds, DamageChangedEvent args)
     {

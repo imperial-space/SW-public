@@ -40,6 +40,7 @@ public sealed class TraitSystem : EntitySystem
                 return;
             }
 
+            // Imperial medieval SpeciesTraits start
             if (!traitPrototype.AllowsSpecies(args.Profile.Species) ||
                 _whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) ||
                 _whitelistSystem.IsWhitelistPass(traitPrototype.Blacklist, args.Mob))
@@ -48,6 +49,7 @@ public sealed class TraitSystem : EntitySystem
             // Add all components required by the prototype
             if (traitPrototype.Components.Count > 0)
                 EntityManager.AddComponents(args.Mob, traitPrototype.Components, traitPrototype.OverrideExisting);
+            // Imperial medieval SpeciesTraits end
 
             // Add all JobSpecials required by the prototype
             foreach (var special in traitPrototype.Specials)

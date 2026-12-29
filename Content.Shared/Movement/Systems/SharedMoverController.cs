@@ -50,7 +50,9 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] private   readonly SharedTransformSystem _transform = default!;
     [Dependency] private   readonly TagSystem _tags = default!;
 
+    // Imperial medieval Dash start
     [Dependency] protected readonly EntityQuery<MedievalDashComponent> DashQuery = default!;
+    // Imperial medieval Dash end
     [Dependency] protected readonly EntityQuery<CanMoveInAirComponent> CanMoveInAirQuery = default!;
     [Dependency] protected readonly EntityQuery<FootstepModifierComponent> FootstepModifierQuery = default!;
     [Dependency] protected readonly EntityQuery<FTLComponent> FTLQuery = default!;

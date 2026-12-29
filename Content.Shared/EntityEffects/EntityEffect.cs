@@ -10,7 +10,9 @@ namespace Content.Shared.EntityEffects;
 [ImplicitDataDefinitionForInheritors]
 public abstract partial class EntityEffect
 {
+    // Imperial medieval ReagentEffects start
     public abstract void RaiseEvent(EntityUid target, IEntityEffectRaiser raiser, float scale, EntityUid? user, string? reagentId = null);
+    // Imperial medieval ReagentEffects end
 
     [DataField]
     public EntityCondition[]? Conditions;
@@ -52,6 +54,7 @@ public abstract partial class EntityEffect
 /// <typeparam name="T">The Condition wer are raising.</typeparam>
 public abstract partial class EntityEffectBase<T> : EntityEffect where T : EntityEffectBase<T>
 {
+    // Imperial medieval ReagentEffects start
     public override void RaiseEvent(EntityUid target, IEntityEffectRaiser raiser, float scale, EntityUid? user, string? reagentId = null)
     {
         if (this is not T type)
@@ -59,4 +62,5 @@ public abstract partial class EntityEffectBase<T> : EntityEffect where T : Entit
 
         raiser.RaiseEffectEvent(target, type, scale, user, reagentId);
     }
+    // Imperial medieval ReagentEffects end
 }

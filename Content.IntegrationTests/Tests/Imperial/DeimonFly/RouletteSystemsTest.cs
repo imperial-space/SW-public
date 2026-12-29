@@ -25,6 +25,7 @@ public sealed class RouletteSystemsTest : InteractionTest
 {
     protected override string PlayerPrototype => HumanPrototype;
 
+    // Imperial medieval SpawnShield start
     // The test fires before the Medieval spawn shield would normally expire.
     [TestPrototypes]
     private const string RoulettePlayer = """
@@ -37,6 +38,7 @@ public sealed class RouletteSystemsTest : InteractionTest
         """;
 
     private const string HumanPrototype = "RouletteTestHuman";
+    // Imperial medieval SpawnShield end
     private const string RussianRouletteRevolver = "WeaponRevolverFinalBet";
     private const string UnrevivableRussianRouletteRevolver = "WeaponRevolverFinalBetUnrevivable";
     private const string DealerShotgun = "WeaponShotgunBuckshotRoulette";

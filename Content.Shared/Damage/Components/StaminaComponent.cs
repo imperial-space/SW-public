@@ -90,11 +90,13 @@ public sealed partial class StaminaComponent : Component
     [DataField, AutoNetworkedField]
     public SoundSpecifier ForceStandSuccessSound = new SoundPathSpecifier("/Audio/Effects/thudswoosh.ogg");
 
+    // Imperial medieval Stamina start
     /// <summary>
     /// Thresholds that determine an entity's slowdown as a function of stamina damage, in percentages.
     /// </summary>
     [DataField]
     public Dictionary<FixedPoint2, float> StunModifierThresholds = new() { {0, 1f }, { 0.6, 0.95f }, { 0.8, 0.85f } }; // imperial medieval balance changes
+    // Imperial medieval Stamina end
 
     #region Animation Data
 

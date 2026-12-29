@@ -23,11 +23,13 @@ public sealed partial class PassiveDamageComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public DamageSpecifier Damage = new();
 
+    // Imperial medieval PassiveDamage start
     /// <summary>
     /// Pause passive damage or healing at and above this total damage. Zero disables the limit.
     /// </summary>
     [DataField]
     public FixedPoint2 DamageCap;
+    // Imperial medieval PassiveDamage end
 
     /// <summary>
     /// Delay between damage events in seconds

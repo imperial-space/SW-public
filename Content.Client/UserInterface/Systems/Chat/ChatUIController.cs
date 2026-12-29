@@ -963,14 +963,4 @@ public sealed partial class ChatUIController : UIController
 
         public Queue<SpeechBubbleData> MessageQueue { get; } = new();
     }
-
-    // Imperial Medieval start
-    public string GetChatMessage()
-    {
-        if (_chats.FirstOrDefault()?.ChatInput.ChannelSelector.SelectedChannel != ChatSelectChannel.Local)
-            return string.Empty;
-
-        return _chats.FirstOrDefault()?.ChatInput.Input.Text ?? string.Empty;
-    }
-    // Imperial Medieval end
 }

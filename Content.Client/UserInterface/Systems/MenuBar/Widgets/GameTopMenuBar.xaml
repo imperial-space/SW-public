@@ -53,7 +53,7 @@
         HorizontalExpand="True"
         AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
         />
-    <!--imperial medieval start-->
+    <!-- Imperial medieval Languages start -->
     <ui:MenuButton
         Name="LanguagesButton"
         Access="Internal"
@@ -64,7 +64,7 @@
         HorizontalExpand="True"
         AppendStyleClass="{x:Static style:StyleClass.ButtonSquare}"
         />
-    <!--imperial medieval end-->
+    <!-- Imperial medieval Languages end -->
     <ui:MenuButton
         Name="CraftingButton"
         Access="Internal"

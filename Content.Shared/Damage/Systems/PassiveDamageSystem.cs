@@ -35,8 +35,10 @@ public sealed class PassiveDamageSystem : EntitySystem
             if (comp.NextDamage > curTime)
                 continue;
 
+            // Imperial medieval PassiveDamage start
             if (comp.DamageCap != 0 && _damageable.GetTotalDamage((uid, damage)) >= comp.DamageCap)
                 continue;
+            // Imperial medieval PassiveDamage end
 
             // Set the next time they can take damage
             comp.NextDamage = curTime + TimeSpan.FromSeconds(1f);

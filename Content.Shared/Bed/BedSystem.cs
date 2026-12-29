@@ -1,16 +1,20 @@
 using Content.Shared.Actions;
+// Imperial medieval BedHealing start
 using Content.Shared.Damage;
 using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Imperial.Medieval;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
+// Imperial medieval BedHealing end
 using Content.Shared.Bed.Components;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Events;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emag.Systems;
+// Imperial medieval Skills start
 using Content.Shared.Imperial.Medieval.Skills;
+// Imperial medieval Skills end
 using Content.Shared.Metabolism;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Power;
@@ -22,9 +26,11 @@ namespace Content.Shared.Bed;
 
 public sealed class BedSystem : EntitySystem
 {
+    // Imperial medieval BedHealing start
     [Dependency] private readonly InventorySystem _inventorySystem = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedMedievalDietBonusSystem _diet = default!;
+    // Imperial medieval BedHealing end
     [Dependency] private readonly ActionContainerSystem _actConts = default!;
     [Dependency] private readonly DamageableSystem _damageableSystem = default!;
     [Dependency] private readonly EmagSystem _emag = default!;
@@ -42,7 +48,9 @@ public sealed class BedSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<HealOnBuckleComponent, StrappedEvent>(OnStrapped);
+        // Imperial medieval BedHealing start
         SubscribeLocalEvent<HealOnBuckleComponent, MapInitEvent>(OnHealMapInit);
+        // Imperial medieval BedHealing end
         SubscribeLocalEvent<HealOnBuckleComponent, UnstrappedEvent>(OnUnstrapped);
 
         SubscribeLocalEvent<StasisBedComponent, StrappedEvent>(OnStasisStrapped);
@@ -52,14 +60,17 @@ public sealed class BedSystem : EntitySystem
         SubscribeLocalEvent<StasisBedBuckledComponent, GetMetabolicMultiplierEvent>(OnStasisGetMetabolicMultiplier);
     }
 
+    // Imperial medieval BedHealing start
     private void OnHealMapInit(Entity<HealOnBuckleComponent> ent, ref MapInitEvent args)
     {
         _actConts.EnsureAction(ent.Owner, ref ent.Comp.SleepAction, SleepingSystem.SleepActionId);
         Dirty(ent);
     }
+    // Imperial medieval BedHealing end
 
     private void OnStrapped(Entity<HealOnBuckleComponent> bed, ref StrappedEvent args)
     {
+        // Imperial medieval BedHealing start
         if (!_timing.IsFirstTimePredicted)
             return;
         if (HasComp<HealOnBuckleHealingComponent>(args.Buckle))
@@ -78,14 +89,19 @@ public sealed class BedSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("Как неудобно спать в " + meta.EntityName), args.Buckle.Owner);
             return;
         }
+        // Imperial medieval BedHealing end
         bed.Comp.NextHealTime = _timing.CurTime + TimeSpan.FromSeconds(bed.Comp.HealTime);
         _actionsSystem.AddAction(args.Buckle, ref bed.Comp.SleepAction, SleepingSystem.SleepActionId, bed);
+        // Imperial medieval Skills start
         if (TryComp<SkillsComponent>(args.Buckle, out var skills))
             _actionsSystem.SetCooldown(bed.Comp.SleepAction, TimeSpan.FromSeconds(10 - (skills.Levels[SharedSkillsSystem.VitalityId]-10) * 0.5));
+        // Imperial medieval Skills end
         Dirty(bed);
 
+        // Imperial medieval BedHealing start
         // Single action entity, cannot strap multiple entities to the same bed.
         //DebugTools.AssertEqual(args.Strap.Comp.BuckledEntities.Count, 1)
+        // Imperial medieval BedHealing end
     }
 
     private void OnUnstrapped(Entity<HealOnBuckleComponent> bed, ref UnstrappedEvent args)
@@ -181,6 +197,7 @@ public sealed class BedSystem : EntitySystem
 
                 var damage = bedComponent.Damage;
 
+                // Imperial medieval Diet start
                 if (_sleepingQuery.HasComp(healedEntity))
                 {
                     damage *= bedComponent.SleepMultiplier;
@@ -188,6 +205,7 @@ public sealed class BedSystem : EntitySystem
                     if (bonus != 0f)
                         damage += DamageSpecifier.GetNegative(damage) * bonus;
                 }
+                // Imperial medieval Diet end
 
                 _damageableSystem.TryChangeDamage(healedEntity, damage, true, origin: uid);
             }

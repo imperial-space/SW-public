@@ -10,8 +10,10 @@ public sealed class FlashOnTriggerSystem : XOnTriggerSystem<FlashOnTriggerCompon
 
     protected override void OnTrigger(Entity<FlashOnTriggerComponent> ent, EntityUid target, ref TriggerEvent args)
     {
+        // Imperial medieval ProjectileTriggers start
         var user = CompOrNull<ProjectileComponent>(ent.Owner)?.Shooter ?? args.User;
         _flash.FlashArea(target, user, ent.Comp.Range, ent.Comp.Duration, probability: ent.Comp.Probability);
+        // Imperial medieval ProjectileTriggers end
         args.Handled = true;
     }
 }

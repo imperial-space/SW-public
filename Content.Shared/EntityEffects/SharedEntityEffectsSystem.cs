@@ -41,7 +41,9 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
                 if (!group.Contains(args.Method))
                     continue;
 
+                // Imperial medieval ReagentEffects start
                 ApplyEffects(entity, val.Effects, scale, reagentId: args.Reagent.ID);
+                // Imperial medieval ReagentEffects end
             }
         }
 
@@ -52,12 +54,15 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
                 if (!entry.Methods.Contains(args.Method))
                     continue;
 
+                // Imperial medieval ReagentEffects start
                 if (entry.Reagents == null || entry.Reagents.Contains(args.Reagent.ID))
                     ApplyEffects(entity, entry.Effects, scale, reagentId: args.Reagent.ID);
+                // Imperial medieval ReagentEffects end
             }
         }
     }
 
+    // Imperial medieval ReagentEffects start
     /// <inheritdoc cref="ApplyEffects(EntityUid,EntityEffect[],float,EntityUid?,string?)"/>
     public void ApplyEffects(EntityUid target, EntityEffect[] effects, FixedPoint2 scale, EntityUid? user = null)
     {
@@ -79,7 +84,9 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
             TryApplyEffect(target, effect, scale, user, reagentId);
         }
     }
+    // Imperial medieval ReagentEffects end
 
+    // Imperial medieval ReagentEffects start
     /// <summary>
     /// Applies an entity effect to a target if all conditions pass.
     /// </summary>
@@ -104,7 +111,9 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
         ApplyEffect(target, effect, scale, user, reagentId);
         return true;
     }
+    // Imperial medieval ReagentEffects end
 
+    // Imperial medieval ReagentEffects start
     /// <summary>
     /// Applies an <see cref="EntityEffect"/> to a given target.
     /// This doesn't check conditions so you should only call this if you know what you're doing!
@@ -133,7 +142,9 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
 
         effect.RaiseEvent(target, this, scale, user, reagentId);
     }
+    // Imperial medieval ReagentEffects end
 
+    // Imperial medieval ReagentEffects start
     /// <summary>
     /// Raises an effect to an entity. You should not be calling this unless you know what you're doing.
     /// </summary>
@@ -142,6 +153,7 @@ public sealed partial class SharedEntityEffectsSystem : EntitySystem, IEntityEff
         var effectEv = new EntityEffectEvent<T>(effect, scale, user) { ReagentId = reagentId };
         RaiseLocalEvent(target, ref effectEv);
     }
+    // Imperial medieval ReagentEffects end
 }
 
 /// <summary>
@@ -165,5 +177,7 @@ public abstract partial class EntityEffectSystem<T, TEffect> : EntitySystem wher
 /// </summary>
 public interface IEntityEffectRaiser
 {
+    // Imperial medieval ReagentEffects start
     void RaiseEffectEvent<T>(EntityUid target, T effect, float scale, EntityUid? user, string? reagentId = null) where T : EntityEffectBase<T>;
+    // Imperial medieval ReagentEffects end
 }

@@ -406,7 +406,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         _audio.PlayGlobal(farSound, farFilter, true, farSound.Params);
 
-        //Imperial medieval start
+        // Imperial medieval BossArena start
         return new Explosion(this,
             queued.Proto,
             spaceData,
@@ -425,6 +425,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             _map,
             _damageableSystem,
             _tileHistoryQuery) { ArenaSource = queued.ArenaSource };
+        // Imperial medieval BossArena end
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)

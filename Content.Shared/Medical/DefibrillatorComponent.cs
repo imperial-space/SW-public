@@ -66,6 +66,7 @@ public sealed partial class DefibrillatorComponent : Component
     [DataField, AutoNetworkedField]
     public bool CanDefibCrit = true;
 
+    // Imperial medieval DefibrillatorSounds start
     /// <summary>
     /// The sound to play when someone is zapped.
     /// </summary>
@@ -86,6 +87,7 @@ public sealed partial class DefibrillatorComponent : Component
 
     [DataField]
     public SoundSpecifier? ReadySound = new SoundPathSpecifier("/Audio/Imperial/Medieval/magic-power.ogg");
+    // Imperial medieval DefibrillatorSounds end
 }
 
 /// <summary>

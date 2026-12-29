@@ -113,7 +113,9 @@ public sealed partial class TemperatureSystem
             var tempDamage = c / (1 + a * Math.Pow(Math.E, -heatK * diff)) - y;
             _damageable.TryChangeDamage(entity.Owner, entity.Comp.HeatDamage * tempDamage * deltaTime.TotalSeconds, ignoreResistances: true, interruptsDoAfters: false);
         }
-        // Imperial Medieval ships do not deal cold damage.
+        // Imperial medieval ShipTemperature start
+        // Ships do not deal cold damage.
+        // Imperial medieval ShipTemperature end
         else if (entity.Comp.TakingDamage)
         {
             _adminLogger.Add(LogType.Temperature, $"{ToPrettyString(entity):entity} stopped taking temperature damage");

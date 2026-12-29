@@ -1,7 +1,9 @@
 using Content.Client.Gameplay;
 using Content.Shared.CCVar;
+// Imperial medieval WeatherAudio start
 using Robust.Client.State;
 using Robust.Shared.Configuration;
+// Imperial medieval WeatherAudio end
 using System.Numerics;
 using Content.Shared.Light.Components;
 using Content.Shared.StatusEffectNew.Components;
@@ -28,9 +30,11 @@ public sealed class WeatherSystem : SharedWeatherSystem
     [Dependency] private readonly EntityQuery<MapGridComponent> _gridQuery = default!;
     [Dependency] private readonly EntityQuery<RoofComponent> _roofQuery = default!;
 
+    // Imperial medieval WeatherAudio start
     [Dependency] private readonly IConfigurationManager _cfg = default!;
     [Dependency] private readonly IStateManager _stateManager = default!;
     private float _weatherGain;
+    // Imperial medieval WeatherAudio end
 
     public override void Initialize()
     {
@@ -54,6 +58,7 @@ public sealed class WeatherSystem : SharedWeatherSystem
 
         var player = _playerManager.LocalEntity;
 
+        // Imperial medieval WeatherAudio start
         if (player == null || _stateManager.CurrentState is not GameplayState)
         {
             var streams = EntityQueryEnumerator<WeatherStatusEffectComponent>();
@@ -61,6 +66,7 @@ public sealed class WeatherSystem : SharedWeatherSystem
                 effect.Stream = _audio.Stop(effect.Stream);
             return;
         }
+        // Imperial medieval WeatherAudio end
 
         var playerXform = Transform(player.Value);
 
@@ -143,7 +149,9 @@ public sealed class WeatherSystem : SharedWeatherSystem
 
             var alpha = GetWeatherPercent((uid, status));
             alpha *= SharedAudioSystem.VolumeToGain(weather.Sound.Params.Volume);
+            // Imperial medieval WeatherAudio start
             _audio.SetGain(weather.Stream, alpha * _weatherGain, audio);
+            // Imperial medieval WeatherAudio end
             audio.Occlusion = occlusion;
         }
     }

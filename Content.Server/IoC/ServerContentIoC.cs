@@ -87,12 +87,14 @@ internal static class ServerContentIoC
         deps.Register<ServerFeedbackManager>();
         deps.Register<ISharedFeedbackManager, ServerFeedbackManager>();
 
+        // Imperial medieval ServerContentIoC start
         deps.Register<JoinQueueManager>(); // Imperial-Medieval-JoinQueue
         deps.Register<Content.Server.Imperial.PVS.AlwaysPvsSystem>(); // Imperial AlwaysPvs
         deps.Register<IMedievalAfkManager, MedievalAfkManager>(); // Imperial medieval anti afk
         deps.Register<Imperial.Medieval.Flavors.ServerFlavorManager>(); // Imperial Medieval Flavor Images
         deps.Register<Shared.Imperial.Medieval.Flavors.SharedFlavorManager, Imperial.Medieval.Flavors.ServerFlavorManager>(); // Imperial Medieval Flavor Images
         deps.Register<JobAchievementManager>();
+        // Imperial medieval ServerContentIoC end
         ImperialEntry.IoCRegister(deps); // Imperial Space
     }
 }

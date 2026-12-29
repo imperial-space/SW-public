@@ -177,8 +177,10 @@ public sealed class DoorSystem : SharedDoorSystem
                 if (_animationSystem.HasRunningAnimation(entity, DoorComponent.DenyKey))
                     return;
 
+                // Imperial medieval DoorAnimations start
                 if (entity.Comp.DenyingAnimation is Animation denyingAnimation)
                     _animationSystem.Play(entity, denyingAnimation, DoorComponent.DenyKey);
+                // Imperial medieval DoorAnimations end
 
                 return;
             case DoorState.Emagging:

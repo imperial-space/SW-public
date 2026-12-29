@@ -36,7 +36,9 @@ public sealed class BloodstreamSystem : SharedBloodstreamSystem
             if (count <= 0)
                 return false;
 
+            // Imperial medieval Bloodstream start
             amount = FixedPoint2.Min(amount, FixedPoint2.FromCents(entity.Comp.BloodReferenceSolution.Volume.Value / count));
+            // Imperial medieval Bloodstream end
         }
 
         if (amount <= 0 ||

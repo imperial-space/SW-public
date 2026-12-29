@@ -1,4 +1,6 @@
+// Imperial medieval Achievements start
 using Content.Server.Imperial.Medieval.Achievements;
+// Imperial medieval Achievements end
 using Content.Server.Construction.Components;
 using Content.Server.Stack;
 using Content.Shared.Construction;
@@ -21,7 +23,9 @@ namespace Content.Server.Construction
         [Dependency] private readonly ContainerSystem _container = default!;
         [Dependency] private readonly StackSystem _stackSystem = default!;
         [Dependency] private readonly SharedToolSystem _toolSystem = default!;
-        [Dependency] private readonly AchievementSystem Achievement = default!; // Imperial Medieval Achievements
+        // Imperial medieval Achievements start
+        [Dependency] private readonly AchievementSystem Achievement = default!;
+        // Imperial medieval Achievements end
 
         public override void Initialize()
         {

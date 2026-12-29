@@ -25,7 +25,9 @@ namespace Content.Client.Lobby.UI
     [GenerateTypedNameReferences]
     public sealed partial class CharacterSetupGui : Control
     {
+        // Imperial medieval CharacterSetup start
         [Dependency] private readonly IEntityManager _entManager = default!;
+        // Imperial medieval CharacterSetup end
         [Dependency] private readonly IPlayerManager _playerMan = default!;
         [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
         [Dependency] private readonly IPrototypeManager _protomanager = default!;

@@ -34,10 +34,12 @@ public sealed class HideLayerClothingSystem : EntitySystem
         SetLayerVisibility(ent!, args.Wearer, hideLayers: false);
     }
 
+    // Imperial medieval ClothingLayers start
     public void SetLayerVisibility(
         Entity<HideLayerClothingComponent?, ClothingComponent?> clothing,
         Entity<HideableHumanoidLayersComponent?> user,
         bool hideLayers)
+    // Imperial medieval ClothingLayers end
     {
         if (_timing.ApplyingState)
             return;

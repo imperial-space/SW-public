@@ -15,9 +15,11 @@ public sealed partial class ConstructionPrototype : IPrototype
     [DataField]
     public bool Hide = false;
 
+    // Imperial medieval PacifistCrafting start
     /// <summary>Pacified characters cannot start this recipe.</summary>
     [DataField]
     public bool BlockForPacifist;
+    // Imperial medieval PacifistCrafting end
 
     /// <summary>
     ///     Friendly name displayed in the construction GUI.

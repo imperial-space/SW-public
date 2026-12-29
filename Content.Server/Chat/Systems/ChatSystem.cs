@@ -458,6 +458,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (!HasComp<ActorComponent>(source) || hideLog)
             return;
 
+        // Imperial medieval Languages start
         if (originalMessage == resultMessage)   // imperial medieval languages: message -> resultMessage
         {
             if (name != Name(source))
@@ -474,6 +475,7 @@ public sealed partial class ChatSystem : SharedChatSystem
                 _adminLogger.Add(LogType.Chat, LogImpact.Low,
                     $"Say from {source}, original: {originalMessage}, transformed: {resultMessage}. Language: {language.LocalizedName} ({language.ID})");  // imperial medieval languages logging
         }
+        // Imperial medieval Languages end
     }
 
     private void SendEntityWhisper(
@@ -548,6 +550,7 @@ public sealed partial class ChatSystem : SharedChatSystem
             RaiseLocalEvent(source, ev, true);
         }
 
+        // Imperial medieval Languages start
         if (!hideLog)
             if (originalMessage == resultMessage) // imperial medieval languages: message -> resultMessage
             {
@@ -565,6 +568,7 @@ public sealed partial class ChatSystem : SharedChatSystem
                     _adminLogger.Add(LogType.Chat, LogImpact.Low,
                     $"Whisper from {source}, original: {originalMessage}, transformed: {resultMessage}. Language: {language.LocalizedName} ({language.ID})");  // imperial medieval languages logging
             }
+        // Imperial medieval Languages end
     }
 
     protected override void SendEntityEmote(

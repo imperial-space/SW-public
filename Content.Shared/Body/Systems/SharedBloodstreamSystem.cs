@@ -78,9 +78,11 @@ public abstract class SharedBloodstreamSystem : EntitySystem
             // Blood level regulation. Must be alive.
             if (!_mobStateSystem.IsDead(uid))
             {
+                // Imperial medieval BloodRegeneration start
                 var regen = new GetBloodRegenModifiersEvent(1f);
                 RaiseLocalEvent(uid, ref regen);
                 TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount * regen.Modifier);
+                // Imperial medieval BloodRegeneration end
 
                 TickBleed((uid, bloodstream));
 

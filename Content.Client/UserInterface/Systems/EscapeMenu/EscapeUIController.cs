@@ -1,5 +1,7 @@
+// Imperial medieval EscapeMenu start
 using Content.Client.Imperial.Medieval.Achievements;
 using Content.Client.FeedbackPopup;
+// Imperial medieval EscapeMenu end
 using Content.Client.Gameplay;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Guidebook;

@@ -10,8 +10,10 @@ public sealed class ExplodeOnTriggerSystem : XOnTriggerSystem<ExplodeOnTriggerCo
 
     protected override void OnTrigger(Entity<ExplodeOnTriggerComponent> ent, EntityUid target, ref TriggerEvent args)
     {
+        // Imperial medieval ProjectileTriggers start
         var user = CompOrNull<ProjectileComponent>(ent.Owner)?.Shooter ?? args.User;
         _explosion.TriggerExplosive(target, user: user);
+        // Imperial medieval ProjectileTriggers end
         args.Handled = true;
     }
 }
@@ -22,6 +24,7 @@ public sealed class ExplosionOnTriggerSystem : XOnTriggerSystem<ExplosionOnTrigg
 
     protected override void OnTrigger(Entity<ExplosionOnTriggerComponent> ent, EntityUid target, ref TriggerEvent args)
     {
+        // Imperial medieval ProjectileTriggers start
         var user = CompOrNull<ProjectileComponent>(ent.Owner)?.Shooter ?? args.User;
         _explosion.QueueExplosion(target,
             ent.Comp.ExplosionType,
@@ -32,6 +35,7 @@ public sealed class ExplosionOnTriggerSystem : XOnTriggerSystem<ExplosionOnTrigg
             ent.Comp.MaxTileBreak,
             ent.Comp.CanCreateVacuum,
             user);
+        // Imperial medieval ProjectileTriggers end
         args.Handled = true;
     }
 

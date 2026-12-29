@@ -111,18 +111,20 @@ public sealed class HandsUIController : UIController, IOnStateEntered<GameplaySt
             _handsSystem.UIInventoryExamine(hand.SlotName);
             args.Handle();
         }
-        // Imperial medieval edit start
+        // Imperial medieval ItemDisplay start
         else if (args.Function == ContentKeyFunctions.Point && hand.Entity.HasValue)
         {
             _itemDisplaySystem.RequestItemPreview(hand.Entity.Value);
             args.Handle();
         }
-        //// Imperial medieval edit end
+        // Imperial medieval ItemDisplay end
     }
 
     private void UnloadPlayerHands()
     {
+        // Imperial medieval HandsVisibility start
         HandsGui?.SetHandsVisibility(false);
+        // Imperial medieval HandsVisibility end
         HandsGui?.HandContainer.ClearButtons();
         _playerHandsComponent = null;
     }
@@ -130,7 +132,9 @@ public sealed class HandsUIController : UIController, IOnStateEntered<GameplaySt
     private void LoadPlayerHands(Entity<HandsComponent> handsComp)
     {
         DebugTools.Assert(_playerHandsComponent == null);
+        // Imperial medieval HandsVisibility start
         HandsGui?.SetHandsVisibility(true);
+        // Imperial medieval HandsVisibility end
         HandsGui?.HandContainer.PlayerHandsComponent = handsComp;
         _playerHandsComponent = handsComp;
         foreach (var (name, hand) in handsComp.Comp.Hands)
@@ -363,7 +367,9 @@ public sealed class HandsUIController : UIController, IOnStateEntered<GameplaySt
 
     public void OnStateEntered(GameplayState state)
     {
+        // Imperial medieval HandsVisibility start
         HandsGui?.SetHandsVisibility(_playerHandsComponent != null);
+        // Imperial medieval HandsVisibility end
     }
 
     public override void FrameUpdate(FrameEventArgs args)

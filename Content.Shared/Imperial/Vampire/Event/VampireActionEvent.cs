@@ -111,6 +111,7 @@ namespace Content.Shared.Imperial.Vampire
         [DataField("costBlood")]
         public float CostBlood = 10;
 
+        // Imperial medieval Vampire start
         /// <summary>
         /// на сколько секунд вампир станет летучей мышью
         /// </summary>
@@ -120,6 +121,7 @@ namespace Content.Shared.Imperial.Vampire
             get => BatConfig.Duration;
             set => BatConfig.Duration = value;
         }
+        // Imperial medieval Vampire end
 
         [DataField("batCount")]
         public int BatCount = 3;
@@ -127,6 +129,7 @@ namespace Content.Shared.Imperial.Vampire
         [DataField]
         public string BatID = "MobVampireBat";
 
+        // Imperial medieval Vampire start
         [DataField]
         public PolymorphConfiguration BatConfig = new PolymorphConfiguration()
         {
@@ -137,6 +140,7 @@ namespace Content.Shared.Imperial.Vampire
             TransferDamage = true,
             Inventory = PolymorphInventoryChange.Transfer,
         };
+        // Imperial medieval Vampire end
     }
 
     public sealed partial class VampireBloodTheftEvent : InstantActionEvent

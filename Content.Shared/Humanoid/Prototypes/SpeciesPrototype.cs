@@ -76,8 +76,10 @@ public sealed partial class SpeciesPrototype : IPrototype
     [DataField]
     public ProtoId<LocalizedDatasetPrototype> LastNames { get; private set; } = "NamesLast";
 
+    // Imperial medieval SpeciesNames start
     [DataField]
     public ProtoId<LocalizedDatasetPrototype>? FemaleLastNames { get; private set; }
+    // Imperial medieval SpeciesNames end
 
     [DataField]
     public SpeciesNaming Naming { get; private set; } = SpeciesNaming.FirstLast;

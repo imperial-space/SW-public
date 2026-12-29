@@ -17,10 +17,12 @@ public sealed partial class HumanoidProfileEditor
     {
         TraitsList.RemoveAllChildren();
 
+        // Imperial medieval SpeciesTraits start
         var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>()
             .Where(t => Profile == null || t.AllowsSpecies(Profile.Species))
             .OrderBy(t => Loc.GetString(t.Name)).ToList();
         TabContainer.SetTabTitle(4, Loc.GetString("humanoid-profile-editor-traits-tab"));
+        // Imperial medieval SpeciesTraits end
 
         if (traits.Count < 1)
         {

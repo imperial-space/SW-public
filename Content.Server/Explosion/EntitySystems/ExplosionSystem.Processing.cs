@@ -463,7 +463,9 @@ public sealed partial class ExplosionSystem
                     continue;
 
                 // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
+                // Imperial medieval BossArena start
                 _damageableSystem.TryChangeDamage((entity, damageable), damage, ignoreResistances: true, ignoreGlobalModifiers: true, origin: arenaRules.CurrentSource?.Player);
+                // Imperial medieval BossArena end
 
                 if (_actorQuery.HasComp(entity))
                 {

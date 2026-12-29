@@ -48,8 +48,10 @@ namespace Content.Shared.Chemistry.Reagent
         [DataField("desc", required: true)]
         private LocId Description { get; set; }
 
+        // Imperial medieval ReagentDescriptions start
         [ViewVariables(VVAccess.ReadOnly)]
         public string LocalizedDescription => string.IsNullOrEmpty(Description.Id) ? string.Empty : Loc.GetString(Description);
+        // Imperial medieval ReagentDescriptions end
 
         [DataField("physicalDesc", required: true)]
         public LocId PhysicalDescription { get; set; } = default!;

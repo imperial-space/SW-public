@@ -22,15 +22,19 @@ public sealed partial class HealthChangeEntityEffectSystem : EntityEffectSystem<
         var damageSpec = new DamageSpecifier(args.Effect.Damage);
 
         damageSpec *= args.Scale;
+        // Imperial medieval Diet start
         if (args.ReagentId != null)
             EntityManager.System<Content.Shared.Imperial.Medieval.Diet.SharedMedievalDietBonusSystem>()
                 .ApplyPoisonResistance(entity.Owner, damageSpec);
+        // Imperial medieval Diet end
 
+        // Imperial medieval Healing start
         _damageable.TryChangeDamage(
                 entity.AsNullable(),
                 damageSpec,
                 args.Effect.IgnoreResistances,
                 interruptsDoAfters: false, origin: args.User);
+        // Imperial medieval Healing end
     }
 }
 

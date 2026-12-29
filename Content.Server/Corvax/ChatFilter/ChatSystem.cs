@@ -6,6 +6,7 @@ namespace Content.Server.Chat.Systems;
 public sealed partial class ChatSystem
 {
     private static readonly Regex ReplaceRegex = new("\\b(\\w+)\\b");
+    // Imperial medieval ChatFilter start
     private static readonly Dictionary<string, string> SlangReplace = new()
     {
         { "кэп", "капитан" },
@@ -410,6 +411,7 @@ public sealed partial class ChatSystem
         { "манч", "яства" },
         { "вульп", "лис" },
     };
+    // Imperial medieval ChatFilter end
 
     private static readonly (Regex Pattern, string Replacement)[] SlangPhraseReplace =
     [

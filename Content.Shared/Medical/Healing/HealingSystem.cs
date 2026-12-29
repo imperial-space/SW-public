@@ -1,4 +1,6 @@
+// Imperial medieval Healing start
 using Content.Shared.Damage;
+// Imperial medieval Healing end
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -93,8 +95,10 @@ public sealed class HealingSystem : EntitySystem
             heal *= 0.5;
         // End Imperial Forged
 
+        // Imperial medieval Healing start
         if (!_damageable.TryChangeDamage(target.Owner, heal * _damageable.UniversalTopicalsHealModifier, out var healed, true, origin: args.Args.User) && healing.BloodlossModifier != 0)
             return;
+        // Imperial medieval Healing end
 
         var total = healed.GetTotal();
 
@@ -104,10 +108,12 @@ public sealed class HealingSystem : EntitySystem
         {
             if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
             {
+                // Imperial medieval Healing start
                 _stacks.ReduceCount((args.Used.Value, stackComp), 1);
 
                 if (_stacks.GetCount((args.Used.Value, stackComp)) <= 0)
                     dontRepeat = true;
+                // Imperial medieval Healing end
             }
             else
             {

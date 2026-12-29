@@ -1,9 +1,13 @@
+// Imperial medieval BossModule start
 #nullable enable annotations
+// Imperial medieval BossModule end
 using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Imperial.Medieval.Boss;
 using Content.Shared.Damage;
+// Imperial medieval BossModule start
 using Content.Shared.Damage.Systems;
+// Imperial medieval BossModule end
 using Content.Shared.Chasm;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -132,7 +136,9 @@ public sealed partial class BossModuleTest : RevenantIntegrationTestBase
                     server.System<BossSystem>().CancelBossCast(boss);
                 }
             }
+            // Imperial medieval BossModule start
             before = server.System<DamageableSystem>().GetTotalDamage(players[0]);
+            // Imperial medieval BossModule end
             nativeTank = definitions.All(definition => definition.AutoProjectilePrototype == null);
             encounter.NextTank = server.ResolveDependency<IGameTiming>().CurTime;
             encounter.NextStep = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromHours(1);
@@ -145,8 +151,10 @@ public sealed partial class BossModuleTest : RevenantIntegrationTestBase
             server.System<BossEncounterSystem>().Update(0);
             server.System<BossSystem>().CancelBossCast(boss);
             Assert.That(entities.GetComponent<BossComponent>(boss).Active, Is.True);
+            // Imperial medieval BossModule start
             if (nativeTank)
                 Assert.That(server.System<DamageableSystem>().GetTotalDamage(players[0]), Is.GreaterThan(before));
+            // Imperial medieval BossModule end
             server.System<BossSystem>().DamageBoss(boss, 100000);
             Assert.That(entities.GetComponent<BossComponent>(boss).Finished, Is.True);
             Assert.That(arena.Comp.VictoryDeadline, Is.Not.Null);

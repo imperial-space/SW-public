@@ -124,8 +124,10 @@ public sealed partial class DamageableSystem
         if (!_damageableQuery.Resolve(ent, ref ent.Comp, false))
             return damageDone;
 
+        // Imperial medieval BossArena start
         damage = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>()
             .FilterDamage(ent.Owner, damage, origin);
+        // Imperial medieval BossArena end
         if (damage.Empty)
             return damageDone;
 

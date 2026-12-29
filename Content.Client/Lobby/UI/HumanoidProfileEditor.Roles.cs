@@ -165,7 +165,9 @@ public sealed partial class HumanoidProfileEditor
 
                 category.AddChild(new PanelContainer
                 {
+                    // Imperial medieval RoleSelection start
                     PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#4E3F3A") },
+                    // Imperial medieval RoleSelection end
                     Children =
                         {
                             new Label

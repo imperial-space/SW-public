@@ -18,7 +18,9 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Robust.Shared.Random;
+// Imperial medieval Skills start
 using Content.Server.Imperial.Medieval.Weapons;
+// Imperial medieval Skills end
 
 namespace Content.Server.Weapons.Ranged.Systems;
 
@@ -68,11 +70,11 @@ public sealed partial class GunSystem : SharedGunSystem
                 userImpulse = false;
                 return;
             }
-            // Imperial Medieval Skills start
+            // Imperial medieval Skills start
             var spreadEv = new GetGunSpreadModifiersEvent(gun.Comp.DefaultSpread);
             RaiseLocalEvent(user.Value, ref spreadEv);
             spread = _random.NextFloat(-spreadEv.Modifier, spreadEv.Modifier);
-            // Imperial Medieval Skills end
+            // Imperial medieval Skills end
         }
 
         var fromMap = TransformSystem.ToMapCoordinates(fromCoordinates);

@@ -25,6 +25,7 @@ public sealed partial class ImperialFlashEntityEffectSystem : EntityEffectSystem
 
         if (args.Effect.SlowOnlyTarget)
         {
+            // Imperial medieval FlashEffects start
             _flashSystem.Flash(
                 entity,
                 null,
@@ -32,6 +33,7 @@ public sealed partial class ImperialFlashEntityEffectSystem : EntityEffectSystem
                 args.Effect.MaxDuration,
                 args.Effect.SlowTo
             );
+            // Imperial medieval FlashEffects end
 
             return;
         }

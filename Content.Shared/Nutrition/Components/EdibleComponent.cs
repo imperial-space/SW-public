@@ -66,12 +66,14 @@ public sealed partial class EdibleComponent : Component
     [DataField]
     public TimeSpan Delay = TimeSpan.FromSeconds(1f);
 
+    // Imperial medieval ForceFeeding start
     /// <summary>
     ///     This is how many seconds it takes to force-feed someone this food.
     ///     Should probably be smaller for small items like pills.
     /// </summary>
     [DataField]
     public TimeSpan ForceFeedDelay = TimeSpan.FromSeconds(1f);
+    // Imperial medieval ForceFeeding end
 
     /// <summary>
     /// For mobs that are food, requires killing them before eating.

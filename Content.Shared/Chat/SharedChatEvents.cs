@@ -1,4 +1,6 @@
+// Imperial medieval Languages start
 using Content.Shared.Imperial.Medieval.Language;
+// Imperial medieval Languages end
 using Content.Shared.Inventory;
 using Content.Shared.Radio;
 using Content.Shared.Speech;
@@ -61,6 +63,7 @@ public sealed class EntitySpokeEvent : EntityEventArgs
     public readonly EntityUid Source;
     public readonly string Message;
     public readonly string? ObfuscatedMessage; // not null if this was a whisper
+    // Imperial medieval Languages start
     /// <summary>
     ///     If the entity was trying to speak into a radio, this was the channel they were trying to access. If a radio
     ///     message gets sent on this channel, this should be set to null to prevent duplicate messages.
@@ -80,4 +83,5 @@ public sealed class EntitySpokeEvent : EntityEventArgs
         Whisper = whisper;      // imperial medieval languages
         CheckNrp = checkNrp; // imperial medieval nrp
     }
+    // Imperial medieval Languages end
 }

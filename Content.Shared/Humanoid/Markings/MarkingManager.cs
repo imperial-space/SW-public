@@ -53,7 +53,9 @@ public sealed class MarkingManager
 
     public FrozenDictionary<string, MarkingPrototype> MarkingsByLayer(HumanoidVisualLayers category)
     {
+        // Imperial medieval Markings start
         return _categorizedMarkings.GetValueOrDefault(category, FrozenDictionary<string, MarkingPrototype>.Empty);
+        // Imperial medieval Markings end
     }
 
     /// <summary>

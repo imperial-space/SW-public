@@ -25,6 +25,8 @@ public readonly record struct EntityEffectEvent<T>(T Effect, float Scale, Entity
     /// </summary>
     public readonly EntityUid? User = User;
 
+    // Imperial medieval ReagentEffects start
     /// <summary>The source reagent, when this effect comes from a reaction or metabolism.</summary>
     public string? ReagentId { get; init; }
+    // Imperial medieval ReagentEffects end
 }

@@ -155,7 +155,7 @@ namespace Content.Shared.Roles
         [DataField]
         public List<ProtoId<GuideEntryPrototype>>? Guides;
 
-        // Imperial Start
+        // Imperial medieval JobRestrictions start
         [DataField]
         public bool SponsorsOnly { get; set; } = false;
 
@@ -164,7 +164,7 @@ namespace Content.Shared.Roles
 
         [DataField]
         public List<ProtoId<AchievementPrototype>> RequiredAchievements { get; private set; } = new();
-        // Imperial End
+        // Imperial medieval JobRestrictions end
     }
 
     /// <summary>

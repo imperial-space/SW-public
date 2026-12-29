@@ -56,9 +56,11 @@ public sealed partial class BlockingSystem
 
         var blockFraction = blocking.IsBlocking ? blocking.ActiveBlockFraction : blocking.PassiveBlockFraction;
         var modifier = blocking.IsBlocking ? blocking.ActiveBlockDamageModifier : blocking.PassiveBlockDamageModifer;
+        // Imperial medieval ShieldBlocking start
         var ev = new GetShieldBlockFractionEvent(item, uid, blockFraction);
         RaiseLocalEvent(uid, ref ev);
         blockFraction = ev.BlockFraction;
+        // Imperial medieval ShieldBlocking end
         blockFraction = Math.Clamp(blockFraction, 0, 1);
         _damageable.TryChangeDamage((item, dmgComp), blockFraction * args.OriginalDamage);
 

@@ -12,7 +12,9 @@ public sealed partial class AreaReactionEffect : EntityEffectBase<AreaReactionEf
     /// </summary>
     [DataField("duration")] public float Duration = 10;
 
+    // Imperial medieval AreaReaction start
     [DataField] public float? Volume;
+    // Imperial medieval AreaReaction end
 
     /// <summary>
     /// How big of a reaction scale we need for 1 smoke entity.

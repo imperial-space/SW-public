@@ -12,7 +12,9 @@
   <ItemGroup>
     <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
     <PackageReference Include="NetCord" />
+    <!-- Imperial medieval FlavorImages start -->
     <PackageReference Include="SixLabors.ImageSharp" />
+    <!-- Imperial medieval FlavorImages end -->
     <PackageReference Include="prometheus-net" />
     <PackageReference Include="Microsoft.Extensions.ObjectPool" />
   </ItemGroup>

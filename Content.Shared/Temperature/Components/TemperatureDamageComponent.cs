@@ -19,11 +19,13 @@ public sealed partial class TemperatureDamageComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public float HeatDamageThreshold = 360f;
 
+    // Imperial medieval ShipTemperature start
     /// <summary>
     /// The temperature below which the entity will start taking damage from being too cold.
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public float ColdDamageThreshold = 160f;
+    // Imperial medieval ShipTemperature end
 
     /// <summary>
     /// Overrides HeatDamageThreshold if the entity's within a parent with the ContainerTemperatureDamageThresholdsComponent component.

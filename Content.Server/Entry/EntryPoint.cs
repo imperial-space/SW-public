@@ -140,11 +140,13 @@ namespace Content.Server.Entry
             _watchlistWebhookManager.Initialize();
             _job.Initialize();
             _rateLimit.Initialize();
+            // Imperial medieval ServerStartup start
             IoCManager.Resolve<Imperial.Medieval.Flavors.ServerFlavorManager>().Init(); // Imperial Medieval Flavor Images
             IoCManager.Resolve<JoinQueueManager>().Initialize(); // Imperial-Medieval-JoinQueue
             ImperialEntry.Init(); // Imperial Space
             IoCManager.Resolve<Content.Server.Imperial.PVS.AlwaysPvsSystem>().Initialize(); // Imperial AlwaysPvs
             IoCManager.Resolve<JobAchievementManager>().Initialize();
+            // Imperial medieval ServerStartup end
         }
 
         public override void PostInit()

@@ -406,7 +406,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
 
         if (!antagEnt.HasValue)
         {
-            // imperial medieval myrmex start
+            // Imperial medieval Myrmex start
             // var getEntEv = new AntagSelectEntityEvent(session, ent, def.PrefRoles);
             // RaiseLocalEvent(ent, ref getEntEv, true);
             // antagEnt = getEntEv.Entity;
@@ -418,7 +418,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
                 RaiseLocalEvent(ent, ref getEntEv, true);
                 antagEnt = getEntEv.Entity;
             }
-            // imperial medieval myrmex end
+            // Imperial medieval Myrmex end
         }
 
         if (antagEnt is not { } player)

@@ -70,9 +70,11 @@ public sealed class ShockWaveSystem : SharedShockWaveSystem
                 RaiseLocalEvent(uid, new ShockWaveEntityCollideEvent(uid, entity));
                 RaiseLocalEvent(uid, ref triggerEv, true);
 
+                // Imperial medieval BossArena start
                 var rules = EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>();
                 foreach (var effect in component.Effects)
                     rules.ApplySpellEffect(effect, entity, uid, offensive: true, user: rules.GetSource(uid)?.Player);
+                // Imperial medieval BossArena end
             }
         }
     }

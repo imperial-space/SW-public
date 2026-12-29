@@ -559,11 +559,13 @@ namespace Content.Client.Stylesheets
             };
             insetBack.SetPatchMargin(StyleBox.Margin.All, 10);
 
+            // Imperial medieval ImperialPass start
             var passrect = new StyleBoxTexture
             {
                 Texture = resCache.GetTexture("/Textures/Fluids/Interface/Nano/square.png"),
             };
             passrect.SetPatchMargin(StyleBox.Margin.All, 10);
+            // Imperial medieval ImperialPass end
             // Default paper background:
             var paperBackground = new StyleBoxTexture
             {

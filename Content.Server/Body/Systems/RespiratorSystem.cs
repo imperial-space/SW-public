@@ -326,12 +326,12 @@ public sealed class RespiratorSystem : EntitySystem
         if (ent.Comp.SuffocationCycles == 2)
             _adminLogger.Add(LogType.Asphyxiation, $"{ToPrettyString(ent):entity} started suffocating");
 
-        // Imperial Medieval Skills start
+        // Imperial medieval Skills start
         var evmdv = new GetSuffocationDamageModifiersEvent(1f);
         RaiseLocalEvent(ent, ref evmdv);
-        // Imperial Medieval Skills end
 
-        _damageableSys.ChangeDamage(ent.Owner, ent.Comp.Damage * evmdv.Modifier, interruptsDoAfters: false, ignoreResistances: true);  // Imperial Medieval - modifier added
+        _damageableSys.ChangeDamage(ent.Owner, ent.Comp.Damage * evmdv.Modifier, interruptsDoAfters: false, ignoreResistances: true);
+        // Imperial medieval Skills end
 
         if (ent.Comp.SuffocationCycles < ent.Comp.SuffocationCycleThreshold)
             return;

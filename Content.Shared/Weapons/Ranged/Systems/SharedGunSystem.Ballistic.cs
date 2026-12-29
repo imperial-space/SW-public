@@ -33,9 +33,9 @@ public abstract partial class SharedGunSystem
         SubscribeLocalEvent<BallisticAmmoProviderComponent, AfterInteractEvent>(OnBallisticAfterInteract);
         SubscribeLocalEvent<BallisticAmmoProviderComponent, AmmoFillDoAfterEvent>(OnBallisticAmmoFillDoAfter);
         SubscribeLocalEvent<BallisticAmmoProviderComponent, UseInHandEvent>(OnBallisticUse);
-        //Imperial Medieval Event start
+        // Imperial medieval CartridgeReload start
         SubscribeLocalEvent<BallisticAmmoProviderComponent, CartridgeReloadDoAfterEvent>(OnCartridgeReloadDoAfter);
-        //Imperial Medieval Event end
+        // Imperial medieval CartridgeReload end
 
         SubscribeLocalEvent<BallisticAmmoSelfRefillerComponent, MapInitEvent>(OnBallisticRefillerMapInit);
         SubscribeLocalEvent<BallisticAmmoSelfRefillerComponent, EmpPulseEvent>(OnRefillerEmpPulsed);
@@ -62,6 +62,7 @@ public abstract partial class SharedGunSystem
         if (args.Handled)
             return;
 
+        // Imperial medieval CartridgeReload start
         if (ent.Comp.CartridgeFillDelay > TimeSpan.Zero)
         {
             if (!CanInsertBallistic(ent, args.Used))
@@ -78,6 +79,7 @@ public abstract partial class SharedGunSystem
                 Audio.PlayPredicted(ent.Comp.SoundInsert, ent, args.User);
             return;
         }
+        // Imperial medieval CartridgeReload end
 
         if (TryBallisticInsert(ent, args.Used, args.User))
             args.Handled = true;
@@ -390,6 +392,7 @@ public abstract partial class SharedGunSystem
         Dirty(entity);
     }
 
+    // Imperial medieval CartridgeReload start
     private void OnCartridgeReloadDoAfter(Entity<BallisticAmmoProviderComponent> ent, ref CartridgeReloadDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Used is not { } used || Deleted(used))
@@ -397,6 +400,7 @@ public abstract partial class SharedGunSystem
 
         args.Handled = TryBallisticInsert(ent, used, args.User, suppressInsertionSound: true);
     }
+    // Imperial medieval CartridgeReload end
 
     private void OnRefillerEmpPulsed(Entity<BallisticAmmoSelfRefillerComponent> entity, ref EmpPulseEvent args)
     {
@@ -485,9 +489,9 @@ public abstract partial class SharedGunSystem
 public sealed partial class AmmoFillDoAfterEvent : SimpleDoAfterEvent
 {
 }
-//Imperial Medieval Event start
+// Imperial medieval CartridgeReload start
 [Serializable, NetSerializable]
 public sealed partial class CartridgeReloadDoAfterEvent : SimpleDoAfterEvent
 {
 }
-//Imperial Medieval Event end
+// Imperial medieval CartridgeReload end

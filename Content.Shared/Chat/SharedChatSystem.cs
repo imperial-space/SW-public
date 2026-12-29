@@ -1,4 +1,6 @@
+// Imperial medieval Languages start
 using Content.Shared.Imperial.Medieval.Language;
+// Imperial medieval Languages end
 using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using Content.Shared.ActionBlocker;
@@ -355,8 +357,10 @@ public abstract partial class SharedChatSystem : EntitySystem
         string? nameOverride = null,
         bool checkRadioPrefix = true,
         bool ignoreActionBlocker = false,
+        // Imperial medieval Languages start
         Color? color = null,
         LanguagePrototype? language = null)
+        // Imperial medieval Languages end
     { }
 
     /// <summary>
@@ -382,9 +386,11 @@ public abstract partial class SharedChatSystem : EntitySystem
         string? nameOverride = null,
         bool checkRadioPrefix = true,
         bool ignoreActionBlocker = false,
+        // Imperial medieval Languages start
         Color? color = null,
         LanguagePrototype? language = null,
         bool checkNrp = true)
+        // Imperial medieval Languages end
     { }
 
     /// <summary>

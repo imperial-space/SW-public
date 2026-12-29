@@ -179,6 +179,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 }
             }
         }
+        // Imperial medieval HeavyAttack start
         else if (altDown == BoundKeyState.Down && weapon.CanHeavyAttack) // Heavy Attack
         {
             // If it's an unarmed attack then do a disarm
@@ -191,6 +192,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             ClientHeavyAttack(entity, coordinates, weaponUid, weapon);
             return;
         }
+        // Imperial medieval HeavyAttack end
         else if (useDown == BoundKeyState.Down) // Light attack
             ClientLightAttack(entity, mousePos, coordinates, weaponUid, weapon);
         // imperial medieval charged attack end

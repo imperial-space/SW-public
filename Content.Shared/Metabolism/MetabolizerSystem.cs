@@ -201,8 +201,10 @@ public sealed class MetabolizerSystem : EntitySystem
                 continue;
 
             var actualEntity = ent.Comp2?.Body ?? solutionOwner.Value;
+            // Imperial medieval Plague start
             var metabolizing = new Content.Shared.Imperial.Medieval.Plague.ReagentMetabolizingEvent(reagent.Prototype);
             RaiseLocalEvent(ent.Owner, ref metabolizing);
+            // Imperial medieval Plague end
 
             // do all effects, if conditions apply
             foreach (var effect in entry.Effects)
@@ -224,6 +226,7 @@ public sealed class MetabolizerSystem : EntitySystem
             // TODO: We should have to do this with metabolism. ReagentEffect struct needs refactoring and so does metabolism!
             void ApplyEffect(EntityEffect effect)
             {
+                // Imperial medieval ReagentEffects start
                 switch (effect)
                 {
                     case ModifyLungGas:
@@ -236,6 +239,7 @@ public sealed class MetabolizerSystem : EntitySystem
                         _entityEffects.ApplyEffect(actualEntity, effect, scale, reagentId: proto.ID);
                         break;
                 }
+                // Imperial medieval ReagentEffects end
             }
 
             // remove a certain amount of reagent

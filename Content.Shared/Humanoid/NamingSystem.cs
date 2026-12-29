@@ -33,15 +33,19 @@ namespace Content.Shared.Humanoid
                     return Loc.GetString("namepreset-first",
                         ("first", GetFirstName(speciesProto, gender)));
                 case SpeciesNaming.TheFirstofLast:
+                    // Imperial medieval SpeciesNames start
                     return Loc.GetString("namepreset-thefirstoflast",
                         ("first", GetFirstName(speciesProto, gender)), ("last", GetLastName(speciesProto, gender)));
+                    // Imperial medieval SpeciesNames end
                 case SpeciesNaming.FirstDashFirst:
                     return Loc.GetString("namepreset-firstdashfirst",
                         ("first1", GetFirstName(speciesProto, gender)), ("first2", GetFirstName(speciesProto, gender)));
                 case SpeciesNaming.FirstLast:
                 default:
+                    // Imperial medieval SpeciesNames start
                     return Loc.GetString("namepreset-firstlast",
                         ("first", GetFirstName(speciesProto, gender)), ("last", GetLastName(speciesProto, gender)));
+                    // Imperial medieval SpeciesNames end
             }
         }
 
@@ -63,6 +67,7 @@ namespace Content.Shared.Humanoid
 
         public string GetLastName(SpeciesPrototype speciesProto, Gender? gender = null)
         {
+            // Imperial medieval SpeciesNames start
             var names = speciesProto.LastNames;
             if (speciesProto.FemaleLastNames is { } femaleNames &&
                 (gender == Gender.Female || (gender != Gender.Male && _random.Prob(0.5f))))
@@ -71,6 +76,7 @@ namespace Content.Shared.Humanoid
             }
 
             return _random.Pick(_prototypeManager.Index(names));
+            // Imperial medieval SpeciesNames end
         }
     }
 }

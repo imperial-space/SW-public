@@ -1,4 +1,6 @@
+// Imperial medieval VoicePitch start
 using Content.Shared.Humanoid.Prototypes;
+// Imperial medieval VoicePitch end
 using System.Collections.Frozen;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Speech;
@@ -157,7 +159,7 @@ public abstract partial class SharedChatSystem
 
         // optional override params > general params for all sounds in set > individual sound params
         var param = audioParams ?? proto.GeneralParams ?? sound.Params;
-        // Imperial medieval start
+        // Imperial medieval VoicePitch start
         if (TryComp<Content.Shared.Humanoid.HumanoidProfileComponent>(uid, out var comp)
             && _prototypeManager.TryIndex(comp.Species, out SpeciesPrototype? species))
         {
@@ -215,7 +217,7 @@ public abstract partial class SharedChatSystem
             // Ограничиваем общий диапазон разумными пределами
             param.Pitch = Math.Clamp(param.Pitch, 0.7f, 1.8f);
         }
-        // Imperial medieval end
+        // Imperial medieval VoicePitch end
         _audio.PlayPvs(sound, uid, param);
         return true;
     }

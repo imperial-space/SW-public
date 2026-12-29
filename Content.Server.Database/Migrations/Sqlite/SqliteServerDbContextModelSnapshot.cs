@@ -1532,6 +1532,7 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("server_ban_hit", (string)null);
                 });
 
+            // Imperial medieval Skills start
             modelBuilder.Entity("Content.Server.Database.Skill", b =>
                 {
                     b.Property<int>("Id")
@@ -1560,6 +1561,7 @@ namespace Content.Server.Database.Migrations.Sqlite
 
                     b.ToTable("skill", (string)null);
                 });
+            // Imperial medieval Skills end
 
             modelBuilder.Entity("Content.Server.Database.Trait", b =>
                 {

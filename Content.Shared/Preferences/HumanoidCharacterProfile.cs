@@ -492,10 +492,10 @@ namespace Content.Shared.Preferences
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
             if (!Loadouts.SequenceEqual(other.Loadouts)) return false;
             if (FlavorText != other.FlavorText) return false;
-            // imperial medieval start
+            // Imperial medieval Skills start
             if (Skills.Count != other.Skills.Count || Skills.Any(pair => !other.Skills.TryGetValue(pair.Key, out var value) || value != pair.Value))
                 return false;
-            // imperial medieval end
+            // Imperial medieval Skills end
             return Appearance.Equals(other.Appearance);
         }
 

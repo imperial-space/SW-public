@@ -371,7 +371,9 @@ public sealed partial class IngestionSystem : EntitySystem
         var split = _solutionContainer.SplitSolution(solution.Value, transfer);
 
         if (beforeEv.Refresh)
+            // Imperial medieval Ingestion start
             _solutionContainer.TryAddSolution(solution.Value, split.Clone());
+            // Imperial medieval Ingestion end
 
         var ingestEv = new IngestingEvent(food, split, forceFed, stomachToUse.Value.Owner, solution.Value.Comp.Solution); // imperial medieval
         RaiseLocalEvent(entity, ref ingestEv);

@@ -188,8 +188,10 @@ namespace Content.Server.Preferences.Managers
                 (PreferenceUnavailableMode) profile.PreferenceUnavailable,
                 antags.ToHashSet(),
                 traits.ToHashSet(),
+                // Imperial medieval Skills start
                 loadouts,
                 new(profile.Skills.ToDictionary(s => s.SkillName, s => s.SkillLevel))
+                // Imperial medieval Skills end
             );
         }
 

@@ -40,7 +40,9 @@ public sealed partial class HumanoidProfileEditor
             _flavorText = null;
         }
 
+        // Imperial medieval FlavorText start
         UpdateFlavorHandle();
+        // Imperial medieval FlavorText end
     }
 
     private void OnFlavorTextChange(string content)

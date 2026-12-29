@@ -1,5 +1,7 @@
+// Imperial medieval BossArena start
 using System.Linq;
 using Content.Shared.Imperial.Medieval.Boss;
+// Imperial medieval BossArena end
 using System.Numerics;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage.Components;
@@ -39,6 +41,7 @@ public sealed class HitscanBasicRaycastSystem : EntitySystem
         var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
         var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
 
+        // Imperial medieval BossArena start
         var rules = EntityManager.System<SharedBossArenaRulesSystem>();
         using var scope = rules.WithSource(shooter, BossArenaDamageKind.Projectiles);
         if ((CompOrNull<HitscanBasicDamageComponent>(ent)?.Damage.AnyPositive() == true ||
@@ -49,6 +52,7 @@ public sealed class HitscanBasicRaycastSystem : EntitySystem
                 (!HasComp<BossArenaCenterBlockerComponent>(hit.HitEntity) &&
                  !rules.BlocksFriendlyEffect(hit.HitEntity, source)));
         }
+        // Imperial medieval BossArena end
 
         var target = args.Target;
         // If you are in a container, use the raycast result

@@ -42,7 +42,7 @@ public static class Identity
         }
         // imperial medieval end
 
-        // Imperial medieval start
+        // Imperial medieval Identity start
         if (ent.TryGetComponent<IdentityRequiresKnowledgeComponent>(uid, out var identReqTarget) && ent.TryGetComponent<IdentityRequiresKnowledgeComponent>(viewer, out var identReqViewer))
         {
             if (identReqViewer.KnownIds.Contains(identReqTarget.Identifier) || identReqTarget.Identifier == identReqViewer.Identifier || !identReqTarget.HideUnknown)
@@ -62,7 +62,7 @@ public static class Identity
         }
 
         if (!CanSeeThroughIdentity(uid, viewer.Value, ent))
-            // Imperial medieval end
+        // Imperial medieval Identity end
         {
             return identName;
         }

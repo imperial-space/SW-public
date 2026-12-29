@@ -487,11 +487,13 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var ev = new AttemptMeleeEvent();
         RaiseLocalEvent(weaponUid, ref ev);
 
+        // Imperial medieval MeleeAttack start
         if (weapon.SwingBeverage && weapon.CPSwingBeverage)
         {
             weapon.SwingLeft = !weapon.SwingLeft;
             DirtyField(weaponUid, weapon, nameof(MeleeWeaponComponent.SwingLeft));
         }
+        // Imperial medieval MeleeAttack end
 
         if (ev.Cancelled)
         {
@@ -633,6 +635,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + totalBonus, hitEvent.ModifiersList);
 
+        // Imperial medieval Skills start
         var damageResult = Damageable.ChangeDamage(target.Value, modifiedDamage, origin: user, ignoreResistances: resistanceBypass);
         var bypassResult = _imperial.ApplySkillEffects(target.Value, user, meleeUid, skillEffects, damageResult, component);
         if (damageResult.Empty && bypassResult is { Empty: false })
@@ -665,6 +668,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             }
 
         }
+        // Imperial medieval Skills end
 
         _meleeSound.PlayHitSound(target.Value, user, GetHighestDamageSound(modifiedDamage, _protoManager), hitEvent.HitSoundOverride, component);
 

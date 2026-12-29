@@ -310,8 +310,10 @@ public sealed partial class ClampedHslColoration : ISkinColorationStrategy
 [Serializable, NetSerializable]
 public sealed partial class SelectorColoration : ISkinColorationStrategy
 {
+    // Imperial medieval SkinColorSelector start
     [DataField]
     public List<Color> Colors = new();
+    // Imperial medieval SkinColorSelector end
 
 
     public SkinColorationStrategyInput InputType => SkinColorationStrategyInput.Selector;

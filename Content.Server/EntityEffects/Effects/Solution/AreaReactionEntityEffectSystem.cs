@@ -44,11 +44,13 @@ public sealed partial class AreaReactionEntityEffectsSystem : EntityEffectSystem
         var coords = _map.MapToGrid(gridUid, mapCoords);
         var ent = Spawn(args.Effect.PrototypeId, coords.SnapToGrid());
 
+        // Imperial medieval AreaReaction start
         var solution = effect.Volume is { } volume
             ? EntityManager.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>()
                 .SplitSolution(entity, Content.Shared.FixedPoint.FixedPoint2.New(volume))
             : entity.Comp.Solution;
         _smoke.StartSmoke(ent, solution, args.Effect.Duration, spreadAmount);
+        // Imperial medieval AreaReaction end
 
         _audio.PlayPvs(args.Effect.Sound, entity, AudioParams.Default.WithVariation(0.25f));
     }
