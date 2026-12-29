@@ -61,4 +61,4 @@
       enum.LetterRecipientUiKey.Key:
         type: LetterRecipientBoundUserInterface
   - type: MercenaryContract
-    payoutRange: 190, 300
+    payoutRange: 200, 280

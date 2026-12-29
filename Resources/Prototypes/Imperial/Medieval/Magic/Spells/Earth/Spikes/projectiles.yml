@@ -6,7 +6,7 @@
     state: beginner-spawn
     drawdepth: FloorTiles
   - type: TimedDespawn
-    lifetime: 1
+    lifetime: 1.2
   - type: SpawnOnDespawn
     prototype: MedievalProjectileActiveSpikeBeginner
   - type: Fixtures
@@ -28,7 +28,7 @@
     - state: beginner
     - state: dust
   - type: TimedDespawn
-    lifetime: 1.5
+    lifetime: 0.6
   - type: Clickable
   - type: Physics
   - type: Fixtures
@@ -48,12 +48,12 @@
         hard: false
   - type: MedievalNotAllowDash
   - type: SpeedModifierContacts
-    walkSpeedModifier: 0.5
-    sprintSpeedModifier: 0.5
+    walkSpeedModifier: 0.6
+    sprintSpeedModifier: 0.6
   - type: DamageContacts
     damage:
       types:
-        Piercing: 10
+        Piercing: 29
 
 - type: entity
   id: MedievalSpikesLineBeginner

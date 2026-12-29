@@ -275,7 +275,7 @@
     cost: 25
     reputationForBuying: 1
   - productEntity: MedievalRecipeBook
-    cost: 45
+    cost: 15
     reputationForBuying: 1.5
   - productEntity: MedievalPinpointerCritical
     cost: 80
@@ -290,7 +290,7 @@
     cost: 100
     reputationForBuying: 3.3
   - productEntity: MedievalScrollBarrier
-    cost: 100
+    cost: 80
     reputationForBuying: 2
     minReputation: 15
   - productEntity: Bible
@@ -918,7 +918,7 @@
     reputationForBuying: 0.15
   - productEntity: FoodCondimentBottleEnzyme
     cost: 10
-    reputationForBuying: 0.3
+    reputationForBuying: 0.1
   - productEntity: FoodBakedPretzel
     cost: 5
     reputationForBuying: 0.15
@@ -995,7 +995,7 @@
     cost: 5
     reputationForBuying: 0.15
   - productEntity: DrinkGlassWhite
-    cost: 15
+    cost: 23
     reputationForBuying: 0.5
   - productEntity: MedievalhydroponicsSoilCraft
     cost: 15
@@ -1869,8 +1869,8 @@
     cost: 220
     reputationForBuying: 7.3
   - productEntity: MedievalCatapultCraft
-    cost: 500
-    reputationForBuying: 16.7
+    cost: 200
+    reputationForBuying: 5
     minReputationPlace: 1
     minReputation: 10
   - productEntity: MedievalStoneWallCraft

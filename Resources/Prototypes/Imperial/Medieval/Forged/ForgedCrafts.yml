@@ -81,9 +81,9 @@
   result: ForgedIronTorso
   stacks:
     MedievalIronIngot: 5
-    MedievalIronPlate: 6
+    MedievalIronPlate: 3
     MedievalRivets: 2
-    MedievalIronPlateSmall: 12
+    MedievalIronPlateSmall: 5
     MedievalMagicGlina: 1
 
 - type: CP14Recipe
@@ -91,10 +91,10 @@
   result: ForgedIronRArm
   stacks:
     MedievalIronIngot: 2
-    MedievalGear: 2
+    MedievalGear: 1
     MedievalIronPlateSmall: 2
     MedievalShoulder: 1
-    MedievalRivets: 2
+    MedievalRivets: 1
     MedievalMagicGlina: 1
 
 - type: CP14Recipe
@@ -102,10 +102,10 @@
   result: ForgedIronLArm
   stacks:
     MedievalIronIngot: 2
-    MedievalGear: 2
-    MedievalIronPlateSmall: 2
+    MedievalGear: 1
+    MedievalIronPlateSmall: 1
     MedievalShoulder: 1
-    MedievalRivets: 2
+    MedievalRivets: 1
     MedievalMagicGlina: 1
 
 - type: CP14Recipe
@@ -113,9 +113,9 @@
   result: ForgedIronRLeg
   stacks:
     MedievalIronIngot: 2
-    MedievalGear: 2
+    MedievalGear: 1
     MedievalIronPlateSmall: 2
-    MedievalRivets: 4
+    MedievalRivets: 1
     MedievalMagicGlina: 1
 
 - type: CP14Recipe
@@ -123,9 +123,9 @@
   result: ForgedIronLLeg
   stacks:
     MedievalIronIngot: 2
-    MedievalGear: 2
+    MedievalGear: 1
     MedievalIronPlateSmall: 2
-    MedievalRivets: 4
+    MedievalRivets: 1
     MedievalMagicGlina: 1
 
 - type: CP14Recipe
@@ -140,7 +140,7 @@
   id: ForgedGoldenTorsoCraft
   result: ForgedGoldenTorso
   stacks:
-    MedievalGold: 3
+    MedievalGold: 2
   entities:
     ForgedIronTorso: 1
 
@@ -254,7 +254,7 @@
   id: ForgedEbonitHeadCraft
   result: ForgedEbonitHead
   stacks:
-    MedievalEbonitIngot: 2
+    MedievalEbonitIngot: 1
     MedievalRivets: 1
     MedievalIronPlateSmall: 2
     MedievalMagicGlina: 1
@@ -263,7 +263,7 @@
   id: ForgedEbonitTorsoCraft
   result: ForgedEbonitTorso
   stacks:
-    MedievalEbonitIngot: 5
+    MedievalEbonitIngot: 2
     MedievalIronPlate: 6
     MedievalRivets: 2
     MedievalIronPlateSmall: 12
@@ -273,7 +273,7 @@
   id: ForgedEbonitRArmCraft
   result: ForgedEbonitRArm
   stacks:
-    MedievalEbonitIngot: 2
+    MedievalEbonitIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalShoulder: 1
@@ -284,7 +284,7 @@
   id: ForgedEbonitLArmCraft
   result: ForgedEbonitLArm
   stacks:
-    MedievalEbonitIngot: 2
+    MedievalEbonitIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalShoulder: 1
@@ -295,7 +295,7 @@
   id: ForgedEbonitRLegCraft
   result: ForgedEbonitRLeg
   stacks:
-    MedievalEbonitIngot: 2
+    MedievalEbonitIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalRivets: 4
@@ -305,7 +305,7 @@
   id: ForgedEbonitLLegCraft
   result: ForgedEbonitLLeg
   stacks:
-    MedievalEbonitIngot: 2
+    MedievalEbonitIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalRivets: 4
@@ -315,7 +315,7 @@
   id: ForgedForstoneHeadCraft
   result: ForgedForstoneHead
   stacks:
-    MedievalForstoneIngot: 2
+    MedievalForstoneIngot: 1
     MedievalRivets: 1
     MedievalIronPlateSmall: 2
     MedievalMagicGlina: 1
@@ -324,7 +324,7 @@
   id: ForgedForstoneTorsoCraft
   result: ForgedForstoneTorso
   stacks:
-    MedievalForstoneIngot: 5
+    MedievalForstoneIngot: 2
     MedievalIronPlate: 6
     MedievalRivets: 2
     MedievalIronPlateSmall: 12
@@ -334,7 +334,7 @@
   id: ForgedForstoneRArmCraft
   result: ForgedForstoneRArm
   stacks:
-    MedievalForstoneIngot: 2
+    MedievalForstoneIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalShoulder: 1
@@ -345,7 +345,7 @@
   id: ForgedForstoneLArmCraft
   result: ForgedForstoneLArm
   stacks:
-    MedievalForstoneIngot: 2
+    MedievalForstoneIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalShoulder: 1
@@ -356,7 +356,7 @@
   id: ForgedForstoneRLegCraft
   result: ForgedForstoneRLeg
   stacks:
-    MedievalForstoneIngot: 2
+    MedievalForstoneIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalRivets: 4
@@ -366,7 +366,7 @@
   id: ForgedForstoneLLegCraft
   result: ForgedForstoneLLeg
   stacks:
-    MedievalForstoneIngot: 2
+    MedievalForstoneIngot: 1
     MedievalGear: 2
     MedievalIronPlateSmall: 2
     MedievalRivets: 4

@@ -45,13 +45,13 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.7
-        Slash: 0.75
-        Piercing: 0.7
-        Heat: 0.75
-        Cold: 0.45
+        Blunt: 0.9
+        Slash: 0.85
+        Piercing: 0.9
+        Heat: 0.9
+        Cold: 0.75
   - type: MedievalArmorIntegrity
-    containerArmorHP: 170
+    containerArmorHP: 340
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -85,11 +85,11 @@
       params:
         variation: 0.2
   - type: StaminaResistance
-    damageCoefficient: 0.7
+    damageCoefficient: 0.8
   - type: Item
     size: Normal
   - type: ExplosionResistance
-    damageCoefficient: 0.65
+    damageCoefficient: 0.85
   - type: CultClothing
   - type: CurseItem
     cult: true
@@ -127,7 +127,7 @@
         Heat: 0.75
         Cold: 0.72
   - type: MedievalArmorIntegrity
-    containerArmorHP: 230
+    containerArmorHP: 460
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -190,7 +190,7 @@
   description: An armored vest with fur plates to protect against melee weapons.
   components:
   - type: RDWeight
-    value: 12
+    value: 32
   - type: Sprite
     sprite: Imperial/Medieval/Clothing/Armor/cult_armor_up.rsi
   - type: Clothing
@@ -200,13 +200,13 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.35
-        Slash: 0.3
-        Piercing: 0.36
+        Blunt: 0.43
+        Slash: 0.4
+        Piercing: 0.35
         Heat: 0.45
         Cold: 0.75
   - type: MedievalArmorIntegrity
-    containerArmorHP: 600
+    containerArmorHP: 1200
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.1
@@ -280,7 +280,7 @@
         Heat: 0.78
         Cold: 0.85
   - type: MedievalArmorIntegrity
-    containerArmorHP: 270
+    containerArmorHP: 520
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.12
@@ -412,7 +412,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.8
@@ -736,7 +736,7 @@
     cPAnimationOffset: 1
     clickDamageModifier: 1.22
     wideAnimationRotation: -140
-    attackRate: 0.6
+    attackRate: 0.35
     damage:
       types:
         Piercing: 10

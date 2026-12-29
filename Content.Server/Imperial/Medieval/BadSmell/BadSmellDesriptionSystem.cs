@@ -123,7 +123,7 @@ namespace Content.Server.BadSmell
         
         TimeSpan StartTime = TimeSpan.FromSeconds(0f);
         TimeSpan EndTime = TimeSpan.FromSeconds(0f);
-        TimeSpan ReloadTime = TimeSpan.FromSeconds(25f);
+        TimeSpan ReloadTime = TimeSpan.FromSeconds(30f);
 
         public override void Update(float frameTime)
         {

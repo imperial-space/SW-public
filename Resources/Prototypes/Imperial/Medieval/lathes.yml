@@ -1738,7 +1738,7 @@
     sprite: Imperial/Medieval/Lathe/foundry_mines.rsi
     state: icon
   - type: CP14Workbench
-    craftSpeed: 3
+    craftSpeed: 0.3
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger

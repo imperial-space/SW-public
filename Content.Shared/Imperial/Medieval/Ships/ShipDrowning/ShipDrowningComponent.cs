@@ -14,13 +14,13 @@ public sealed partial class ShipDrowningComponent : Component
     public float DrownMaxLevel;
 
     [DataField("floodPerDamageStage")]
-    public float FloodPerDamageStage = 0.1f;
+    public float FloodPerDamageStage = 5f;
 
     [DataField("passiveDrainPerTick")]
-    public int PassiveDrainPerTick = 5;
+    public int PassiveDrainPerTick = 3;
 
     [DataField("passiveRisePerTick")]
-    public int PassiveRisePerTick = 5;
+    public int PassiveRisePerTick = 3;
 
     [DataField("maxFloodPerTile")]
     public int MaxFloodPerTile = 100;

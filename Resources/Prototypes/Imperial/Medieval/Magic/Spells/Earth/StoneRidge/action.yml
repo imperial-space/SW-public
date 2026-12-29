@@ -15,8 +15,8 @@
         bonusEssences:
           MagicMedievalEarth: 1
   - type: ManaDrainSpell
-    manaDrain: 40
-    canUseWithoutMana: true
+    manaDrain: 45
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -25,7 +25,7 @@
     effectProto: StoneRidgeSpellCastEffectBeginner
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 25
+    useDelay: 40
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -65,14 +65,14 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 50
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 30
+    useDelay: 40
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg

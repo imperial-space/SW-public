@@ -54,9 +54,9 @@
 - type: damageModifierSet
   id: SkeletonNecro
   coefficients:
-    Blunt: 0.1
-    Slash: 0.1
-    Piercing: 0.1
+    Blunt: 0.6
+    Slash: 0.6
+    Piercing: 0.6
     Cold: 1.1
     Poison: 0.0
     Radiation: 0.0
@@ -682,7 +682,7 @@
         Heat: 0.45
         Cold: 0.55
   - type: MedievalArmorIntegrity
-    containerArmorHP: 400
+    containerArmorHP: 800
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -746,7 +746,7 @@
         Heat: 0.75
         Cold: 0.75
   - type: MedievalArmorIntegrity
-    containerArmorHP: 350
+    containerArmorHP: 700
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -836,7 +836,7 @@
     enabled: true
     color: "#8A1313"
     radius: 4.0
-    energy: 6.0
+    energy: 12.0
   - type: Unremoveable
   - type: CurseItem
 

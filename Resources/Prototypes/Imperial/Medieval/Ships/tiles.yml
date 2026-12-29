@@ -1,6 +1,6 @@
 - type: tile
   id: woodbroken1
-  name: tiles-wooden-tile
+  name: tiles-wooden-tile-sea-NO
   sprite: /Textures/Imperial/Medieval/Ships/BrokenTiles/woodbroken.png
   variants: 6
   placementVariants:
@@ -23,7 +23,7 @@
 
 - type: tile
   id: woodbroken2
-  name: tiles-wooden-tile
+  name: tiles-wooden-tile-sea
   sprite: /Textures/Imperial/Medieval/Ships/BrokenTiles/woodbroken2.png
   variants: 6
   placementVariants:
@@ -46,7 +46,7 @@
 
 - type: tile
   id: woodbroken3
-  name: tiles-wooden-tile
+  name: tiles-wooden-tile-sea
   sprite: /Textures/Imperial/Medieval/Ships/BrokenTiles/woodbroken3.png
   variants: 6
   placementVariants:

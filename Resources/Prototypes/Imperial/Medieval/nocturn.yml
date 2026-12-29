@@ -291,7 +291,7 @@
     regenRaceModifier: 0.97
   - type: Nocturn
   - type: LocalLight
-    energy: 0.4
+    energy: 1
     radius: 4.5
   #- type: Thieving
   #  stripTimeReduction: 1.5

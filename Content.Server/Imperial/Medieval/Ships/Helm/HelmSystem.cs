@@ -164,7 +164,7 @@ public sealed class HelmSystem : EntitySystem
         if (TryGetShipLoad(uid, out var weight, out var overloadCeil))
         {
             args.PushMarkup(Loc.GetString(
-                "helm-examine-ship-load",
+                weight < overloadCeil ? "helm-examine-ship-load" : "helm-examine-ship-overload",
                 ("weight", FormatWeight(weight)),
                 ("overloadCeil", FormatWeight(overloadCeil))));
         }

@@ -20,7 +20,7 @@ namespace Content.Client.Imperial.Medieval.UserInterface.Elements;
 
 public sealed class HotbarVitalsControl : BoxContainer
 {
-    private const float BarSmoothingSpeed = 14f;
+    private const float BarSmoothingSpeed = 5f;
     private const float BarTextureScale = 2f;
     private const float DefaultFramePatchMargin = 4f;
     private const float DefaultFillPatchMargin = 3f;

@@ -34,7 +34,7 @@
         shape:
           !type:PhysShapeCircle
           radius: 0.66
-        density: 100
+        density: 10
         mask:
         - SmallMobMask
         layer:
@@ -168,9 +168,9 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
-    maxIntensity: 2.3
-    intensitySlope: 1
-    totalIntensity: 25
+    maxIntensity: 10
+    intensitySlope: 1.5
+    totalIntensity: 350
     canCreateVacuum: false
   - type: SpawnOnTrigger
     proto: ShockWaveEffect
@@ -206,9 +206,9 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
-    maxIntensity: 10
+    maxIntensity: 16
     intensitySlope: 1
-    totalIntensity: 140
+    totalIntensity: 250
     canCreateVacuum: false
   - type: SpawnOnTrigger
     proto: ShockWaveEffect
@@ -244,9 +244,9 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: MedievalDemolitionCharge
-    maxIntensity: 12
+    maxIntensity: 40
     intensitySlope: 10
-    totalIntensity: 110
+    totalIntensity: 400
     canCreateVacuum: false
   - type: SpawnOnTrigger
     proto: MedievalExplosionEffect
@@ -282,9 +282,9 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: CatapultSone
-    maxIntensity: 7
-    intensitySlope: 5
-    totalIntensity: 40
+    maxIntensity: 20
+    intensitySlope: 3
+    totalIntensity: 80
     canCreateVacuum: false
   - type: SpawnOnTrigger
     proto: ShockWaveEffect

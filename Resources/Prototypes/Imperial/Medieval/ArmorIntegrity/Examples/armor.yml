@@ -11,7 +11,7 @@
   description: Пример железного доспеха
   components:
   - type: MedievalArmorIntegrity
-    containerArmorHP: 200
+    containerArmorHP: 400
     repairType: Smithing
     breakageMultipliers:
       Blunt: 0.5
@@ -54,7 +54,7 @@
   description: Пока множитель поломки от типа урона явно не установлен, он будет равен нулю, не считая блант, порез, укол и ожог. В этом случае, броня будет ломаться от яда
   components:
   - type: MedievalArmorIntegrity
-    containerArmorHP: 150
+    containerArmorHP: 300
     repairType: Smithing
     breakageMultipliers:
       Poison: 1
@@ -68,7 +68,7 @@
   description: Пример кожанки
   components:
   - type: MedievalArmorIntegrity
-    containerArmorHP: 100
+    containerArmorHP: 200
     repairType: Sewing
     unbrokenResistances:
       Blunt:

@@ -1023,7 +1023,7 @@ namespace Content.Server.Cult
             var xform = Transform(center);
             var coords = xform.Coordinates;
             int count = 0;
-            foreach (var target in _lookup.GetEntitiesInRange(coords, 3.5f))
+            foreach (var target in _lookup.GetEntitiesInRange(coords, 4.5f))
             {
                 if (HasComp<CultMemberComponent>(target))
                 {

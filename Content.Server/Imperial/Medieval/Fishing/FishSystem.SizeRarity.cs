@@ -20,14 +20,14 @@ public sealed partial class FishingSystem : EntitySystem
 
     List<FishSizeRatity> _fishSizeRarities = new List<FishSizeRatity>
     {
-        new FishSizeRatity { Name = "fish-size-tiny",     Chance = 15f,  PriceMod = 0.4f,  Scale = 0.25f },
-        new FishSizeRatity { Name = "fish-size-small",    Chance = 20f,  PriceMod = 0.65f, Scale = 0.6f },
+        new FishSizeRatity { Name = "fish-size-tiny",     Chance = 25f,  PriceMod = 0.4f,  Scale = 0.25f },
+        new FishSizeRatity { Name = "fish-size-small",    Chance = 25f,  PriceMod = 0.65f, Scale = 0.6f },
         new FishSizeRatity { Name = "fish-size-medium",   Chance = 30f,  PriceMod = 1.0f,  Scale = 1.0f },
-        new FishSizeRatity { Name = "fish-size-large",    Chance = 18f,  PriceMod = 1.4f,  Scale = 1.5f },
-        new FishSizeRatity { Name = "fish-size-huge",     Chance = 10f,  PriceMod = 1.9f,  Scale = 2.2f },
-        new FishSizeRatity { Name = "fish-size-gigantic", Chance = 5f,   PriceMod = 2.8f,  Scale = 3.5f },
-        new FishSizeRatity { Name = "fish-size-colossal", Chance = 1.5f, PriceMod = 5.0f,  Scale = 6.0f },
-        new FishSizeRatity { Name = "fish-size-titanic",  Chance = 0.5f, PriceMod = 10.0f, Scale = 12.0f }
+        new FishSizeRatity { Name = "fish-size-large",    Chance = 15f,  PriceMod = 1.4f,  Scale = 1.5f },
+        new FishSizeRatity { Name = "fish-size-huge",     Chance = 7.5f,  PriceMod = 1.8f,  Scale = 2.2f },
+        new FishSizeRatity { Name = "fish-size-gigantic", Chance = 3.5f,   PriceMod = 2.8f,  Scale = 3.5f },
+        new FishSizeRatity { Name = "fish-size-colossal", Chance = 1f, PriceMod = 5.0f,  Scale = 6.0f },
+        new FishSizeRatity { Name = "fish-size-titanic",  Chance = 0.15f, PriceMod = 10.0f, Scale = 12.0f }
     };
 
     private FishSizeRatity GetRandomSize(float qualityBias)

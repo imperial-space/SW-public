@@ -1032,7 +1032,7 @@
   description: Wooden shield.
   components:
     - type: RDWeight
-      value: 7
+      value: 17
     - type: Sprite
       sprite: Imperial/Medieval/Shields/woodknight.rsi
       state: shield
@@ -1965,7 +1965,7 @@
   description: An ancient war blade.
   components:
   - type: RDWeight
-    value: 2
+    value: 4
   - type: QuestItem
     contractName: "любое дробящее одноручное оружие"
   - type: EmitSoundOnLand
@@ -1981,7 +1981,7 @@
   - type: MeleeParry
     parryChanse: 0.1
   - type: MeleeWeapon
-    clickDamageModifier: 1.26
+    clickDamageModifier: 1
     wideAnimationRotation: -140
     attackRate: 0.8
     animation: CP14WeaponArcThrust
@@ -1991,7 +1991,7 @@
     damage:
       types:
         Blunt: 7
-        Piercing: 5
+        Piercing: 4
         ParryAble: 1
     resetOnHandSelected: false
   - type: Item
@@ -3529,7 +3529,7 @@
   description: An ancient war blade.
   components:
   - type: RDWeight
-    value: 2
+    value: 4
   - type: QuestItem
     contractName: "любое дробящее одноручное оружие"
   - type: EmitSoundOnLand
@@ -3549,13 +3549,13 @@
     wideAnimation: CP14WeaponArcSlash
     cPSwingBeverage: true
     cPAnimationOffset: 1
-    clickDamageModifier: 1.26
+    clickDamageModifier: 1
     wideAnimationRotation: -140
     attackRate: 0.8
     damage:
       types:
         Blunt: 7.5
-        Piercing: 7.4
+        Piercing: 5
         ParryAble: 1
     resetOnHandSelected: false
   - type: Item
@@ -5597,7 +5597,7 @@
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
   - type: UseDelay
-    delay: 2.5
+    delay: 3
   - type: Pike
   - type: RDWeight
     value: 7
@@ -5814,7 +5814,7 @@
   - type: MedievalSpecialDamageDealer
     damage:
       types:
-        Slash: 20
+        Slash: 60
     targetType: Werewolf
   - type: Meltable
     resourceCount: 2
@@ -5841,7 +5841,7 @@
   - type: MedievalSpecialDamageDealer
     damage:
       types:
-        Slash: 15
+        Slash: 44
     targetType: Werewolf
   - type: Meltable
     resourceCount: 1
@@ -5860,7 +5860,7 @@
   - type: MedievalSpecialDamageDealer
     damage:
       types:
-        Piercing: 20
+        Piercing: 50
     targetType: Werewolf
   - type: Meltable
     resourceCount: 3
@@ -5889,7 +5889,7 @@
   - type: MedievalSpecialDamageDealer
     damage:
       types:
-        Slash: 20
+        Slash: 60
     targetType: Werewolf
   - type: Meltable
     resourceCount: 3
@@ -5915,8 +5915,8 @@
   - type: MedievalSpecialDamageDealer
     damage:
       types:
-        Slash: 25
-        Piercing: 5
+        Slash: 90
+        Piercing: 25
     targetType: Werewolf
   - type: Meltable
     resourceCount: 6

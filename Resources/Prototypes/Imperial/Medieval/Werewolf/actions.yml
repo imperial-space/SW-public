@@ -37,7 +37,7 @@
     icon:
       sprite: Imperial/Medieval/Interface/Werewolf/actions.rsi
       state: howl
-    useDelay: 50
+    useDelay: 30
   - type: InstantAction
     event: !type:WerewolfHowlActionEvent
 

@@ -1489,8 +1489,8 @@
   - type: Item
     size: Normal
   - type: ClothingSpeedModifier
-    walkModifier: 1.2
-    sprintModifier: 1.135
+    walkModifier: 1.1
+    sprintModifier: 1.07
   - type: StealTarget # imperial medieval
     stealGroup: MedievalGetMedievalShoesSpeed # imperial medieval
 

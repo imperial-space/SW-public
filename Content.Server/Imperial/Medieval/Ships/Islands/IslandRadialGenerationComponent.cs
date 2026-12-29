@@ -91,16 +91,16 @@ public sealed partial class IslandRadialGenerationComponent : Component
     public int HighIslandCount = 6;
 
     [DataField]
-    public float LowIslandMinRange = 830f;
+    public float LowIslandMinRange = 750f;
 
     [DataField]
-    public float MediumIslandMinRange = 1300f;
+    public float MediumIslandMinRange = 1250f;
 
     [DataField]
-    public float HighIslandMinRange = 1600f;
+    public float HighIslandMinRange = 1450f;
 
     [DataField]
-    public float HighIslandMaxRange = 2100f;
+    public float HighIslandMaxRange = 1900f;
 
     [DataField]
     public float InterIslandsThreshold = 16f;

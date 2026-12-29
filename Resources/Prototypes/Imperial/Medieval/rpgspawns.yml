@@ -509,7 +509,7 @@
     - MedievalWingedShadow2
     - MedievalWingedShadow3
     chance: 1
-    offset: 0
+    offset: 0.3
 
 - type: entity
   name: BlastDoor
@@ -1445,7 +1445,7 @@
   - type: MedievalMobSpawner
     barrierAddicted: false
     maxCoolDown: 360
-    chance: 0.7
+    chance: 0.85
     spawnedEntity: MedievalLateOreSpawnerCave
 
 - type: entity
@@ -1752,7 +1752,7 @@
         spawn:
           MedievalAstrolitPiece:
             min: 6
-            max: 12
+            max: 14
   - type: Fixtures
     fixtures:
       fix1:

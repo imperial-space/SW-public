@@ -7,7 +7,7 @@
   components:
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 20
+    useDelay: 120
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -18,12 +18,12 @@
     event: !type:MedievalInstantSpawnEvent
       spawnedEntityPrototype: MedievalShelterSenior
       spellCastDoAfter:
-        delay: 1
+        delay: 0.5
         breakOnDropItem: false
         breakOnWeightlessMove: false
         breakOnMove: false
         needHand: true
-        speedModifier: 0.3
+        speedModifier: 0.9
       speechPoints:
         0:
           speech: medieval-spell-speach-shelter
@@ -39,8 +39,8 @@
         bonusEssences:
           MagicMedievalEarth: 1
   - type: ManaDrainSpell
-    manaDrain: 25
-    canUseWithoutMana: true
+    manaDrain: 30
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

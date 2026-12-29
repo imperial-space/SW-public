@@ -2036,7 +2036,7 @@
   playTimeTracker: JobMedievalArchivist
   requirements:
   - !type:OverallPlaytimeRequirement
-    time: 720
+    time: 14400
   startingGear: MedievalArchivistGear
   icon: "JobIconMedievalArchivist"
   special:
@@ -2316,7 +2316,7 @@
       message: medieval-warning-mag
     - type: Mana
       maxMana: 140
-      regen: 0.4
+      regen: 2.5
     - type: MedievalJobSpawn
       spawnType: Default
     - type: MagicRuneKnowledge
@@ -2926,7 +2926,7 @@
       faction: Legion
       factionMenuAction: LegionFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     #- type: IdentityFaction
     #  faction: Legion
     - type: MedievalJobSpawn
@@ -3054,7 +3054,7 @@
       faction: Legion
       factionMenuAction: LegionFactionMenuAction
       menuAccess: Full
-      priority: 1
+      priority: 30
     - type: MedievalJobSpawn
       spawnType: Legion
     - type: GiveItemObjective
@@ -3199,7 +3199,7 @@
       message: medieval-warning-leg-mag
     - type: Mana
       maxMana: 140
-      regen: 0.4
+      regen: 2.5
     - type: MedievalFactionMember
       faction: Legion
       factionMenuAction: LegionFactionMenuAction
@@ -3741,7 +3741,7 @@
       faction: Insurgency
       factionMenuAction: InsurgencyFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     #- type: IdentityFaction
     #  faction: Insurgency
     - type: MedievalJobSpawn
@@ -3862,7 +3862,7 @@
       message: medieval-warning-ins-mag
     - type: Mana
       maxMana: 140
-      regen: 0.4
+      regen: 2.5
     - type: MedievalFactionMember
       faction: Insurgency
       factionMenuAction: InsurgencyFactionMenuAction
@@ -4652,7 +4652,7 @@
       faction: Merc
       factionMenuAction: MercFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     #- type: IdentityFaction
     #  faction: Merc
     - type: MedievalJobSpawn
@@ -4737,7 +4737,7 @@
       message: medieval-warning-coll
     - type: Mana
       maxMana: 120
-      regen: 0.325
+      regen: 1.8
     - type: MedievalFactionMember
       faction: Collegium
       factionMenuAction: CollegiumFactionMenuAction
@@ -4821,7 +4821,7 @@
       message: medieval-warning-coll
     - type: Mana
       maxMana: 150
-      regen: 0.475
+      regen: 3.3
     - type: MedievalFactionMember
       faction: Collegium
       factionMenuAction: CollegiumFactionMenuAction
@@ -4909,12 +4909,12 @@
       message: medieval-warning-coll
     - type: Mana
       maxMana: 180
-      regen: 0.5
+      regen: 4.5
     - type: MedievalFactionMember
       faction: Collegium
       factionMenuAction: CollegiumFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     #- type: IdentityFaction
     #  faction: Collegium
     - type: MedievalJobSpawn
@@ -5064,7 +5064,7 @@
       message: medieval-warning-tribe
     - type: Mana
       maxMana: 180
-      regen: 0.65
+      regen: 3
     #- type: GigaMonkeyAccent
     - type: MedievalFactionMember
       faction: Tribe
@@ -5541,7 +5541,7 @@
       faction: Miner
       factionMenuAction: MinerFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     #- type: IdentityFaction
     #  faction: Miner
     - type: MedievalJobSpawn
@@ -5950,7 +5950,7 @@
       faction: Cult
       factionMenuAction: CultFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     #- type: IdentityFaction
     #  faction: Cult
     - type: MedievalJobSpawn
@@ -6151,7 +6151,7 @@
       faction: Village
       factionMenuAction: VillageFactionMenuAction
       menuAccess: Full
-      priority: 2
+      priority: 100
     - type: MedievalPasportPerson
       personJob: "Старейшина деревни"
       pasport: "no"

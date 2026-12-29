@@ -4,8 +4,8 @@ meta:
   engineVersion: 267.1.0
   forkId: ""
   forkVersion: ""
-  time: 06/28/2026 11:40:09
-  entityCount: 274
+  time: 07/30/2026 12:13:51
+  entityCount: 277
 maps: []
 grids:
 - 1
@@ -282,7 +282,7 @@ entities:
     - type: RadiationGridResistance
 - proto: CandleInfinite
   entities:
-  - uid: 229
+  - uid: 2
     components:
     - type: Transform
       pos: 1.7829106,-11.334079
@@ -291,24 +291,24 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: CandleWall1
   entities:
-  - uid: 197
+  - uid: 3
     components:
     - type: Transform
       pos: 2.5,-8.5
       parent: 1
-  - uid: 200
+  - uid: 4
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 0.5,-7.5
       parent: 1
-  - uid: 256
+  - uid: 5
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 0.5,-12.5
       parent: 1
-  - uid: 258
+  - uid: 6
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -316,7 +316,7 @@ entities:
       parent: 1
 - proto: CaptainShipMegaphone
   entities:
-  - uid: 196
+  - uid: 7
     components:
     - type: Transform
       pos: 1.5098221,0.5386746
@@ -325,7 +325,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: CardBin38
   entities:
-  - uid: 60
+  - uid: 8
     components:
     - type: Transform
       pos: 3.5281093,-5.285566
@@ -334,7 +334,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: ChairRitual
   entities:
-  - uid: 42
+  - uid: 9
     components:
     - type: MetaData
       desc: Когдато на нем сидел Ларри
@@ -345,7 +345,7 @@ entities:
       parent: 1
 - proto: ChairWood
   entities:
-  - uid: 52
+  - uid: 10
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -353,7 +353,7 @@ entities:
       parent: 1
 - proto: CheckerBoard
   entities:
-  - uid: 270
+  - uid: 11
     components:
     - type: Transform
       pos: 3.4931498,-9.389731
@@ -362,7 +362,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: ClothingNeckPirateParrot
   entities:
-  - uid: 260
+  - uid: 12
     components:
     - type: Transform
       pos: 2.0917013,1.1891392
@@ -371,19 +371,19 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: CoffeeTableWood
   entities:
-  - uid: 58
+  - uid: 13
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 1.5,-11.5
       parent: 1
-  - uid: 77
+  - uid: 14
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,-9.5
       parent: 1
-  - uid: 79
+  - uid: 15
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -391,10 +391,10 @@ entities:
       parent: 1
 - proto: FishingRodT1
   entities:
-  - uid: 204
+  - uid: 17
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -403,10 +403,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 207
+  - uid: 18
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -415,10 +415,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 220
+  - uid: 30
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -427,10 +427,10 @@ entities:
       willBeDespawnedTime: 97769.7697968
       enabled: True
     - type: InsideEntityStorage
-  - uid: 225
+  - uid: 31
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -441,7 +441,7 @@ entities:
     - type: InsideEntityStorage
 - proto: FoodShakerPepper
   entities:
-  - uid: 98
+  - uid: 42
     components:
     - type: Transform
       pos: -1.2469633,-9.505713
@@ -450,7 +450,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: FoodShakerSalt
   entities:
-  - uid: 97
+  - uid: 43
     components:
     - type: Transform
       pos: -1.25738,-9.224463
@@ -459,14 +459,14 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: GroundTobacco
   entities:
-  - uid: 273
+  - uid: 44
     components:
     - type: Transform
       pos: 1.2724941,-11.427829
       parent: 1
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
-  - uid: 274
+  - uid: 45
     components:
     - type: Transform
       pos: 1.5433273,-11.302829
@@ -475,7 +475,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: HospitalCurtains
   entities:
-  - uid: 43
+  - uid: 46
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -483,7 +483,7 @@ entities:
       parent: 1
 - proto: ImperialGlobeEarth2
   entities:
-  - uid: 48
+  - uid: 47
     components:
     - type: Transform
       pos: -0.77761173,-11.140658
@@ -492,7 +492,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: ImperialTableGlass
   entities:
-  - uid: 201
+  - uid: 48
     components:
     - type: Transform
       pos: 1.3624105,0.74746704
@@ -501,7 +501,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: KitchenKnife
   entities:
-  - uid: 95
+  - uid: 49
     components:
     - type: Transform
       pos: -2.3615468,-9.286963
@@ -533,10 +533,10 @@ entities:
       dub: Full
 - proto: MaterialWoodPlank
   entities:
-  - uid: 213
+  - uid: 19
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -545,10 +545,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 215
+  - uid: 20
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -557,10 +557,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 227
+  - uid: 32
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -569,10 +569,10 @@ entities:
       willBeDespawnedTime: 97769.7697968
       enabled: True
     - type: InsideEntityStorage
-  - uid: 228
+  - uid: 33
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -583,7 +583,7 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalAirlock
   entities:
-  - uid: 63
+  - uid: 50
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -591,9 +591,11 @@ entities:
       parent: 1
     - type: DoorHackable
       numbers:
+      - -3
+      - -2
+      - -2
       - 1
       - 0
-      - 1
       - 0
       - 0
       - 0
@@ -689,9 +691,10 @@ entities:
       - 0
       - 0
       - 0
-      - 0
-      - 0
-  - uid: 64
+    - type: ContainerContainer
+      containers:
+        lockSlot: !type:ContainerSlot {}
+  - uid: 51
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -699,9 +702,11 @@ entities:
       parent: 1
     - type: DoorHackable
       numbers:
-      - 0
+      - 2
       - 4
-      - 5
+      - 3
+      - -5
+      - -4
       - 0
       - 0
       - 0
@@ -797,9 +802,10 @@ entities:
       - 0
       - 0
       - 0
-      - 0
-      - 0
-  - uid: 65
+    - type: ContainerContainer
+      containers:
+        lockSlot: !type:ContainerSlot {}
+  - uid: 52
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -807,9 +813,11 @@ entities:
       parent: 1
     - type: DoorHackable
       numbers:
-      - 2
+      - 1
+      - 0
       - 4
-      - 2
+      - 3
+      - -1
       - 0
       - 0
       - 0
@@ -905,9 +913,10 @@ entities:
       - 0
       - 0
       - 0
-      - 0
-      - 0
-  - uid: 66
+    - type: ContainerContainer
+      containers:
+        lockSlot: !type:ContainerSlot {}
+  - uid: 53
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -915,9 +924,10 @@ entities:
       parent: 1
     - type: DoorHackable
       numbers:
-      - 3
-      - 4
-      - 4
+      - -5
+      - -3
+      - -2
+      - -4
       - 0
       - 0
       - 0
@@ -1014,17 +1024,22 @@ entities:
       - 0
       - 0
       - 0
-      - 0
+    - type: ContainerContainer
+      containers:
+        lockSlot: !type:ContainerSlot {}
 - proto: MedievalAnchorUp
   entities:
-  - uid: 169
+  - uid: 54
     components:
     - type: Transform
       pos: 0.5,13.5
       parent: 1
+    - type: ContainerContainer
+      containers:
+        lockSlot: !type:ContainerSlot {}
 - proto: MedievalAncientOakCloset
   entities:
-  - uid: 54
+  - uid: 55
     components:
     - type: Transform
       pos: 2.5,-11.5
@@ -1035,19 +1050,37 @@ entities:
           showEnts: False
           occludes: True
           ents:
+          - 58
           - 57
           - 56
-          - 55
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
           ent: null
-  - uid: 84
+        lockSlot: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+  - uid: 59
     components:
     - type: Transform
       pos: 2.5,-5.5
       parent: 1
-  - uid: 85
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          showEnts: False
+          occludes: True
+          ents: []
+        paper_label: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+        lockSlot: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+  - uid: 60
     components:
     - type: Transform
       pos: 2.5,-9.5
@@ -1058,22 +1091,26 @@ entities:
           showEnts: False
           occludes: True
           ents:
-          - 87
-          - 86
+          - 62
+          - 61
         paper_label: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+        lockSlot: !type:ContainerSlot
           showEnts: False
           occludes: True
           ent: null
 - proto: MedievalBarrelNoth
   entities:
-  - uid: 164
+  - uid: 63
     components:
     - type: Transform
       pos: -0.5,-9.5
       parent: 1
 - proto: MedievalBeaker
   entities:
-  - uid: 61
+  - uid: 64
     components:
     - type: Transform
       pos: 0.3273964,-7.4673176
@@ -1103,7 +1140,7 @@ entities:
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
-  - uid: 92
+  - uid: 65
     components:
     - type: Transform
       pos: 0.16714025,-7.129047
@@ -1135,17 +1172,17 @@ entities:
       dub: Full
 - proto: MedievalCampfire
   entities:
-  - uid: 67
+  - uid: 66
     components:
     - type: Transform
       pos: -2.5,-7.5
       parent: 1
 - proto: MedievalCannonballShip
   entities:
-  - uid: 235
+  - uid: 68
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1154,10 +1191,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 238
+  - uid: 69
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1166,10 +1203,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 239
+  - uid: 70
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1178,10 +1215,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 244
+  - uid: 71
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1192,19 +1229,28 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalChest2
   entities:
-  - uid: 51
+  - uid: 92
     components:
     - type: Transform
       pos: -1.5,-12.5
       parent: 1
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          showEnts: False
+          occludes: True
+          ents: []
+        paper_label: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+        lockSlot: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
 - proto: MedievalChest4
   entities:
-  - uid: 53
-    components:
-    - type: Transform
-      pos: 0.5,8.5
-      parent: 1
-  - uid: 203
+  - uid: 16
     components:
     - type: Transform
       pos: -2.5,1.5
@@ -1215,23 +1261,27 @@ entities:
           showEnts: False
           occludes: True
           ents:
-          - 213
-          - 212
-          - 210
-          - 209
-          - 208
-          - 207
-          - 206
-          - 205
-          - 204
-          - 211
-          - 214
-          - 215
+          - 19
+          - 25
+          - 24
+          - 23
+          - 22
+          - 18
+          - 26
+          - 21
+          - 17
+          - 27
+          - 28
+          - 20
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
           ent: null
-  - uid: 216
+        lockSlot: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+  - uid: 29
     components:
     - type: Transform
       pos: 3.5,1.5
@@ -1242,23 +1292,27 @@ entities:
           showEnts: False
           occludes: True
           ents:
-          - 226
-          - 225
-          - 222
-          - 221
-          - 220
-          - 219
-          - 218
-          - 217
-          - 223
-          - 224
-          - 227
-          - 228
+          - 38
+          - 31
+          - 35
+          - 34
+          - 30
+          - 41
+          - 40
+          - 39
+          - 36
+          - 37
+          - 32
+          - 33
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
           ent: null
-  - uid: 230
+        lockSlot: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+  - uid: 67
     components:
     - type: Transform
       pos: 0.5,8.5
@@ -1269,40 +1323,63 @@ entities:
           showEnts: False
           occludes: True
           ents:
-          - 244
-          - 243
-          - 242
-          - 241
-          - 240
-          - 231
-          - 232
-          - 233
-          - 234
-          - 235
-          - 236
-          - 237
-          - 238
-          - 239
-          - 245
-          - 246
-          - 247
-          - 248
-          - 249
-          - 250
-          - 251
-          - 252
-          - 253
-          - 254
+          - 71
+          - 78
+          - 77
+          - 76
+          - 75
+          - 72
+          - 73
+          - 74
+          - 80
+          - 68
+          - 81
+          - 82
+          - 69
+          - 70
+          - 83
+          - 84
+          - 85
+          - 86
+          - 87
+          - 88
+          - 89
+          - 90
+          - 91
+          - 79
         paper_label: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+        lockSlot: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+  - uid: 93
+    components:
+    - type: Transform
+      pos: 0.5,8.5
+      parent: 1
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          showEnts: False
+          occludes: True
+          ents: []
+        paper_label: !type:ContainerSlot
+          showEnts: False
+          occludes: True
+          ent: null
+        lockSlot: !type:ContainerSlot
           showEnts: False
           occludes: True
           ent: null
 - proto: MedievalClothingHeadShipCap
   entities:
-  - uid: 55
+  - uid: 56
     components:
     - type: Transform
-      parent: 54
+      parent: 55
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1313,7 +1390,7 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalClothingOuterApronChef
   entities:
-  - uid: 269
+  - uid: 94
     components:
     - type: Transform
       pos: -1.2398032,-7.442181
@@ -1322,10 +1399,10 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: MedievalClothingOuterArmorShipCap
   entities:
-  - uid: 56
+  - uid: 57
     components:
     - type: Transform
-      parent: 54
+      parent: 55
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1336,10 +1413,10 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalClothingUniformJumpsuitShitCloth28
   entities:
-  - uid: 57
+  - uid: 58
     components:
     - type: Transform
-      parent: 54
+      parent: 55
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1350,7 +1427,7 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalCompass
   entities:
-  - uid: 195
+  - uid: 95
     components:
     - type: Transform
       pos: -0.13601124,-0.18105352
@@ -1359,7 +1436,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: MedievalDecorCastle3
   entities:
-  - uid: 189
+  - uid: 96
     components:
     - type: Transform
       pos: 1.5306555,-0.23313689
@@ -1370,25 +1447,25 @@ entities:
       fixtures: {}
 - proto: MedievalDecorShipSailShipup
   entities:
-  - uid: 135
+  - uid: 97
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -2.5,2.5
       parent: 1
-  - uid: 136
+  - uid: 98
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,2.5
       parent: 1
-  - uid: 137
+  - uid: 99
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 0.5,4.5
       parent: 1
-  - uid: 138
+  - uid: 100
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -1396,26 +1473,51 @@ entities:
       parent: 1
 - proto: MedievalDecorTorchColone
   entities:
-  - uid: 190
+  - uid: 101
     components:
     - type: Transform
       pos: 1.5,15.5
       parent: 1
-  - uid: 198
+  - uid: 102
     components:
     - type: Transform
       pos: -0.5,15.5
       parent: 1
+- proto: MedievalDoorKeyCheck
+  entities:
+  - uid: 276
+    components:
+    - type: Transform
+      pos: -0.6319094,13.410999
+      parent: 1
+    - type: RDWeightExamine
+      current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
+- proto: MedievalDoorLockT1
+  entities:
+  - uid: 277
+    components:
+    - type: Transform
+      pos: -0.21524262,13.390166
+      parent: 1
+    - type: RDWeightExamine
+      current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
+- proto: MedievalFlagpoleShip
+  entities:
+  - uid: 103
+    components:
+    - type: Transform
+      pos: 1.5,5.5
+      parent: 1
 - proto: MedievalFlinter
   entities:
-  - uid: 259
+  - uid: 104
     components:
     - type: Transform
       pos: -1.5290759,8.558039
       parent: 1
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
-  - uid: 264
+  - uid: 105
     components:
     - type: Transform
       pos: 2.4084241,8.526789
@@ -1424,10 +1526,10 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: MedievalGrapeshot
   entities:
-  - uid: 231
+  - uid: 72
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1436,10 +1538,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 232
+  - uid: 73
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1448,10 +1550,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 233
+  - uid: 74
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1460,10 +1562,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 240
+  - uid: 75
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1472,10 +1574,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 241
+  - uid: 76
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1484,10 +1586,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 242
+  - uid: 77
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1496,10 +1598,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 243
+  - uid: 78
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1508,10 +1610,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 254
+  - uid: 79
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1522,10 +1624,10 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalGunpowderCharge
   entities:
-  - uid: 234
+  - uid: 80
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1534,10 +1636,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 236
+  - uid: 81
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1546,10 +1648,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 237
+  - uid: 82
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1558,10 +1660,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 245
+  - uid: 83
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1570,10 +1672,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 246
+  - uid: 84
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1582,10 +1684,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 247
+  - uid: 85
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1594,10 +1696,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 248
+  - uid: 86
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1606,10 +1708,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 249
+  - uid: 87
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1618,10 +1720,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 250
+  - uid: 88
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1630,10 +1732,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 251
+  - uid: 89
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1642,10 +1744,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 252
+  - uid: 90
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1654,10 +1756,10 @@ entities:
       willBeDespawnedTime: 97772.6364606
       enabled: True
     - type: InsideEntityStorage
-  - uid: 253
+  - uid: 91
     components:
     - type: Transform
-      parent: 230
+      parent: 67
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -1668,7 +1770,7 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalHandheldGPSBasic
   entities:
-  - uid: 194
+  - uid: 106
     components:
     - type: Transform
       pos: -0.63601124,-0.49355352
@@ -1677,7 +1779,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: MedievalKotel
   entities:
-  - uid: 96
+  - uid: 107
     components:
     - type: Transform
       pos: -1.63238,-7.1515465
@@ -1709,46 +1811,46 @@ entities:
       dub: Full
 - proto: MedievalMedicalBed
   entities:
-  - uid: 2
+  - uid: 108
     components:
     - type: Transform
       pos: 2.5,-12.5
       parent: 1
-  - uid: 76
+  - uid: 109
     components:
     - type: Transform
       pos: 3.5,-8.5
       parent: 1
-  - uid: 88
+  - uid: 110
     components:
     - type: Transform
       pos: 3.5,-6.5
       parent: 1
 - proto: MedievalMopBucket
   entities:
-  - uid: 86
+  - uid: 61
     components:
     - type: Transform
-      parent: 85
+      parent: 60
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-  - uid: 99
+  - uid: 111
     components:
     - type: Transform
       pos: -2.6296139,-8.253381
       parent: 1
-  - uid: 271
+  - uid: 112
     components:
     - type: Transform
       pos: -0.4283961,4.5304832
       parent: 1
 - proto: MedievalMopItem
   entities:
-  - uid: 87
+  - uid: 62
     components:
     - type: Transform
-      parent: 85
+      parent: 60
     - type: UseDelay
       delays:
         default:
@@ -1791,10 +1893,10 @@ entities:
     - type: InsideEntityStorage
 - proto: MedievalOar
   entities:
-  - uid: 205
+  - uid: 21
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -1802,7 +1904,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -1816,20 +1918,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 208
+  - uid: 22
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -1837,7 +1948,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -1851,20 +1962,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 209
+  - uid: 23
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -1872,7 +1992,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -1886,20 +2006,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 210
+  - uid: 24
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -1907,7 +2036,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -1921,20 +2050,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 212
+  - uid: 25
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -1942,7 +2080,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -1956,20 +2094,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 221
+  - uid: 34
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -1977,7 +2124,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -1991,20 +2138,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 222
+  - uid: 35
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -2012,7 +2168,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -2026,20 +2182,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 223
+  - uid: 36
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -2047,7 +2212,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -2061,20 +2226,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 224
+  - uid: 37
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -2082,7 +2256,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -2096,20 +2270,29 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
-  - uid: 226
+  - uid: 38
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: UseDelay
@@ -2117,7 +2300,7 @@ entities:
         default:
           endTime: 0
           startTime: 0
-          length: 1.5384615
+          length: 2
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
     - type: TrashClear
@@ -2131,19 +2314,28 @@ entities:
       baseDamage:
         types:
           Piercing: 0
+      baseWieldBonus:
+        types:
+          Blunt: 7
+      brokenWieldDamage: {}
       upDamage: {}
       fullDamage: {}
       almostFullDamage: {}
       damagedDamage: {}
       badlyDamagedDamage: {}
       brokenDamage: {}
+      upWieldDamage: {}
+      fullWieldDamage: {}
+      almostFullWieldDamage: {}
+      damagedWieldDamage: {}
+      badlyDamagedWieldDamage: {}
     - type: CultBloodMelee
     - type: DurabilityDisplay
       dub: Full
     - type: InsideEntityStorage
 - proto: MedievalPaper
   entities:
-  - uid: 49
+  - uid: 113
     components:
     - type: Transform
       pos: -0.46511173,-11.442741
@@ -2152,7 +2344,7 @@ entities:
       current: 'Вес: [color=#7DFF66]очень легкий (<100г)[/color]'
 - proto: MedievalPen
   entities:
-  - uid: 50
+  - uid: 114
     components:
     - type: Transform
       pos: -0.13177836,-11.223991
@@ -2161,7 +2353,7 @@ entities:
       current: 'Вес: [color=#A8FF99]невесомый (<5г)[/color]'
 - proto: MedievalRamrod
   entities:
-  - uid: 267
+  - uid: 115
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2169,7 +2361,7 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
-  - uid: 272
+  - uid: 116
     components:
     - type: Transform
       pos: -1.1748164,8.4310255
@@ -2178,7 +2370,7 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: MedievalShipCannon
   entities:
-  - uid: 144
+  - uid: 117
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2189,7 +2381,7 @@ entities:
     - type: ContainerContainer
       containers:
         cannon-ammo: !type:ContainerSlot {}
-  - uid: 146
+  - uid: 118
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2200,7 +2392,7 @@ entities:
     - type: ContainerContainer
       containers:
         cannon-ammo: !type:ContainerSlot {}
-  - uid: 157
+  - uid: 119
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -2211,7 +2403,7 @@ entities:
     - type: ContainerContainer
       containers:
         cannon-ammo: !type:ContainerSlot {}
-  - uid: 158
+  - uid: 120
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -2222,7 +2414,7 @@ entities:
     - type: ContainerContainer
       containers:
         cannon-ammo: !type:ContainerSlot {}
-  - uid: 160
+  - uid: 121
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -2233,7 +2425,7 @@ entities:
     - type: ContainerContainer
       containers:
         cannon-ammo: !type:ContainerSlot {}
-  - uid: 161
+  - uid: 122
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -2246,320 +2438,320 @@ entities:
         cannon-ammo: !type:ContainerSlot {}
 - proto: MedievalShipWindow
   entities:
-  - uid: 44
+  - uid: 123
     components:
     - type: Transform
       pos: 1.5,-13.5
       parent: 1
-  - uid: 45
+  - uid: 124
     components:
     - type: Transform
       pos: -0.5,-13.5
       parent: 1
-  - uid: 73
+  - uid: 125
     components:
     - type: Transform
       pos: -3.5,-8.5
       parent: 1
-  - uid: 74
+  - uid: 126
     components:
     - type: Transform
       pos: 4.5,-8.5
       parent: 1
-  - uid: 75
+  - uid: 127
     components:
     - type: Transform
       pos: 4.5,-6.5
       parent: 1
 - proto: MedievalSteeringMapt0
   entities:
-  - uid: 165
+  - uid: 128
     components:
     - type: Transform
       pos: -1.5,7.5
       parent: 1
-  - uid: 166
+  - uid: 129
     components:
     - type: Transform
       pos: 2.5,7.5
       parent: 1
 - proto: MedievalSteeringMapt1
   entities:
-  - uid: 93
+  - uid: 130
     components:
     - type: Transform
       pos: 0.5,12.5
       parent: 1
 - proto: MedievalSteeringMapt2
   entities:
-  - uid: 47
+  - uid: 131
     components:
     - type: Transform
       pos: -1.5,-11.5
       parent: 1
 - proto: MedievalSteeringMapt4
   entities:
-  - uid: 187
+  - uid: 132
     components:
     - type: Transform
       pos: -0.5,0.5
       parent: 1
 - proto: MedievalSteeringWheel
   entities:
-  - uid: 191
+  - uid: 133
     components:
     - type: Transform
       pos: 0.5,0.5
       parent: 1
 - proto: MedievalStockadeHighBlek
   entities:
-  - uid: 3
+  - uid: 134
     components:
     - type: Transform
       pos: -2.5,-11.5
       parent: 1
-  - uid: 4
+  - uid: 135
     components:
     - type: Transform
       pos: -2.5,-12.5
       parent: 1
-  - uid: 5
+  - uid: 136
     components:
     - type: Transform
       pos: -2.5,-13.5
       parent: 1
-  - uid: 6
+  - uid: 137
     components:
     - type: Transform
       pos: -1.5,-13.5
       parent: 1
-  - uid: 7
+  - uid: 138
     components:
     - type: Transform
       pos: 0.5,-13.5
       parent: 1
-  - uid: 8
+  - uid: 139
     components:
     - type: Transform
       pos: 2.5,-13.5
       parent: 1
-  - uid: 9
+  - uid: 140
     components:
     - type: Transform
       pos: 3.5,-13.5
       parent: 1
-  - uid: 10
+  - uid: 141
     components:
     - type: Transform
       pos: 3.5,-12.5
       parent: 1
-  - uid: 11
+  - uid: 142
     components:
     - type: Transform
       pos: 3.5,-11.5
       parent: 1
-  - uid: 12
+  - uid: 143
     components:
     - type: Transform
       pos: -3.5,-4.5
       parent: 1
-  - uid: 13
+  - uid: 144
     components:
     - type: Transform
       pos: 4.5,-4.5
       parent: 1
-  - uid: 14
+  - uid: 145
     components:
     - type: Transform
       pos: -2.5,-4.5
       parent: 1
-  - uid: 15
+  - uid: 146
     components:
     - type: Transform
       pos: 3.5,-4.5
       parent: 1
-  - uid: 16
+  - uid: 147
     components:
     - type: Transform
       pos: 3.5,-10.5
       parent: 1
-  - uid: 17
+  - uid: 148
     components:
     - type: Transform
       pos: 4.5,-10.5
       parent: 1
-  - uid: 18
+  - uid: 149
     components:
     - type: Transform
       pos: 4.5,-9.5
       parent: 1
-  - uid: 19
+  - uid: 150
     components:
     - type: Transform
       pos: 4.5,-7.5
       parent: 1
-  - uid: 20
+  - uid: 151
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -3.5,-10.5
       parent: 1
-  - uid: 21
+  - uid: 152
     components:
     - type: Transform
       pos: -1.5,-4.5
       parent: 1
-  - uid: 22
+  - uid: 153
     components:
     - type: Transform
       pos: 2.5,-10.5
       parent: 1
-  - uid: 23
+  - uid: 154
     components:
     - type: Transform
       pos: -2.5,-10.5
       parent: 1
-  - uid: 24
+  - uid: 155
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -1.5,-10.5
       parent: 1
-  - uid: 25
+  - uid: 156
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -0.5,-10.5
       parent: 1
-  - uid: 26
+  - uid: 157
     components:
     - type: Transform
       pos: 1.5,-10.5
       parent: 1
-  - uid: 27
+  - uid: 158
     components:
     - type: Transform
       pos: 1.5,-4.5
       parent: 1
-  - uid: 28
+  - uid: 159
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 1.5,-5.5
       parent: 1
-  - uid: 29
+  - uid: 160
     components:
     - type: Transform
       pos: -0.5,-4.5
       parent: 1
-  - uid: 30
+  - uid: 161
     components:
     - type: Transform
       pos: 2.5,-4.5
       parent: 1
-  - uid: 31
+  - uid: 162
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 4.5,-5.5
       parent: 1
-  - uid: 32
+  - uid: 163
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 2.5,-7.5
       parent: 1
-  - uid: 33
+  - uid: 164
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-7.5
       parent: 1
-  - uid: 34
+  - uid: 165
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 1.5,-7.5
       parent: 1
-  - uid: 35
+  - uid: 166
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 1.5,-9.5
       parent: 1
-  - uid: 36
+  - uid: 167
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -3.5,-5.5
       parent: 1
-  - uid: 37
+  - uid: 168
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -3.5,-6.5
       parent: 1
-  - uid: 38
+  - uid: 169
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -2.5,-6.5
       parent: 1
-  - uid: 39
+  - uid: 170
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -1.5,-6.5
       parent: 1
-  - uid: 40
+  - uid: 171
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -3.5,-7.5
       parent: 1
-  - uid: 41
+  - uid: 172
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -3.5,-9.5
       parent: 1
-  - uid: 113
+  - uid: 173
     components:
     - type: Transform
       pos: -3.5,5.5
       parent: 1
-  - uid: 115
+  - uid: 174
     components:
     - type: Transform
       pos: 4.5,5.5
       parent: 1
 - proto: MedievalWalllamp
   entities:
-  - uid: 255
+  - uid: 175
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 2.5,-3.5
       parent: 1
-  - uid: 261
+  - uid: 176
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -1.5,-3.5
       parent: 1
-  - uid: 262
+  - uid: 177
     components:
     - type: Transform
       pos: -3.5,4.5
       parent: 1
-  - uid: 263
+  - uid: 178
     components:
     - type: Transform
       pos: 4.5,4.5
       parent: 1
 - proto: MedievalWineskin
   entities:
-  - uid: 199
+  - uid: 179
     components:
     - type: Transform
       pos: -1.7241578,-9.296425
@@ -2591,7 +2783,7 @@ entities:
       dub: Full
 - proto: PosterUSSP
   entities:
-  - uid: 202
+  - uid: 180
     components:
     - type: Transform
       pos: -1.5,-6.5
@@ -2600,7 +2792,7 @@ entities:
       fixtures: {}
 - proto: RagItem
   entities:
-  - uid: 268
+  - uid: 181
     components:
     - type: Transform
       pos: 0.23827058,3.9158998
@@ -2632,7 +2824,7 @@ entities:
       dub: Full
 - proto: RollingPin
   entities:
-  - uid: 94
+  - uid: 182
     components:
     - type: Transform
       pos: -2.5594635,-9.2452965
@@ -2664,81 +2856,81 @@ entities:
       dub: Full
 - proto: ScarlattoPlatform
   entities:
-  - uid: 117
+  - uid: 183
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 0.5,5.5
       parent: 1
-  - uid: 118
+  - uid: 184
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.5,0.5
       parent: 1
-  - uid: 124
+  - uid: 185
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -1.5,0.5
       parent: 1
-  - uid: 126
+  - uid: 186
     components:
     - type: Transform
       pos: 1.5,1.5
       parent: 1
-  - uid: 127
+  - uid: 187
     components:
     - type: Transform
       pos: -0.5,1.5
       parent: 1
-  - uid: 128
+  - uid: 188
     components:
     - type: Transform
       pos: 0.5,1.5
       parent: 1
-  - uid: 131
+  - uid: 189
     components:
     - type: Transform
       pos: 3.5,-0.5
       parent: 1
-  - uid: 132
+  - uid: 190
     components:
     - type: Transform
       pos: -2.5,-0.5
       parent: 1
 - proto: ScarlattoPlatformCorner
   entities:
-  - uid: 114
+  - uid: 191
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -0.5,5.5
       parent: 1
-  - uid: 116
+  - uid: 192
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 1.5,5.5
       parent: 1
-  - uid: 119
+  - uid: 193
     components:
     - type: Transform
       pos: -1.5,-0.5
       parent: 1
-  - uid: 121
+  - uid: 194
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,-3.5
       parent: 1
-  - uid: 122
+  - uid: 195
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.5,-0.5
       parent: 1
-  - uid: 125
+  - uid: 196
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -2746,13 +2938,13 @@ entities:
       parent: 1
 - proto: ScarlattoPlatformCornerSmall
   entities:
-  - uid: 133
+  - uid: 197
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -1.5,1.5
       parent: 1
-  - uid: 134
+  - uid: 198
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -2760,7 +2952,7 @@ entities:
       parent: 1
 - proto: ShelfBar
   entities:
-  - uid: 72
+  - uid: 199
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -2770,7 +2962,7 @@ entities:
       fixtures: {}
 - proto: ShelfKitchen
   entities:
-  - uid: 71
+  - uid: 200
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -2780,7 +2972,7 @@ entities:
       fixtures: {}
 - proto: ShelfWood
   entities:
-  - uid: 78
+  - uid: 201
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -2788,14 +2980,14 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-  - uid: 80
+  - uid: 202
     components:
     - type: Transform
       pos: 3.5,-4.5
       parent: 1
     - type: Fixtures
       fixtures: {}
-  - uid: 81
+  - uid: 203
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2803,7 +2995,7 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-  - uid: 82
+  - uid: 204
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2811,7 +3003,7 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-  - uid: 83
+  - uid: 205
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -2821,7 +3013,7 @@ entities:
       fixtures: {}
 - proto: SmokingPipe
   entities:
-  - uid: 265
+  - uid: 206
     components:
     - type: Transform
       pos: 1.3870773,-11.229913
@@ -2830,109 +3022,109 @@ entities:
       current: 'Вес: [color=#7DFF66]легкий (<200г)[/color]'
 - proto: StairWood
   entities:
-  - uid: 120
+  - uid: 207
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -2.5,-2.5
       parent: 1
-  - uid: 123
+  - uid: 208
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -2.5,-1.5
       parent: 1
-  - uid: 129
+  - uid: 209
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-1.5
       parent: 1
-  - uid: 130
+  - uid: 210
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-2.5
       parent: 1
-  - uid: 175
+  - uid: 211
     components:
     - type: Transform
       pos: 0.5,17.5
       parent: 1
-  - uid: 176
+  - uid: 212
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -4.5,0.5
       parent: 1
-  - uid: 177
+  - uid: 213
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -4.5,1.5
       parent: 1
-  - uid: 179
+  - uid: 214
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 5.5,1.5
       parent: 1
-  - uid: 180
+  - uid: 215
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 5.5,0.5
       parent: 1
-  - uid: 181
+  - uid: 216
     components:
     - type: Transform
       pos: -2.5,5.5
       parent: 1
-  - uid: 182
+  - uid: 217
     components:
     - type: Transform
       pos: -1.5,5.5
       parent: 1
-  - uid: 183
+  - uid: 218
     components:
     - type: Transform
       pos: 2.5,5.5
       parent: 1
-  - uid: 184
+  - uid: 219
     components:
     - type: Transform
       pos: 3.5,5.5
       parent: 1
-  - uid: 185
+  - uid: 220
     components:
     - type: Transform
       pos: 0.5,15.5
       parent: 1
-  - uid: 186
+  - uid: 221
     components:
     - type: Transform
       pos: 0.5,16.5
       parent: 1
 - proto: SteeringOar
   entities:
-  - uid: 62
+  - uid: 222
     components:
     - type: Transform
       pos: -4.5,-4.5
       parent: 1
-  - uid: 101
+  - uid: 223
     components:
     - type: Transform
       pos: 5.5,-4.5
       parent: 1
 - proto: Stool
   entities:
-  - uid: 89
+  - uid: 224
     components:
     - type: Transform
       pos: 0.38561296,-6.535297
       parent: 1
-  - uid: 91
+  - uid: 225
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -2940,55 +3132,55 @@ entities:
       parent: 1
 - proto: TableCarpet
   entities:
-  - uid: 46
+  - uid: 226
     components:
     - type: Transform
       pos: -0.5,-11.5
       parent: 1
 - proto: TableCounterWood
   entities:
-  - uid: 68
+  - uid: 227
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -1.5,-7.5
       parent: 1
-  - uid: 69
+  - uid: 228
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -2.5,-9.5
       parent: 1
-  - uid: 70
+  - uid: 229
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -1.5,-9.5
       parent: 1
-  - uid: 188
+  - uid: 230
     components:
     - type: Transform
       pos: 1.5,0.5
       parent: 1
-  - uid: 192
+  - uid: 231
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 1.5,-0.5
       parent: 1
-  - uid: 193
+  - uid: 232
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -0.5,-0.5
       parent: 1
-  - uid: 257
+  - uid: 233
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.5,8.5
       parent: 1
-  - uid: 266
+  - uid: 234
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -2996,19 +3188,19 @@ entities:
       parent: 1
 - proto: TableWood
   entities:
-  - uid: 90
+  - uid: 235
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 0.5,-7.5
       parent: 1
-  - uid: 173
+  - uid: 236
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 0.5,3.5
       parent: 1
-  - uid: 174
+  - uid: 237
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
@@ -3016,37 +3208,37 @@ entities:
       parent: 1
 - proto: WaterPump
   entities:
-  - uid: 162
+  - uid: 238
     components:
     - type: Transform
       pos: -2.5,-3.5
       parent: 1
-  - uid: 163
+  - uid: 239
     components:
     - type: Transform
       pos: 3.5,-3.5
       parent: 1
 - proto: WoodenBench
   entities:
-  - uid: 167
+  - uid: 240
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 1.5,3.5
       parent: 1
-  - uid: 170
+  - uid: 241
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 1.5,2.5
       parent: 1
-  - uid: 171
+  - uid: 242
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -0.5,2.5
       parent: 1
-  - uid: 172
+  - uid: 243
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -3054,60 +3246,60 @@ entities:
       parent: 1
 - proto: WoodRailingCornerScarlatto
   entities:
-  - uid: 100
+  - uid: 244
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -0.5,15.5
       parent: 1
-  - uid: 107
+  - uid: 245
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -4.5,-0.5
       parent: 1
-  - uid: 108
+  - uid: 246
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -4.5,2.5
       parent: 1
-  - uid: 111
+  - uid: 247
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -4.5,5.5
       parent: 1
-  - uid: 112
+  - uid: 248
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,5.5
       parent: 1
-  - uid: 139
+  - uid: 249
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,-0.5
       parent: 1
-  - uid: 140
+  - uid: 250
     components:
     - type: Transform
       pos: 5.5,2.5
       parent: 1
-  - uid: 156
+  - uid: 251
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,11.5
       parent: 1
-  - uid: 159
+  - uid: 252
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -2.5,11.5
       parent: 1
-  - uid: 178
+  - uid: 253
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -3115,134 +3307,134 @@ entities:
       parent: 1
 - proto: WoodRailingCornerSmallScarlatto
   entities:
-  - uid: 59
+  - uid: 254
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.5,11.5
       parent: 1
-  - uid: 168
+  - uid: 255
     components:
     - type: Transform
       pos: -1.5,11.5
       parent: 1
 - proto: WoodRailingScarlatto
   entities:
-  - uid: 102
+  - uid: 256
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -4.5,-3.5
       parent: 1
-  - uid: 103
+  - uid: 257
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -4.5,-2.5
       parent: 1
-  - uid: 104
+  - uid: 258
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,-3.5
       parent: 1
-  - uid: 105
+  - uid: 259
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,-2.5
       parent: 1
-  - uid: 106
+  - uid: 260
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -4.5,-1.5
       parent: 1
-  - uid: 109
+  - uid: 261
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -4.5,3.5
       parent: 1
-  - uid: 110
+  - uid: 262
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -4.5,4.5
       parent: 1
-  - uid: 141
+  - uid: 263
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,-1.5
       parent: 1
-  - uid: 142
+  - uid: 264
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,3.5
       parent: 1
-  - uid: 143
+  - uid: 265
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 5.5,4.5
       parent: 1
-  - uid: 145
+  - uid: 266
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 4.5,7.5
       parent: 1
-  - uid: 147
+  - uid: 267
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -3.5,7.5
       parent: 1
-  - uid: 148
+  - uid: 268
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -3.5,8.5
       parent: 1
-  - uid: 149
+  - uid: 269
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 4.5,8.5
       parent: 1
-  - uid: 150
+  - uid: 270
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -2.5,10.5
       parent: 1
-  - uid: 151
+  - uid: 271
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,10.5
       parent: 1
-  - uid: 152
+  - uid: 272
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -1.5,12.5
       parent: 1
-  - uid: 153
+  - uid: 273
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 2.5,12.5
       parent: 1
-  - uid: 154
+  - uid: 274
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -0.5,14.5
       parent: 1
-  - uid: 155
+  - uid: 275
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
@@ -3250,10 +3442,10 @@ entities:
       parent: 1
 - proto: Worm
   entities:
-  - uid: 206
+  - uid: 26
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -3262,10 +3454,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 211
+  - uid: 27
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -3274,10 +3466,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 214
+  - uid: 28
     components:
     - type: Transform
-      parent: 203
+      parent: 16
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -3286,10 +3478,10 @@ entities:
       willBeDespawnedTime: 97767.569799
       enabled: True
     - type: InsideEntityStorage
-  - uid: 217
+  - uid: 39
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -3298,10 +3490,10 @@ entities:
       willBeDespawnedTime: 97769.7697968
       enabled: True
     - type: InsideEntityStorage
-  - uid: 218
+  - uid: 40
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine
@@ -3310,10 +3502,10 @@ entities:
       willBeDespawnedTime: 97769.7697968
       enabled: True
     - type: InsideEntityStorage
-  - uid: 219
+  - uid: 41
     components:
     - type: Transform
-      parent: 216
+      parent: 29
     - type: Physics
       canCollide: False
     - type: RDWeightExamine

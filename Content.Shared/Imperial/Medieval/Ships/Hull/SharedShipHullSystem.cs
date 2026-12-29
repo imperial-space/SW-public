@@ -23,9 +23,9 @@ public sealed class SharedShipHullSystem : EntitySystem
 
     private static readonly string[] DamagedHullTiles =
     {
-        "woodbroken1",
         "woodbroken2",
         "woodbroken3",
+        "woodenfloorwood",
     };
 
     private readonly ushort[] _damagedHullTileIds = new ushort[DamagedHullTiles.Length];

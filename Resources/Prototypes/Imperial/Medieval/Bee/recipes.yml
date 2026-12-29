@@ -3,7 +3,7 @@
   craftTime: 1
   stacks:
     Gauze: 10
-    MedievalBeeHoneyPiece: 3
+    MedievalBeeHoneyPiece: 2
   result: MedievalBeeHoneyBandage
 
 - type: CP14Recipe
@@ -11,14 +11,14 @@
   craftTime: 1
   stacks:
     WoodPlank: 10
-    MedievalBeeHoneyComb: 15
+    MedievalBeeHoneyComb: 20
   result: MedievalCustomBeeHive
 
 - type: CP14Recipe
   id: MedievalBeeSmoke
-  craftTime: 1
+  craftTime: 6
   stacks:
     MedievalFireSerdolick: 1
     MedievalTopaz: 1
-    MedievalSteelIngot: 5
+    MedievalSteelIngot: 3
   result: MedievalBeeSmoke

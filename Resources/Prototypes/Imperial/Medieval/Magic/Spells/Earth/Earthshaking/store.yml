@@ -32,7 +32,7 @@
     sprite: Imperial/Medieval/Magic/Earth/Earthshaking/icons.rsi
     state: middle
   cost:
-    MagicMedievalEarth: 55
+    MagicMedievalEarth: 45
   categories:
   - MedievalEarthSpells
   conditions:

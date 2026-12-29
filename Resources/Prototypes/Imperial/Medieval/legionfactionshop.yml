@@ -340,7 +340,7 @@
   id: MdvLegionMedievalCatapultCraft
   productEntity: MedievalCatapultCraft
   cost:
-    MedalLegion: 15
+    MedalLegion: 3
   categories:
   - MedievalLegionWeapon
 

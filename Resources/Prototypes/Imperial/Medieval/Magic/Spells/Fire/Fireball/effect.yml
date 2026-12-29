@@ -36,7 +36,7 @@
     energy: 1
     color: "#ff9c24"
   - type: TimedDespawn
-    lifetime: 2.5
+    lifetime: 1.0
 
 #Middle
 
@@ -56,7 +56,7 @@
     energy: 2
     color: "#FF7300"
   - type: TimedDespawn
-    lifetime: 3.0
+    lifetime: 1.0
 
 #Senior
 
@@ -76,7 +76,7 @@
     energy: 3
     color: "#FF0000"
   - type: TimedDespawn
-    lifetime: 3.5
+    lifetime: 1.0
 
 - type: entity
   id: FireballChargeEffectBeginner

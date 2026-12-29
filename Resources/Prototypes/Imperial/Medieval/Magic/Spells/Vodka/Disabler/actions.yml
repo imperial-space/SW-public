@@ -16,7 +16,7 @@
           MagicMedievalVodka: 1
   - type: ManaDrainSpell
     manaDrain: 28
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -25,7 +25,7 @@
     effectProto: DisablerSpellCastEffectBeginner
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 3
+    useDelay: 7
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/stun_cast.ogg
@@ -58,14 +58,14 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 38
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
         Burn: 18
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 5
+    useDelay: 10
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/stun_cast.ogg

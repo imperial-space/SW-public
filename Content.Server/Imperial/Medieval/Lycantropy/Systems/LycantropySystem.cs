@@ -306,10 +306,10 @@ public sealed partial class LycantropySystem : SharedLycantropySystem
         {
             DamageDict = new()
             {
-            { "Brute", -20f },
-            { "Slash", -20f },
-            { "Piercing", -20f },
-            { "Burn", -15f },
+            { "Brute", -80f },
+            { "Slash", -80f },
+            { "Piercing", -90f },
+            { "Burn", -95f },
             }
         };
 

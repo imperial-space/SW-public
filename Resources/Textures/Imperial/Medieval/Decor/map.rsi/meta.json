@@ -9,6 +9,24 @@
     "states": [
         {
             "name": "map"
+        },
+        {
+            "name": "mapt0"
+        },
+        {
+            "name": "mapt1"
+        },
+        {
+            "name": "mapt2"
+        },
+        {
+            "name": "mapt3"
+        },
+        {
+            "name": "mapt4"
+        },
+        {
+            "name": "mapt5"
         }
     ]
 }
