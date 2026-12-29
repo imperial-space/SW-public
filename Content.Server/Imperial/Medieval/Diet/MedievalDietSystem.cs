@@ -4,7 +4,6 @@ using Content.Server.EntityEffects;
 using Content.Shared.EntityEffects.EffectConditions;
 using Content.Server.Imperial.Medieval.NeedSleep;
 using Content.Shared.Body.Prototypes;
-using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -34,7 +33,6 @@ public sealed class MedievalDietSystem : EntitySystem
     [Dependency] private readonly HungerSystem _hunger = default!;
     [Dependency] private readonly SharedMedievalDietBonusSystem _bonuses = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
-    [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     private static readonly ProtoId<MetabolismGroupPrototype> FoodMetabolism = new("Food");
@@ -107,13 +105,10 @@ public sealed class MedievalDietSystem : EntitySystem
 
         ent.Comp.LastFatigueUpdate = _timing.CurTime;
         ent.Comp.NextUpdate = _timing.CurTime + ent.Comp.UpdateInterval;
-        if (ent.Comp.BloodDiet || ent.Comp.LastHunger >= 0f)
-            _alerts.ShowAlert(ent.Owner, ent.Comp.Alert, (short) ent.Comp.Level);
     }
 
     private void OnShutdown(Entity<MedievalDietComponent> ent, ref ComponentShutdown args)
     {
-        _alerts.ClearAlert(ent.Owner, ent.Comp.Alert);
     }
 
     public void EnableBloodDiet(EntityUid uid)
@@ -155,7 +150,6 @@ public sealed class MedievalDietSystem : EntitySystem
         diet.BloodReserve = Math.Max(0f, Math.Min(diet.BloodReserveMax,
             nocturn.BloodLevel - nocturn.MinimumBloodLevelForSpells));
         diet.Level = diet.BloodReserve > 0f ? source.Level : 0;
-        _alerts.ShowAlert(uid, diet.Alert, (short) diet.Level);
         Dirty(uid, diet);
     }
 
@@ -181,7 +175,6 @@ public sealed class MedievalDietSystem : EntitySystem
         diet.BloodReserve = 0f;
         diet.BloodBonuses.Clear();
         diet.BloodHealthBonuses.Clear();
-        _alerts.ShowAlert(uid, diet.Alert, 0);
         Dirty(uid, diet);
     }
 
@@ -478,18 +471,14 @@ public sealed class MedievalDietSystem : EntitySystem
                 {
                     diet.LastHunger = -1f;
                     diet.Level = 0;
-                    _alerts.ClearAlert(uid, diet.Alert);
                     Dirty(uid, diet);
                 }
 
                 continue;
             }
 
-            var restored = diet.LastHunger < 0f;
             var drained = Drain(diet, hunger);
             var levelChanged = UpdateLevel((uid, diet), hunger);
-            if (restored)
-                _alerts.ShowAlert(uid, diet.Alert, (short) diet.Level);
             if (drained || levelChanged)
                 Dirty(uid, diet);
         }
@@ -581,7 +570,6 @@ public sealed class MedievalDietSystem : EntitySystem
             return false;
 
         diet.Level = level;
-        _alerts.ShowAlert(ent.Owner, diet.Alert, (short) level);
         return true;
     }
 
