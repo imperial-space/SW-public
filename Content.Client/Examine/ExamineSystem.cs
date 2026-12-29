@@ -1,6 +1,9 @@
 //Imperial medieval start
 using Content.Client.Imperial.Medieval.Items;
 //Imperial medieval stop
+// Imperial medieval CustomFonts start
+using Content.Client.Imperial.Medieval.UserInterface;
+// Imperial medieval CustomFonts end
 using System.Linq;
 using System.Numerics;
 using System.Threading;
@@ -285,7 +288,9 @@ namespace Content.Client.Examine
                     continue;
 
                 var richLabel = new RichTextLabel() { Margin = new Thickness(4, 4, 0, 4)};
-                richLabel.SetMessage(message);
+                // Imperial medieval CustomFonts start
+                richLabel.SetMessageWithFonts(message);
+                // Imperial medieval CustomFonts end
                 vBox.AddChild(richLabel);
                 break;
             }

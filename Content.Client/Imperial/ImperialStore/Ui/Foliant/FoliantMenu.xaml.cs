@@ -4,8 +4,10 @@ using Content.Client.Actions;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Imperial.ImperialStore.Ui.Withdraw;
 using Content.Client.Imperial.Medieval.CapturePoint.UI.MedievalWindow;
+// Imperial medieval CustomFonts start
+using Content.Client.Imperial.Medieval.UserInterface;
+// Imperial medieval CustomFonts end
 using Content.Client.Imperial.Medieval.UserInterface.Elements;
-using Content.Client.Message;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.FixedPoint;
 using Content.Shared.Imperial.ImperialStore;
@@ -605,7 +607,11 @@ public sealed partial class FoliantMenu : FoliantWindow
         });
 
         var title = new RichTextLabel();
-        title.SetMarkupPermissive($"[font=\"Vinque\" size=15][color={FoliantStyle.InkRed.ToHexNoAlpha()}]{FormattedMessage.EscapeText(name)}[/color][/font]");
+        // Imperial medieval CustomFonts start
+        title.SetMessage(
+            FormattedMessage.FromMarkupPermissive($"[font=\"Vinque\" size=15][color={FoliantStyle.InkRed.ToHexNoAlpha()}]{FormattedMessage.EscapeText(name)}[/color][/font]"),
+            MedievalRichText.FontTags);
+        // Imperial medieval CustomFonts end
 
         var text = new RichTextLabel { Margin = new Thickness(0, 2, 0, 0) };
         text.SetMessage(description, defaultColor: FoliantStyle.Ink);
