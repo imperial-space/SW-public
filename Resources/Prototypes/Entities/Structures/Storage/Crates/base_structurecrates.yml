@@ -54,6 +54,9 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+  # Imperial medieval Chest start
+  - type: Appearance
+  # Imperial medieval Chest end
   - type: EntityStorageVisuals
     stateDoorOpen: open
     stateDoorClosed: closed
