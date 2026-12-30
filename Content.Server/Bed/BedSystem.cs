@@ -9,8 +9,8 @@ using Content.Shared.Imperial.Medieval.Skills;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
-using Robust.Shared.Utility;
-using Content.Server.Armor.Components;
+using Content.Shared.Armor.Components;
+using Content.Shared.Imperial.Medieval.NeedSleep;
 
 namespace Content.Server.Bed
 {
@@ -28,6 +28,7 @@ namespace Content.Server.Bed
         public override void Initialize()
         {
             SubscribeLocalEvent<HealOnBuckleComponent, StrappedEvent>(OnStrapped);
+
             base.Initialize();
 
             _sleepingQuery = GetEntityQuery<SleepingComponent>();
@@ -68,35 +69,29 @@ namespace Content.Server.Bed
                 }
             }
         }
+
         // imperial medieval sleep start
         private void OnStrapped(Entity<HealOnBuckleComponent> bed, ref StrappedEvent args)
         {
-            if (!Timing.IsFirstTimePredicted)
+            if (HasComp<HealOnBuckleHealingComponent>(bed))
                 return;
-            if (HasComp<HealOnBuckleHealingComponent>(args.Buckle))
-                return;
-            EnsureComp<HealOnBuckleHealingComponent>(bed);
-            if (_inventorySystem.TryGetSlotEntity(args.Buckle.Owner, "outerClothing", out var existingOutfit) && !HasComp<AllowArmorSleepComponent>(existingOutfit.Value))
-            {
-                var meta = EntityManager.GetComponent<MetaDataComponent>(existingOutfit.Value);
-                _popup.PopupEntity(Loc.GetString("Как неудобно спать в " + meta.EntityName), args.Buckle.Owner);
-                return;
-            }
 
-            if (_inventorySystem.TryGetSlotEntity(args.Buckle.Owner, "head", out var existingHead) && !HasComp<AllowArmorSleepComponent>(existingHead.Value))
-            {
-                var meta = EntityManager.GetComponent<MetaDataComponent>(existingHead.Value);
-                _popup.PopupEntity(Loc.GetString("Как неудобно спать в " + meta.EntityName), args.Buckle.Owner);
+            if (!TryComp<NeedSleepComponent>(args.Buckle.Owner, out var needSleepComponent))
                 return;
-            }
+
+            EnsureComp<HealOnBuckleHealingComponent>(bed);
+
             bed.Comp.NextHealTime = Timing.CurTime + TimeSpan.FromSeconds(bed.Comp.HealTime);
             _actionsSystem.AddAction(args.Buckle, ref bed.Comp.SleepAction, SleepingSystem.SleepActionId, bed);
-            if (TryComp<SkillsComponent>(args.Buckle, out var skills))
-                _actionsSystem.SetCooldown(bed.Comp.SleepAction, TimeSpan.FromSeconds(10 - (skills.Levels[SharedSkillsSystem.VitalityId]-10) * 0.5));
-            Dirty(bed);
 
-            // Single action entity, cannot strap multiple entities to the same bed.
-            //DebugTools.AssertEqual(args.Strap.Comp.BuckledEntities.Count, 1)
+            if (TryComp<SkillsComponent>(args.Buckle, out var skills) &&
+                skills.Levels.TryGetValue(SharedSkillsSystem.VitalityId, out var vitality))
+            {
+                var cooldown = Math.Max(0, 10 - (vitality - 10) * 0.5 - needSleepComponent.CurrentSleepStage);
+                _actionsSystem.SetCooldown(bed.Comp.SleepAction, TimeSpan.FromSeconds(cooldown));
+            }
+
+            Dirty(bed);
         }
         // imperial medieval sleep end
     }

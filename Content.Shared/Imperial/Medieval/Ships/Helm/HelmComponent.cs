@@ -19,7 +19,7 @@ public sealed partial class HelmComponent : Component
     public float StabilizingImpulseScalar = 80f;
 
     [DataField("minMotionFactor")]
-    public float MinMotionFactor = 0.25f;
+    public float MinMotionFactor = 0.1f;
 
     [DataField("minShipWeight")]
     public float MinShipWeight = 10f;

@@ -1,3 +1,4 @@
+using Content.Shared.Armor.Components;
 using Content.Shared.Actions;
 using Content.Shared.Bed.Components;
 using Content.Shared.Bed.Sleep;
@@ -6,6 +7,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Imperial.Medieval.Skills;
+using Content.Shared.Inventory;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.Timing;
@@ -22,6 +24,7 @@ public abstract class SharedBedSystem : EntitySystem
     [Dependency] private readonly SharedMetabolizerSystem _metabolizer = default!;
     [Dependency] private readonly SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private readonly SleepingSystem _sleepingSystem = default!;
+    [Dependency] private readonly InventorySystem _inventorySystem = default!; // Imperial Medieval
 
     public override void Initialize()
     {
@@ -112,4 +115,15 @@ public abstract class SharedBedSystem : EntitySystem
             _metabolizer.UpdateMetabolicMultiplier(buckledEntity);
         }
     }
+
+    // Imperial medieval start
+    public bool CheckEquippedArmor(EntityUid uid, string slot)
+    {
+        return _inventorySystem.TryGetSlotEntity(uid, slot, out var existingOutfit)
+            && !HasComp<AllowArmorSleepComponent>(existingOutfit.Value);
+    }
+    // Imperial medieval end
 }
+
+
+

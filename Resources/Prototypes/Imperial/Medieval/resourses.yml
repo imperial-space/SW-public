@@ -84,17 +84,17 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 2
+        maxVol: 15
         canReact: false
         reagents:
         - ReagentId: MedievalMagicCrystallReagent
-          Quantity: 2
+          Quantity: 15
   - type: FoodStack
   - type: Extractable
     juiceSolution:
       reagents:
       - ReagentId: MedievalMagicCrystallReagent
-        Quantity: 4
+        Quantity: 15
 
 - type: entity
   name: MedievalTopaz10
@@ -947,17 +947,17 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 2
+        maxVol: 15
         canReact: false
         reagents:
         - ReagentId: MedievalMagicCrystallReagent
-          Quantity: 2
+          Quantity: 15
   - type: FoodStack
   - type: Extractable
     juiceSolution:
       reagents:
       - ReagentId: MedievalMagicCrystallReagent
-        Quantity: 4
+        Quantity: 15
 
 
 - type: entity
@@ -1041,17 +1041,17 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 2
+        maxVol: 15
         canReact: false
         reagents:
         - ReagentId: MedievalMagicCrystallReagent
-          Quantity: 2
+          Quantity: 15
   - type: FoodStack
   - type: Extractable
     juiceSolution:
       reagents:
       - ReagentId: MedievalMagicCrystallReagent
-        Quantity: 4
+        Quantity: 15
 
 - type: entity
   name: MedievalAdam10

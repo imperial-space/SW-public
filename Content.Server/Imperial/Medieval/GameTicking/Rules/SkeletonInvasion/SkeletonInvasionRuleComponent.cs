@@ -7,7 +7,7 @@ namespace Content.Server.Imperial.Medieval.GameTicking.Rules;
 public sealed partial class SkeletonInvasionRuleComponent : Component
 {
     [DataField]
-    public (float, float) SpawnDelay = (12, 15);
+    public (float, float) SpawnDelay = (8, 15);
 
     [DataField(required: true)]
     public ResPath Arena;
@@ -19,5 +19,5 @@ public sealed partial class SkeletonInvasionRuleComponent : Component
     public TimeSpan NextSpawn = TimeSpan.Zero;
 
     [ViewVariables]
-    public int SpawnCount = 3;
+    public int SpawnCount = 12;
 }

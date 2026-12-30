@@ -308,9 +308,9 @@ public sealed class SailSystem : EntitySystem
         if (diff < 115f)
             return 0f;
         if (diff <= 150f)
-            return -0.5f;
+            return -0.3f;
 
-        return -1f;
+        return -0.6f;
     }
 
     private float GetShipSpeed(EntityUid boat)

@@ -16,7 +16,7 @@
           MagicMedievalDarkness: 1
   - type: ManaDrainSpell
     manaDrain: 30
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -77,7 +77,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -117,7 +117,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 55
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

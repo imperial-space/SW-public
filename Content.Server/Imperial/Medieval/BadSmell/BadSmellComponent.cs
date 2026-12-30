@@ -32,7 +32,7 @@ namespace Content.Server.BadSmell.Components
         public TimeSpan EndTime = TimeSpan.FromSeconds(0f);
 
         [DataField("reloadTime")]
-        public TimeSpan ReloadTime = TimeSpan.FromSeconds(30f);
+        public TimeSpan ReloadTime = TimeSpan.FromSeconds(40f);
 
         [DataField, ViewVariables(VVAccess.ReadOnly)]
         public string EffectSound = "/Audio/Imperial/Medieval/bad_smell_effect.ogg";

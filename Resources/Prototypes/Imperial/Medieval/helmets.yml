@@ -46,8 +46,8 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
-    repairType: Sewing
+    containerArmorHP: 250
+    repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
     brokenExplosionResistance:
@@ -325,7 +325,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -402,7 +402,7 @@
         Slash: 0.95
         Piercing: 0.93
   - type: MedievalArmorIntegrity
-    containerArmorHP: 100
+    containerArmorHP: 200
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -454,7 +454,7 @@
         Slash: 0.95
         Piercing: 0.93
   - type: MedievalArmorIntegrity
-    containerArmorHP: 100
+    containerArmorHP: 200
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -505,7 +505,7 @@
         Slash: 0.95
         Piercing: 0.93
   - type: MedievalArmorIntegrity
-    containerArmorHP: 100
+    containerArmorHP: 200
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -646,7 +646,7 @@
         Slash: 0.97
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -703,7 +703,7 @@
     slots:
     - Hair
   - type: MedievalArmorIntegrity
-    containerArmorHP: 85
+    containerArmorHP: 170
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -769,7 +769,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -826,7 +826,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 200
+    containerArmorHP: 400
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -882,7 +882,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -946,7 +946,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -1055,7 +1055,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -1525,7 +1525,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -1663,7 +1663,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2045,7 +2045,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2200,7 +2200,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2287,7 +2287,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2374,7 +2374,7 @@
         Slash: 0.75
         Piercing: 0.8
   - type: MedievalArmorIntegrity
-    containerArmorHP: 250
+    containerArmorHP: 400
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2442,7 +2442,7 @@
         Slash: 0.82
         Piercing: 0.82
   - type: MedievalArmorIntegrity
-    containerArmorHP: 250
+    containerArmorHP: 400
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2517,7 +2517,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -2604,7 +2604,7 @@
         Slash: 0.85
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75

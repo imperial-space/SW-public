@@ -28,6 +28,6 @@ public sealed partial class MedievalAnchorComponent : Component
     public float IslandSearchRange = 25f;
 
     [DataField]
-    public float WaveDisableDelay = 120f;
+    public float WaveDisableDelay = 40f;
 
 }

@@ -9278,7 +9278,7 @@
       thresholds:
       - trigger:
           !type:DamageTrigger
-          damage: 100
+          damage: 30
         behaviors:
         - !type:DoActsBehavior
           acts: [ "Destruction" ]
@@ -9401,13 +9401,13 @@
       thresholds:
       - trigger:
           !type:DamageTrigger
-          damage: 250
+          damage: 350
         behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]
       - trigger:
           !type:DamageTrigger
-          damage: 150
+          damage: 250
         behaviors:
         - !type:PlaySoundBehavior
           sound:

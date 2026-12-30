@@ -164,7 +164,7 @@
     attackRate: 1
     damage:
       types:
-        Blunt: 17
+        Blunt: 14
   - type: SSDIndicator
   - type: StandingState
   - type: Crawler
@@ -293,7 +293,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 100 # Imperial Medieval
+        damage: 300 # Imperial Medieval
       behaviors:
       - !type:GoSSDBehavior { } # Imperial Medieval
       - !type:GibBehavior { }
@@ -347,7 +347,7 @@
   - type: Forged
   - type: Hunger
     hungerThresholdAlerts: {}
-    baseDecayRate: 0.0665
+    baseDecayRate: 0.0165
   - type: TakeName
 
 - type: entity

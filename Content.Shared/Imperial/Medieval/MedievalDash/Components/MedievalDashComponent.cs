@@ -16,7 +16,7 @@ public sealed partial class MedievalDashComponent : Component
     /// Base force of the dash impulse.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float Force = 770.0f;
+    public float Force = 830.0f;
 
     /// <summary>
     /// Base stamina cost consumed when dashing.

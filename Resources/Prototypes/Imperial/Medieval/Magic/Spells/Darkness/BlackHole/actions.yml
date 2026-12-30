@@ -49,7 +49,7 @@
           hideChat: true
   - type: ManaDrainSpell
     manaDrain: 50
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

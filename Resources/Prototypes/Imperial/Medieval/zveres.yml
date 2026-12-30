@@ -205,8 +205,8 @@
   - type: Damageable
     damageModifierSet: Zveres
   - type: LocalLight
-    energy: 0.2
-    radius: 2
+    energy: 1
+    radius: 2.9
   - type: TypingIndicator
     proto: wolf
   - type: Bloodstream

@@ -15,8 +15,8 @@
         bonusEssences:
           MagicMedievalEarth: 1
   - type: ManaDrainSpell
-    manaDrain: 15
-    canUseWithoutMana: true
+    manaDrain: 20
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -25,7 +25,7 @@
     effectProto: SpikesSpellCastEffectBeginner
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 5
+    useDelay: 3
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -69,15 +69,15 @@
   parent: MedievalActionSpikesBeginner
   components:
   - type: ManaDrainSpell
-    manaDrain: 20
-    canUseWithoutMana: true
+    manaDrain: 25
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 8
+    useDelay: 4
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -107,14 +107,14 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
         Burn: 12
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 8
+    useDelay: 5
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg

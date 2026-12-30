@@ -21,7 +21,7 @@ using Robust.Shared.Audio;
 using Content.Server.Stunnable;
 using Content.Shared.Movement.Systems;
 using Content.Server.Chat.Systems;
-using Content.Server.NeedSleep.Components;
+using Content.Shared.Imperial.Medieval.NeedSleep;
 using Content.Server.Nutrition.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Chat;
@@ -270,7 +270,7 @@ namespace Content.Server.Nocturn
                 return;
             }
 
-            var doAfterEventArgs = new DoAfterArgs(EntityManager, uid, 2f, new NocturnDrinkDoAfterEvent(), uid, target: target, used: uid)
+            var doAfterEventArgs = new DoAfterArgs(EntityManager, uid, 5f, new NocturnDrinkDoAfterEvent(), uid, target: target, used: uid)
             {
                 BreakOnMove = true,
                 BreakOnDamage = false,
@@ -320,8 +320,8 @@ namespace Content.Server.Nocturn
                             var txform = Transform(args.Args.Target.Value);
                             var tcoords = txform.Coordinates;
                             Spawn("BloodParticles", tcoords);
-                            _damageableSystem.TryChangeDamage(component.Owner, -component.RegenDamage * 42 * food.BloodMultiplier, true, false);
-                            component.FreshDrinkTimer = 60f;
+                            _damageableSystem.TryChangeDamage(component.Owner, -component.RegenDamage * 8 * food.BloodMultiplier, true, false);
+                            component.FreshDrinkTimer = 300f;
                             if (!HasComp<NocturnBittenComponent>(args.Args.Target))
                             {
                                 AddComp<NocturnBittenComponent>(args.Args.Target.Value);
@@ -368,8 +368,8 @@ namespace Content.Server.Nocturn
                             var txform = Transform(args.Args.Target.Value);
                             var tcoords = txform.Coordinates;
                             Spawn("BloodParticles", tcoords);
-                            _damageableSystem.TryChangeDamage(component.Owner, -component.RegenDamage * 3, true, false);
-                            component.FreshDrinkTimer = 60f;
+                            _damageableSystem.TryChangeDamage(component.Owner, -component.RegenDamage * 16, true, false);
+                            component.FreshDrinkTimer = 300f;
                             if (!HasComp<NocturnBittenComponent>(args.Args.Target))
                             {
                                 AddComp<NocturnBittenComponent>(args.Args.Target.Value);
@@ -521,7 +521,7 @@ namespace Content.Server.Nocturn
 
         public bool CanBite(EntityUid vampire)
         {
-            foreach (var target in _lookup.GetEntitiesInRange(vampire, 5.5f))
+            foreach (var target in _lookup.GetEntitiesInRange(vampire, 6.5f))
             {
                 if (HasComp<NocturnBlockBiteComponent>(target))
                 {

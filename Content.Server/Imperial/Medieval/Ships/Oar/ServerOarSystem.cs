@@ -98,6 +98,8 @@ public sealed class OarSystem : EntitySystem
         if (weight <= 0f || weight <= overloadCeil)
             return power;
 
-        return power * overloadCeil / weight;
+        var coef = overloadCeil / weight;
+
+        return power * Math.Clamp(coef, 0f, 1f);
     }
 }

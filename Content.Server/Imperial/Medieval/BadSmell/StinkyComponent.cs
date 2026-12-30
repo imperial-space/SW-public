@@ -9,9 +9,9 @@ namespace Content.Shared.Imperial.Medieval.BadSmell;
 public sealed partial class StinkyComponent: Component
 {
     [DataField]
-    public float StinkOnPickup = 2f;
+    public float StinkOnPickup = 25f;
     [DataField]
-    public float StinkOnWalkOver = 1f;
+    public float StinkOnWalkOver = 5f;
     [DataField]
-    public float StinkOnThrowReceived = 5f;
+    public float StinkOnThrowReceived = 45f;
 }

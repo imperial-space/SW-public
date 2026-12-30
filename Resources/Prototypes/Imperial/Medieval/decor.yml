@@ -5576,7 +5576,8 @@
   - type: ActivatableUI
     key: enum.SailUiKey.Key
   - type: Sail
-    SailSize: 10
+    sailSize: 2.5
+  - type: SpriteFade
 
 - type: entity
   name: small light
@@ -5671,12 +5672,20 @@
 - type: entity
   id: MedievalSteeringMap
   name: map
-  parent: WoodenSupportWall
+  parent: CoffeeTableWood
   description: map
   components:
+    - type: Destructible
+      thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 50000
+        behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
     - type: Sprite
       sprite: Imperial/Medieval/Decor/map.rsi
-      state: map
+      state: mapt3
     - type: Tag
       tags:
       - Wall
@@ -5694,16 +5703,71 @@
           - FlimsyLayer
           density: 1000
     - type: RadarConsole
-      maxRange: 256
+      maxRange: 450
       followEntity: true
     - type: ActivatableUI
       key: enum.RadarConsoleUiKey.Key
-      singleUser: true
+      singleUser: false
     - type: MedievalCartographerTable
     - type: UserInterface
       interfaces:
         enum.RadarConsoleUiKey.Key:
           type: MedievalCartographerTableBoundUserInterface
+
+- type: entity
+  id: MedievalSteeringMapt0
+  name: map
+  parent: MedievalSteeringMap
+  description: map
+  components:
+    - type: Sprite
+      state: mapt0
+    - type: RadarConsole
+      maxRange: 60
+
+- type: entity
+  id: MedievalSteeringMapt1
+  name: map
+  parent: MedievalSteeringMap
+  description: map
+  components:
+    - type: Sprite
+      state: mapt1
+    - type: RadarConsole
+      maxRange: 140
+
+- type: entity
+  id: MedievalSteeringMapt2
+  name: map
+  parent: MedievalSteeringMap
+  description: map
+  components:
+    - type: Sprite
+      state: mapt2
+    - type: RadarConsole
+      maxRange: 256
+
+- type: entity
+  id: MedievalSteeringMapt4
+  name: map
+  parent: MedievalSteeringMap
+  description: map
+  components:
+    - type: Sprite
+      state: mapt4
+    - type: RadarConsole
+      maxRange: 780
+
+- type: entity
+  id: MedievalSteeringMapt5
+  name: map
+  parent: MedievalSteeringMap
+  description: map
+  components:
+    - type: Sprite
+      state: mapt5
+    - type: RadarConsole
+      maxRange: 1600
 
 
 - type: entity

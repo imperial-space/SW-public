@@ -135,7 +135,7 @@ public sealed partial class RandomStealSystem : EntitySystem
         {
             if (victimSkillsComponent.Levels.TryGetValue(SharedSkillsSystem.IntelligenceId, out var levelIntelligence))
             {
-                if (levelIntelligence < 3) victimIntelligenceContribution = 0.1f; // Если интеллект жертвы меньше 3, то шанс успешно обворовать увеличивается на 10%
+                if (levelIntelligence < 3) victimIntelligenceContribution = 0.15f; // Если интеллект жертвы меньше 3, то шанс успешно обворовать увеличивается на 10%
                 else if (levelIntelligence < 12) victimIntelligenceContribution = 0; // Если интеллект жертвы от 3 до 12, то шанс успешно обворовать не изменяется
                 else if (levelIntelligence < 15) victimIntelligenceContribution = -0.1f; // Если интеллект жертвы больше 12, то шанс успешно обворовать уменьшается на 10%
             }

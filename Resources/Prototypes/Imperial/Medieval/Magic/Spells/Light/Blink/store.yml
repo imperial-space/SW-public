@@ -12,7 +12,7 @@
     sprite: Imperial/Medieval/Magic/Light/Blink/icons.rsi
     state: beginner
   cost:
-    MagicMedievalLight: 25
+    MagicMedievalLight: 35
   categories:
   - MedievalLightSpells
   conditions:

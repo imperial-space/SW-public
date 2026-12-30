@@ -4,5 +4,5 @@ namespace Content.Shared.Imperial.RandomSteal.Components;
 public sealed partial class StealChanceIncreaserComponent : Component
 {
     [DataField]
-    public int Bonus = 30;
+    public int Bonus = 40;
 }

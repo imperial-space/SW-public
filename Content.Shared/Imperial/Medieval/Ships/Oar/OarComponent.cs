@@ -9,7 +9,7 @@ namespace Content.Shared.Imperial.Medieval.Ships.Oar;
 public sealed partial class OarComponent : Component
 {
     [DataField]
-    public int Power = 10;
+    public int Power = 9;
 
     [DataField]
     public int SpeedModifier = 1;
@@ -18,7 +18,7 @@ public sealed partial class OarComponent : Component
     public float MinWeight = 10f;
 
     [DataField("OverloadCeilPerTile")]
-    public float OverloadCeilPerTile = 20f;
+    public float OverloadCeilPerTile = 10f;
 
     [DataField]
     public Vector2 GridDirection;

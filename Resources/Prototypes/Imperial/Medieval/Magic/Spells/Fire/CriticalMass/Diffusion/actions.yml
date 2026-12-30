@@ -17,7 +17,7 @@
           MagicMedievalFire: 1
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -65,8 +65,8 @@
   description: medieval-store-spells-fire-diffusion-senior-desc
   components:
   - type: ManaDrainSpell
-    manaDrain: 70
-    canUseWithoutMana: true
+    manaDrain: 60
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

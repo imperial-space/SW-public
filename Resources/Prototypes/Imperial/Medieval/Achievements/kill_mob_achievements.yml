@@ -1649,7 +1649,7 @@
   conditions:
   - !type:KillMobCondition
     progressKey: killGoblinProgression
-    requiredCount: 15
+    requiredCount: 50
     targetMobPrototypes:
     - MedievalMobGoblin
 

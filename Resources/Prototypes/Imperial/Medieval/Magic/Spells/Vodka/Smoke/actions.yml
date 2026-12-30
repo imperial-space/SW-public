@@ -16,7 +16,7 @@
           MagicMedievalVodka: 1
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -68,7 +68,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -105,8 +105,8 @@
   description: medieval-store-spells-vodka-smoke-senior-desc
   components:
   - type: ManaDrainSpell
-    manaDrain: 25
-    canUseWithoutMana: true
+    manaDrain: 50
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

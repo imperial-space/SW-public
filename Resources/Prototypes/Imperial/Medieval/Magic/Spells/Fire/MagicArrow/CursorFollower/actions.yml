@@ -8,7 +8,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -44,7 +44,7 @@
         addedEssences:
           MagicMedievalFire1: 1
   - type: Action
-    useDelay: 8
+    useDelay: 6
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/arrow_cast.ogg
@@ -76,7 +76,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -112,7 +112,7 @@
         addedEssences:
           MagicMedievalFire1: 1
   - type: Action
-    useDelay: 9
+    useDelay: 6
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/arrow_cast.ogg
@@ -145,7 +145,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 45
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -183,7 +183,7 @@
           MagicMedievalFire1: 1
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 11
+    useDelay: 6
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/arrow_cast.ogg

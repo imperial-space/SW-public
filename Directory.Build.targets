@@ -1,0 +1,28 @@
+<Project>
+  <!-- Imperial medieval ClientConnection start -->
+  <!-- RobustToolbox 267/268 shares the HTTP address race with the game client.
+       NetManager owns its peers and status waiters on the game thread. Keep both
+       the fallback attempt and cancellation there, including inline callbacks.
+       Compile local copies so the pinned upstream submodule stays unmodified. -->
+  <Target Name="MedievalClientConnection" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectName)' == 'Robust.Shared'">
+    <ItemGroup>
+      <_MedievalNetSource Include="@(Compile)"
+          Condition="'%(Compile.Filename)' == 'HappyEyeballsHttp' Or '%(Compile.Filename)' == 'NetManager'">
+        <PatchedFile>$(IntermediateOutputPath)Imperial/Medieval/%(Compile.Filename).cs</PatchedFile>
+      </_MedievalNetSource>
+    </ItemGroup>
+    <WriteLinesToFile File="%(_MedievalNetSource.PatchedFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+        Lines="$([MSBuild]::Escape($([System.IO.File]::ReadAllText('%(_MedievalNetSource.FullPath)')
+            .Replace('Task.WhenAny(whenAnyDone, timeoutTask).ConfigureAwait(false)', 'Task.WhenAny(whenAnyDone, timeoutTask)')
+            .Replace('await whenAnyDone.ConfigureAwait(false)', 'await whenAnyDone')
+            .Replace('await successCts.CancelAsync().ConfigureAwait(false)', 'successCts.Cancel()')
+            .Replace('resume.Item2.SetResult(reason)', 'resume.Item2.TrySetResult(reason)'))))" />
+    <ItemGroup>
+      <Compile Remove="@(_MedievalNetSource)" />
+      <Compile Include="@(_MedievalNetSource->'%(PatchedFile)')" />
+      <FileWrites Include="@(_MedievalNetSource->'%(PatchedFile)')" />
+    </ItemGroup>
+  </Target>
+  <!-- Imperial medieval ClientConnection end -->
+</Project>

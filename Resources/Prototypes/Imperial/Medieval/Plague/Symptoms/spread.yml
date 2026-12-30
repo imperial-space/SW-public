@@ -311,7 +311,7 @@
     state: cure
   position: 120,-30
   tier: 1
-  cost: 40
+  cost: 160
   staticCost: true
   category: Spread
   required: [RerollCure1]
@@ -327,7 +327,7 @@
     state: cure
   position: 120,0
   tier: 1
-  cost: 50
+  cost: 400
   staticCost: true
   category: Spread
   required: [RerollCure2]

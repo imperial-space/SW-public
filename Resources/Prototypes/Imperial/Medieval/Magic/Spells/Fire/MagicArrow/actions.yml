@@ -7,7 +7,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 15
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -16,7 +16,7 @@
     effectProto: MagicArrowSpellCastEffectBeginner
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 4
+    useDelay: 3
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/arrow_cast.ogg

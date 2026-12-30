@@ -54,7 +54,7 @@ public sealed class MedievalAtmWindow : DefaultWindow
     public MedievalAtmWindow()
     {
         Title = Loc.GetString("medieval-atm-ui-title");
-        SetSize = new Vector2(430, 338);
+        MinSize = new Vector2(430, 450);
 
         var background = new PanelContainer
         {

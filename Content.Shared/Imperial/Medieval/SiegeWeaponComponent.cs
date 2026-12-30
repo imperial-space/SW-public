@@ -24,7 +24,7 @@ public sealed partial class SiegeWeaponComponent : Component
     public float MinTarget = 8;
 
     [DataField]
-    public float MaxTarget = 50;
+    public float MaxTarget = 70;
 
     [DataField]
     public string LoadedShot = "";
@@ -32,7 +32,7 @@ public sealed partial class SiegeWeaponComponent : Component
     [DataField, AutoNetworkedField]
     public string AnimationState = "";
     [DataField]
-    public float ChargeTime = 5f;
+    public float ChargeTime = 3f;
 
     [DataField]
     public bool SpringCharged = false;

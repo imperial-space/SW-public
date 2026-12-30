@@ -27,5 +27,5 @@ public sealed partial class WaveComponent : Component
     public float RepulseRangePerStormLevel = 0.75f;
 
     [DataField]
-    public float RepulseDistancePerStormLevel = 0.3f;
+    public float RepulseDistancePerStormLevel = 0.35f;
 }

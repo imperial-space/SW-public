@@ -10,13 +10,13 @@ public sealed partial class PlayerDrowningComponent : Component
     public float DrownTime;
 
     [DataField("maxDrownTime")]
-    public float MaxDrownTime = 25;
+    public float MaxDrownTime = 120;
 
     [DataField("damageDrownDelay")]
     public float DamageDrownDelay = 7;
 
     [DataField("speedModifier")]
-    public float SpeedModifier = 0.5f;
+    public float SpeedModifier = 0.65f;
 
     [DataField]
     public float AppliedResistanceModifier = 1f;
@@ -26,7 +26,7 @@ public sealed partial class PlayerDrowningComponent : Component
     {
         DamageDict = new()
         {
-            { "Asphyxiation", 10 }
+            { "Asphyxiation", 3 }
         }
     };
 

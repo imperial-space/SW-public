@@ -12,12 +12,12 @@ public sealed class ShipsCCVars : CVars
     /// максимальная скорость
     /// </summary>
     public static readonly CVarDef<float> ShipsMaxSpeed =
-        CVarDef.Create("ships.maxspeed", 20f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.maxspeed", 3.5f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// как часто меняется ветер
     /// </summary>
     public static readonly CVarDef<float> WindChangeTime =
-        CVarDef.Create("ships.windchangetime", 10f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.windchangetime", 12f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// как часто ветер дует
     /// </summary>
@@ -27,7 +27,7 @@ public sealed class ShipsCCVars : CVars
     /// Частота спавна волн
     /// </summary>
     public static readonly CVarDef<float> WaveDelay =
-        CVarDef.Create("ships.wavedelay", 1f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.wavedelay", 6f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// Работает ли ветер
     /// </summary>
@@ -42,14 +42,14 @@ public sealed class ShipsCCVars : CVars
     /// угол поворота ветра
     /// </summary>
     public static readonly CVarDef<float> WindRotation =
-        CVarDef.Create("ships.windrotation", 0f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.windrotation", 180f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// уровень шторма
     /// </summary>
     public static readonly CVarDef<float> StormLevel =
         CVarDef.Create("ships.stormlevel", 1f, CVar.REPLICATED | CVar.SERVER);
     public static readonly CVarDef<float> StormChangeTime =
-        CVarDef.Create("ships.stormchangetime", 45f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.stormchangetime", 150f, CVar.REPLICATED | CVar.SERVER);
     public static readonly CVarDef<float> StormIncreaseChance =
         CVarDef.Create("ships.stormincreasechance", 0.12f, CVar.REPLICATED | CVar.SERVER);
     public static readonly CVarDef<float> StormDecreaseChance =
@@ -66,19 +66,19 @@ public sealed class ShipsCCVars : CVars
     /// скорость с которой волна спавнится
     /// </summary>
     public static readonly CVarDef<float> WaveForce =
-        CVarDef.Create("ships.waveforce", 1f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.waveforce", 3f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// радиус спавна волн
     /// </summary>
     public static readonly CVarDef<float> WaveSpawnRange =
         CVarDef.Create("ships.wavespawnrange", 35.5f, CVar.REPLICATED | CVar.SERVER);
     public static readonly CVarDef<float> WaveMinSpawnDistance =
-        CVarDef.Create("ships.waveminspawndistance", 3f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.waveminspawndistance", 5f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// угол разброса волн
     /// </summary>
     public static readonly CVarDef<float> WaveSpawnAngle =
-        CVarDef.Create("ships.wavespawnangle", 10f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.wavespawnangle", 65f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// в каком радиусе ломает волна
     /// </summary>
@@ -88,9 +88,9 @@ public sealed class ShipsCCVars : CVars
     /// какое максимальное количество тайлов может сломать волна
     /// </summary>
     public static readonly CVarDef<int> WaveMaxBreakCount =
-        CVarDef.Create("ships.wavemaxbreakcount", 3, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.wavemaxbreakcount", 1, CVar.REPLICATED | CVar.SERVER);
     public static readonly CVarDef<float> TileBreakChancePerStormLevel =
-        CVarDef.Create("ships.tilebreakchanceperstormlevel", 0.12f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.tilebreakchanceperstormlevel", 0.04f, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// Минимальный уровень для поломки лодки (Шторма если кто не понял)
     /// </summary>
@@ -100,7 +100,7 @@ public sealed class ShipsCCVars : CVars
     /// размер карты
     /// </summary>
     public static readonly CVarDef<int> MapScale =
-        CVarDef.Create("ships.mapscale", 100, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("ships.mapscale", 100000, CVar.REPLICATED | CVar.SERVER);
     /// <summary>
     /// радиус с которого телепортирует корабль
     /// </summary>
@@ -111,7 +111,7 @@ public sealed class ShipsCCVars : CVars
     ///  Default weight limit that a single ship tile can sustain before the ship suffers speed and flooding penalties.
     /// </summary>
     public static readonly CVarDef<float> OverloadCeilPerTile =
-        CVarDef.Create("ships.overloadCeilPerTile", 20f, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("ships.overloadCeilPerTile", 14f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///  Amount of increase in the drowning level per second if the ship is overloaded.

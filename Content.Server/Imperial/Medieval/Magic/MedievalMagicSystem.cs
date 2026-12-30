@@ -63,7 +63,7 @@ public sealed partial class MedievalMagicSystem : SharedMedievalMagicSystem
 
     TimeSpan StartTime = TimeSpan.FromSeconds(0f);
     TimeSpan EndTime = TimeSpan.FromSeconds(0f);
-    TimeSpan ReloadTime = TimeSpan.FromSeconds(0.25f);
+    TimeSpan ReloadTime = TimeSpan.FromSeconds(0.4f);
 
     public override void Update(float frameTime)
     {

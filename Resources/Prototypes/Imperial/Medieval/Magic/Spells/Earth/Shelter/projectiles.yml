@@ -17,7 +17,7 @@
     spawnedEntitiesPrototype:
     - MedievalRockDust
   - type: TimedDespawn
-    lifetime: 9
+    lifetime: 20
   - type: SpawnOnDespawn
     prototype: MedievalRockDust
   - type: Damageable
@@ -27,7 +27,7 @@
     thresholds:
       - trigger:
           !type:DamageTrigger
-          damage: 100
+          damage: 140
         behaviors:
           - !type:DoActsBehavior
             acts: ["Destruction"]

@@ -15,8 +15,8 @@
         bonusEssences:
           MagicMedievalFire: 1
   - type: ManaDrainSpell
-    manaDrain: 20
-    canUseWithoutMana: true
+    manaDrain: 25
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

@@ -13,5 +13,5 @@ public sealed partial class AreaMarkerComponent : Component
     public string AreaName { get; set; } = "area-name-placeholder";
 
     [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
-    public int FontSize { get; set; } = 24;
+    public int FontSize { get; set; } = 48;
 }

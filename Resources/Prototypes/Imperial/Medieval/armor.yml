@@ -28,7 +28,7 @@
         Heat: 0.6
         Cold: 0.4
   - type: MedievalArmorIntegrity
-    containerArmorHP: 60
+    containerArmorHP: 120
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.6
@@ -117,7 +117,7 @@
         Heat: 0.7
         Cold: 0.5
   - type: MedievalArmorIntegrity
-    containerArmorHP: 135
+    containerArmorHP: 270
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.55
@@ -269,7 +269,7 @@
         Heat: 0.65
         Cold: 0.6
   - type: MedievalArmorIntegrity
-    containerArmorHP: 180
+    containerArmorHP: 360
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.12
@@ -344,7 +344,7 @@
         Heat: 0.65
         Cold: 0.6
   - type: MedievalArmorIntegrity
-    containerArmorHP: 175
+    containerArmorHP: 350
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -420,7 +420,7 @@
         Heat: 0.62
         Cold: 0.55
   - type: MedievalArmorIntegrity
-    containerArmorHP: 225
+    containerArmorHP: 450
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -518,7 +518,7 @@
         Heat: 0.78
         Cold: 0.8
   - type: MedievalArmorIntegrity
-    containerArmorHP: 275
+    containerArmorHP: 550
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.2
@@ -581,7 +581,7 @@
         Heat: 0.8
         Cold: 0.85
   - type: MedievalArmorIntegrity
-    containerArmorHP: 185
+    containerArmorHP: 370
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.2
@@ -655,7 +655,7 @@
         Heat: 0.5
         Cold: 0.44
   - type: MedievalArmorIntegrity
-    containerArmorHP: 325
+    containerArmorHP: 650
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -774,7 +774,7 @@
         Heat: 0.55
         Cold: 0.7
   - type: MedievalArmorIntegrity
-    containerArmorHP: 395
+    containerArmorHP: 790
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.12
@@ -876,7 +876,7 @@
         Heat: 0.7
         Cold: 0.7
   - type: MedievalArmorIntegrity
-    containerArmorHP: 260
+    containerArmorHP: 520
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -967,7 +967,7 @@
         Heat: 0.45
         Cold: 0.7
   - type: MedievalArmorIntegrity
-    containerArmorHP: 600
+    containerArmorHP: 1200
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.1
@@ -1048,7 +1048,7 @@
         Heat: 0.25
         Cold: 0.6
   - type: MedievalArmorIntegrity
-    containerArmorHP: 760
+    containerArmorHP: 1520
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.07
@@ -1193,7 +1193,7 @@
         Heat: 0.9
         Cold: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 60
+    containerArmorHP: 120
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.65
@@ -1286,7 +1286,7 @@
         Heat: 0.6
         Cold: 0.4
   - type: MedievalArmorIntegrity
-    containerArmorHP: 65
+    containerArmorHP: 130
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.4
@@ -1463,7 +1463,7 @@
         Slash: 0.95
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 90
+    containerArmorHP: 180
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.8
@@ -1541,7 +1541,7 @@
         Slash: 0.95
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 90
+    containerArmorHP: 180
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.8
@@ -1613,7 +1613,7 @@
         Caustic: 2
         Blunt: 10
   - type: MedievalArmorIntegrity
-    containerArmorHP: 100
+    containerArmorHP: 200
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -1674,7 +1674,7 @@
         Caustic: 2
         Blunt: 7
   - type: MedievalArmorIntegrity
-    containerArmorHP: 75
+    containerArmorHP: 150
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.7
@@ -1763,7 +1763,7 @@
         Heat: 0.48
         Cold: 0.8
   - type: MedievalArmorIntegrity
-    containerArmorHP: 700
+    containerArmorHP: 1400
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.1
@@ -1839,7 +1839,7 @@
         Heat: 0.55
         Cold: 0.75
   - type: MedievalArmorIntegrity
-    containerArmorHP: 500
+    containerArmorHP: 1000
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.1
@@ -1915,7 +1915,7 @@
         Slash: 0.95
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 75
+    containerArmorHP: 150
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.8
@@ -1988,7 +1988,7 @@
         Cold: 0.77
         Bloodloss: 0.77
   - type: MedievalArmorIntegrity
-    containerArmorHP: 270
+    containerArmorHP: 520
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.18
@@ -2296,7 +2296,7 @@
         Cold: 0.85
         Bloodloss: 0.85
   - type: MedievalArmorIntegrity
-    containerArmorHP: 170
+    containerArmorHP: 340
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.2
@@ -2563,7 +2563,7 @@
         Cold: 0.87
         Bloodloss: 0.87
   - type: MedievalArmorIntegrity
-    containerArmorHP: 135
+    containerArmorHP: 270
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.2
@@ -2709,7 +2709,7 @@
         Heat: 0.38
         Cold: 0.6
   - type: MedievalArmorIntegrity
-    containerArmorHP: 530
+    containerArmorHP: 1060
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.1
@@ -2789,7 +2789,7 @@
         Heat: 0.18
         Cold: 0.32
   - type: MedievalArmorIntegrity
-    containerArmorHP: 840
+    containerArmorHP: 1680
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.05
@@ -2879,7 +2879,7 @@
         Slash: 0.9
         Piercing: 0.9
   - type: MedievalArmorIntegrity
-    containerArmorHP: 95
+    containerArmorHP: 190
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.7
@@ -2985,7 +2985,7 @@
         Heat: 0.84
         Cold: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 105
+    containerArmorHP: 210
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.7
@@ -3090,7 +3090,7 @@
         Heat: 0.4
         Cold: 0.8
   - type: MedievalArmorIntegrity
-    containerArmorHP: 435
+    containerArmorHP: 870
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.1
@@ -3930,7 +3930,7 @@
         Slash: 0.95
         Piercing: 0.95
   - type: MedievalArmorIntegrity
-    containerArmorHP: 95
+    containerArmorHP: 190
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.75
@@ -4088,7 +4088,7 @@
         Heat: 0.6
         Cold: 0.3
   - type: MedievalArmorIntegrity
-    containerArmorHP: 80
+    containerArmorHP: 160
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.2
@@ -4164,7 +4164,7 @@
         Heat: 0.7
         Cold: 0.54
   - type: MedievalArmorIntegrity
-    containerArmorHP: 125
+    containerArmorHP: 250
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.2
@@ -4243,7 +4243,7 @@
         Heat: 0.5
         Cold: 0.7
   - type: MedievalArmorIntegrity
-    containerArmorHP: 225
+    containerArmorHP: 450
     repairType: Smithing
     unbrokenExplosionResistance:
       damageCoefficient: 0.15
@@ -4394,7 +4394,7 @@
         Heat: 0.75
         Cold: 0.5
   - type: MedievalArmorIntegrity
-    containerArmorHP: 80
+    containerArmorHP: 160
     repairType: Sewing
     unbrokenExplosionResistance:
       damageCoefficient: 0.3

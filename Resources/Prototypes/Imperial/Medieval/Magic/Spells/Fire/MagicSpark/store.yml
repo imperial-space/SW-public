@@ -10,7 +10,7 @@
     sprite: Imperial/Medieval/Magic/Fire/MagicSpark/icons.rsi
     state: beginner
   cost:
-    MagicMedievalFire: 20
+    MagicMedievalFire: 10
   categories:
   - MedievalFireSpells
   conditions:

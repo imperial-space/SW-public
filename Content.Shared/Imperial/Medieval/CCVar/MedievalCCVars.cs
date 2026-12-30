@@ -9,10 +9,10 @@ namespace Content.Shared.Imperial.Medieval.CCVar;
 public sealed partial class MedievalCCVars : CVars
 {
     public static readonly CVarDef<int> CreationsMaxPaintings =
-        CVarDef.Create("creations.max_paintings", 4, CVar.SERVER);
+        CVarDef.Create("creations.max_paintings", 8, CVar.SERVER);
 
     public static readonly CVarDef<int> CreationsMaxBooks =
-        CVarDef.Create("creations.max_books", 4, CVar.SERVER);
+        CVarDef.Create("creations.max_books", 16, CVar.SERVER);
 
     // AfkTime и AfkKickTime измеряется в секундах
     public static readonly CVarDef<float> AfkTime =
@@ -26,7 +26,7 @@ public sealed partial class MedievalCCVars : CVars
         CVarDef.Create("medieval.blood_moon_period", 7, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<int> BloodMoonWerewolves =
-        CVarDef.Create("medieval.blood_moon_werewolves", 5, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("medieval.blood_moon_werewolves", 10, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<float> MedievalTotalMinutesForHornRequired =
         CVarDef.Create("medieval.total_minutes_for_horn_required", 600f, CVar.SERVER);

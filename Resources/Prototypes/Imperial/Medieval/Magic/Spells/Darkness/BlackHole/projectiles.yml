@@ -61,7 +61,7 @@
     explosionType: Cryo
     maxIntensity: 40
     intensitySlope: 4
-    totalIntensity: 200
+    totalIntensity: 600
     canCreateVacuum: false
   - type: AmbientSound
     volume: -3
@@ -132,7 +132,7 @@
     explosionType: Cryo
     maxIntensity: 40
     intensitySlope: 4
-    totalIntensity: 400
+    totalIntensity: 1000
     canCreateVacuum: false
   - type: AmbientSound
     volume: -3
@@ -202,8 +202,8 @@
   - type: Explosive
     explosionType: Cryo
     maxIntensity: 40
-    intensitySlope: 4
-    totalIntensity: 2200
+    intensitySlope: 3
+    totalIntensity: 4800
     canCreateVacuum: false
   - type: AmbientSound
     volume: -3

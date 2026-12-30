@@ -16,7 +16,7 @@
           MagicMedievalEarth: 1
   - type: ManaDrainSpell
     manaDrain: 40
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -25,7 +25,7 @@
     effectProto: EarthshakingSpellCastEffectBeginner
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 22
+    useDelay: 12
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/mob_spawn_effect.ogg
@@ -68,7 +68,7 @@
     effectProto: EarthshakingSpellCastEffectMiddle
   - type: ManaDrainSpell
     manaDrain: 50
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:
@@ -114,7 +114,7 @@
     effectProto: EarthshakingSpellCastEffectSenior
   - type: ManaDrainSpell
     manaDrain: 60
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       groups:

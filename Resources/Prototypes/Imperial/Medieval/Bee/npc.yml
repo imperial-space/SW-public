@@ -98,8 +98,8 @@
       path: /Audio/Effects/bite.ogg
     damage:
       types:
-        Poison: 6
-        Slash: 8
+        Poison: 2
+        Slash: 7
   - type: DamageStateVisuals
     states:
       Alive:
@@ -129,8 +129,8 @@
       path: /Audio/Effects/bite.ogg
     damage:
       types:
-        Poison: 8
-        Slash: 12
+        Poison: 4
+        Slash: 14
   - type: DamageStateVisuals
     states:
       Alive:

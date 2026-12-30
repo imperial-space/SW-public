@@ -122,7 +122,7 @@ public sealed class FactionGoalsRuleSystem : GameRuleSystem<FactionGoalsRuleComp
         if (_nextGoalUpdate > _timing.CurTime)
             return;
 
-        _nextGoalUpdate = _timing.CurTime + TimeSpan.FromSeconds(30);
+        _nextGoalUpdate = _timing.CurTime + TimeSpan.FromSeconds(3);
 
         if (!_factions.EnsureFactionDataContainer(out var data))
             return;

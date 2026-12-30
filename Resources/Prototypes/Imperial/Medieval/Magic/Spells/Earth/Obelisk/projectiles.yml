@@ -24,8 +24,8 @@
     firstDelay: 1.5
   - type: RandomOffsetSpawn
     spawnedEntityID: MedievalProjectileInactiveSpikesBeginner
-    radius: 2
-    quantity: 5
+    radius: 5
+    quantity: 10
   - type: TimedDespawn
     lifetime: 35
   - type: Physics
@@ -73,8 +73,8 @@
   components:
   - type: RandomOffsetSpawn
     spawnedEntityID: MedievalProjectileInactiveSpikesBeginner
-    radius: 3
-    quantity: 10
+    radius: 7
+    quantity: 18
 # Senior
 
 - type: entity

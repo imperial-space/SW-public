@@ -32,7 +32,7 @@
     sprite: Imperial/Medieval/Magic/Light/Flash/icons.rsi
     state: middle
   cost:
-    MagicMedievalLight: 40
+    MagicMedievalLight: 35
   categories:
   - MedievalLightSpells
   conditions:

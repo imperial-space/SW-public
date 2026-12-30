@@ -21,7 +21,7 @@
         shape:
           !type:PhysShapeCircle
           radius: 0.38
-        density: 50
+        density: 30
         mask:
         - MobMask
         layer:
@@ -29,12 +29,12 @@
   - type: Appearance
   - type: Bloodstream
     bloodMaxVolume: 750
-    bloodRefreshAmount: 3
+    bloodRefreshAmount: 6
   - type: ReplacementAccent
     accent: dog
   - type: MeleeWeapon
     altDisarm: false
-    range: 2.25
+    range: 2.1
     hidden: true
     angle: 0
     soundHit:
@@ -63,14 +63,14 @@
       410: Critical
       750: Dead
   - type: MovementSpeedModifier
-    baseWalkSpeed : 5.6
-    baseSprintSpeed : 3.4
+    baseWalkSpeed : 5.1
+    baseSprintSpeed : 3.2
   - type: SlowOnDamage
     speedModifierThresholds:
       10: 1
       125: 0.95
       200: 0.85
-      295: 0.65
+      295: 0.8
       350: 0.55
   - type: NpcFactionMember
     factions:
@@ -87,7 +87,7 @@
     allowedEmotes:
     - Howl
   - type: StaminaDamageOnHit
-    damage: 20
+    damage: 8
   - type: Werewolf
   - type: ContainerContainer
     containers:

@@ -336,7 +336,7 @@
   id: MdvInsMedievalCatapultCraft
   productEntity: MedievalCatapultCraft
   cost:
-    MedalIns: 15
+    MedalIns: 3
   categories:
   - MedievalInsWeapon
 

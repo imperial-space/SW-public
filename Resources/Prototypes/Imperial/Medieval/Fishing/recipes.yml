@@ -21,7 +21,7 @@
               amount: 5
               doAfter: 2
             - material: MedievalGrass
-              amount: 5
+              amount: 3
     - node: FishingRodT1
       entity: FishingRodT1
 
@@ -30,9 +30,9 @@
   craftTime: 3
   iconOverride: FishingRodT2
   stacks:
-    WoodPlank: 10
+    WoodPlank: 8
     MedievalIronIngot: 1
-    MedievalRope: 5
+    MedievalRope: 2
   result: FishingRodT2
 
 - type: CP14Recipe
@@ -40,10 +40,10 @@
   craftTime: 7
   iconOverride: FishingRodT3
   stacks:
-    WoodPlank: 15
+    WoodPlank: 12
     MedievalIronIngot: 15
     MedievalSteelIngot: 2
-    MedievalRope: 10
+    MedievalRope: 4
     WebSilk: 5
     MedievalCoal: 5
   result: FishingRodT3

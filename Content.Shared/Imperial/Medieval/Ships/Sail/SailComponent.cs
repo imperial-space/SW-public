@@ -23,7 +23,7 @@ public enum SailVisualLayers : byte
 [RegisterComponent, NetworkedComponent, Serializable]
 public sealed partial class SailComponent : Component
 {
-    [DataField("SailSize")]
+    [DataField("sailSize")]
     public float SailSize = 1f;
 
     [DataField("Folded")]

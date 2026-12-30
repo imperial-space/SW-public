@@ -188,28 +188,28 @@
   id: MedaljonSpeed
   craftTime: 20
   stacks:
-    MedievalTopaz: 3
-    MedievalGold: 2
-    MedievalEssence: 2
+    MedievalTopaz: 1
+    MedievalGold: 1
+    MedievalEssence: 1
   result: MedaljonSpeed
 
 - type: CP14Recipe
   id: MedievalShoesSpeed
   craftTime: 20
   stacks:
-    MedievalTopaz: 7
-    MedievalAdam: 4
-    MedievalGold: 2
-    MedievalEssence: 4
+    MedievalTopaz: 2
+    MedievalAdam: 2
+    MedievalGold: 1
+    MedievalEssence: 1
   result: MedievalShoesSpeed
 
 - type: CP14Recipe
   id: MedaljonMana
   craftTime: 20
   stacks:
-    MedievalTopaz: 2
-    MedievalGold: 2
-    MedievalEssence: 3
+    MedievalTopaz: 1
+    MedievalGold: 1
+    MedievalEssence: 1
   result: MedaljonMana
 
 - type: CP14Recipe
@@ -217,8 +217,8 @@
   craftTime: 20
   stacks:
     MedievalTopaz: 2
-    MedievalAdam: 5
-    MedievalGold: 2
+    MedievalAdam: 1
+    MedievalGold: 1
     MedievalEssence: 3
   result: CompactDefibrillator
 
@@ -226,7 +226,7 @@
   id: MedievalClothingEyesEyepatchHudMedical
   craftTime: 20
   stacks:
-    MedievalTopaz: 12
+    MedievalTopaz: 3
     MedievalRope: 1
     MedievalIronIngot: 1
   result: ClothingEyesEyepatchHudMedical
@@ -235,7 +235,7 @@
   id: MedievalClothingEyesEyepatchHudBeer
   craftTime: 20
   stacks:
-    MedievalFireSerdolick: 8
+    MedievalFireSerdolick: 1
     MedievalRope: 1
     MedievalIronIngot: 1
   result: ClothingEyesEyepatchHudBeer
@@ -245,15 +245,15 @@
   craftTime: 20
   stacks:
     MedievalAdam: 2
-    MedievalGold: 2
+    MedievalGold: 1
   result: MedaljonNoslip
 
 - type: CP14Recipe
   id: MedaljonThieving
   craftTime: 20
   stacks:
-    MedievalAdam: 3
-    MedievalGold: 2
+    MedievalAdam: 2
+    MedievalGold: 1
     MedievalEssence: 1
   result: MedaljonThieving
 
@@ -261,7 +261,7 @@
   id: MedaljonDark
   craftTime: 20
   stacks:
-    MedievalAdam: 2
+    MedievalAdam: 1
     MedievalGold: 1
     #MedievalEssence: 1
   result: MedaljonDark
@@ -270,7 +270,7 @@
   id: MedievalHandheldHealthAnalyzer
   craftTime: 20
   stacks:
-    MedievalFireSerdolick: 2
+    MedievalFireSerdolick: 1
     MedievalGold: 1
     MedievalAdam: 1
   result: MedievalHandheldHealthAnalyzer
@@ -291,23 +291,23 @@
   stacks:
     MedievalFireSerdolick: 1
     MedievalTopaz: 2
-    MedievalGold: 2
+    MedievalGold: 1
   result: MedaljonFlashImmune
 
 - type: CP14Recipe
   id: MedaljonDef
   craftTime: 20
   stacks:
-    MedievalFireSerdolick: 3
-    MedievalGold: 2
+    MedievalFireSerdolick: 2
+    MedievalGold: 1
   result: MedaljonDef
 
 - type: CP14Recipe
   id: MedaljonExpl
   craftTime: 20
   stacks:
-    MedievalFireSerdolick: 2
-    MedievalGold: 2
+    MedievalFireSerdolick: 1
+    MedievalGold: 1
   result: MedaljonExpl
 
 

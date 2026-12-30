@@ -14,7 +14,7 @@ orphans:
 nullspace: []
 tilemap:
   1: Space
-  0: FloorWood
+  0: woodenfloor
 entities:
 - proto: ""
   entities:
@@ -92,15 +92,13 @@ entities:
       rot: 3.141592653589793 rad
       pos: -0.5,-13.5
       parent: 1
-- proto: ComputerShuttle
+- proto: MedievalSteeringWheel
   entities:
   - uid: 220
     components:
     - type: Transform
       pos: -0.5,-9.5
       parent: 1
-    - type: ApcPowerReceiver
-      needsPower: False
 - proto: CurtainsRed
   entities:
   - uid: 214
@@ -1108,7 +1106,7 @@ entities:
     - type: Transform
       pos: -2.5,3.5
       parent: 1
-- proto: MedievalDecorShipSail
+- proto: MedievalDecorShipSailShipup
   entities:
   - uid: 76
     components:
@@ -1145,8 +1143,6 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий[/color]'
-    - type: Sail
-    - type: Helm
   - uid: 218
     components:
     - type: Transform
@@ -1154,7 +1150,6 @@ entities:
       parent: 1
     - type: RDWeightExamine
       current: 'Вес: [color=#7DFF66]легкий[/color]'
-    - type: Sail
   - uid: 219
     components:
     - type: Transform

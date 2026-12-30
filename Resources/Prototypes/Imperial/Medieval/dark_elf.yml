@@ -189,8 +189,8 @@
   - type: NeedSleep
     sleepLevelPerUpdate: 0.21
   - type: LocalLight
-    energy: 0.2
-    radius: 2.8
+    energy: 1
+    radius: 4.3
   - type: Bloodstream
     bloodReagent: DarkElvishBlood
 
@@ -214,8 +214,8 @@
       105: Critical
       180: Dead
   - type: Mana
-    maxManaRaceModifier: 1.5
-    regenRaceModifier: 1.5
+    maxManaRaceModifier: 1.25
+    regenRaceModifier: 1.25
   - type: Respirator
     damage:
       types:

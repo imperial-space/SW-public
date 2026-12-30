@@ -23,22 +23,6 @@
         layer:
         - WallLayer
   - type: Damageable
-  - type: Destructible
-    thresholds:
-      - trigger:
-          !type:DamageTrigger
-          damage: 150
-        behaviors:
-          - !type:DoActsBehavior
-            acts: [ "Destruction" ]
-          - !type:PlaySoundBehavior
-            sound: /Audio/Imperial/Medieval/ES_Wood_Break_8_-_SFX_Producer.ogg
-          - !type:SpawnEntitiesBehavior
-            offset: 0.3
-            spawn:
-              MaterialWoodPlank1:
-                min: 6
-                max: 12
   - type: InteractionOutline
   - type: GenericVisualizer
     visuals:
@@ -93,6 +77,6 @@
   craftTime: 15
   stacks:
     Cloth: 4
-    WoodPlank: 12
-    MedievalRope: 3
+    WoodPlank: 8
+    MedievalRope: 1
   result: MedievalFlagpoleShipCraft
