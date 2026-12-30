@@ -224,7 +224,7 @@
   - type: Physics
     canCollide: false
   - type: MedievalTimedDespawn
-    lifetime: 10
+    lifetime: 22
   - type: Tag
     tags:
     - HideContextMenu
@@ -232,8 +232,8 @@
     prototype: MedievalMobAngler
   - type: AmbientSound
     sound: /Audio/Imperial/Medieval/footstep_hunter.ogg
-    volume: 10
-    range: 5
+    volume: 25
+    range: 7
 
 
 - type: entity

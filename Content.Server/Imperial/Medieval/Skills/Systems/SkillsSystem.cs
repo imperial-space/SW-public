@@ -147,7 +147,7 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
         if (_timing.CurTime < _nextUpdate)
             return;
 
-        _nextUpdate = _timing.CurTime + TimeSpan.FromSeconds(1f);
+        _nextUpdate = _timing.CurTime + TimeSpan.FromSeconds(10f);
 
         UpdateAgility(frameTime);
         UpdateVitality(frameTime);

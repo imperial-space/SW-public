@@ -16,7 +16,7 @@
           MagicMedievalLight: 1
   - type: ManaDrainSpell
     manaDrain: 25
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -28,7 +28,7 @@
     effectProto: DivineTouchSpellCastEffectBeginner
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 15
+    useDelay: 35
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/touch_summon.ogg
@@ -39,7 +39,7 @@
     event: !type:MedievalSpawnInHandSpellEvent
       spawnedEntityPrototype: DivineTouchBeginner
       spellCastDoAfter:
-        delay: 7
+        delay: 2
         breakOnDropItem: false
         breakOnWeightlessMove: false
         breakOnMove: false
@@ -67,7 +67,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 35
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -77,7 +77,7 @@
         Caustic: 3.75
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 19
+    useDelay: 35
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/touch_summon.ogg
@@ -88,7 +88,7 @@
     event: !type:MedievalSpawnInHandSpellEvent
       spawnedEntityPrototype: DivineTouchMiddle
       spellCastDoAfter:
-        delay: 7
+        delay: 2
         breakOnDropItem: false
         breakOnWeightlessMove: false
         breakOnMove: false
@@ -111,7 +111,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 55
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -121,7 +121,7 @@
         Caustic: 5.5
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 27
+    useDelay: 35
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/touch_summon.ogg
@@ -132,13 +132,13 @@
     event: !type:MedievalSpawnInHandSpellEvent
       spawnedEntityPrototype: DivineTouchSenior
       spellCastDoAfter:
-        delay: 7
+        delay: 2
         breakOnDropItem: false
         breakOnWeightlessMove: false
         breakOnMove: false
         breakOnDamage: true
         needHand: true
-        speedModifier: 0.2
+        speedModifier: 0.8
       speechPoints:
         0:
           speech: medieval-spell-speach-divine-touch

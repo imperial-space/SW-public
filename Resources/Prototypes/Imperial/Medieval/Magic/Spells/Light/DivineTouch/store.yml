@@ -12,7 +12,7 @@
     sprite: Imperial/Medieval/Magic/Light/DivineTouch/icons.rsi
     state: beginner
   cost:
-    MagicMedievalLight: 15
+    MagicMedievalLight: 20
   categories:
   - MedievalLightSpells
   conditions:
@@ -55,7 +55,7 @@
     sprite: Imperial/Medieval/Magic/Light/DivineTouch/icons.rsi
     state: senior
   cost:
-    MagicMedievalLight: 90
+    MagicMedievalLight: 70
     ArchmagePoints: 1
   categories:
   - MedievalLightSpells

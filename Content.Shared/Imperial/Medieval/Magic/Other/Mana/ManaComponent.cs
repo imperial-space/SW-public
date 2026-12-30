@@ -8,7 +8,7 @@ namespace Content.Shared.Imperial.Medieval.Magic.Mana;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ManaComponent : Component
 {
-    public const float DefaultRegenMultiplier = 10f;
+    public const float DefaultRegenMultiplier = 1f;
 
     [DataField]
     public float RegenRaceModifier = 1f;
@@ -23,7 +23,7 @@ public sealed partial class ManaComponent : Component
     public float MaxMana = 100f;
 
     [DataField, AutoNetworkedField]
-    public float Regen = 0.25f;
+    public float Regen = 1f;
 
     [DataField, AutoNetworkedField]
     public float RegenMultiplier = DefaultRegenMultiplier;
@@ -34,7 +34,7 @@ public sealed partial class ManaComponent : Component
 
 
     [DataField("reloadTime")]
-    public TimeSpan ReloadTime = TimeSpan.FromSeconds(10f);
+    public TimeSpan ReloadTime = TimeSpan.FromSeconds(1f);
 
 
     [ViewVariables]

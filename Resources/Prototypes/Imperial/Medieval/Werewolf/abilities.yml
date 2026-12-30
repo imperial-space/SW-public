@@ -49,8 +49,8 @@
   position: 10,0
   required: [HealAllies]
   event: !type:SetWerewolfMobThresholdsEvent
-    crit: 520
-    death: 870
+    crit: 950
+    death: 1570
 
 - type: lycantropyAbility
   id: StoneClaws
@@ -64,7 +64,7 @@
   required: [HealAllies]
   event: !type:SetWerewolfDamageEvent
     replacements:
-      Structural: 50
+      Structural: 180
 
 - type: lycantropyAbility
   id: Regenerate

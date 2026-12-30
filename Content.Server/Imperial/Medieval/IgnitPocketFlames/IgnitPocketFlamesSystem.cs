@@ -20,7 +20,7 @@ public sealed class IgnitPocketFlamesSystem : EntitySystem
     }
     TimeSpan StartTime = TimeSpan.FromSeconds(0f);
     TimeSpan EndTime = TimeSpan.FromSeconds(0f);
-    TimeSpan ReloadTime = TimeSpan.FromSeconds(15f);
+    TimeSpan ReloadTime = TimeSpan.FromSeconds(30f);
     public override void Update(float frameTime)
     {
         base.Update(frameTime);

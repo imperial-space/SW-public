@@ -47,7 +47,7 @@ namespace Content.Shared.Nocturn.Components
         public float MinimumBloodLevelForSpells = 50f;
 
         [ViewVariables(VVAccess.ReadWrite)]
-        public float BloodDrainPerSecond = 0.115f;
+        public float BloodDrainPerSecond = 0.06f;
         public TimeSpan StartTime = TimeSpan.FromSeconds(0f);
         public TimeSpan EndTime = TimeSpan.FromSeconds(0f);
         public float FreshDrinkTimer = 0f;

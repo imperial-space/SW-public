@@ -63,7 +63,7 @@
     sprite: Imperial/Medieval/Magic/Earth/Obelisk/obeliskinfusion.rsi
     size: Normal
   - type: RDWeight
-    value: 1
+    value: 6
   - type: ObeliskFixer
 
 # Crafting recipes (Magic blacksmith)
@@ -79,8 +79,8 @@
   id: MedievalReliefStoneStrongCraft
   result: MedievalReliefStoneStrong
   stacks:
-    MedievalForstoneIngot: 2
-    MedievalGold: 3
+    MedievalForstoneIngot: 1
+    MedievalGold: 2
     MedievalAdam: 2
     MedievalTopaz: 1
 
@@ -88,9 +88,9 @@
   id: MedievalAntiGravitationStoneCraft
   result: MedievalAntiGravitationStone
   stacks:
-    MedievalForstoneIngot: 3
+    MedievalForstoneIngot: 1
     MedievalEbonitIngot: 1
-    MedievalGold: 5
+    MedievalGold: 2
     MedievalAdam: 3
     MedievalTopaz: 2
     MedievalFireSerdolick: 2
@@ -100,6 +100,6 @@
   craftTime: 10
   result: MedievalObeliskInfusion
   stacks:
-    MedievalFireSerdolick: 10
-    MedievalTopaz: 10
-    MedievalAdam: 10
+    MedievalFireSerdolick: 1
+    MedievalTopaz: 1
+    MedievalAdam: 1

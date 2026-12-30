@@ -51,6 +51,7 @@ public sealed class MedievalUpstreamTest : GameTest
             var entities = server.EntMan;
             var caster = entities.SpawnEntity("MobHuman", map.GridCoords);
             var spell = entities.SpawnEntity("MedievalActionTentaclesBeginner", map.GridCoords);
+            entities.GetComponent<ManaDrainSpellComponent>(spell).CanUseWithoutMana = true;
             var mana = entities.GetComponent<ManaComponent>(caster);
             entities.GetComponent<ShieldOnStartupComponent>(caster).Spawned -= TimeSpan.FromSeconds(46);
             var damage = server.System<DamageableSystem>();

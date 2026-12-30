@@ -14,8 +14,8 @@
     animationTime: 2
     ignoreGravity: true
   - type: AmbientSound
-    range: 5
-    volume: -5
+    range: 6
+    volume: 2
     sound:
       path: /Audio/Ambience/anomaly_drone.ogg
   - type: Physics

@@ -4,7 +4,7 @@
   displayDescription: victoria-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/Victoria.yml
   cost: 1000
-  localOffset: 5 # локальный оффсет спавна корабля от ямы
+  localOffset: 10 # локальный оффсет спавна корабля от ямы
   localOffsetAngle: 0 # локальная корректировка угла направления спавна
   gridAngle: 0 # угол поворота грида корабля при спавне
 
@@ -13,7 +13,7 @@
   displayName: david-Ship-Name
   displayDescription: david-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/SmallShip0GRID.yml
-  cost: 250
+  cost: 120
   localOffset: 5
   localOffsetAngle: 0
   gridAngle: 0
@@ -23,7 +23,7 @@
   displayName: galka-Ship-Name
   displayDescription: galka-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/SmallShip1GRID.yml
-  cost: 315
+  cost: 170
   localOffset: 7
   localOffsetAngle: 0
   gridAngle: 0
@@ -33,7 +33,7 @@
   displayName: rosa-Ship-Name
   displayDescription: rosa-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/SmallShip2GRID.yml
-  cost: 270
+  cost: 245
   localOffset: 7
   localOffsetAngle: 0
   gridAngle: 0
@@ -43,7 +43,7 @@
   displayName: gonec-Ship-Name
   displayDescription: gonec-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/SmallShip3GRID.yml
-  cost: 295
+  cost: 145
   localOffset: 7
   localOffsetAngle: 0
   gridAngle: 0
@@ -53,7 +53,7 @@
   displayName: pika-Ship-Name
   displayDescription: pika-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/SmallShip4GRID.yml
-  cost: 350
+  cost: 320
   localOffset: 7
   localOffsetAngle: 0
   gridAngle: 0
@@ -62,8 +62,8 @@
   id: DrakkarShip
   displayName: drakkar-Ship-Name
   displayDescription: drakkar-Ship-Desc
-  gridPath: /Maps/Imperial/Medieval/Ships/MediumShip5GRID.yml
-  cost: 435
+  gridPath: /Maps/Imperial/Medieval/Ships/SmallShip5GRID.yml
+  cost: 365
   localOffset: 7
   localOffsetAngle: 0
   gridAngle: 0
@@ -73,7 +73,7 @@
   displayName: horizon-Ship-Name
   displayDescription: horizon-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/MediumShip6GRID.yml
-  cost: 500
+  cost: 440
   localOffset: 7
   localOffsetAngle: 0
   gridAngle: 0
@@ -93,7 +93,7 @@
   displayName: zaurak-Ship-Name
   displayDescription: zaurak-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/MediumShip8GRID.yml
-  cost: 565
+  cost: 665
   localOffset: 8
   localOffsetAngle: 0
   gridAngle: 0
@@ -103,7 +103,7 @@
   displayName: laris-Ship-Name
   displayDescription: laris-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/MediumShip9GRID.yml
-  cost: 520
+  cost: 460
   localOffset: 8
   localOffsetAngle: 0
   gridAngle: 0
@@ -113,7 +113,7 @@
   displayName: hammer-Ship-Name
   displayDescription: hammer-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/MediumShip10GRID.yml
-  cost: 835
+  cost: 565
   localOffset: 8
   localOffsetAngle: 0
   gridAngle: 0
@@ -122,8 +122,8 @@
   id: BungulaShip
   displayName: bungula-Ship-Name
   displayDescription: bungula-Ship-Desc
-  gridPath: /Maps/Imperial/Medieval/Ships/MediumShip11GRID.yml
-  cost: 810
+  gridPath: /Maps/Imperial/Medieval/Ships/LargeShip11GRID.yml
+  cost: 670
   localOffset: 8
   gridAngle: 0
 
@@ -132,7 +132,7 @@
   displayName: dante-Ship-Name
   displayDescription: dante-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/LargeShip12GRID.yml
-  cost: 1400
+  cost: 1100
   localOffset: 11
   localOffsetAngle: 0
   gridAngle: 0
@@ -142,7 +142,7 @@
   displayName: galera-Ship-Name
   displayDescription: galera-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/LargeShip13GRID.yml
-  cost: 1580
+  cost: 980
   localOffset: 9
   localOffsetAngle: 0
   gridAngle: 0
@@ -152,7 +152,7 @@
   displayName: goliath-Ship-Name
   displayDescription: goliath-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/LargeShip14GRID.yml
-  cost: 4835
+  cost: 1835
   localOffset: 12
   localOffsetAngle: 0
   gridAngle: 0
@@ -162,7 +162,7 @@
   displayName: caesar-Ship-Name
   displayDescription: caesar-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/LargeShip15GRID.yml
-  cost: 5185
+  cost: 2185
   localOffset: 12
   localOffsetAngle: 0
   gridAngle: 0
@@ -172,7 +172,7 @@
   displayName: brut-Ship-Name
   displayDescription: brut-Ship-Desc
   gridPath: /Maps/Imperial/Medieval/Ships/LargeShip16GRID.yml
-  cost: 5180
+  cost: 2180
   localOffset: 12
   localOffsetAngle: 0
   gridAngle: 0

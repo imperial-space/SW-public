@@ -20,7 +20,7 @@
     energy: 1.5
     color: "#ff9c24"
   - type: Explosive
-    explosionType: Default
+    explosionType: FireBomb
     maxIntensity: 2
     intensitySlope: 8
     totalIntensity: 36
@@ -80,7 +80,7 @@
     energy: 2
     color: "#ff6a10"
   - type: Explosive
-    explosionType: Default
+    explosionType: FireBomb
     maxIntensity: 5
     intensitySlope: 6
     totalIntensity: 90
@@ -140,7 +140,7 @@
     energy: 3
     color: "#ff2a10"
   - type: Explosive
-    explosionType: Default
+    explosionType: FireBomb
     maxIntensity: 10
     intensitySlope: 5
     totalIntensity: 210

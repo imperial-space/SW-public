@@ -23,11 +23,11 @@
     minDeliveryPointsReward: 4
     maxDeliveryPointsReward: 9
     minBalanceReward: 30
-    maxBalanceReward: 80
-    urgentBalanceRewardMultiplier: 3
-    boxBalanceRewardMultiplier: 9
-    minUrgentMinutes: 30
-    maxUrgentMinutes: 70
+    maxBalanceReward: 50
+    urgentBalanceRewardMultiplier: 2
+    boxBalanceRewardMultiplier: 6
+    minUrgentMinutes: 15
+    maxUrgentMinutes: 25
     offers:
     - productEntity: CourierLetter
       freeMailsCost: 1
@@ -40,7 +40,7 @@
       descriptionLoc: courier-ui-offer-urgent-mail
     - productEntity: BoxLetter
       deliveryPointsCost: 15
-      balanceCost: 50
+      balanceCost: 80
       descriptionLoc: courier-ui-offer-box-mail
   - type: TrashDefendArea
   - type: Transform

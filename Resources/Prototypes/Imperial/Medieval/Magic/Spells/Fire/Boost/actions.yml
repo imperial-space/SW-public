@@ -16,7 +16,7 @@
           MagicMedievalFire: 1
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 90
+    useDelay: 40
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/touch_summon.ogg
@@ -41,8 +41,8 @@
           hideChat: true
   - type: MedievalSpawnOnlyInFreeHands
   - type: ManaDrainSpell
-    manaDrain: 50
-    canUseWithoutMana: true
+    manaDrain: 60
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -67,7 +67,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 70
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -77,7 +77,7 @@
         Caustic: 4.75
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 75
+    useDelay: 35
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/touch_summon.ogg
@@ -111,7 +111,7 @@
   components:
   - type: ManaDrainSpell
     manaDrain: 80
-    canUseWithoutMana: true
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -121,7 +121,7 @@
         Caustic: 4.75
   - type: MedievalInstantSpell
   - type: Action
-    useDelay: 70
+    useDelay: 35
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/touch_summon.ogg

@@ -4,8 +4,6 @@
   id: MedievalOar
   description: Обычное деревянное весло которое всем своим видом вселяет в тебя желание кого то ударить им.
   components:
-  - type: QuestItem
-    contractName: "любое двуручное оружие"
   - type: Sharp
   - type: Sprite
     sprite: Imperial/Medieval/Ships/Oar.rsi

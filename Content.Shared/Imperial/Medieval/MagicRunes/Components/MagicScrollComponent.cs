@@ -32,7 +32,7 @@ public sealed partial class MagicScrollComponent : Component
     public HashSet<MagicRune> DecodedRunes = new();
 
     [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
-    public int GridSize = 7;
+    public int GridSize = 6;
 
     [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
     public int TotalMines = 4;

@@ -13,7 +13,7 @@
     energy: 0.8
     color: "#655b9c"
   - type: RepeatingTrigger
-    delay: 1.2
+    delay: 0.9
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default

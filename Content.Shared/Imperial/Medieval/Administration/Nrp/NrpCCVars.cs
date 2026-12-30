@@ -6,7 +6,7 @@ namespace Content.Shared.Imperial.Medieval.Administration.Nrp;
 public sealed class NrpCCVars : CVars
 {
     public static readonly CVarDef<bool> NrpPanelEnabled =
-        CVarDef.Create("nrp.panel_enabled", true, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("nrp.panel_enabled", false, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<float> NrpMinutesBeforeBan =
         CVarDef.Create("nrp.minutes_before_ban", 10f, CVar.REPLICATED | CVar.SERVER);

@@ -49,7 +49,7 @@ public abstract partial class SharedMedievalSpellTeleportEffectSystem : EntitySy
             return;
         }
 
-        foreach (var ent in _entityLookupSystem.GetEntitiesInRange(target, 1, LookupFlags.Static))
+        foreach (var ent in _entityLookupSystem.GetEntitiesInRange(target, 0.4f, LookupFlags.Static))
         {
             if (!TryComp<FixturesComponent>(ent, out var fixturesComponent))
                 continue;

@@ -10,13 +10,13 @@
     allowedFactions:
     - Legion
     - Insurgency
-    factionIncomeInterval: 420
+    factionIncomeInterval: 300
     factionIncome:
       Legion:
-        MedievalRevent25: 6
+        MedievalRevent25: 3
         MedievalMedalLegion: 6
       Insurgency:
-        MedievalRevent25: 6
+        MedievalRevent25: 3
         MedievalMedalIns: 6
   - type: Transform
   - type: Sprite

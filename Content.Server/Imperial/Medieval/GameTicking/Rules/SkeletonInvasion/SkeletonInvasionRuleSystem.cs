@@ -157,12 +157,12 @@ public sealed class SkeletonInvasionRuleSystem : GameRuleSystem<SkeletonInvasion
             var cursespawners = EntityManager.AllEntities<MagicBarrierCurseSpawnComponent>();
 
             Spawn("MedievalSpawnNecroSenderPreset", Transform(_random.Pick(cursespawners).Owner).Coordinates);
-            for (var i = 0; i < 40; i++)
+            for (var i = 0; i < 240; i++)
             {
                 Spawn("MedievalSpawnNecroFighterPreset", Transform(_random.Pick(cursespawners).Owner).Coordinates);
             }
 
-            _endTime = _timing.CurTime + TimeSpan.FromMinutes(25);
+            _endTime = _timing.CurTime + TimeSpan.FromMinutes(15);
 
             return;
         }
@@ -204,7 +204,7 @@ public sealed class SkeletonInvasionRuleSystem : GameRuleSystem<SkeletonInvasion
 
         _result = RoundResult.BossDefeated;
 
-        _endTime = _timing.CurTime + TimeSpan.FromMinutes(10);
+        _endTime = _timing.CurTime + TimeSpan.FromMinutes(1);
     }
 
     private void OnBossWin(ref BossWonEvent args)
@@ -216,12 +216,12 @@ public sealed class SkeletonInvasionRuleSystem : GameRuleSystem<SkeletonInvasion
 
         Spawn("MedievalSpawnNecroSenderPreset", Transform(_random.Pick(cursespawners).Owner).Coordinates);
 
-        for (var i = 0; i < 40; i++)
+        for (var i = 0; i < 240; i++)
         {
             Spawn("MedievalSpawnNecroFighterPreset", Transform(_random.Pick(cursespawners).Owner).Coordinates);
         }
 
-        _endTime = _timing.CurTime + TimeSpan.FromMinutes(25);
+        _endTime = _timing.CurTime + TimeSpan.FromMinutes(10);
     }
 
     private enum RoundResult

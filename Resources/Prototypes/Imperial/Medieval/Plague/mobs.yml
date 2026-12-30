@@ -102,9 +102,9 @@
   - type: MeleeWeapon
     damage:
       types:
-        Blunt: 2
+        Blunt: 1.4
         Structural: 4
-        Caustic: 2
+        Caustic: 1.4
   - type: GhostRole
     makeSentient: true
     name: Чумной слизень

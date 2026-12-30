@@ -7,7 +7,7 @@
   components:
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 42
+    useDelay: 8
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/icebeam_cast.ogg
@@ -39,8 +39,8 @@
         bonusEssences:
           MagicMedievalVodka: 1
   - type: ManaDrainSpell
-    manaDrain: 25
-    canUseWithoutMana: true
+    manaDrain: 35
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -69,7 +69,7 @@
   components:
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 35
+    useDelay: 10
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/icebeam_cast.ogg
@@ -96,8 +96,8 @@
     whiteListComponents:
       - type: Damageable
   - type: ManaDrainSpell
-    manaDrain: 25
-    canUseWithoutMana: true
+    manaDrain: 35
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:
@@ -116,7 +116,7 @@
   components:
   - type: MedievalTargetSpell
   - type: Action
-    useDelay: 30
+    useDelay: 12
     itemIconStyle: BigAction
     sound: !type:SoundPathSpecifier
       path: /Audio/Imperial/Medieval/icebeam_cast.ogg
@@ -143,8 +143,8 @@
     whiteListComponents:
       - type: Damageable
   - type: ManaDrainSpell
-    manaDrain: 25
-    canUseWithoutMana: true
+    manaDrain: 35
+    canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
       types:

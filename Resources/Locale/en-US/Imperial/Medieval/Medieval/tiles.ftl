@@ -7,3 +7,5 @@ tiles-grass-planet-floor6 = dark dead grass
 tiles-cult-floor = engraved floor
 tiles-wooden-tile-sea = breach (seafaring)
 tiles-wooden-tile-sea-NO = breach (unused)
+tiles-medieval-ship-deck = wooden floor (seafaring)
+tiles-medieval-ship-breach = large breach (seafaring)

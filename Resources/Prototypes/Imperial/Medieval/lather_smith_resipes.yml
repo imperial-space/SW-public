@@ -75,16 +75,16 @@
 
 - type: CP14Recipe
   id: MedievalCatapultCraft
-  craftTime: 90
+  craftTime: 40
   iconOverride: MedievalCatapultCraft
   stacks:
-    MedievalRope: 6
-    WoodPlank: 15
+    MedievalRope: 3
+    WoodPlank: 9
     MedievalSteelIngot: 1
-    MedievalRivets: 3
-    MedievalIronPlateSmall: 4
-    MedievalIronPlate: 2
-    MedievalGear: 3
+    MedievalRivets: 1
+    MedievalIronPlateSmall: 1
+    MedievalIronPlate: 1
+    MedievalGear: 1
   result: WorkpieceMedievalCatapultCraft
 
 - type: CP14Recipe

@@ -114,6 +114,6 @@ namespace Content.Server.MagicBarrier.Components
         public float ElementalRiftMinSpawnMinutes = 30f;
 
         [DataField]
-        public float ElementalRiftMaxSpawnMinutes = 60f;
+        public float ElementalRiftMaxSpawnMinutes = 80f;
     }
 }

@@ -9,7 +9,10 @@ using Content.Shared.Emoting;
 using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.IdentityManagement;
+// Imperial medieval Sleep start
+using Content.Shared.Imperial.Medieval.NeedSleep;
 using Content.Shared.Imperial.Medieval.Skills;
+// Imperial medieval Sleep end
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs;
@@ -150,11 +153,15 @@ public sealed partial class SleepingSystem : EntitySystem
         RaiseLocalEvent(ent, ref ev);
         _blindableSystem.UpdateIsBlind(ent.Owner);
         _actionsSystem.AddAction(ent, ref ent.Comp.WakeAction, WakeActionId, ent);
-        // imperial medieval edit: start
-        if (TryComp<SkillsComponent>(ent, out var skills))
-            _actionsSystem.SetCooldown(ent.Comp.WakeAction, TimeSpan.FromSeconds(10 - (skills.Levels[SharedSkillsSystem.VitalityId]-10) * 0.5));
-        // imperial medieval edit: End
-
+        // Imperial medieval Sleep start
+        if (TryComp<SkillsComponent>(ent, out var skills) &&
+            skills.Levels.TryGetValue(SharedSkillsSystem.VitalityId, out var vitality) &&
+            TryComp<NeedSleepComponent>(ent, out var needSleep) && needSleep.MaxSleepLevel > 0)
+        {
+            var cooldown = Math.Max(0, 10 - (vitality - 10) * 0.5 - 2 * needSleep.SleepLevel / needSleep.MaxSleepLevel);
+            _actionsSystem.SetCooldown(ent.Comp.WakeAction, TimeSpan.FromSeconds(cooldown));
+        }
+        // Imperial medieval Sleep end
     }
 
     private void OnComponentRemoved(Entity<SleepingComponent> ent, ref ComponentRemove args)

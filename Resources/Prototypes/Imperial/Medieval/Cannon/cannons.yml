@@ -33,7 +33,7 @@
     soundGunshot:
       path: /Audio/Imperial/Medieval/Cannon/cannon_shot.ogg
       params:
-        volume: 10.4
+        volume: 30.4
         maxDistance: 30
   - type: Canon
     loadAmmoSound:

@@ -43,10 +43,10 @@
         - state: myrmex_acid
     - type: SingularityDistortion
       falloffPower: 3
-      intensity: 100
+      intensity: 10
     - type: SmokeOnTrigger
-      duration: 35
-      spreadAmount: 9
+      duration: 15
+      spreadAmount: 4
       solution:
         reagents:
         - ReagentId: MedievalMyrmexPoison

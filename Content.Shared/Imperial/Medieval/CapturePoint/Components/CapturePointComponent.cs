@@ -21,19 +21,19 @@ public sealed partial class CapturePointComponent : Component
     public List<ProtoId<MedievalFactionPrototype>> AllowedFactions = new();
 
     [DataField, AutoNetworkedField]
-    public int MinParticipants = 3;
+    public int MinParticipants = 2;
 
     [DataField, AutoNetworkedField]
-    public float MinCaptureDuration = 300f;
+    public float MinCaptureDuration = 180f;
 
     [DataField, AutoNetworkedField]
-    public float MaxCaptureDuration = 600f;
+    public float MaxCaptureDuration = 480f;
 
     [DataField, AutoNetworkedField]
     public int MaxParticipantsForScaling = 6;
 
     [DataField, AutoNetworkedField]
-    public float CooldownDuration = 1500f;
+    public float CooldownDuration = 720f;
 
     [DataField, AutoNetworkedField]
     public float AbandonTimeout = 60f;

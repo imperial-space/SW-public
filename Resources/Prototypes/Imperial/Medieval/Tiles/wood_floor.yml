@@ -1,6 +1,6 @@
 - type: tile
   id: woodenfloor
-  name: деревянный пол
+  name: tiles-medieval-ship-deck
   sprite: /Textures/Imperial/Medieval/Tiles/woodbroken/wooden_floor.png
   variants: 1
   baseTurf: Plating
@@ -14,7 +14,7 @@
 
 - type: tile
   id: woodenfloorwood
-  name: деревянный пол
+  name: tiles-medieval-ship-breach
   sprite: /Textures/Imperial/Medieval/Tiles/wood/wood.png
   variants: 1
   baseTurf: Plating

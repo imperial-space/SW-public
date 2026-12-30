@@ -40,7 +40,7 @@ namespace Content.Shared.SSDFree.Components
         [DataField]
         public float UnholySpeed = 1f;
         [DataField]
-        public float UnholyMaxValue = 10f;
+        public float UnholyMaxValue = 20f;
         [DataField]
         public bool Enabled = true;
         [DataField]

@@ -6,5 +6,5 @@ namespace Content.Shared.NocturnBitten;
 [RegisterComponent]
 public sealed partial class NocturnBittenComponent : Component
 {
-    public float TimeBeforeRemove = 180;
+    public float TimeBeforeRemove = 600;
 }

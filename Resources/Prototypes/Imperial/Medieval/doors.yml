@@ -16,7 +16,7 @@
 #    access: [["Bar"]]
   - type: TrashDefendArea
   - type: DoorBolt
-    boltsDown: False
+    boltsDown: True
   - type: LockDoor
     accessLists:
     - Bar
