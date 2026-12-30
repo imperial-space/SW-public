@@ -1,0 +1,15 @@
+- type: antag
+  id: Ifrit
+  name: roles-antag-ifrit-name
+  antagonist: true
+  setPreference: false
+  objective: roles-antag-ifrit-objective
+
+- type: entity
+  parent: MindRoleGhostRoleSoloAntagonist
+  id: MindRoleIfrit
+  name: Ifrit Role
+  components:
+  - type: MindRole
+    antagPrototype: Ifrit
+    exclusiveAntag: true

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Generated for Imperial Space",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "glow",
+      "directions": 1,
+      "delays": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "wisp",
+      "directions": 1,
+      "delays": [
+        [
+          0.13,
+          0.11,
+          0.14,
+          0.12
+        ]
+      ]
+    }
+  ]
+}
