@@ -549,6 +549,10 @@ namespace Content.Server.MagicBarrier
             if (randomise > 35f && randomise <= 35f + blackSpireChance)
                 return TryStartBlackSpireEvent();
 
+            var pirateUpper = 35f + blackSpireChance + Math.Clamp(component.PirateBossShipEventChance, 0f, 100f);
+            if (randomise > 35f + blackSpireChance && randomise <= pirateUpper)
+                return TryStartPirateBossShipEvent();
+
             var availableSpawners = EntityManager.EntityQuery<StarFallComponent>()
                 .Where(candidate => candidate.Active)
                 .ToArray();
@@ -610,6 +614,16 @@ namespace Content.Server.MagicBarrier
                 return true;
 
             Log.Warning("Unable to start Black Spire midround event: game rule startup failed");
+            return false;
+        }
+
+        private bool TryStartPirateBossShipEvent()
+        {
+            var ruleUid = _gameTicker.AddGameRule("MedievalPirateBossShipEvent");
+            if (_gameTicker.StartGameRule(ruleUid))
+                return true;
+
+            Log.Warning("Unable to start pirate boss ship midround event: game rule startup failed");
             return false;
         }
 

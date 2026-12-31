@@ -1,0 +1,14 @@
+- type: gameMap
+  id: MedievalSeaTest
+  mapName: Medieval Sea Test
+  mapPath: /Maps/Imperial/Medieval/medieval_sea_test.yml
+  minPlayers: 0
+  stations:
+    Medieval:
+      stationProto: StandardStationArena
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: "Medieval Sea Test"
+        - type: StationJobs
+          availableJobs:
+            MedievalTraveller: [ -1, -1 ]

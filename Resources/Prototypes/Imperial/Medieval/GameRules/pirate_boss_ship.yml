@@ -1,0 +1,24 @@
+- type: entity
+  parent: BaseStationEventShortDelay
+  id: MedievalPirateBossShipEvent
+  components:
+  - type: StationEvent
+    weight: 5
+    duration: 1
+    earliestStart: 30
+    reoccurrenceDelay: 60
+    minimumPlayers: 1
+    maxOccurrences: 1
+  - type: NpcBossShipEvent
+    announcementSound:
+      path: /Audio/Imperial/Medieval/horn.ogg
+    crewCount: 10
+    armoredCrewCount: 10
+    aggroRange: 200
+    leashRange: 320
+    preferredDistance: 14
+    fireRange: 90
+    fireConeDegrees: 16
+    fireCooldown: 12
+    leadingAccuracy: 0.8
+    spawnDistance: 80

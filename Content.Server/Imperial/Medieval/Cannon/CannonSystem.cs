@@ -152,6 +152,36 @@ public sealed class CannonSystem : EntitySystem
         TryFire(ent, null);
     }
 
+    /// <summary>
+    /// Loads <paramref name="ammoPrototype"/> straight from the ship's stores and fires the cannon.
+    /// Intended for NPC-controlled ships.
+    /// </summary>
+    public bool TryNpcFire(EntityUid cannon, string ammoPrototype)
+    {
+        if (TerminatingOrDeleted(cannon) ||
+            !TryComp<CannonComponent>(cannon, out var component) ||
+            !TryComp<GunComponent>(cannon, out _))
+        {
+            return false;
+        }
+
+        var ent = new Entity<CannonComponent>(cannon, component);
+
+        if (component.State != CannonState.ReadyToFire)
+        {
+            var ammo = Spawn(ammoPrototype, Transform(cannon).Coordinates);
+            if (!TryInsertPayload(ent, ammo))
+            {
+                QueueDel(ammo);
+                return false;
+            }
+
+            component.State = CannonState.ReadyToFire;
+        }
+
+        return TryFire(ent, null);
+    }
+
     private bool TryStartRamrodDoAfter(Entity<CannonComponent> ent, EntityUid user, EntityUid used)
     {
         if (!TryGetRamrodNextState(ent.Comp.State, out _))
@@ -361,7 +391,11 @@ public sealed class CannonSystem : EntitySystem
         if (direction == default)
             return;
 
-        var smokeCoords = new EntityCoordinates(ent.Owner, direction.Normalized())
+        // Keep the smoke parented to the grid rather than to the cannon entity; smoke has an occluder
+        // component and must be a direct child of a grid/map.
+        var xform = Transform(ent.Owner);
+        var localOffset = xform.LocalRotation.RotateVec(direction.Normalized());
+        var smokeCoords = new EntityCoordinates(xform.ParentUid, xform.LocalPosition + localOffset)
             .SnapToGrid(EntityManager);
 
         var smoke = Spawn(ent.Comp.ShotSmokePrototype, smokeCoords);

@@ -184,3 +184,17 @@ ship-flagpole-color-purple = Фиолетовый
 ship-flagpole-color-yellow = Желтый
 ship-flagpole-color-blue = Синий
 ship-flagpole-color-none = Снять
+
+medieval-pirate-boss-ship-name = проклятый пиратский корабль
+medieval-pirate-boss-ship-announcement = Паруса на горизонте! В море замечен проклятый пиратский корабль. Координаты: ({$x}, {$y}).
+medieval-pirate-boss-ship-announcement-sender = Событие
+ent-MedievalNpcShipPirate = скелет-моряк
+    .desc = Павший моряк, который так и не сошёл со своего корабля.
+ent-MedievalNpcShipCaptain = скелет-капитан
+    .desc = Капитан проклятого пиратского корабля, который остаётся на своём посту даже после смерти.
+ent-MedievalNpcShipPirateSail = чёрный пиратский парус
+    .desc = Чёрный парус проклятого пиратского корабля.
+ent-MedievalNpcShipPirateSailReady = { ent-MedievalNpcShipPirateSail }
+    .desc = { ent-MedievalNpcShipPirateSail.desc }
+ent-MedievalNpcShipPirateSailShipup = { ent-MedievalNpcShipPirateSail }
+    .desc = { ent-MedievalNpcShipPirateSail.desc }

@@ -62,25 +62,38 @@ public sealed class MedievalShipFlagpoleSystemShared : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        _appearance.SetData(ent, MedievalShipFlagpoleVisuals.State, args.Action);
+        SetFlag(ent, args.Action);
 
         if (args.Action == MedievalShipFlagpoleMenuAction.None)
         {
-            RemComp<CartographerRadarMarkerComponent>(ent);
             if (_net.IsServer)
                 _audio.PlayPvs(MedievalShipSounds.SailClose, ent);
+            return;
+        }
+
+        if (_net.IsServer)
+            _audio.PlayPvs(MedievalShipSounds.SailOpen, ent);
+    }
+
+    /// <summary>
+    /// Applies a flag state directly, without the player interaction do-after.
+    /// </summary>
+    public void SetFlag(Entity<MedievalShipFlagpoleComponent> ent, MedievalShipFlagpoleMenuAction action)
+    {
+        _appearance.SetData(ent, MedievalShipFlagpoleVisuals.State, action);
+
+        if (action == MedievalShipFlagpoleMenuAction.None)
+        {
+            RemComp<CartographerRadarMarkerComponent>(ent);
             return;
         }
 
         EnsureComp<CartographerRadarMarkerComponent>(ent, out var marker);
 
         marker.RsiPath = ent.Comp.RsiPath;
-        marker.State = GetFlagState(args.Action);
+        marker.State = GetFlagState(action);
         marker.ZoomScaling = ent.Comp.IsZoomingScale;
         marker.Size = ent.Comp.Scale;
-
-        if (_net.IsServer)
-            _audio.PlayPvs(MedievalShipSounds.SailOpen, ent);
     }
 
     public static string GetFlagState(MedievalShipFlagpoleMenuAction action)

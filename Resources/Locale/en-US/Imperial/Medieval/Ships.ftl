@@ -317,3 +317,17 @@ ship-flagpole-color-legion = Legion
 ship-flagpole-color-insurgency = Insurgency
 ship-flagpole-color-collegium = Collegium
 ship-flagpole-color-mercenary = Mercenaries
+
+medieval-pirate-boss-ship-name = cursed pirate ship
+medieval-pirate-boss-ship-announcement = Sail ho! A cursed pirate ship has been sighted at sea. Coordinates: ({$x}, {$y}).
+medieval-pirate-boss-ship-announcement-sender = Event
+ent-MedievalNpcShipPirate = skeleton sailor
+    .desc = A deceased sailor who never left his ship.
+ent-MedievalNpcShipCaptain = skeleton captain
+    .desc = The captain of a cursed pirate ship, who remains at his post even after death.
+ent-MedievalNpcShipPirateSail = black pirate sail
+    .desc = A black sail from a cursed pirate ship.
+ent-MedievalNpcShipPirateSailReady = { ent-MedievalNpcShipPirateSail }
+    .desc = { ent-MedievalNpcShipPirateSail.desc }
+ent-MedievalNpcShipPirateSailShipup = { ent-MedievalNpcShipPirateSail }
+    .desc = { ent-MedievalNpcShipPirateSail.desc }
