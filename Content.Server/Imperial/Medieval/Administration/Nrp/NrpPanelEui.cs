@@ -4,7 +4,6 @@ using Content.Shared.Administration;
 using Content.Shared.Eui;
 using Content.Server.Administration;
 using Content.Shared.Imperial.Medieval.Administration.Nrp;
-using Content.Shared.Imperial.Medieval.PlayerCreations;
 
 namespace Content.Server.Imperial.Medieval.Administration.Nrp;
 
@@ -70,19 +69,22 @@ public sealed class NrpPanelEui : BaseEui
                 SendMessage(new NrpMessagesResponse(messages));
                 break;
             case ResolveNrpMessageMsg resolve:
-                if (!resolve.Message.TryResolve())
+                if (_nrpSystem.ResolveMessage(resolve.Message) is not { } message)
+                {
+                    SendRemoveMessage(resolve.Message);
                     return;
+                }
 
                 var isNrp = resolve.IsNrp;
                 if (isNrp)
                 {
-                    await _nrpSystem.AddPlayerNrpViolation(resolve.Message.PlayerId);
-                    var violations = await _nrpSystem.GetPlayerNrpViolations(resolve.Message.PlayerId, 3);
-                    _sawmill.Debug($"{resolve.Message.PlayerName}: {violations} nrp messages");
-                    _nrpSystem.OnViolation(resolve.Message, violations, Player.UserId);
+                    await _nrpSystem.AddPlayerNrpViolation(message.PlayerId);
+                    var violations = await _nrpSystem.GetPlayerNrpViolations(message.PlayerId, 3);
+                    _sawmill.Debug($"{message.PlayerName}: {violations} nrp messages");
+                    _nrpSystem.OnViolation(message, violations, Player.UserId);
                 }
-                _nrpSystem.RemoveMessage(resolve.Message);
-                _nrpSystem.AddResolveToStats(Player.Name, !isNrp, Player.UserId);
+
+                await _nrpSystem.AddResolveToStats(Player.Name, !isNrp, Player.UserId);
                 break;
             case NrpStatsRequest:
                 var roundStats = _nrpSystem.GetRoundStats();

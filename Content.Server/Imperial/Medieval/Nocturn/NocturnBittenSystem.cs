@@ -23,7 +23,7 @@ public sealed class NocturnBittenSystem : EntitySystem
             resist.TimeBeforeRemove -= frameTime;
             if (resist.TimeBeforeRemove <= 0)
             {
-                EntityManager.RemoveComponent<NocturnBittenComponent>(resist.Owner);
+                RemComp<NocturnBittenComponent>(resist.Owner);
             }
         }
     }

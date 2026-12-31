@@ -313,6 +313,16 @@
                   max: 5
     - type: Pullable
     - type: Appearance
+    - type: ItemToggle
+    - type: ToggleableVisuals
+      spriteLayer: light
+    - type: PointLight
+      enabled: false
+      mask: /Textures/Effects/LightMasks/cone.png
+      autoRot: true
+      radius: 6
+      netsync: false
+    - type: ItemTogglePointLight
     - type: GenericVisualizer
       visuals:
         enum.FoldedVisuals.State:

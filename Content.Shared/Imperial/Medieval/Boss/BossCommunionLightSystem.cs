@@ -30,7 +30,7 @@ public sealed class BossCommunionLightSystem : EntitySystem
         {
             if (!_prototypes.TryIndex(visual.Style, out var style) || !BossCommunionVisuals.Enabled(style, visual.Pattern)) continue;
             var now = _timing.CurTime - _metadata.GetPauseTime(uid, metadata);
-            if (visual.StackCenter is not { } center || !TryComp<TransformComponent>(visual.Boss, out var boss) ||
+            if (visual.StackCenter is not { } center || !TryComp(visual.Boss, out TransformComponent? boss) ||
                 boss.MapUid != xform.MapUid || !Exists(visual.Grid) || now < visual.StartTime || now >= visual.EndTime ||
                 !BossCommunionVisuals.UsesFog(visual))
             {

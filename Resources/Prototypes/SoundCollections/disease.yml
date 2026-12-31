@@ -82,3 +82,19 @@
   - /Audio/Imperial/Medieval/Emotes/Vomit/Male/mvomit_1.ogg
   - /Audio/Imperial/Medieval/Emotes/Vomit/Male/mvomit_2.ogg
 # imperial medieval "emotions" end
+
+- type: soundCollection
+  id: VulpkaninYawns
+  files:
+  - /Audio/Voice/Vulpkanin/vulp_yawn1.ogg
+  - /Audio/Voice/Vulpkanin/vulp_yawn2.ogg
+
+- type: soundCollection
+  id: VulpkaninSneeze
+  files:
+  - /Audio/Voice/Vulpkanin/vulp_sneeze.ogg
+
+- type: soundCollection
+  id: DionaSneeze
+  files:
+  - /Audio/Voice/Diona/diona_sneeze.ogg

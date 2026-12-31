@@ -27,7 +27,9 @@ public sealed partial class SpawnBlood : BasePlagueEffect
         if (!entMan.TryGetComponent<BloodstreamComponent>(uid, out var blood))
             return;
 
-        Solution sol = new(blood.BloodReagent, 20f);
+        var reference = blood.BloodReferenceSolution;
+        var sol = reference.Clone();
+        sol.ScaleTo(20);
         puddle.TrySpillAt(xform.Coordinates, sol, out _, false);
     }
 }

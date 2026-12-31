@@ -1,12 +1,12 @@
 # If you add a new trait, make sure to add the corresponding component to the whitelist in \Resources\Prototypes\Entities\Mobs\Player\clone.yml so it gets copied to clones correctly!
 
 - type: trait
+  cost: -4
   id: Blindness
   name: trait-blindness-name
   description: trait-blindness-desc
   traitGear: WhiteCane
-  category: MedievalBody # imperial medieval
-  cost: -4 # imperial medieval
+  category: MedievalBody
   whitelist:
     components:
       - Blindable
@@ -14,12 +14,12 @@
     - type: PermanentBlindness
 
 - type: trait
+  cost: -2
   id: PoorVision
   name: trait-poor-vision-name
   description: trait-poor-vision-desc
   traitGear: ClothingEyesGlasses
-  category: MedievalBody # imperial medieval
-  cost: -2 # imperial medieval
+  category: MedievalBody
   whitelist:
     components:
       - Blindable
@@ -28,11 +28,11 @@
       blindness: 4
 
 - type: trait
+  cost: -3
   id: Narcolepsy
   name: trait-narcolepsy-name
   description: trait-narcolepsy-desc
-  category: MedievalBody # imperial medieval
-  cost: -3 # imperial medieval
+  category: MedievalBody
   components:
     - type: Narcolepsy
       maxTimeBetweenIncidents: 600
@@ -58,45 +58,23 @@
   - type: BlackAndWhiteOverlay
 
 - type: trait
+  cost: -2
   id: Muted
   name: trait-muted-name
   description: trait-muted-desc
-  category: MedievalBody # imperial medieval
-  cost: -2 # imperial medieval
+  category: MedievalBody
   blacklist:
     components:
       - BorgChassis
   components:
     - type: Muted
 
-# Imperial Medieval Start
-# - type: trait
-#   id: Paracusia
-#   name: trait-paracusia-name
-#   description: trait-paracusia-desc
-#   category: Disabilities
-#   components:
-#     - type: Paracusia
-#       minTimeBetweenIncidents: 0.1
-#       maxTimeBetweenIncidents: 300
-#       maxSoundDistance: 7
-#       sounds:
-#         collection: Paracusia
-# Imperial Medieval End
-
 - type: trait
   id: Hemophilia
   name: trait-hemophilia-name
   description: trait-hemophilia-desc
   category: Disabilities
-  components:
-  - type: Hemophilia
-
-#- type: trait
-#  id: ImpairedMobility
-#  name: trait-impaired-mobility-name
-#  description: trait-impaired-mobility-desc
-#  traitGear: OffsetCane
-#  category: Disabilities
-#  components:
-#    - type: ImpairedMobility
+  specials:
+  - !type:ApplyStatusEffectSpecial
+    statusEffects:
+    - TraitStatusEffectHemophilia

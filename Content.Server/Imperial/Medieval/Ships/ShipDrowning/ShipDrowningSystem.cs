@@ -89,7 +89,7 @@ public sealed class ShipDrowningSystem : EntitySystem
 
     private void SinkShip(EntityUid ship)
     {
-        EntityManager.QueueDeleteEntity(ship);
+        QueueDel(ship);
     }
 
     private void OnShipTerminating(EntityUid uid, ShipDrowningComponent component, ref EntityTerminatingEvent args)
@@ -133,11 +133,11 @@ public sealed class ShipDrowningSystem : EntitySystem
     private void UpdateMoverRelativeEntities(EntityUid gridUid, EntityUid mapUid)
     {
         var oldRelativeRotation = Angle.Zero;
-        if (TryComp<TransformComponent>(gridUid, out var oldRelativeXform))
+        if (TryComp(gridUid, out TransformComponent? oldRelativeXform))
             oldRelativeRotation = _transform.GetWorldRotation(oldRelativeXform);
 
         var newRelativeRotation = Angle.Zero;
-        if (TryComp<TransformComponent>(mapUid, out var newRelativeXform))
+        if (TryComp(mapUid, out TransformComponent? newRelativeXform))
             newRelativeRotation = _transform.GetWorldRotation(newRelativeXform);
 
         var diff = newRelativeRotation - oldRelativeRotation;

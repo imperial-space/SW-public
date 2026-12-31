@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Components;
 using System.Linq;
 using Content.Shared.Damage;
 using Content.Shared.Ghost;
@@ -37,7 +38,7 @@ public sealed partial class BossSystem
         var previousMax = boss.MaxHealth;
         boss.MaxHealth = MathF.Round(previousMax + (Math.Max(previousMax, scaling.MaxHealth) - previousMax) * fraction);
         if (boss.UseDamageableHealth && TryComp<DamageableComponent>(uid, out var damageable))
-            boss.Health = Math.Max(0, boss.MaxHealth - damageable.TotalDamage.Float());
+            boss.Health = Math.Max(0, boss.MaxHealth - _damage.GetTotalDamage((uid, damageable)).Float());
         else
             boss.Health += boss.MaxHealth - previousMax;
     }

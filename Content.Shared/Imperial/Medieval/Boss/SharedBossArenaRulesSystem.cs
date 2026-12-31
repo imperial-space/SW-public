@@ -1,7 +1,7 @@
 using System.Linq;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
-using Content.Shared.EntityEffects.Effects;
+using Content.Shared.EntityEffects.Effects.Damage;
 using Content.Shared.Ghost;
 using Content.Shared.Item;
 using Content.Shared.Throwing;
@@ -112,7 +112,7 @@ public sealed class SharedBossArenaRulesSystem : EntitySystem
             args.Cancelled = true;
     }
 
-    public bool IsArena(EntityUid uid) => TryComp<TransformComponent>(uid, out var xform) && xform.MapUid is { } map && HasComp<BossArenaRulesComponent>(map);
+    public bool IsArena(EntityUid uid) => TryComp(uid, out TransformComponent? xform) && xform.MapUid is { } map && HasComp<BossArenaRulesComponent>(map);
     public bool PreservesArmor(EntityUid target, EntityUid? origin) => origin is { } source && HasComp<BossArenaAttackSourceComponent>(source) && IsArena(source) && IsArena(target) && Transform(source).MapUid == Transform(target).MapUid && RuleDenied(target, BossArenaRule.Armor);
     public bool IsArena(EntityCoordinates coordinates) => IsArena(coordinates.EntityId);
     public bool IsArena(MapCoordinates coordinates)
@@ -175,7 +175,7 @@ public sealed class SharedBossArenaRulesSystem : EntitySystem
     public bool RuleDenied(EntityUid target, BossArenaRule rule, BossArenaDamageKind kind = BossArenaDamageKind.Direct)
     {
         var map = HasComp<BossArenaRulesComponent>(target) ? target :
-            TryComp<TransformComponent>(target, out var xform) ? xform.MapUid : null;
+            TryComp(target, out TransformComponent? xform) ? xform.MapUid : null;
         if (map == null || !HasComp<BossArenaRulesComponent>(map)) return false;
         var request = new BossArenaRuleEvent(Comp<BossArenaRulesComponent>(map.Value), rule, kind);
         RaiseLocalEvent(ref request);                                  // no installed rule means normal behavior
@@ -318,11 +318,11 @@ public sealed class SharedBossArenaRulesSystem : EntitySystem
         return true;
     }
 
-    public void ApplySpellEffect(EntityEffect effect, EntityEffectBaseArgs args, EntityUid source, bool offensive = false)
+    public void ApplySpellEffect(EntityEffect effect, EntityUid target, EntityUid source, bool offensive = false, EntityUid? user = null)
     {
         using var scope = WithSource(source, BossArenaDamageKind.Spells);
-        if (offensive && BlocksFriendlyEffect(args.TargetEntity, source) && effect is not HealthChange)
+        if (offensive && BlocksFriendlyEffect(target, source) && effect is not HealthChange)
             return;
-        effect.Effect(args);
+        EntityManager.System<SharedEntityEffectsSystem>().TryApplyEffect(target, effect, user: user ?? source);
     }
 }

@@ -19,8 +19,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: SpellCastEffect
     effectProto: ObeliskSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -69,8 +72,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 35
@@ -113,8 +119,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 35

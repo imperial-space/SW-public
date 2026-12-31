@@ -1,3 +1,4 @@
+using Content.Shared.Store.Components;
 using System.Linq;
 using Content.Server.Store.Components;
 using Content.Shared.FixedPoint;
@@ -486,7 +487,7 @@ public sealed partial class TradingSystem
         return true;
     }
 
-    private void SpawnCurrencyFor(EntityUid recipient, Dictionary<FixedPoint2, string> cash, int amount)
+    private void SpawnCurrencyFor(EntityUid recipient, Dictionary<FixedPoint2, Robust.Shared.Prototypes.EntProtoId> cash, int amount)
     {
         FixedPoint2 remaining = amount;
         var coordinates = Transform(recipient).Coordinates;
@@ -496,7 +497,7 @@ public sealed partial class TradingSystem
             if (amountToSpawn <= 0)
                 continue;
 
-            var entities = _stack.SpawnMultiple(cash[value], amountToSpawn, coordinates);
+            var entities = _stack.SpawnMultipleAtPosition(cash[value], amountToSpawn, coordinates);
             foreach (var entity in entities)
             {
                 _delivery.Deliver(entity, recipient);

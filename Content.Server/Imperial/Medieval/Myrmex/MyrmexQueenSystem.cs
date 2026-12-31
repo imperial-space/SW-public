@@ -42,7 +42,7 @@ public sealed partial class MyrmexQueenSystem : EntitySystem
         if (!TryComp<MyrmexHungerComponent>(uid, out var hunger))
             return;
 
-        if (!TryComp<TransformComponent>(uid, out var transform))
+        if (!TryComp(uid, out TransformComponent? transform))
             return;
 
         args.Handled = true;

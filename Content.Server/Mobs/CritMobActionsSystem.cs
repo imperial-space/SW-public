@@ -1,14 +1,16 @@
-﻿using Content.Server.Administration;
+﻿// Imperial medieval CriticalMobActions start
+using Content.Shared.Damage.Systems;
+using Content.Server.Administration;
+// Imperial medieval CriticalMobActions end
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
-using Content.Server.Speech.Muting;
+using Content.Shared.Chat;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Server.Console;
 using Robust.Shared.Player;
 using Content.Shared.Speech.Muting;
-using Content.Shared.Chat;
 using Content.Shared.Damage;
 
 namespace Content.Server.Mobs;

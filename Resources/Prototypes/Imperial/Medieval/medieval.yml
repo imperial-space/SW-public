@@ -1619,7 +1619,7 @@
     size: Tiny
   - type: Construction
     graph: MedievalChemistryEmptyBottle01
-    node: ground
+    node: MedievalChemistryEmptyBottle01
 
 - type: entity
   parent: ChemistryEmptyBottle02
@@ -1631,7 +1631,7 @@
     size: Tiny
   - type: Construction
     graph: MedievalChemistryEmptyBottle02
-    node: ground
+    node: MedievalChemistryEmptyBottle02
 
 - type: entity
   parent: ChemistryEmptyBottle03
@@ -1643,7 +1643,7 @@
     size: Tiny
   - type: Construction
     graph: MedievalChemistryEmptyBottle03
-    node: ground
+    node: MedievalChemistryEmptyBottle03
 
 - type: entity
   parent: ChemistryEmptyBottle04
@@ -1655,7 +1655,7 @@
     size: Tiny
   - type: Construction
     graph: MedievalChemistryEmptyBottle04
-    node: ground
+    node: MedievalChemistryEmptyBottle04
 
 - type: construction
   name: бутылёк
@@ -2171,14 +2171,12 @@
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Misc/mdvhealthanalyzer.rsi
-    netsync: false
-    state: icon
     layers:
     - state: icon
     - state: analyzer
       shader: unshaded
-      visible: true
-      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+      visible: false
+      map: [ "enum.ToggleableVisuals.Layer" ]
   - type: PowerCellDraw
     drawRate: 0
     useRate: 0
@@ -2190,6 +2188,8 @@
     interfaces:
       enum.HealthAnalyzerUiKey.Key:
         type: HealthAnalyzerBoundUserInterface
+  - type: ItemToggle
+    onUse: false
   - type: HealthAnalyzer
     scanningEndSound:
       path: "/Audio/Imperial/Medieval/magic-power.ogg"
@@ -2199,9 +2199,9 @@
   - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.PowerCellSlotVisuals.Enabled:
-        enum.PowerDeviceVisualLayers.Powered:
-          True: { visible: false }
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { visible: true }
           False: { visible: false }
   - type: ItemSlots
     slots:
@@ -2362,8 +2362,10 @@
       plagueProgressionDecayPerUse: 1
       damageContainers: [Biological, Forged]
       damage:
-        groups:
-          Brute: -15 # 5 for each type in the group
+        types:
+          Blunt: -5
+          Slash: -5
+          Piercing: -5
       healingBeginSound:
         path: "/Audio/Items/Medical/brutepack_begin.ogg"
       healingEndSound:
@@ -7233,11 +7235,12 @@
     damageContainers:
       - Shield
     damage:
-      groups:
-        Brute: -1000
       types:
         Heat: -1000
         Structural: -1000
+        Blunt: -333.33
+        Slash: -333.33
+        Piercing: -333.34
     delay: 3
     selfHealPenaltyMultiplier: 1
     healingBeginSound:
@@ -7399,7 +7402,7 @@
     effectPrototype: EffectSparks
   - type: Construction
     graph: MedievalFlinter
-    node: ground
+    node: MedievalFlinter
 
 - type: construction
   name: огниво
@@ -7510,7 +7513,7 @@
     - Torch
   - type: Construction
     graph: MedievalTorch
-    node: ground
+    node: MedievalTorch
 
 - type: construction
   name: факел с тряпкой
@@ -8076,7 +8079,7 @@
         - Catwalk
   - type: TileEntityEffect
     effects:
-    - !type:ExtinguishReaction
+    - !type:Extinguish
   - type: IconSmooth
     key: water
     base: water
@@ -8089,7 +8092,7 @@
   id: ActionSpellwardSpawn
   name: Spawn TP
   description: Spawn urist
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Action
     icon: { sprite: deprecated.rsi, state: deprecated}
@@ -8100,7 +8103,7 @@
 
 - type: entity
   id: BloodParticles
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Magic/MultiCurrency/WeakeningWave/icons.rsi
@@ -8339,7 +8342,7 @@
     tags:
       - Payload
       - ClothMade
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
     useSound:
       collection: IanBark

@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Numerics;
 using Content.Shared.Damage;
 using Content.Shared.Imperial.Medieval.Magic;

@@ -12,29 +12,27 @@
     Flammable:
       methods: [ Touch ]
       effects:
-      - !type:FlammableReaction
+      - !type:Flammable
         multiplier: 0.8
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
-            Radiation: 8
-    Gas:
+            Radiation: 2.66
+    Respiration:
       effects:
-      - !type:HealthChange
-        scaleByQuantity: true
+      - !type:EvenHealthChange
         ignoreResistances: true
         damage:
-           groups:
-            Brute: -4
-            Burn: -6
-            Toxin: -4
-            Airloss: -2
+          Brute: -4
+          Burn: -6
+          Toxin: -4
+          Airloss: -2
       - !type:ModifyStatusEffect
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: Thermonium
           min: 0.5
         effectProto: StatusEffectForcedSleeping

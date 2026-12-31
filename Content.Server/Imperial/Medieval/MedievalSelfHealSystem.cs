@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.MedievalSelfHeal.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Audio.Systems;
@@ -15,7 +16,7 @@ namespace Content.Server.MagicPotionsMaker
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
         [Dependency] private readonly TransformSystem _transformSystem = default!;
         [Dependency] private readonly DamageableSystem _damage = default!;

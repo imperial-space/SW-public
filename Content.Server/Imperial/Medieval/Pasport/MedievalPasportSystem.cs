@@ -17,7 +17,7 @@ namespace Content.Server.MedievalPasport
     {
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly MetaDataSystem _metaData = default!;
         [Dependency] private readonly SharedHandsSystem _hands = default!;
 
@@ -53,16 +53,16 @@ namespace Content.Server.MedievalPasport
             comp.PasportEntity = Spawn(comp.Pasport, coords);
             _hands.TryPickupAnyHand(uid, comp.PasportEntity.Value);
             var pasport = EnsureComp<MedievalPasportComponent>(comp.PasportEntity.Value);
-            if (TryComp<MetaDataComponent>(uid, out var metadata))
+            if (TryComp(uid, out MetaDataComponent? metadata))
                 pasport.PersonName = metadata.EntityName;
-            if (TryComp<HumanoidAppearanceComponent>(uid, out var appearance))
+            if (TryComp<HumanoidProfileComponent>(uid, out var appearance))
             {
                 if (appearance.Sex == Sex.Male)
                     pasport.PersonGender = "мужской";
                 else
                     pasport.PersonGender = "женский";
-                pasport.PersonAge = appearance.Age.ToString();
-                pasport.PersonRace = appearance.Species.ToString();
+                pasport.PersonAge = $"{appearance.Age}";
+                pasport.PersonRace = appearance.Species;
             }
             pasport.PersonJob = comp.PersonJob;
             _metaData.SetEntityName(comp.PasportEntity.Value, "волшебное удостоверение " + pasport.PersonName);

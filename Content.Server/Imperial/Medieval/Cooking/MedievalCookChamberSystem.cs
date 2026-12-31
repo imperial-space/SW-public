@@ -173,7 +173,7 @@ public sealed class MedievalCookChamberSystem : EntitySystem
                 damage = DamageSpecifier.ApplyModifierSet(damage, gloves.Comp.DamageProtection);
         }
 
-        var dealt = _damageable.TryChangeDamage(user, damage, origin: item);
+        var dealt = _damageable.ChangeDamage(user, damage, origin: item);
         if (dealt == null || !dealt.AnyPositive())
             return false;
 

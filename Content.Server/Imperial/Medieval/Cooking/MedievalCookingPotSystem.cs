@@ -102,7 +102,7 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         }
 
         if (_whitelist.IsWhitelistPass(pot.IngredientWhitelist, args.Used)
-            && !_whitelist.IsBlacklistPass(pot.IngredientBlacklist, args.Used))
+            && !_whitelist.IsWhitelistPass(pot.IngredientBlacklist, args.Used))
         {
             args.Handled = true;
             AddIngredient(uid, pot, args.User, args.Used);
@@ -193,12 +193,12 @@ public sealed class MedievalCookingPotSystem : EntitySystem
         // one unit from a stack at a time
         if (TryComp<StackComponent>(item, out var stack) && stack.Count > 1)
         {
-            if (_stack.Split(item, 1, Transform(user).Coordinates, stack) is not { } unit)
+            if (_stack.Split((item, stack), 1, Transform(user).Coordinates) is not { } unit)
                 return;
 
             if (!_container.Insert(unit, pot.Ingredients))
             {
-                _stack.TryAdd(unit, item);
+                _stack.TryMergeStacks(unit, item, out _);
                 return;
             }
         }

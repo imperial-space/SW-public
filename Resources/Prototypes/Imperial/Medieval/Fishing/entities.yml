@@ -1,9 +1,7 @@
 - type: entity
-  id: FishingRodT1
-  suffix: medieval
+  id: BaseMedievalFishingRod
   parent: BaseItem
-  name: fishing rod
-  description: A simple fishing rod.
+  abstract: true
   components:
   - type: FishingRod
     bobberPrototype: FishingBobber
@@ -44,9 +42,20 @@
         type: FishingBoundUserInterface
 
 - type: entity
+  id: FishingRodT1
+  suffix: medieval
+  parent: BaseMedievalFishingRod
+  name: fishing rod
+  description: A simple fishing rod.
+  components:
+  - type: Construction
+    graph: FishingRodT1Construction
+    node: FishingRodT1
+
+- type: entity
   id: FishingRodT2
   suffix: medieval
-  parent: FishingRodT1
+  parent: BaseMedievalFishingRod
   name: fishing rod t2
   description: A reinforced fishing rod.
   components:
@@ -63,7 +72,7 @@
 - type: entity
   id: FishingRodT3
   suffix: medieval
-  parent: FishingRodT1
+  parent: BaseMedievalFishingRod
   name: fishing rod t3
   description: An expert fishing rod.
   components:

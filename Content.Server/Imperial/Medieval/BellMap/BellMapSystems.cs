@@ -37,7 +37,7 @@ public sealed partial class BellMapSystem : EntitySystem
         }
 
         var mapId = _transformSystem.GetMapId(ev.Target);
-        var all = _mindSystem.GetAliveHumans();
+        var all = EntityManager.System<Content.Shared.Objectives.Systems.TargetSystem>().GetAliveHumans();
         foreach (var mind in all)
         {
             if (mind.Comp.CurrentEntity == null) continue; // Skip if mind doesn't have an entity.

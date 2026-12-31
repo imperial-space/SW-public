@@ -3,7 +3,7 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Client.UserInterface.Controls;
 
-namespace Imperial.Medieval.UniversalLock.Lock;
+namespace Content.Client.Imperial.Medieval.UniversalLock.Lock;
 
 [GenerateTypedNameReferences]
 public sealed partial class UniversalLockWindow : DefaultWindow

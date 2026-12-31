@@ -19,10 +19,16 @@
 
 - type: entity
   id: PartElf
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Elf body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Mobs/Species/Human/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Elf
   - type: Extractable
     juiceSolution:
       reagents:
@@ -34,7 +40,7 @@
 - type: entity
   id: TorsoElf
   name: "Elf torso"
-  parent: [PartElf, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartElf ]
   components:
   - type: Sprite
     sprite: Mobs/Species/Human/parts.rsi
@@ -50,7 +56,7 @@
 - type: entity
   id: HeadElf
   name: "Elf head"
-  parent: [PartDarkElf, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartElf ]
   components:
   - type: Sprite
     sprite: Mobs/Species/Human/parts.rsi
@@ -102,59 +108,30 @@
     maxReagents: 5
     metabolizerTypes: [Elf]
 
-- type: body
+- type: markingsGroup
   id: Elf
-  name: "elf"
-  root: torso
-  slots:
-    head:
-      part: HeadElf
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoElf
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-      organs:
-        heart: OrganElfHeart
-        lungs: OrganHumanLungs
-        stomach: OrganElfStomach
-        liver: OrganElfLiver
-        kidneys: OrganHumanKidneys
-    right arm:
-      part: RightArmHuman
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmHuman
-      connections:
-      - left hand
-    right hand:
-      part: RightHandHuman
-    left hand:
-      part: LeftHandHuman
-    right leg:
-      part: RightLegHuman
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegHuman
-      connections:
-      - left foot
-    right foot:
-      part: RightFootHuman
-    left foot:
-      part: LeftFootHuman
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
+      required: true
+      default: [ ElfEarsStandart ]
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.Chest:
+      limit: 2
+      required: false
+  appearances:
+    enum.HumanoidVisualLayers.HeadTop:
+      matchSkin: true
 
 - type: metabolizerType
   id: Elf
-  name: elf
+  name: metabolizer-type-elf
 
 - type: entity
   save: false
@@ -187,9 +164,30 @@
     noRot: true
     drawdepth: Mobs
     scale: 0.97, 1.03
-  - type: Body
-    prototype: Elf
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoElf
+      Head: HeadElf
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandRight: OrganHumanHandRight
+      HandLeft: OrganHumanHandLeft
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganElfHeart
+      Stomach: OrganElfStomach
+      Liver: OrganElfLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Elf
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -235,8 +233,6 @@
       Unsexed: MaleHuman
   - type: Speech
     speechSounds: Alto
-  - type:  HumanoidAppearance
-    species: Elf
   - type: Mana
     maxManaRaceModifier: 1.12
     regenRaceModifier: 1.12
@@ -248,13 +244,40 @@
             sprite: Mobs/Species/Human/displacement.rsi
             state: jumpsuit-female
   - type: Bloodstream
-    bloodReagent: ElvishBlood
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: ElvishBlood
+        Quantity: 300
 
 - type: entity
-  parent: BaseSpeciesDummy
+  parent: BaseSpeciesAppearance
   id: MobElfDummy
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
+  - type: InitialBody
+    organs:
+      Torso: TorsoElf
+      Head: HeadElf
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandRight: OrganHumanHandRight
+      HandLeft: OrganHumanHandLeft
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganElfHeart
+      Stomach: OrganElfStomach
+      Liver: OrganElfLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Elf
   - type: Sprite
     scale: 0.97, 1.03
   - type: Inventory
@@ -270,8 +293,6 @@
   name: Лесной эльф
   roundStart: true
   prototype: MobElf
-  sprites: MobHumanSprites
-  markingLimits: MobElfMarkingLimits
   dollPrototype: MobElfDummy
   skinColoration: TintedHues
   minAge: 18

@@ -1,3 +1,4 @@
+using Content.Shared.Body;
 using Content.Server.Imperial.Medieval.Skills;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
@@ -125,7 +126,7 @@ public sealed class GhostSkillProfileSystem : EntitySystem
 
     private void ApplySkills(EntityUid target, Dictionary<string, int> levels)
     {
-        if (!HasComp<HumanoidAppearanceComponent>(target) &&
+        if (!HasComp<HumanoidProfileComponent>(target) &&
             !HasComp<SkillsComponent>(target) &&
             !(HasComp<BodyComponent>(target) &&
               HasComp<HandsComponent>(target) &&

@@ -40,7 +40,7 @@ public abstract partial class SharedSkillsSystem
             return;
 
         args.Cancelled = true;
-        args.FailReason = "Вы слишком глупы.";
+        args.FailReason = Loc.GetString("medieval-skills-cannot-write");
     }
 
 
@@ -63,27 +63,14 @@ public abstract partial class SharedSkillsSystem
                 {
                     var message = new FormattedMessage();
 
+                    TryComp<SkillsComponent>(user, out var examinerComp);
                     foreach (var level in component.Levels)
                     {
                         message.AddText($"{Loc.GetString($"skill-{level.Key.ToLower()}-name")}: ");
 
-                        string hex = GetColorForDiff(0);
-
-                        Dictionary<string, int> levels = new()
-                        {
-                            ["Agility"] = 10,
-                            ["Strength"] = 10,
-                            ["Vitality"] = 10,
-                            ["Endurance"] = 10,
-                            ["Intelligence"] = 10
-                        };
-
-                        if (TryComp<SkillsComponent>(user, out var examinerComp))
-                            levels = examinerComp.Levels;
-
-                        var diff = component.Levels[level.Key] - levels[level.Key];
-
-                        hex = GetColorForDiff(diff);
+                        var baseline = examinerComp?.Levels.GetValueOrDefault(level.Key, 10) ?? 10;
+                        var diff = level.Value - baseline;
+                        var hex = GetColorForDiff(diff);
                         message.PushColor(Color.FromHex(hex));
                         message.AddText(Loc.GetString(GetTextForDiff(diff)));
                         message.Pop();
@@ -115,7 +102,7 @@ public abstract partial class SharedSkillsSystem
                     var ev = new GetEnteredChatMessageMessage(GetNetEntity(uid), GetNetEntity(args.User));
                     RaiseNetworkEvent(ev, session);
                 },
-                Text = Loc.GetString("Заглянуть в голову"),
+                Text = Loc.GetString("examine-skills-read-mind"),
                 Category = VerbCategory.Examine,
                 Disabled = !args.CanAccess,
                 Message = args.CanAccess ? null : Loc.GetString("detail-examinable-verb-disabled"),
@@ -172,8 +159,7 @@ public abstract partial class SharedSkillsSystem
             <= 8 => "#ff9100", // substantially-higher — оранжевый
             <= 10 => "#ff6a00", // much-higher — тёмно-оранжевый
             <= 12 => "#ff3d00", // significantly-higher
-            <= 25 => "#ff0000", // immensely-higher — красный
-            _ => "#d1d1d1"  // fallback
+            _ => "#ff0000" // immensely-higher — красный
         };
     }
 
@@ -195,7 +181,7 @@ public abstract partial class SharedSkillsSystem
             <= 8 => "examine-skills-substantially-higher",
             <= 10 => "examine-skills-much-higher",
             <= 12 => "examine-skills-significantly-higher",
-            <= 25 => "examine-skills-immensely-higher"
+            _ => "examine-skills-immensely-higher"
         };
     }
 }

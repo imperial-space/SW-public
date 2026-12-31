@@ -105,10 +105,11 @@
       soundHit:
         path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
       damage:
-        groups:
-          Brute: 48
         types:
           Structural: 70
+          Blunt: 16
+          Slash: 16
+          Piercing: 16
       range: 2.5
       attackRate: 1
     - type: StaminaDamageOnHit
@@ -167,7 +168,7 @@
       - map: ["enum.DamageStateVisualLayers.Base"]
         state: alive
       sprite: Imperial/Medieval/Mobs/Bosses/Dragons/babyice.rsi
-    - type: HitscanBatteryAmmoProvider
+    - type: BatteryAmmoProvider
       proto: MedievalProjectileWaterSphereSmallDragon
       fireCost: 1
     - type: Battery

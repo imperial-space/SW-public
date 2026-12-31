@@ -18,6 +18,8 @@ namespace Content.Client.Imperial.Medieval.Plague;
 
 public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
 {
+    private static readonly ProtoId<FactionIconPrototype> MedievalPlagueImmuneId = "MedievalPlagueImmune";
+
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IOverlayManager _overlayMan = default!;
@@ -76,7 +78,7 @@ public sealed partial class MedievalPlagueSystem : SharedMedievalPlagueSystem
 
     private void OnImmuneGetStatusIcons(EntityUid uid, MedievalPlagueImmuneComponent component, ref GetStatusIconsEvent args)
     {
-        var proto = _proto.Index<FactionIconPrototype>("MedievalPlagueImmune");
+        var proto = _proto.Index(MedievalPlagueImmuneId);
         args.StatusIcons.Add(proto);
     }
 

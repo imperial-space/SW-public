@@ -127,7 +127,7 @@
     - reagents: [Water, SpaceCleaner]
       methods: [Touch]
       effects:
-      - !type:WashCreamPieReaction
+      - !type:WashCreamPie
   - type: StatusEffects
     allowed:
     - IllitidFlashed
@@ -342,8 +342,10 @@
     raffle:
       settings: default
   - type: Body
-    prototype: Forged
-    requiredLegs: 2
+  - type: EntityTableContainerFill
+    containers:
+      body_organs: !type:NestedSelector
+        tableId: MedievalForgedBody
   - type: Forged
   - type: Hunger
     hungerThresholdAlerts: {}
@@ -471,4 +473,3 @@
       blacklist:
         tags:
         - PetOnly
-

@@ -1,4 +1,5 @@
-﻿using Content.Server.Administration;
+﻿using Content.Shared.Damage.Systems;
+using Content.Server.Administration;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared.Buckle;

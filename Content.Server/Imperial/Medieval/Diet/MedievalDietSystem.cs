@@ -3,12 +3,12 @@ using Content.Server.Botany.Components;
 using Content.Server.EntityEffects;
 using Content.Shared.EntityEffects.EffectConditions;
 using Content.Server.Imperial.Medieval.NeedSleep;
-using Content.Shared.Body.Prototypes;
+using Content.Shared.Metabolism;
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
-using Content.Shared.EntityEffects.Effects;
+using Content.Shared.EntityEffects.Effects.Body;
 using Content.Shared.Imperial.Medieval.Cooking;
 using Content.Shared.Imperial.Medieval.Diet;
 using Content.Shared.Nutrition;
@@ -29,7 +29,6 @@ public sealed class MedievalDietSystem : EntitySystem
     [Dependency] private readonly IngestionSystem _ingestion = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly EntityEffectSystem _effects = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly HungerSystem _hunger = default!;
     [Dependency] private readonly SharedMedievalDietBonusSystem _bonuses = default!;
@@ -37,7 +36,7 @@ public sealed class MedievalDietSystem : EntitySystem
     [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
 
-    private static readonly ProtoId<MetabolismGroupPrototype> FoodMetabolism = new("Food");
+    private static readonly ProtoId<MetabolismStagePrototype> FoodMetabolism = new("Digestion");
 
     private readonly List<MedievalFoodGroupPrototype> _groups = new();
     private readonly Dictionary<string, MedievalCookRecipePrototype> _dishRecipes = new();
@@ -85,14 +84,14 @@ public sealed class MedievalDietSystem : EntitySystem
         _satiety.Clear();
         foreach (var reagent in _proto.EnumeratePrototypes<ReagentPrototype>())
         {
-            if (reagent.Metabolisms == null || !reagent.Metabolisms.TryGetValue(FoodMetabolism, out var entry))
+            if (reagent.Metabolisms == null || !reagent.Metabolisms.Metabolisms.TryGetValue(FoodMetabolism, out var entry))
                 continue;
 
             var factor = 0f;
             foreach (var effect in entry.Effects)
             {
                 if (effect is SatiateHunger satiate)
-                    factor += satiate.NutritionFactor;
+                    factor += satiate.Factor;
             }
 
             if (factor > 0)
@@ -394,8 +393,8 @@ public sealed class MedievalDietSystem : EntitySystem
                 MatchesEntity(food, group.Entities))
                 continue;
 
-            var condition = new OrganType { Type = diet.RawMetabolizer.Id };
-            return _effects.OrganCondition(condition, (uid, null)) ? group : null;
+            return TryComp<MetabolizerComponent>(uid, out var organ) &&
+                   organ.MetabolizerTypes?.Contains(diet.RawMetabolizer) == true ? group : null;
         }
 
         return null;

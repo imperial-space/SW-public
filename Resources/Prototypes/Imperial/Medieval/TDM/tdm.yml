@@ -1,7 +1,7 @@
 - type: entity
   id: TDM
   parent: BaseGameRule
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: TDMRule
 

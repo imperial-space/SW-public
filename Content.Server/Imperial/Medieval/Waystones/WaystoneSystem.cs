@@ -1,3 +1,4 @@
+using Content.Shared.Chat;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Systems;
@@ -293,7 +294,7 @@ public sealed class WaystoneSystem : EntitySystem
             return;
 
         int toTake = Math.Min(needed, stack.Count);
-        _stack.Use(args.Used, toTake, stack);
+        _stack.TryUse((args.Used, stack), toTake);
         args.Handled = true;
 
         entity.Comp.CurrentPaid += toTake;
@@ -364,7 +365,7 @@ public sealed class WaystoneSystem : EntitySystem
     private void ExecuteTeleport(Entity<WaystoneComponent> entity, Entity<WaystoneComponent> entityTarget)
     {
         if (entity.Comp.User is not { } user ||
-            !EntityManager.EntityExists(user))
+            !Exists(user))
             return;
 
         var xform = Transform(entityTarget);
@@ -377,7 +378,7 @@ public sealed class WaystoneSystem : EntitySystem
         EntityUid? mount = null;
         if (TryComp<BuckleComponent>(user, out var buckle) &&
             buckle.BuckledTo is { } buckledTo &&
-            EntityManager.EntityExists(buckledTo))
+            Exists(buckledTo))
         {
             mount = buckledTo;
         }

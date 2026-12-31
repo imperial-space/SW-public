@@ -12,6 +12,8 @@ namespace Content.Client.Imperial.Medieval.ItemShow;
 
 public sealed class ItemDisplayOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IEyeManager _eyeManager = default!;
@@ -31,7 +33,7 @@ public sealed class ItemDisplayOverlay : Overlay
         _spriteSystem = _entityManager.System<SpriteSystem>();
         _entityLookupSystem = _entityManager.System<EntityLookupSystem>();
 
-        _shader = _prototypeManager.Index<ShaderPrototype>("unshaded").Instance();
+        _shader = _prototypeManager.Index(UnshadedShader).Instance();
 
         var textureSpecifier = new SpriteSpecifier.Texture(new ResPath("/Textures/Imperial/Medieval/Interface/ItemDisplay/bouble.png"));
         _boubleTexture = _spriteSystem.Frame0(textureSpecifier);

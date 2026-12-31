@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System;
 using System.Collections.Generic;
 using Content.Server.Imperial.Medieval.Ships.Wave;

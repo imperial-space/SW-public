@@ -125,7 +125,7 @@ public sealed class MeleeSwingVisualSystem : EntitySystem
     public void PlaySwing(EntityUid user, EntityUid weapon, Vector2 localAim, bool leftToRight)
     {
         if (!TryComp<MeleeSwingComponent>(weapon, out var effect) || !_prototypes.TryIndex(effect.Style, out var style) ||
-            !TryComp<TransformComponent>(user, out var xform) || localAim.LengthSquared() <= 0)
+            !TryComp(user, out TransformComponent? xform) || localAim.LengthSquared() <= 0)
             return;
         var parentRotation = _transform.GetWorldRotation(xform) - xform.LocalRotation;
         var rotation = MeleeSwingVisuals.SwingTextureRotation(localAim, parentRotation);
@@ -137,6 +137,8 @@ public sealed class MeleeSwingVisualSystem : EntitySystem
 
 public sealed class MeleeSwingOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
     private readonly IResourceCache _resources;
     private readonly IGameTiming _timing;
@@ -153,7 +155,7 @@ public sealed class MeleeSwingOverlay : Overlay
         _transform = entities.System<SharedTransformSystem>();
         _resources = resources;
         _timing = timing;
-        _shader = prototypes.Index<ShaderPrototype>("unshaded").Instance();
+        _shader = prototypes.Index(UnshadedShader).Instance();
         ZIndex = (int)Content.Shared.DrawDepth.DrawDepth.HighFloorObjects;
     }
 

@@ -12,6 +12,10 @@ namespace Content.Client.Imperial.Medieval.Plague;
 
 public sealed class VomitSicknessOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> BlurryVisionXShader = "BlurryVisionX";
+    private static readonly ProtoId<ShaderPrototype> BlurryVisionYShader = "BlurryVisionY";
+    private static readonly ProtoId<ShaderPrototype> DrunkShader = "Drunk";
+
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -33,9 +37,9 @@ public sealed class VomitSicknessOverlay : Overlay
     public VomitSicknessOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _drunkShader = _prototypeManager.Index<ShaderPrototype>("Drunk").InstanceUnique();
-        _blurShaderX = _prototypeManager.Index<ShaderPrototype>("BlurryVisionX").InstanceUnique();
-        _blurShaderY = _prototypeManager.Index<ShaderPrototype>("BlurryVisionY").InstanceUnique();
+        _drunkShader = _prototypeManager.Index(DrunkShader).InstanceUnique();
+        _blurShaderX = _prototypeManager.Index(BlurryVisionXShader).InstanceUnique();
+        _blurShaderY = _prototypeManager.Index(BlurryVisionYShader).InstanceUnique();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

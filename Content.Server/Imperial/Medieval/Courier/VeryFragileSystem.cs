@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Hands;
@@ -49,7 +50,7 @@ public sealed class VeryFragileSystem : EntitySystem
 
     private void OnFragileEquipped(Entity<VeryFragileComponent> ent, ref GotEquippedEvent args)
     {
-        SetCarrier(ent, args.Equipee);
+        SetCarrier(ent, args.EquipTarget);
     }
 
     private void OnFragileInsertedIntoContainer(Entity<VeryFragileComponent> ent, ref EntGotInsertedIntoContainerMessage args)

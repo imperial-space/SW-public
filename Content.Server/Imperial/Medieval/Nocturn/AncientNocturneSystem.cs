@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Server.Chat.Managers;
 using Content.Server.Destructible;
@@ -165,7 +167,7 @@ public sealed class AncientNocturneSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (!EntityManager.TryGetEntity(args.Event.Action, out var action) || action is not { } actionUid)
+        if (!TryGetEntity(args.Event.Action, out var action) || action is not { } actionUid)
         {
             args.Cancel();
             return;
@@ -180,7 +182,7 @@ public sealed class AncientNocturneSystem : EntitySystem
         ref AncientNocturneConversionDoAfterEvent args)
     {
         if (args.Handled ||
-            !EntityManager.TryGetEntity(args.Action, out var action) ||
+            !TryGetEntity(args.Action, out var action) ||
             action is not { } actionUid)
             return;
 
@@ -254,7 +256,7 @@ public sealed class AncientNocturneSystem : EntitySystem
 
         foreach (var actionUid in actionGrant.ActionEntities)
         {
-            if (!TryComp<MetaDataComponent>(actionUid, out var metadata) ||
+            if (!TryComp(actionUid, out MetaDataComponent? metadata) ||
                 metadata.EntityPrototype?.ID != ancient.BatAction.Id)
                 continue;
 
@@ -277,14 +279,14 @@ public sealed class AncientNocturneSystem : EntitySystem
         if (TryComp<DamageableComponent>(source, out var sourceDamage) &&
             TryComp<DamageableComponent>(target, out var targetDamage))
         {
-            _damageable.SetDamage(target, targetDamage, new DamageSpecifier(sourceDamage.Damage));
+            _damageable.SetDamage((target, targetDamage), _damageable.GetAllDamage((source, sourceDamage)));
         }
     }
 
     private bool IsValidConversionTarget(EntityUid target, AncientNocturneComponent component)
     {
         return !TerminatingOrDeleted(target) &&
-               TryComp<HumanoidAppearanceComponent>(target, out var appearance) &&
+               TryComp<HumanoidProfileComponent>(target, out var appearance) &&
                appearance.Species == component.ConversionTargetSpecies;
     }
 

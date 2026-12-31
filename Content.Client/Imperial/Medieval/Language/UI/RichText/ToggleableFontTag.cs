@@ -14,7 +14,7 @@ namespace Content.Client.ADT.UserInterface.RichText;
 /// Шрифт, который возможно отключить в настройках доступности
 /// </summary>
 /// Да, копипаста робусты, и что?
-public sealed class ToggleableFontTag : IMarkupTag
+public sealed class ToggleableFontTag : IMarkupTagHandler
 {
     public const string DefaultFont = "Default";
     public const int DefaultSize = 12;

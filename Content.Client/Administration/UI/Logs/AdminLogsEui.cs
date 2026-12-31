@@ -166,7 +166,7 @@ public sealed class AdminLogsEui : BaseEui
         ClydeWindow = _clyde.CreateWindow(new WindowCreateParameters
         {
             Maximized = false,
-            Title = "Admin Logs",
+            Title = Loc.GetString("admin-logs-title"),
             Monitor = monitor,
             Width = 1100,
             Height = 400
@@ -181,6 +181,7 @@ public sealed class AdminLogsEui : BaseEui
 
         Root = _uiManager.CreateWindowRoot(ClydeWindow);
         Root.AddChild(LogsControl);
+        Root.CreateRootControls(); // Imperial Space tooltips
 
         LogsControl.PopOutButton.Disabled = true;
         LogsControl.PopOutButton.Visible = false;

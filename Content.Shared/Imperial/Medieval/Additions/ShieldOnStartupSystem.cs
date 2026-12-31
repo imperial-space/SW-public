@@ -9,7 +9,7 @@ using Content.Shared.Rejuvenate;
 
 namespace Content.Shared.Imperial.Medieval.Additions;
 
-public partial class ShieldOnStartupSystem : EntitySystem
+public sealed partial class ShieldOnStartupSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _tick = default!;
     [Dependency] private readonly AlertsSystem _alert = default!;

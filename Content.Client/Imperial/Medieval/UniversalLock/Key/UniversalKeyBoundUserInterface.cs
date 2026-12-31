@@ -1,6 +1,6 @@
 using Content.Shared.Imperial.Medieval.UniversalSecurity;
 
-namespace Imperial.Medieval.UniversalLock.Lock;
+namespace Content.Client.Imperial.Medieval.UniversalLock.Key;
 
 public sealed class UniversalKeyBoundUserInterface : BoundUserInterface
 {

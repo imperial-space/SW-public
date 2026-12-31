@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Components;
 using System.Linq;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;

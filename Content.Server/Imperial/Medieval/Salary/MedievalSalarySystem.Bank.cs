@@ -109,7 +109,7 @@ public sealed partial class MedievalSalarySystem
         _bankReserves -= amount;
         account.Balance -= amount;
 
-        foreach (var cash in _stack.SpawnMultiple("MedievalRevent", amount, Transform(recipient).Coordinates))
+        foreach (var cash in _stack.SpawnMultipleAtPosition(new Robust.Shared.Prototypes.EntProtoId("MedievalRevent"), amount, Transform(recipient).Coordinates))
         {
             _delivery.Deliver(cash, recipient);
         }

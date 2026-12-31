@@ -1,3 +1,4 @@
+using Content.Shared.Body;
 using System.Numerics;
 using Content.Client.Inventory;
 using Content.Shared.Humanoid;
@@ -64,10 +65,11 @@ public sealed class BossRaidPortraitControl : Control
             foreach (var part in HeadParts)
                 if (sprites.TryGetLayer((uid, sprite), part, out var layer, false)) headLayers.Add(layer);
 
-            if (_entities.TryGetComponent(uid, out HumanoidAppearanceComponent? appearance))
+            if (_entities.TryGetComponent(uid, out BodyComponent? body) &&
+                _entities.System<BodySystem>().TryGetOrgansWithComponent<VisualOrganMarkingsComponent>((uid, body), out var organs))
             {
-                foreach (var markings in appearance.MarkingSet.Markings.Values)
-                    foreach (var marking in markings)
+                foreach (var organ in organs)
+                    foreach (var marking in organ.Comp.AppliedMarkings)
                     {
                         if (!_prototypes.TryIndex<MarkingPrototype>(marking.MarkingId, out var prototype) ||
                             !HeadParts.Contains(prototype.BodyPart)) continue;

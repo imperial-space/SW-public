@@ -1,3 +1,4 @@
+using Content.Shared.Body;
 using Content.Server.BadSmell.Components;
 using Content.Server.Humanoid;
 using Content.Shared.Chat.TypingIndicator;
@@ -15,7 +16,6 @@ namespace Content.Server.Nocturn;
 
 public sealed class NocturneConversionSystem : EntitySystem
 {
-    [Dependency] private readonly HumanoidAppearanceSystem _humanoidAppearance = default!;
     [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
 
@@ -23,7 +23,7 @@ public sealed class NocturneConversionSystem : EntitySystem
     {
         if (TerminatingOrDeleted(target) ||
             HasComp<NocturnComponent>(target) ||
-            !TryComp<HumanoidAppearanceComponent>(target, out var appearance) ||
+            !TryComp<HumanoidProfileComponent>(target, out var appearance) ||
             appearance.Species != configuration.ConversionTargetSpecies ||
             !_prototype.TryIndex<SpeciesPrototype>(configuration.ConversionSpecies, out var nocturneSpecies))
         {
@@ -48,12 +48,19 @@ public sealed class NocturneConversionSystem : EntitySystem
 
     private void ConvertToNocturne(
         EntityUid target,
-        HumanoidAppearanceComponent appearance,
+        HumanoidProfileComponent appearance,
         SpeciesPrototype nocturneSpecies,
         AncientNocturneComponent configuration)
     {
-        _humanoidAppearance.SetSpecies(target, configuration.ConversionSpecies.Id, false, appearance);
-        _humanoidAppearance.SetSkinColor(target, nocturneSpecies.DefaultSkinTone, humanoid: appearance);
+        EntityManager.System<HumanoidProfileSystem>().SetSpecies((target, appearance), configuration.ConversionSpecies);
+        var visuals = EntityManager.System<SharedVisualBodySystem>();
+        if (visuals.TryGatherMarkingsData(target, null, out var organs, out _, out _))
+        {
+            foreach (var (category, data) in organs)
+                organs[category] = data with { SkinColor = nocturneSpecies.DefaultSkinTone };
+
+            visuals.ApplyProfiles(target, organs);
+        }
 
         var nocturne = EnsureComp<NocturnComponent>(target);
         nocturne.UnmaskedSpecies = configuration.ConversionSpecies;

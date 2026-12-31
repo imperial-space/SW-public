@@ -19,7 +19,7 @@ public sealed partial class BossAuraSystem : EntitySystem
         if (_nextCheckTime > _timing.CurTime)
             return;
 
-        var query = EntityManager.EntityQueryEnumerator<BossAuraComponent>();
+        var query = EntityQueryEnumerator<BossAuraComponent>();
         while (query.MoveNext(out var uid, out var auraComponent))
         {
             SyncBossFighter((uid, auraComponent));

@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Humanoid;
 using Content.Shared.Imperial.Medieval.ArmorIntegrity;
@@ -26,7 +27,7 @@ public sealed class BloodSplatterOnHitSystem : EntitySystem
 
     private void OnPlayerAttached(PlayerAttachedEvent args)
     {
-        if (HasComp<HumanoidAppearanceComponent>(args.Entity))
+        if (HasComp<HumanoidProfileComponent>(args.Entity))
             EnsureComp<BloodSplatterOnHitComponent>(args.Entity);
     }
 

@@ -8,7 +8,6 @@ namespace Content.Shared.Imperial.Medieval.Trading.Prototypes;
 
 
 [Prototype]
-[Serializable, NetSerializable]
 public sealed partial class GuildTypePrototype : IPrototype
 {
     [ViewVariables]
@@ -34,7 +33,6 @@ public sealed partial class GuildTypePrototype : IPrototype
 }
 
 [Prototype]
-[Serializable, NetSerializable]
 public sealed partial class GuildIconPrototype : IPrototype
 {
     [ViewVariables]
@@ -46,7 +44,7 @@ public sealed partial class GuildIconPrototype : IPrototype
 }
 
 
-[Prototype, NetSerializable, Serializable]
+[Prototype]
 public sealed partial class GuildNamePrototype : IPrototype
 {
     [ViewVariables]

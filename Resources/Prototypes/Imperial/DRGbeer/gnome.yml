@@ -99,16 +99,19 @@
     factions:
       - Passive
   - type: Hands
-  - type: Body
-    prototype: gnomebody
-    requiredLegs: 0
+    activeHandId: Hand
+    hands:
+      Hand:
+        location: Left
   - type: Clumsy #НИКАКИХ ГНОМОВ С АВТОМАТАМИ , РП - обьяснение : Гномов разносит отдачей пушки
     gunShootFailDamage:
       types:
         Blunt: 2
         Piercing: 7
-      groups:
-        Burn: 2
+        Heat: 0.5
+        Shock: 0.5
+        Cold: 0.5
+        Caustic: 0.5
     clumsySound:
       path: /Audio/Imperial/gnom/fall.ogg
   - type: Barotrauma #Запрещаю находится в космосе

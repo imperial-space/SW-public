@@ -8,6 +8,8 @@ skill-intelligence-name = Интеллект
 skills-autoban-points = Уровни характеристик вашего персонажа выходят за рамки нормы.
 skills-autoban-set = П0. Попытка установить характеристики будучи не админом. Перманентно
 
+examine-skills-read-mind = Заглянуть в голову
+medieval-skills-cannot-write = Вы слишком глупы.
 examine-skills-differance = Узнать характеристики
 
 examine-skills-much-lower = Значительно ниже

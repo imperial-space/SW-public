@@ -11,6 +11,8 @@ namespace Content.Client.Imperial.Medieval._CP14.Options;
 
 public sealed class CP14WaveShaderSystem : EntitySystem
 {
+    private static readonly ProtoId<ShaderPrototype> WaveShader = "Wave";
+
     [Dependency] private readonly IPrototypeManager _protoMan = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IConfigurationManager _configuration = default!;
@@ -23,7 +25,7 @@ public sealed class CP14WaveShaderSystem : EntitySystem
     {
         base.Initialize();
 
-        _shader = _protoMan.Index<ShaderPrototype>("Wave").InstanceUnique();
+        _shader = _protoMan.Index(WaveShader).InstanceUnique();
         _enabled = _configuration.GetCVar(ICCVars.WaveShaderEnabled);
 
         SubscribeLocalEvent<CP14WaveShaderComponent, ComponentStartup>(OnStartup);

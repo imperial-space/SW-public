@@ -1,5 +1,6 @@
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Kitchen;
+using Content.Shared.Kitchen.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 
@@ -25,29 +26,22 @@ public sealed class MedievalMortarBoundUserInterface : BoundUserInterface
 
         _menu = this.CreateWindow<MedievalMortarMenu>();
         _menu.SetMortar(Owner);
+        _menu.UpdateUi();
 
-        _menu.OnGrind += () => SendMessage(new ReagentGrinderStartMessage(GrinderProgram.Grind));
-        _menu.OnJuice += () => SendMessage(new ReagentGrinderStartMessage(GrinderProgram.Juice));
-        _menu.OnToggleAuto += () => SendMessage(new ReagentGrinderToggleAutoModeMessage());
+        _menu.OnGrind += () => SendPredictedMessage(new ReagentGrinderStartMessage(GrinderProgram.Grind));
+        _menu.OnJuice += () => SendPredictedMessage(new ReagentGrinderStartMessage(GrinderProgram.Juice));
+        _menu.OnToggleAuto += () => SendPredictedMessage(new ReagentGrinderToggleAutoModeMessage());
 
         // with a vessel in the slot this takes it out, with an empty slot it puts in the one from the hand
-        _menu.OnVesselPressed += () => SendMessage(new ItemSlotButtonPressedEvent(SharedReagentGrinder.BeakerSlotId));
+        _menu.OnVesselPressed += () => SendPredictedMessage(new ItemSlotButtonPressedEvent(ReagentGrinderComponent.BeakerSlotId));
 
         _menu.OnIngredientPressed += uid =>
-            SendMessage(new ReagentGrinderEjectChamberContentMessage(EntMan.GetNetEntity(uid)));
+            SendPredictedMessage(new ReagentGrinderEjectChamberContentMessage(EntMan.GetNetEntity(uid)));
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    public override void Update()
     {
-        base.UpdateState(state);
-
-        if (state is ReagentGrinderInterfaceState grinderState)
-            _menu?.UpdateState(grinderState);
-    }
-
-    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
-    {
-        base.ReceiveMessage(message);
-        _menu?.HandleMessage(message);
+        base.Update();
+        _menu?.UpdateUi();
     }
 }

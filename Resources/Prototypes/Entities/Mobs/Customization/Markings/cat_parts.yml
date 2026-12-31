@@ -1,8 +1,7 @@
 - type: marking
   id: CatEars
-  bodyPart: HeadTop # Imperial Hair And Tail
-  markingCategory: HeadTop # Imperial Hair And Tail
-  speciesRestriction: [Beastmen] # Imperial Medieval
+  bodyPart: HeadTop
+  groupWhitelist: [Beastmen]
   coloring:
     default:
       type:
@@ -24,8 +23,7 @@
 - type: marking
   id: CatTail
   bodyPart: Tail
-  markingCategory: Tail
-  speciesRestriction: [Beastmen] # Imperial Medieval
+  groupWhitelist: [Beastmen]
   coloring:
     default:
       type:

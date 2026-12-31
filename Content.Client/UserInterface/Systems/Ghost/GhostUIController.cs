@@ -9,7 +9,6 @@ using Content.Shared.Imperial.Medieval.MedievalReviveSpawner;
 using Content.Shared.Imperial.Medieval.Revive;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
-using Content.Shared.Imperial.Medieval.MedievalReviveSpawner;
 using Robust.Shared.Network;
 
 namespace Content.Client.UserInterface.Systems.Ghost;

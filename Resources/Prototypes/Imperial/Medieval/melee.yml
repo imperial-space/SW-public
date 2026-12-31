@@ -3920,10 +3920,9 @@
       types:
         Slash: 10
         Caustic: 1
-        Bloodloss: 10
+        Bloodloss: 15
         ParryAble: 1
-      groups:
-        Airloss: 10
+        Asphyxiation: 5
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
     soundSwing:

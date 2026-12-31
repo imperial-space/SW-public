@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using System.Numerics;
 using System.Data;
@@ -7,6 +8,7 @@ using Content.Server.Imperial.Medieval.Cult.Bloodspells.Materials;
 using Content.Server.Imperial.Medieval.Cult.Bloodspells.Light;
 using Content.Server.Hands.Systems;
 using Content.Shared.Body.Components;
+using Content.Shared.Chat;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
@@ -227,7 +229,7 @@ public sealed class CultCastSystem : EntitySystem
         if (spell.ReplacementItem == null)
             return;
 
-        EntityManager.DeleteEntity(heldItem.Value);
+        Del(heldItem.Value);
         var newItem = Spawn(spell.ReplacementItem.Value, Transform(caster).Coordinates);
         _handsSystem.TryPickup(caster, newItem, checkActionBlocker: false);
 
@@ -260,7 +262,7 @@ public sealed class CultCastSystem : EntitySystem
             }
 
             ConsumeMaterials(materials);
-            EntityManager.DeleteEntity(existingOutfit.Value);
+            Del(existingOutfit.Value);
             var armor = Spawn(spell.SpawnProto.Value, Transform(caster).Coordinates);
             _inventorySystem.TryEquip(caster, armor, spell.EquipmentSlot, silent: true, force: true, inventory: inventory);
         }
@@ -312,13 +314,13 @@ public sealed class CultCastSystem : EntitySystem
         {
             if (!TryComp<StackComponent>(entity, out var stack))
             {
-                EntityManager.DeleteEntity(entity);
+                Del(entity);
                 continue;
             }
 
             if (stack.Count <= takeCount)
             {
-                EntityManager.DeleteEntity(entity);
+                Del(entity);
             }
             else
             {

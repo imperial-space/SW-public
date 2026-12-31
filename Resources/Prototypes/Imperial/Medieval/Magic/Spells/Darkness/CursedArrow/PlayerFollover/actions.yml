@@ -11,8 +11,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 15
+      types:
+        Heat: 3.75
+        Shock: 3.75
+        Cold: 3.75
+        Caustic: 3.75
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 8
@@ -88,8 +91,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 15
+      types:
+        Heat: 3.75
+        Shock: 3.75
+        Cold: 3.75
+        Caustic: 3.75
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 9
@@ -166,8 +172,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 15
+      types:
+        Heat: 3.75
+        Shock: 3.75
+        Cold: 3.75
+        Caustic: 3.75
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 11

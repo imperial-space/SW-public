@@ -52,8 +52,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 19
+      types:
+        Heat: 4.75
+        Shock: 4.75
+        Cold: 4.75
+        Caustic: 4.75
   - type: SpellCastEffect
     effectProto: BlackHoleSpellCastEffectBeginner
   - type: ActionUpgrade

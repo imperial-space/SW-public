@@ -19,7 +19,7 @@ namespace Content.Server.MedievalTradeCurse
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly PolymorphSystem _polymorphSystem = default!;
         [Dependency] private readonly AlertsSystem _alerts = default!;
@@ -61,7 +61,7 @@ namespace Content.Server.MedievalTradeCurse
         {
             base.Update(frameTime);
 
-            foreach (var comp in EntityManager.EntityQuery<MedievalTradeCurseComponent>())
+            foreach (var comp in EntityQuery<MedievalTradeCurseComponent>())
             {
                 if (_timing.CurTime > comp.EndTime)
                 {

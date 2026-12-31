@@ -21,6 +21,9 @@ namespace Content.Server.Imperial.Medieval.Boss;
 
 public sealed class BossArenaAmmunitionSystem : EntitySystem
 {
+    private static readonly ProtoId<TagPrototype> ArrowTag = "Arrow";
+    private static readonly ProtoId<TagPrototype> BoltTag = "Bolt";
+
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly CloningSystem _cloning = default!;
@@ -80,11 +83,12 @@ public sealed class BossArenaAmmunitionSystem : EntitySystem
         foreach (var (name, solution) in _solutions.EnumerateSolutions(ammo))
         {
             if (name == null) continue;
+            var coating = solution.Comp.Solution;
             _solutions.EnsureSolutionEntity(copy, name, out _, out var clonedSolution,
-                solution.Comp.Solution.MaxVolume);
+                coating.MaxVolume);
             if (clonedSolution is not { } target) continue;
             _solutions.RemoveAllSolution(target);
-            _solutions.TryAddSolution(target, solution.Comp.Solution.Clone());   // copy coatings into the loaned ammunition
+            _solutions.TryAddSolution(target, coating.Clone());   // copy coatings into the loaned ammunition
         }
         return copy;
     }
@@ -93,7 +97,7 @@ public sealed class BossArenaAmmunitionSystem : EntitySystem
     {
         if (Terminating(entity) || !TryArena(entity, out var arena) || !IsQuiver(entity) ||
             !Exists(args.ItemUid) || Terminating(args.ItemUid) ||
-            !(_tags.HasTag(args.ItemUid, "Arrow") || _tags.HasTag(args.ItemUid, "Bolt")) ||
+            !(_tags.HasTag(args.ItemUid, ArrowTag) || _tags.HasTag(args.ItemUid, BoltTag)) ||
             HasComp<BossArenaAmmoComponent>(args.ItemUid)) return;
         var copy = CopyAmmo(args.ItemUid, Transform(entity).Coordinates);
         if (copy is not { } replacement) return;

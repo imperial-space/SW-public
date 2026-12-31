@@ -2,7 +2,7 @@
 using Content.Shared.Actions;
 
 namespace Content.Server.AddActionOnSpawn;
-public partial class AddActionOnSpawnSystem : EntitySystem
+public sealed partial class AddActionOnSpawnSystem : EntitySystem
 {
     [Dependency] private readonly SharedActionsSystem _actionsSystem = default!;
 

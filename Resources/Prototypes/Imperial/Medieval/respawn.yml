@@ -102,8 +102,10 @@
     - type: Speech
       speechVerb: Ghost
     - type: Body
-      prototype: Reptilian
-      requiredLegs: 2
+    - type: EntityTableContainerFill
+      containers:
+        body_organs: !type:NestedSelector
+          tableId: MedievalReptilianBody
     - type: CreamPied
     - type: FireVisuals
       sprite: Mobs/Effects/onfire.rsi
@@ -170,8 +172,9 @@
       damage:
         types:
           Heat: -9
-        groups:
-          Brute: -8
+          Blunt: -2.66
+          Slash: -2.67
+          Piercing: -2.67
     - type: Thirst
       baseDecayRate: 0
     - type: Hunger

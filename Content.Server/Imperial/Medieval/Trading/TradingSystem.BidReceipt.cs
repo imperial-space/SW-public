@@ -90,7 +90,7 @@ public sealed partial class TradingSystem
         foreach (var value in currency.Cash.Keys.OrderByDescending(value => value))
         {
             var amountToSpawn = (int) MathF.Floor((float) (amountRemaining / value));
-            var entities = _stack.SpawnMultiple(currency.Cash[value], amountToSpawn, coordinates);
+            var entities = _stack.SpawnMultipleAtPosition(currency.Cash[value], amountToSpawn, coordinates);
             foreach (var entity in entities)
             {
                 _delivery.Deliver(entity, args.User);

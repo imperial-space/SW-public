@@ -3,9 +3,9 @@
 
   <!-- imperial medieval start -->
   <Box>
-  <GuideEntityEmbed Entity="MobDwarf" Caption="Дварф"/>
-  <GuideEntityEmbed Entity="MobHuman" Caption="Человек"/>
-  <GuideEntityEmbed Entity="MobReptilian" Caption="Унатх"/>
+  <GuideEntityEmbed Entity="AppearanceDwarf" Caption="Дварф"/>
+  <GuideEntityEmbed Entity="AppearanceHuman" Caption="Человек"/>
+  <GuideEntityEmbed Entity="AppearanceReptilian" Caption="Унатх"/>
   <GuideEntityEmbed Entity="MobBeastmen" Caption="Зверолюд"/>
   </Box>
   <Box>
@@ -18,7 +18,7 @@
   <GuideEntityEmbed Entity="MobLamian" Caption="Ламиан"/>
   <GuideEntityEmbed Entity="MobOrc" Caption="Орк"/>
   <GuideEntityEmbed Entity="MobRatling" Caption="Ратлинг"/>
-  <GuideEntityEmbed Entity="MobSkeletonPerson" Caption="Скелет"/>
+  <GuideEntityEmbed Entity="AppearanceSkeletonPerson" Caption="Скелет"/>
   </Box>
   <Box>
   <GuideEntityEmbed Entity="MobTifling" Caption="Инферн"/>

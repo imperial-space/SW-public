@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Numerics;
 using Content.Client.Damage.Systems;
 using Content.Shared.Damage;
@@ -199,6 +200,7 @@ public sealed class HotbarVitalsControl : BoxContainer
             return false;
         }
 
+        var totalDamage = _entityManager.System<DamageableSystem>().GetTotalDamage((entity, damageable));
         var ratio = 0f;
         var isCritical = false;
 
@@ -211,7 +213,7 @@ public sealed class HotbarVitalsControl : BoxContainer
             }
             else
             {
-                ratio = Math.Clamp(1f - damageable.TotalDamage.Float() / critThreshold.Value.Float(), 0f, 1f);
+                ratio = Math.Clamp(1f - totalDamage.Float() / critThreshold.Value.Float(), 0f, 1f);
             }
         }
         else if (_mobStateSystem.IsCritical(entity, mobState))
@@ -223,7 +225,7 @@ public sealed class HotbarVitalsControl : BoxContainer
             {
                 var thresholdRange = (deadThreshold.Value - critThreshold.Value).Float();
                 if (thresholdRange > 0f)
-                    ratio = Math.Clamp(1f - (damageable.TotalDamage - critThreshold.Value).Float() / thresholdRange, 0f, 1f);
+                    ratio = Math.Clamp(1f - (totalDamage - critThreshold.Value).Float() / thresholdRange, 0f, 1f);
             }
         }
 

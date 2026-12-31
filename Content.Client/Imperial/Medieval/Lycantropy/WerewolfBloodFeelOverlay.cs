@@ -12,6 +12,8 @@ namespace Content.Client.Imperial.Medieval.Lycantropy;
 
 public sealed class WerewolfBloodFeelOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> BlurryVisionXShader = "BlurryVisionX";
+
     [Dependency] private readonly IEntityManager _entity = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
@@ -33,7 +35,7 @@ public sealed class WerewolfBloodFeelOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
 
-        _blurShaderX = _proto.Index<ShaderPrototype>("BlurryVisionX").InstanceUnique();
+        _blurShaderX = _proto.Index(BlurryVisionXShader).InstanceUnique();
 
         _container = _entity.System<ContainerSystem>();
         _transform = _entity.System<SharedTransformSystem>();

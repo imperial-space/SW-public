@@ -324,7 +324,7 @@ public sealed partial class ImperialStoreSystem
         {
             var cashId = proto.Cash[value];
             var amountToSpawn = (int)MathF.Floor((float)(amountRemaining / value));
-            var ents = _stack.SpawnMultiple(cashId, amountToSpawn, coordinates);
+            var ents = _stack.SpawnMultipleAtPosition((EntProtoId)cashId, amountToSpawn, coordinates);
 
             _hands.PickupOrDrop(buyer, ents.First());
             amountRemaining -= value * amountToSpawn;
@@ -365,7 +365,7 @@ public sealed partial class ImperialStoreSystem
             if (action != null)
                 _actionContainer.RemoveAction((action.Value.Owner, action.Value.Comp));
 
-            EntityManager.DeleteEntity(purchase);
+            Del(purchase);
         }
 
         component.BoughtEntities.Clear();

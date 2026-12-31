@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Imperial.Medieval.Boss;
 
-[Prototype("bossTelegraphStyle")]
+[Prototype]
 public sealed partial class BossTelegraphStylePrototype : IPrototype
 {
     [IdDataField]

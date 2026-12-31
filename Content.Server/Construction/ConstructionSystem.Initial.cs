@@ -5,6 +5,9 @@ using Content.Server.Construction.Components;
 using Content.Shared.Imperial.Medieval.Achievements;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
+// Imperial medieval PacifistCrafting start
+using Content.Shared.CombatMode.Pacification;
+// Imperial medieval PacifistCrafting end
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Coordinates;
@@ -198,7 +201,7 @@ namespace Content.Server.Construction
 
                             // TODO allow taking from several stacks.
                             // Also update crafting steps to check if it works.
-                            var splitStack = _stackSystem.Split(entity, materialStep.Amount, user.ToCoordinates(0, 0), stack);
+                            var splitStack = _stackSystem.Split((entity, stack), materialStep.Amount, user.ToCoordinates(0, 0));
 
                             if (splitStack == null)
                                 continue;
@@ -372,11 +375,14 @@ namespace Content.Server.Construction
                 return false;
             }
 
-            if (_whitelistSystem.IsWhitelistFail(constructionPrototype.EntityWhitelist, user))
+            // Imperial medieval PacifistCrafting start
+            if (constructionPrototype.BlockForPacifist && HasComp<PacifiedComponent>(user) ||
+                _whitelistSystem.IsWhitelistFail(constructionPrototype.EntityWhitelist, user))
             {
                 _popup.PopupEntity(Loc.GetString("construction-system-cannot-start"), user, user);
                 return false;
             }
+            // Imperial medieval PacifistCrafting end
 
             var startNode = constructionGraph.Nodes[constructionPrototype.StartNode];
             var targetNode = constructionGraph.Nodes[constructionPrototype.TargetNode];
@@ -457,11 +463,14 @@ namespace Content.Server.Construction
                 return;
             }
 
-            if (_whitelistSystem.IsWhitelistFail(constructionPrototype.EntityWhitelist, user))
+            // Imperial medieval PacifistCrafting start
+            if (constructionPrototype.BlockForPacifist && HasComp<PacifiedComponent>(user) ||
+                _whitelistSystem.IsWhitelistFail(constructionPrototype.EntityWhitelist, user))
             {
                 _popup.PopupEntity(Loc.GetString("construction-system-cannot-start"), user, user);
                 return;
             }
+            // Imperial medieval PacifistCrafting end
 
             if (_container.IsEntityInContainer(user))
             {

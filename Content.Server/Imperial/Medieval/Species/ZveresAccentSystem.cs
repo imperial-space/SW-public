@@ -5,8 +5,14 @@ using Robust.Shared.Random;
 
 namespace Content.Server.Speech.EntitySystems;
 
-public sealed class ZveresAccentSystem : EntitySystem
+public sealed partial class ZveresAccentSystem : EntitySystem
 {
+    [GeneratedRegex("Р+")]
+    private static partial Regex UpperEr();
+
+    [GeneratedRegex("р+")]
+    private static partial Regex LowerEr();
+
     [Dependency] private readonly IRobustRandom _random = default!;
     public override void Initialize()
     {
@@ -17,14 +23,12 @@ public sealed class ZveresAccentSystem : EntitySystem
     private void OnAccent(EntityUid uid, ZveresAccentComponent component, AccentGetEvent args)
     {
         var message = args.Message;
-        message = Regex.Replace(
+        message = UpperEr().Replace(
             message,
-            "Р+",
             _random.Pick(new List<string>() { "Рр", "Ррр" })
         );
-        message = Regex.Replace(
+        message = LowerEr().Replace(
             message,
-            "р+",
             _random.Pick(new List<string>() { "рр", "ррр" })
         );
         args.Message = message;

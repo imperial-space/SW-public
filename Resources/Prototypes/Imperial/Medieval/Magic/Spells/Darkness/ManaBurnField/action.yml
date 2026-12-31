@@ -23,8 +23,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 18
+      types:
+        Heat: 4.5
+        Shock: 4.5
+        Cold: 4.5
+        Caustic: 4.5
   - type: SpellCastEffect
     effectProto: ManaBurnFieldSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -71,8 +74,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 18
+      types:
+        Heat: 4.5
+        Shock: 4.5
+        Cold: 4.5
+        Caustic: 4.5
   - type: Action
     useDelay: 50
     itemIconStyle: BigAction
@@ -111,8 +117,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 18
+      types:
+        Heat: 4.5
+        Shock: 4.5
+        Cold: 4.5
+        Caustic: 4.5
   - type: Action
     useDelay: 60
     itemIconStyle: BigAction

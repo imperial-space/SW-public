@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.MedievalIronHitSound.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Map;
@@ -29,7 +30,7 @@ namespace Content.Server.MedievalIronHitSound
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly IConsoleHost _console = default!;
         [Dependency] private readonly ChatSystem _chat = default!;

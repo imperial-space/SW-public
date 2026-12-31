@@ -35,7 +35,6 @@ public sealed partial class NeedSleepComponent : Component
     }
 
     public short LastSleepStage = -1;
-    public short CurrentSleepStage = -1;
 
     /// <summary>
     /// Максимальная сонливость

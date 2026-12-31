@@ -154,7 +154,7 @@
   id: MedievalBoltBulletSteel
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -194,7 +194,7 @@
   id: MedievalBoltBullet
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -232,7 +232,7 @@
   id: MedievalBoltWeakBullet
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -270,7 +270,7 @@
   id: MedievalBoltBulletPractice
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -288,7 +288,7 @@
   id: MedievalProjectileRuneArrow
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -436,7 +436,7 @@
   name: fireball
   description: You better GITTAH WEIGH.
   parent: BulletRocket
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
@@ -591,7 +591,7 @@
   id: MedievalArrowBulletSteel
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -629,7 +629,7 @@
   id: MedievalArrowBullet
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -668,7 +668,7 @@
   id: MedievalArrowBulletFire
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -712,7 +712,7 @@
   id: MedievalArrowBulletNecro
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -752,7 +752,7 @@
   id: MedievalArrowBulletPractice
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -770,7 +770,7 @@
   id: MedievalAmmoSpike
   name: spike
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
@@ -868,12 +868,14 @@
   id: MedievalBoltHeavyBullet
   name: base bolt
   parent: BaseBullet
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
     damage:
-      groups:
-        Brute: 130
+      types:
+        Blunt: 43.33
+        Slash: 43.33
+        Piercing: 43.34
   - type: Sprite
     sprite: Imperial/Medieval/Gun/boltheavy.rsi
     rotation: -135

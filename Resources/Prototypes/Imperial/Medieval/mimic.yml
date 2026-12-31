@@ -48,14 +48,14 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 9
       types:
-        Slash: 9
+        Slash: 12
         Structural: 25
         ParryAble: 1
         Caustic: 1
         Bloodloss: 3
+        Blunt: 3
+        Piercing: 3
   - type: StaminaDamageOnHit
     damage: 12
   - type: NpcFactionMember
@@ -132,14 +132,19 @@
     - Alive
     damageCap: 250
     damage:
-      groups:
-        Brute: -1
-        Burn: -1
-        Airloss: -0.5
-        Toxin: -1
       types:
-        Bloodloss: -1
+        Bloodloss: -1.25
         Cellular: -0.5
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
+        Asphyxiation: -0.25
+        Poison: -0.5
+        Radiation: -0.5
   - type: SpamEmitSound
     minInterval: 10
     maxInterval: 30
@@ -421,14 +426,19 @@
     - Alive
     damageCap: 350
     damage:
-      groups:
-        Brute: -1
-        Burn: -1
-        Airloss: -0.5
-        Toxin: -1
       types:
-        Bloodloss: -1
+        Bloodloss: -1.25
         Cellular: -0.5
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
+        Asphyxiation: -0.25
+        Poison: -0.5
+        Radiation: -0.5
   - type: StaminaDamageOnHit
     damage: 15
   - type: MeleeWeapon
@@ -441,14 +451,14 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 12
       types:
-        Slash: 12
+        Slash: 16
         Structural: 25
         ParryAble: 0.9
         Caustic: 1
         Bloodloss: 3
+        Blunt: 4
+        Piercing: 4
   - type: Stamina
     excess: 250
   - type: SlowOnDamage
@@ -665,14 +675,19 @@
     - Alive
     damageCap: 700
     damage:
-      groups:
-        Brute: -2
-        Burn: -2
-        Airloss: -1
-        Toxin: -3
       types:
-        Bloodloss: -1
+        Bloodloss: -1.5
         Cellular: -1
+        Blunt: -0.66
+        Slash: -0.67
+        Piercing: -0.67
+        Heat: -0.5
+        Shock: -0.5
+        Cold: -0.5
+        Caustic: -0.5
+        Asphyxiation: -0.5
+        Poison: -1.5
+        Radiation: -1.5
   - type: Damageable
     damageModifierSet: MedievalMobMimicIronResist
   - type: MeleeWeapon
@@ -685,13 +700,14 @@
       collection: Punch
     animation: WeaponArcFist
     damage:
-      groups:
-        Brute: 45
       types:
         Structural: 100
         ParryAble: 0.6
         Caustic: 1
         Bloodloss: 3
+        Blunt: 15
+        Slash: 15
+        Piercing: 15
   - type: StaminaDamageOnHit
     damage: 35
   - type: MeleeThrowOnHit
@@ -943,14 +959,19 @@
     - Alive
     damageCap: 600
     damage:
-      groups:
-        Brute: -3
-        Burn: -5
-        Airloss: -1.5
-        Toxin: -3
       types:
-        Bloodloss: -1
+        Bloodloss: -1.75
         Cellular: -1
+        Blunt: -1
+        Slash: -1
+        Piercing: -1
+        Heat: -1.25
+        Shock: -1.25
+        Cold: -1.25
+        Caustic: -1.25
+        Asphyxiation: -0.75
+        Poison: -1.5
+        Radiation: -1.5
   - type: Flammable
     firestackFade: -1
     canResistFire: true
@@ -970,14 +991,15 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 30
       types:
         Heat: 17
         Structural: 80
         ParryAble: 0.5
         Caustic: 2
         Bloodloss: 3
+        Blunt: 10
+        Slash: 10
+        Piercing: 10
   - type: SlowOnDamage
     speedModifierThresholds:
       10: 1
@@ -1843,13 +1865,14 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 8
       types:
         ParryAble: 1
         Caustic: 0.5
         Structural: 10
         Bloodloss: 1
+        Blunt: 2.66
+        Slash: 2.67
+        Piercing: 2.67
   - type: NoSlip
   - type: Puller
     needsHands: false
@@ -2018,8 +2041,10 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 1
+      types:
+        Blunt: 0.33
+        Slash: 0.33
+        Piercing: 0.34
   - type: NoSlip
   - type: Puller
     needsHands: true
@@ -2119,14 +2144,19 @@
     - Alive
     damageCap: 150
     damage:
-      groups:
-        Brute: -5
-        Burn: -5
-        Airloss: -1.5
-        Toxin: -5
       types:
-        Bloodloss: -2
+        Bloodloss: -2.75
         Cellular: -2
+        Blunt: -1.66
+        Slash: -1.67
+        Piercing: -1.67
+        Heat: -1.25
+        Shock: -1.25
+        Cold: -1.25
+        Caustic: -1.25
+        Asphyxiation: -0.75
+        Poison: -2.5
+        Radiation: -2.5
   - type: Flammable
     firestackFade: -1
     canResistFire: true

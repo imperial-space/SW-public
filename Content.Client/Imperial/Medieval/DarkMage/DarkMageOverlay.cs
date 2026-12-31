@@ -7,6 +7,8 @@ namespace Content.Client.Imperial.Medieval.DarkMage;
 
 public sealed class DarkMageOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> MedievalGradientCircleMaskShader = "MedievalGradientCircleMask";
+
     [Dependency] private readonly IGameTiming _gameTiming = default!;
     private readonly float _outerCircleValue = 10f;
     private readonly float _innerCircleValue = 10f;
@@ -23,7 +25,7 @@ public sealed class DarkMageOverlay : Overlay
     {
         _timeSpan = timeSpan;
         IoCManager.InjectDependencies(this);
-        _circleMaskShader = _prototypeManager.Index<ShaderPrototype>("MedievalGradientCircleMask").InstanceUnique();
+        _circleMaskShader = _prototypeManager.Index(MedievalGradientCircleMaskShader).InstanceUnique();
     }
     protected override void Draw(in OverlayDrawArgs args)
     {

@@ -4,7 +4,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.Imperial.Medieval.CharacterBlock;
 
-public class UpdateBlockerCharactersMessage : NetMessage
+public sealed class UpdateBlockerCharactersMessage : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered;

@@ -230,7 +230,7 @@ public sealed class ForgedAssemblySystem : EntitySystem
     {
         foreach (var slot in component.RequireSlots)
         {
-            if (!component.FittedModules.TryGetValue(slot, out var moduleUid) || !EntityManager.EntityExists(moduleUid))
+            if (!component.FittedModules.TryGetValue(slot, out var moduleUid) || !Exists(moduleUid))
             {
                 _popup.PopupEntity("Сборка не завершена!", uid, args.User);
                 return;

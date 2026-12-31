@@ -207,7 +207,7 @@ public sealed class MedievalCookHighlightSystem : EntitySystem
             return false;
 
         return !done && _whitelist.IsWhitelistPass(pot.IngredientWhitelist, held)
-            && !_whitelist.IsBlacklistPass(pot.IngredientBlacklist, held);
+            && !_whitelist.IsWhitelistPass(pot.IngredientBlacklist, held);
     }
 
     private bool PanReady(EntityUid uid)

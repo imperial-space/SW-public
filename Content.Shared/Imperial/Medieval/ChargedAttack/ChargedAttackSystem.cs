@@ -41,7 +41,7 @@ public sealed class ChargedAttackSystem : EntitySystem
         SubscribeAllEvent<ChargedAttackStart>(OnStart);
         SubscribeAllEvent<ChargedAttackEnd>(OnEnd);
 
-        SubscribeLocalEvent<HumanoidAppearanceComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovespeed);
+        SubscribeLocalEvent<HumanoidProfileComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovespeed);
 
         SubscribeLocalEvent<ChargedAttackComponent, MeleeHitEvent>(OnHit);
         SubscribeLocalEvent<ChargedAttackComponent, StaminaMeleeHitEvent>(OnStaminaHit);
@@ -82,7 +82,7 @@ public sealed class ChargedAttackSystem : EntitySystem
 
         var user = args.Container.Owner;
 
-        if (TryComp<TransformComponent>(user, out var xform) && xform.ParentUid.IsValid())
+        if (TryComp(user, out TransformComponent? xform) && xform.ParentUid.IsValid())
         {
             if (HasComp<HandsComponent>(xform.ParentUid))
                 user = xform.ParentUid;
@@ -148,7 +148,7 @@ public sealed class ChargedAttackSystem : EntitySystem
         }
     }
 
-    private void OnRefreshMovespeed(EntityUid uid, HumanoidAppearanceComponent component, RefreshMovementSpeedModifiersEvent args)
+    private void OnRefreshMovespeed(EntityUid uid, HumanoidProfileComponent component, RefreshMovementSpeedModifiersEvent args)
     {
         var item = _handsSystem.EnumerateHeld(uid).Where(c => HasComp<ChargedAttackComponent>(c)).FirstOrNull();
 

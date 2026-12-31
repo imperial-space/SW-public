@@ -52,7 +52,7 @@
   color: "#b3a68e"
   recognizable: true
   metabolisms:
-    Food:
+    Digestion:
       effects:
       - !type:AdjustReagent
         reagent: Sugar
@@ -74,5 +74,5 @@
     Water:
       amount: 10
   effects:
-    - !type:CreateEntityReactionEffect
+    - !type:SpawnEntity
       entity: MedievalFoodDoughRye

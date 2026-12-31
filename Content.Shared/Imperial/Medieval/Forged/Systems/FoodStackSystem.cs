@@ -6,12 +6,12 @@ namespace Content.Shared.Nutrition.EntitySystems;
 
 public sealed class FoodStackSystem : EntitySystem
 {
-    [Dependency] private readonly SharedStackSystem _stack = default!;
-
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<FoodStackComponent, IngestedEvent>(OnIngested, after: new[] { typeof(FoodSystem) });
+        SubscribeLocalEvent<FoodStackComponent, IngestedEvent>(OnIngested,
+            before: new[] { typeof(SharedStackSystem) },
+            after: new[] { typeof(IngestionSystem) });
     }
 
     private void OnIngested(EntityUid uid, FoodStackComponent component, ref IngestedEvent args)
@@ -22,7 +22,7 @@ public sealed class FoodStackSystem : EntitySystem
         if (stack.Count > 1)
         {
             args.Destroy = false;
-            args.Refresh = true;
+            // SharedStackSystem requests the refill in BeforeIngestedEvent.
             args.Handled = true;
         }
     }

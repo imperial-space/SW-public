@@ -47,7 +47,7 @@ public sealed class WaveSystem : EntitySystem
         if (!TryGetShipGridAt(_transform.GetMapCoordinates(uid), out _, out _))
             return;
 
-        EntityManager.QueueDeleteEntity(uid);
+        QueueDel(uid);
     }
 
     public override void Update(float frameTime)
@@ -76,7 +76,7 @@ public sealed class WaveSystem : EntitySystem
         if (!TryResolveCollisionGrid(args.OtherEntity, out var targetEntity, out var mapGridComp))
         {
             if (component.DeleteOnCollide)
-                EntityManager.DeleteEntity(args.OurEntity);
+                Del(args.OurEntity);
 
             return;
         }
@@ -222,7 +222,7 @@ public sealed class WaveSystem : EntitySystem
     private void DeleteWaveOnGridImpact(EntityUid wave, WaveComponent component, MapCoordinates collisionPos)
     {
         RepulseEntitiesFromWaveImpact(wave, component, collisionPos);
-        EntityManager.DeleteEntity(wave);
+        Del(wave);
     }
 
     private void RepulseEntitiesFromWaveImpact(EntityUid wave, WaveComponent component, MapCoordinates collisionPos)

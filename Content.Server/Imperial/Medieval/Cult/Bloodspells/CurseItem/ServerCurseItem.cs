@@ -40,7 +40,7 @@ public sealed class ServerCurseItem : EntitySystem
     {
         if (_timing.CurTime < _nextCheckTime)
             return;
-        foreach (var curse in EntityManager.EntityQuery<CurseItemComponent>())
+        foreach (var curse in EntityQuery<CurseItemComponent>())
         {
             var curseItem = curse.Owner;
             var parent = Transform(curseItem).ParentUid;

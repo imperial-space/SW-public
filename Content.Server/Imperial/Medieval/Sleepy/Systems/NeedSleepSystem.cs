@@ -1,4 +1,3 @@
-using Content.Server.Bed;
 using Content.Server.Chat.Systems;
 using Content.Server.Imperial.Medieval.NeedSleep;
 using Content.Server.NeedSleep;
@@ -14,7 +13,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Imperial.Medieval.NeedSleep;
 
-public sealed partial class NeedSleepSystem : SharedNeedSleepSystem
+public sealed partial class NeedSleepSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -22,7 +21,6 @@ public sealed partial class NeedSleepSystem : SharedNeedSleepSystem
     [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly ChatSystem _chatSystem = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifier = default!;
-    [Dependency] private readonly BedSystem _bedSystem = default!;
     [Dependency] private readonly SleepingSystem _sleepingSystem = default!;
 
     public override void Initialize()
@@ -49,7 +47,7 @@ public sealed partial class NeedSleepSystem : SharedNeedSleepSystem
 
     private void OnExamine(Entity<NeedSleepComponent> ent, ref ExaminedEvent args)
     {
-        var sleepStage = GetSleepStage(ent.Comp);
+        var sleepStage = SharedNeedSleepSystem.GetSleepStage(ent.Comp);
 
         if (sleepStage >= 3)
             args.PushMarkup(Loc.GetString("medieval-needsleep-sleepyeyes"));
@@ -57,20 +55,9 @@ public sealed partial class NeedSleepSystem : SharedNeedSleepSystem
 
     private void OnAlertClick(Entity<NeedSleepComponent> ent, ref NeedSleepAlertClickEvent args)
     {
-        var sleepStage = GetSleepStage(ent.Comp);
+        var sleepStage = SharedNeedSleepSystem.GetSleepStage(ent.Comp);
 
-        if (sleepStage == 3)
-        {
-            if (_bedSystem.CheckEquippedArmor(ent, "outerClothing") ||
-                _bedSystem.CheckEquippedArmor(ent, "head"))
-            {
-                _popup.PopupEntity(Loc.GetString("medieval-bed-armor-prevent-sleep"), ent);
-            }
-            else
-                _sleepingSystem.TrySleeping(ent.Owner);
-        }
-
-        if (sleepStage == 4)
+        if (sleepStage >= 3)
             _sleepingSystem.TrySleeping(ent.Owner);
     }
 
@@ -104,8 +91,7 @@ public sealed partial class NeedSleepSystem : SharedNeedSleepSystem
                 Dirty(ent);
             }
 
-            var sleepStage = GetSleepStage(comp);
-            ent.Comp.CurrentSleepStage = sleepStage;
+            var sleepStage = SharedNeedSleepSystem.GetSleepStage(comp);
 
             TryShowAlert(ent, sleepStage);
             ApplySleepEffects(ent, sleepStage, isSleeping);

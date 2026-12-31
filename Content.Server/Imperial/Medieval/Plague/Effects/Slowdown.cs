@@ -1,3 +1,4 @@
+using Content.Shared.Movement.Systems;
 
 using Content.Server.Administration.Commands;
 using Content.Server.Maps;
@@ -32,10 +33,7 @@ public sealed partial class Slowdown : BasePlagueEffect
 
     protected override void Effect(EntityUid uid, IEntityManager entMan)
     {
-        var comp = entMan.EnsureComponent<MovespeedModifierMetabolismComponent>(uid);
-        comp.SprintSpeedModifier = 0.7f;
-        comp.WalkSpeedModifier = 0.7f;
-        comp.ModifierTimer = IoCManager.Resolve<IGameTiming>().CurTime + TimeSpan.FromSeconds(Duration);
-        entMan.Dirty(uid, comp);
+        entMan.System<MovementModStatusSystem>().TryUpdateMovementSpeedModDuration(
+            uid, MovementModStatusSystem.ReagentSpeed, TimeSpan.FromSeconds(Duration), 0.7f);
     }
 }

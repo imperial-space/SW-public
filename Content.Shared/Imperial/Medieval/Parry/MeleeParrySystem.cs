@@ -50,7 +50,7 @@ namespace Content.Shared.MeleeParry
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly ISharedPlayerManager _playerManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem _audio = default!;
+        [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly UseDelaySystem _useDelay = default!;
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly INetManager _netMan = default!;

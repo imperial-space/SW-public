@@ -1,3 +1,7 @@
+// Imperial medieval NpcObstacles start
+using Content.Shared.Damage.Systems;
+using Content.Shared.Damage.Components;
+// Imperial medieval NpcObstacles end
 using System.Numerics;
 using Content.Server.Destructible;
 using Content.Server.NPC.Components;
@@ -20,6 +24,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using ClimbableComponent = Content.Shared.Climbing.Components.ClimbableComponent;
 using ClimbingComponent = Content.Shared.Climbing.Components.ClimbingComponent;
+using Robust.Shared.Random;
 
 // Imperial Medieval npc-obstacle-handling: reworked end to end, treat this file as fork-owned.
 
@@ -27,6 +32,9 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
+    // Imperial medieval NpcObstacles start
+    [Dependency] private readonly DamageableSystem _damage = default!;
+    // Imperial medieval NpcObstacles end
     /*
      * For any custom path handlers, e.g. destroying walls, opening airlocks, etc.
      * Putting it onto steering seemed easier than trying to make a custom compound task for it.
@@ -76,11 +84,13 @@ public sealed partial class NPCSteeringSystem
         if (_unsmashableQuery.HasComponent(target))
             return false;
 
+        // Imperial medieval NpcObstacles start
         if (!_whitelist.IsWhitelistPassOrNull(settings.Whitelist, target) ||
-            _whitelist.IsBlacklistPass(settings.Blacklist, target))
+            _whitelist.IsWhitelistPass(settings.Blacklist, target))
         {
             return false;
         }
+        // Imperial medieval NpcObstacles end
 
         if (!TryComp<DamageableComponent>(target, out var damageable))
             return false;
@@ -97,8 +107,10 @@ public sealed partial class NPCSteeringSystem
 
         foreach (var (type, amount) in effective.DamageDict)
         {
-            if (amount <= FixedPoint2.Zero || !damageable.Damage.DamageDict.ContainsKey(type))
+            // Imperial medieval NpcObstacles start
+            if (amount <= FixedPoint2.Zero || !_damage.CanBeDamagedBy((target, damageable), type))
                 continue;
+            // Imperial medieval NpcObstacles end
 
             perHit += amount;
         }
@@ -111,7 +123,9 @@ public sealed partial class NPCSteeringSystem
         if (threshold == FixedPoint2.MaxValue)
             return false;
 
-        var remaining = threshold - damageable.TotalDamage;
+        // Imperial medieval NpcObstacles start
+        var remaining = threshold - _damage.GetTotalDamage((target, damageable));
+        // Imperial medieval NpcObstacles end
 
         if (remaining <= FixedPoint2.Zero)
             return true;

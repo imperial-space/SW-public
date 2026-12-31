@@ -34,10 +34,10 @@ public sealed partial class MedievalFactionsSystem
 
     private void InitializeRecruit()
     {
-        SubscribeLocalEvent<HumanoidAppearanceComponent, GetVerbsEvent<AlternativeVerb>>(OnGetRecruitVerbs);
+        SubscribeLocalEvent<HumanoidProfileComponent, GetVerbsEvent<AlternativeVerb>>(OnGetRecruitVerbs);
     }
 
-    private void OnGetRecruitVerbs(EntityUid uid, HumanoidAppearanceComponent comp, GetVerbsEvent<AlternativeVerb> args)
+    private void OnGetRecruitVerbs(EntityUid uid, HumanoidProfileComponent comp, GetVerbsEvent<AlternativeVerb> args)
     {
         if (uid == args.User)
             return;

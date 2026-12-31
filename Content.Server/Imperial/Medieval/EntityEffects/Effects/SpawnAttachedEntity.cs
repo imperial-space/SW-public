@@ -4,19 +4,21 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Imperial.Medieval.EntityEffects;
 
-
 /// <summary>
 /// Spawns an entity attached to the target, so it follows the target around.
 /// </summary>
-public sealed partial class SpawnAttachedEntity : EntityEffect
+public sealed partial class SpawnAttachedEntity : EntityEffectBase<SpawnAttachedEntity>
 {
     [DataField(required: true)]
     public EntProtoId Entity;
 
-    public override void Effect(EntityEffectBaseArgs args)
-    {
-        args.EntityManager.SpawnAttachedTo(Entity, new EntityCoordinates(args.TargetEntity, System.Numerics.Vector2.Zero));
-    }
+    public override string? EntityEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys) => "";
+}
 
-    protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys) => "";
+public sealed partial class SpawnAttachedEntitySystem : EntityEffectSystem<MetaDataComponent, SpawnAttachedEntity>
+{
+    protected override void Effect(Entity<MetaDataComponent> entity, ref EntityEffectEvent<SpawnAttachedEntity> args)
+    {
+        SpawnAttachedTo(args.Effect.Entity, new EntityCoordinates(entity, System.Numerics.Vector2.Zero));
+    }
 }

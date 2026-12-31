@@ -10,9 +10,12 @@ using Content.Shared.Interaction;
 using Content.Shared.Tag;
 using Robust.Shared.Audio.Systems;
 using Robust.Server.GameObjects;
+using Robust.Shared.Prototypes;
 
 public sealed class UniversalKeyServerSystem : EntitySystem
 {
+    private static readonly ProtoId<TagPrototype> KnifeTag = "Knife";
+
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
     [Dependency] private readonly HandsSystem _handsSystem = default!;
@@ -157,7 +160,7 @@ public sealed class UniversalKeyServerSystem : EntitySystem
         if (args.Handled || keyEntity.Comp.IsSetuped)
             return;
 
-        if (_tags.HasTag(args.Used, "Knife"))
+        if (_tags.HasTag(args.Used, KnifeTag))
         {
             args.Handled = true;
             OnKnifeUsed(keyEntity, args.User, args.Used);
@@ -205,7 +208,7 @@ public sealed class UniversalKeyServerSystem : EntitySystem
             }
         }
 
-        if (!_handsSystem.TryGetActiveItem(args.Actor, out var heldItem) || !_tags.HasTag(heldItem.Value, "Knife"))
+        if (!_handsSystem.TryGetActiveItem(args.Actor, out var heldItem) || !_tags.HasTag(heldItem.Value, KnifeTag))
         {
             _uiSystem.CloseUi(keyEntity.Owner, UniversalSecurityUiKey.Key);
             return;

@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using Content.Shared.Chat;
+using System.Linq;
 using Content.Server.Quest.Components;
 using Content.Shared.Speech;
 using Content.Shared.Random.Helpers;
@@ -15,12 +16,12 @@ using Content.Server.Chat.Systems;
 using Content.Shared.Storage.Components;
 
 namespace Content.Server.Quest;
-public partial class QuestSystem : EntitySystem
+public sealed partial class QuestSystem : EntitySystem
 {
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedStackSystem _stack = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] protected readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
 
     public override void Initialize()
@@ -129,7 +130,7 @@ public partial class QuestSystem : EntitySystem
     private void OnStartPallete(EntityUid uid, PalletContractComponent comp, ComponentStartup args)
     {
         comp.Reward = _random.Next(comp.MinReward, comp.MaxReward);
-        foreach (var spy in EntityManager.EntityQuery<PalletSpyComponent>())
+        foreach (var spy in EntityQuery<PalletSpyComponent>())
         {
             EnsureComp<SpeechComponent>(spy.Owner);
             _chat.TrySendInGameICMessage(spy.Owner, "Замечено прибытие ценного груза... его собираются доставить в " + comp.ContractPartner +"!!!", InGameICChatType.Speak, false);

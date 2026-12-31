@@ -1,9 +1,15 @@
+// Imperial medieval BossRaidHud start
+#nullable enable annotations
+// Imperial medieval BossRaidHud end
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Content.Client.Imperial.Medieval.Boss;
 using Content.Client.Inventory;
+// Imperial medieval BossRaidHud start
+using Content.Shared.Body;
+// Imperial medieval BossRaidHud end
 using Content.Shared.Humanoid;
 using Content.Shared.Imperial.Medieval.Boss;
 using Content.Shared.Mobs;
@@ -48,7 +54,9 @@ public sealed class BossRaidHudClientTest
             BeforeRegisterComponents = () =>
             {
                 var components = IoCManager.Resolve<IComponentFactory>();
-                components.RegisterClass<HumanoidAppearanceComponent>();
+                // Imperial medieval BossRaidHud start
+                components.RegisterClass<BodyComponent>();
+                // Imperial medieval BossRaidHud end
                 components.RegisterClass<InventorySlotsComponent>();
             },
             BeforeStart = () => IoCManager.Resolve<IEntitySystemManager>().LoadExtraSystemType<BossRaidHudSystem>()

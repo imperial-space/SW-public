@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.Body.Components;
 using Content.Server.Chat.Systems;
 using Robust.Shared.Timing;
@@ -92,7 +93,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
     {
         if (!component.HasDefence)
             return;
-        var newdict = new Dictionary<string, FixedPoint2>();
+        var newdict = new Dictionary<Robust.Shared.Prototypes.ProtoId<Content.Shared.Damage.Prototypes.DamageTypePrototype>, FixedPoint2>();
         foreach (var (key, value) in args.Damage.DamageDict)
         {
             Console.WriteLine(value.Float());
@@ -209,7 +210,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("medieval-cant-place-toomuch-stancepoints"), uid.Value, uid.Value);
             return;
         }
-        var ent = Spawn("StancePoint", EntityManager.GetCoordinates(msg.Coords));
+        var ent = Spawn("StancePoint", GetCoordinates(msg.Coords));
         foreach (var session in pvslist)
         {
             _pvs.AddForceSend(ent, session);
@@ -404,7 +405,7 @@ public sealed class CombatStancePointTestSystem : EntitySystem
     }
 }
 
-public class RecursivePointData
+public sealed class RecursivePointData
 {
     public List<EntityUid> Points = new();
     public List<EntityUid> Participants = new();

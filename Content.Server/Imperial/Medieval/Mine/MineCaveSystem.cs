@@ -4,10 +4,10 @@ using Robust.Shared.Timing;
 using Content.Server.Chat.Managers;
 
 namespace Content.Server.MineCave;
-public partial class MineCaveSystem : EntitySystem
+public sealed partial class MineCaveSystem : EntitySystem
 {
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] protected readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IChatManager _chatManager = default!;
 
@@ -29,7 +29,7 @@ public partial class MineCaveSystem : EntitySystem
         {
             StartTime = _timing.CurTime;
             EndTime = StartTime + ReloadTime;
-            foreach (var comp in EntityManager.EntityQuery<MineCaveAreaComponent>())
+            foreach (var comp in EntityQuery<MineCaveAreaComponent>())
             {
                 var xform = Transform(comp.Owner);
                 var coords = xform.Coordinates;

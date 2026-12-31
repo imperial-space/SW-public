@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.Chat.Managers;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
@@ -106,7 +107,7 @@ public sealed class MedievalInquisitorMedallionSystem : EntitySystem
         Entity<NocturnHumanBloodProhibitionComponent> ent,
         ref NocturnDrinkActionEvent args)
     {
-        if (args.Handled || !HasComp<HumanoidAppearanceComponent>(args.Target))
+        if (args.Handled || !HasComp<HumanoidProfileComponent>(args.Target))
             return;
 
         args.Handled = true;
@@ -164,7 +165,7 @@ public sealed class MedievalInquisitorMedallionSystem : EntitySystem
     {
         if (TryComp<NocturnComponent>(target, out var nocturn) &&
             nocturn.IsDisguised &&
-            TryComp<HumanoidAppearanceComponent>(target, out var appearance))
+            TryComp<HumanoidProfileComponent>(target, out var appearance))
         {
             _race.RevertToOriginalForm(target, nocturn, appearance);
         }
@@ -215,7 +216,7 @@ public sealed class MedievalInquisitorMedallionSystem : EntitySystem
         if (HasComp<NocturnComponent>(target))
             return InquisitorMedallionTargetKind.YoungNocturne;
 
-        if (TryComp<HumanoidAppearanceComponent>(target, out var appearance) &&
+        if (TryComp<HumanoidProfileComponent>(target, out var appearance) &&
             appearance.Species == medallion.HumanSpecies)
         {
             return InquisitorMedallionTargetKind.Human;

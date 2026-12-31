@@ -25,14 +25,14 @@ public sealed partial class MedievalSpellOnInteractSystem : EntitySystem
         component.UseCount += 1;
 
         var effects = args.User == args.Target
-            ? component.SelfUseEffects.Count == 0
+            ? component.SelfUseEffects.Length == 0
                 ? component.Effects
                 : component.SelfUseEffects
             : component.Effects;
 
         foreach (var effect in effects)
             EntityManager.System<Content.Shared.Imperial.Medieval.Boss.SharedBossArenaRulesSystem>().ApplySpellEffect(
-                effect, new EntityEffectBaseArgs(args.Target.Value, EntityManager, args.User), args.User);
+                effect, args.Target.Value, args.User);
 
         _audioSystem.PlayPvs(component.SoundOnInteract, args.User);
 

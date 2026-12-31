@@ -13,6 +13,8 @@ using Robust.Shared.Timing;
 
 public sealed class IllitidFlashOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> IllitidFlashedEffectShader = "IllitidFlashedEffect";
+
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -29,7 +31,7 @@ public sealed class IllitidFlashOverlay : Overlay
     public IllitidFlashOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _shader = _prototypeManager.Index<ShaderPrototype>("IllitidFlashedEffect").InstanceUnique();
+        _shader = _prototypeManager.Index(IllitidFlashedEffectShader).InstanceUnique();
         _illitid = _entityManager.System<SharedIllitidSystem>();
         _statusSys = _entityManager.System<StatusEffectsSystem>();
     }

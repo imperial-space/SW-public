@@ -1,3 +1,4 @@
+using Content.Shared.Store.Components;
 using Content.Server.MedievalMoneyChecker.Components;
 using Content.Shared.Examine;
 using Content.Server.Store.Components;

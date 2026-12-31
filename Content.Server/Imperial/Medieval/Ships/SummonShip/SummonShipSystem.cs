@@ -49,6 +49,6 @@ public sealed class SummonShipSystem : EntitySystem
         if (grid != null)
             EnsureComp<ShipDrowningComponent>(grid.Value);
 
-        EntityManager.QueueDeleteEntity(uid);
+        QueueDel(uid);
     }
 }

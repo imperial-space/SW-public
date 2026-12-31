@@ -21,7 +21,7 @@ public sealed class TradingItemDeliverySystem : EntitySystem
 
     public void Deliver(EntityUid item, EntityUid recipient)
     {
-        if (!IsRemaining(item) || !TryComp<TransformComponent>(recipient, out var recipientTransform))
+        if (!IsRemaining(item) || !TryComp(recipient, out TransformComponent? recipientTransform))
             return;
 
         _transform.SetCoordinates(item, recipientTransform.Coordinates);
@@ -125,7 +125,7 @@ public sealed class TradingItemDeliverySystem : EntitySystem
         var blocksTradingLot = HasComp<TradingLotBlockedComponent>(item);
         if (!TryComp<StackComponent>(item, out var itemStack) ||
             !TryComp<StackComponent>(target, out var targetStack) ||
-            !_stack.TryAdd(item, target, itemStack, targetStack))
+            !_stack.TryMergeStacks((item, itemStack), (target, targetStack), out _))
         {
             return false;
         }

@@ -14,6 +14,8 @@ namespace Content.Client.Imperial.Medieval.Boss;
 
 public sealed class BossFloorTelegraphOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
 
     private readonly IEntityManager _entities;
@@ -31,7 +33,7 @@ public sealed class BossFloorTelegraphOverlay : Overlay
         _resources = resources;
         _timing = timing;
         _metadata = entities.System<MetaDataSystem>();
-        _movementShader = prototypes.Index<ShaderPrototype>("unshaded").Instance();
+        _movementShader = prototypes.Index(UnshadedShader).Instance();
         ZIndex = BossOverlayLayers.Ground;
     }
 

@@ -8,7 +8,6 @@ using Content.Server.Myrmex.Components;
 using Content.Server.Stealth;
 using Content.Server.Stunnable;
 using Content.Server.Weapons.Ranged.Systems;
-using Content.Shared.DoAfter;
 using Content.Shared.Imperial.Medieval.Myrmex;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -73,7 +72,7 @@ public sealed partial class MyrmexSystem : EntitySystem
     private void OnToggleArmor(Entity<MyrmexComponent> ent, ref ActionMyrmexToggleArmorEvent args)
     {
         ent.Comp.ArmorActive = !ent.Comp.ArmorActive;
-        _damageable.SetDamageModifierSetId(ent, ent.Comp.ArmorActive ? ent.Comp.ActiveArmorProto : ent.Comp.StandardArmorProto);
+        _damageable.SetDamageModifierSetId(ent.Owner, ent.Comp.ArmorActive ? ent.Comp.ActiveArmorProto : ent.Comp.StandardArmorProto);
         ModifyMoveSpeed(ent, ent.Comp.ArmorActive ? -ent.Comp.ActiveArmorSpeedMultiplier : ent.Comp.ActiveArmorSpeedMultiplier);
 
         args.Handled = true;

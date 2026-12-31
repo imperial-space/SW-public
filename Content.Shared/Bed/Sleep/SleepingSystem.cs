@@ -4,18 +4,22 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.ForceSay;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Emoting;
 using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.IdentityManagement;
+// Imperial medieval Sleep start
 using Content.Shared.Imperial.Medieval.NeedSleep;
 using Content.Shared.Imperial.Medieval.Skills;
+// Imperial medieval Sleep end
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Slippery;
 using Content.Shared.Sound;
 using Content.Shared.Sound.Components;
@@ -41,8 +45,6 @@ public sealed partial class SleepingSystem : EntitySystem
     [Dependency] private readonly SharedEmitSoundSystem _emitSound = default!;
     [Dependency] private readonly StatusEffectsSystem _statusEffect = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly SharedBedSystem _bed = default!; // Imperial Medieval
-
 
     public static readonly EntProtoId SleepActionId = "ActionSleep";
     public static readonly EntProtoId WakeActionId = "ActionWake";
@@ -61,7 +63,9 @@ public sealed partial class SleepingSystem : EntitySystem
         SubscribeLocalEvent<SleepingComponent, DamageChangedEvent>(OnDamageChanged);
         SubscribeLocalEvent<SleepingComponent, EntityZombifiedEvent>(OnZombified);
         SubscribeLocalEvent<SleepingComponent, MobStateChangedEvent>(OnMobStateChanged);
-        SubscribeLocalEvent<SleepingComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<SleepingComponent, ComponentInit>(OnCompInit);
+        SubscribeLocalEvent<SleepingComponent, ComponentRemove>(OnComponentRemoved);
+        SubscribeLocalEvent<SleepingComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<SleepingComponent, SpeakAttemptEvent>(OnSpeakAttempt);
         SubscribeLocalEvent<SleepingComponent, CanSeeAttemptEvent>(OnSeeAttempt);
         SubscribeLocalEvent<SleepingComponent, PointAttemptEvent>(OnPointAttempt);
@@ -78,8 +82,6 @@ public sealed partial class SleepingSystem : EntitySystem
         SubscribeLocalEvent<SleepingComponent, EmoteAttemptEvent>(OnEmoteAttempt);
 
         SubscribeLocalEvent<SleepingComponent, BeforeForceSayEvent>(OnChangeForceSay, after: new []{typeof(PainNumbnessSystem)});
-
-        SubscribeLocalEvent<NeedSleepComponent, TryingToSleepEvent>(PreventSleep); // Imperial medieval prevent armor sleep
     }
 
     private void OnUnbuckleAttempt(Entity<SleepingComponent> ent, ref UnbuckleAttemptEvent args)
@@ -104,6 +106,12 @@ public sealed partial class SleepingSystem : EntitySystem
     private void OnSleepAction(Entity<MobStateComponent> ent, ref SleepActionEvent args)
     {
         TrySleeping((ent, ent.Comp));
+    }
+
+    private void OnRejuvenate(Entity<SleepingComponent> ent, ref RejuvenateEvent args)
+    {
+        // WAKE UP!!!
+        RemComp<SleepingComponent>(ent);
     }
 
     /// <summary>
@@ -139,17 +147,31 @@ public sealed partial class SleepingSystem : EntitySystem
         RemComp<SpamEmitSoundComponent>(ent);
     }
 
-    private void OnMapInit(Entity<SleepingComponent> ent, ref MapInitEvent args)
+    private void OnCompInit(Entity<SleepingComponent> ent, ref ComponentInit args)
     {
         var ev = new SleepStateChangedEvent(true);
         RaiseLocalEvent(ent, ref ev);
         _blindableSystem.UpdateIsBlind(ent.Owner);
         _actionsSystem.AddAction(ent, ref ent.Comp.WakeAction, WakeActionId, ent);
-        // imperial medieval edit: start
-        if (TryComp<SkillsComponent>(ent, out var skills) && TryComp<NeedSleepComponent>(ent, out var needSleep))
-            _actionsSystem.SetCooldown(ent.Comp.WakeAction, TimeSpan.FromSeconds(10 - (skills.Levels[SharedSkillsSystem.VitalityId] - 10) * 0.5 - 2 * needSleep.SleepLevel / needSleep.MaxSleepLevel));
-        // imperial medieval edit: End
+        // Imperial medieval Sleep start
+        if (TryComp<SkillsComponent>(ent, out var skills) &&
+            skills.Levels.TryGetValue(SharedSkillsSystem.VitalityId, out var vitality) &&
+            TryComp<NeedSleepComponent>(ent, out var needSleep) && needSleep.MaxSleepLevel > 0)
+        {
+            var cooldown = Math.Max(0, 10 - (vitality - 10) * 0.5 - 2 * needSleep.SleepLevel / needSleep.MaxSleepLevel);
+            _actionsSystem.SetCooldown(ent.Comp.WakeAction, TimeSpan.FromSeconds(cooldown));
+        }
+        // Imperial medieval Sleep end
+    }
 
+    private void OnComponentRemoved(Entity<SleepingComponent> ent, ref ComponentRemove args)
+    {
+        _actionsSystem.RemoveAction(ent.Owner, ent.Comp.WakeAction);
+
+        var ev = new SleepStateChangedEvent(false);
+        RaiseLocalEvent(ent, ref ev);
+
+        _blindableSystem.UpdateIsBlind(ent.Owner);
     }
 
     private void OnSpeakAttempt(Entity<SleepingComponent> ent, ref SpeakAttemptEvent args)
@@ -279,17 +301,6 @@ public sealed partial class SleepingSystem : EntitySystem
             TrySleeping(args.Target);
     }
 
-    private void Wake(Entity<SleepingComponent> ent)
-    {
-        RemComp<SleepingComponent>(ent);
-        _actionsSystem.RemoveAction(ent.Owner, ent.Comp.WakeAction);
-
-        var ev = new SleepStateChangedEvent(false);
-        RaiseLocalEvent(ent, ref ev);
-
-        _blindableSystem.UpdateIsBlind(ent.Owner);
-    }
-
     /// <summary>
     /// Try sleeping. Only mobs can sleep.
     /// </summary>
@@ -349,8 +360,7 @@ public sealed partial class SleepingSystem : EntitySystem
             _popupSystem.PopupClient(Loc.GetString("wake-other-success", ("target", Identity.Entity(ent, EntityManager))), ent, user);
         }
 
-        Wake((ent, ent.Comp));
-        return true;
+        return RemComp<SleepingComponent>(ent);
     }
 
     /// <summary>
@@ -365,22 +375,6 @@ public sealed partial class SleepingSystem : EntitySystem
     {
         args.Prefix = ent.Comp.ForceSaySleepDataset;
     }
-
-    // Imperial Medieval prevent armor sleep start
-    private void PreventSleep(Entity<NeedSleepComponent> ent, ref TryingToSleepEvent args)
-    {
-        if (args.Cancelled)
-            return;
-
-        if (ent.Comp.CurrentSleepStage != 4 &&
-            (_bed.CheckEquippedArmor(ent, "outerClothing") ||
-            _bed.CheckEquippedArmor(ent, "head")))
-        {
-            _popupSystem.PopupClient(Loc.GetString("medieval-bed-armor-prevent-sleep"), ent, ent);
-            args.Cancelled = true;
-        }
-    }
-    // Imperial Medieval prevent armor sleep end
 }
 
 

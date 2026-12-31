@@ -19,8 +19,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 10
+      types:
+        Heat: 2.5
+        Shock: 2.5
+        Cold: 2.5
+        Caustic: 2.5
   - type: SpellCastEffect
     effectProto: DivineTouchSpellCastEffectBeginner
   - type: MedievalInstantSpell
@@ -67,8 +70,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 15
+      types:
+        Heat: 3.75
+        Shock: 3.75
+        Cold: 3.75
+        Caustic: 3.75
   - type: MedievalInstantSpell
   - type: Action
     useDelay: 35
@@ -108,8 +114,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 22
+      types:
+        Heat: 5.5
+        Shock: 5.5
+        Cold: 5.5
+        Caustic: 5.5
   - type: MedievalInstantSpell
   - type: Action
     useDelay: 35

@@ -176,7 +176,7 @@
     - trayScanner
     - AccessConfiguratorUniversal
     - Multitool
-    - HandheldHealthAnalyzerUnpowered # Imperial Space
+    - HandheldHealthAnalyzer # Imperial Space
     # Imperial Medieval Start
     - MedievalClothingHeadCrownKing
     - MedievalClothingHeadCrownKingNecro

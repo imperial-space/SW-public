@@ -9,7 +9,7 @@ namespace Content.Server.Melter
     {
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
 
@@ -30,7 +30,7 @@ namespace Content.Server.Melter
                 StartTime = _timing.CurTime;
                 EndTime = StartTime + ReloadTime;
 
-                foreach (var comp in EntityManager.EntityQuery<MelterComponent>())
+                foreach (var comp in EntityQuery<MelterComponent>())
                 {
                     var uid = comp.Owner;
                     var xform = Transform(uid);

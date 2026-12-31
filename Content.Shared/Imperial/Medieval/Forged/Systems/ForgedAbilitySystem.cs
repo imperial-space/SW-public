@@ -1,3 +1,6 @@
+using Robust.Shared.Prototypes;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -31,6 +34,13 @@ namespace Content.Shared.Imperial.Medieval.Forged;
 
 public sealed class ForgedAbilitySystem : EntitySystem
 {
+    private static readonly EntProtoId BloodEyesActionId = "BloodEyesAction";
+    private static readonly EntProtoId BoostActionId = "BoostAction";
+    private static readonly EntProtoId ExplosiveActionId = "ExplosiveAction";
+    private static readonly EntProtoId InvisibileNimbusActionId = "InvisibileNimbusAction";
+    private static readonly EntProtoId RepairActionId = "RepairAction";
+    private static readonly EntProtoId SilaActionId = "SilaAction";
+
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifier = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
@@ -62,7 +72,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
         switch (abilityId)
         {
             case "BloodVisionEyes":
-                _actions.AddAction(forgedUid, "BloodEyesAction");
+                _actions.AddAction(forgedUid, BloodEyesActionId);
                 break;
             case "MedicalEyes":
                 MedicalEyes(forgedUid);
@@ -80,7 +90,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
                 CheckSilaReq(forgedUid);
                 break;
             case "Repair":
-                _actions.AddAction(forgedUid, "RepairAction");
+                _actions.AddAction(forgedUid, RepairActionId);
                 break;
             case "VerySmart":
                 VerySmart(forgedUid);
@@ -128,7 +138,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
                 SpawnModuleInHand(forgedUid, "body_part_slot_left_hand", "ForgedArmCannon5");
                 break;
             case "Invisibility_Nimbus":
-                _actions.AddAction(forgedUid, "InvisibileNimbusAction");
+                _actions.AddAction(forgedUid, InvisibileNimbusActionId);
                 break;
             case "Torso_Explosion":
                 SetupExplosive(forgedUid);
@@ -182,7 +192,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
 
     private void SetupExplosive(EntityUid forgedUid)
     {
-        _actions.AddAction(forgedUid, "ExplosiveAction");
+        _actions.AddAction(forgedUid, ExplosiveActionId);
     }
 
     private void OnExplosiveTrigger(EntityUid uid, ForgedComponent comp, ForgedExplosiveActionEvent args)
@@ -275,7 +285,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
         {
             if (TryComp<ForgedModuleComponent>(mod.Value, out var module) && module.AbilityId == "BoostReq")
             {
-                _actions.AddAction(forgedUid, "BoostAction");
+                _actions.AddAction(forgedUid, BoostActionId);
                 return;
             }
         }
@@ -323,7 +333,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
         {
             if (TryComp<ForgedModuleComponent>(mod.Value, out var module) && module.AbilityId == "SilaReq")
             {
-                _actions.AddAction(forgedUid, "SilaAction");
+                _actions.AddAction(forgedUid, SilaActionId);
                 return;
             }
         }
@@ -379,7 +389,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
 
         var healSpecifier = new DamageSpecifier();
 
-        foreach (var (damageType, amount) in damageable.Damage.DamageDict)
+        foreach (var (damageType, amount) in _damageable.GetAllDamage((forgedUid, damageable)).DamageDict)
         {
             if (healLeft <= 0)
                 break;
@@ -457,7 +467,7 @@ public sealed class ForgedAbilitySystem : EntitySystem
 
         foreach (var action in _actions.GetActions(uid).ToArray())
         {
-            if (TryComp<MetaDataComponent>(action.Owner, out var meta) && meta.EntityPrototype?.ID == actionId)
+            if (TryComp(action.Owner, out MetaDataComponent? meta) && meta.EntityPrototype?.ID == actionId)
             {
                 var actionTarget = new Entity<ActionComponent?>(action.Owner, action.Comp);
                 _actions.RemoveAction(performer, actionTarget);

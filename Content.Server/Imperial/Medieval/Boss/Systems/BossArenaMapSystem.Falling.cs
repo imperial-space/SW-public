@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Components;
 using System.Linq;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -72,10 +73,10 @@ public sealed partial class BossArenaMapSystem
             _transform.ToMapCoordinates(new EntityCoordinates(arena.Entrance, entrance.ArrivalOffset)));
         CancelFall(user);
         gates.TransportUser(user, destination);                                 // same body and gear, back at the arena entrance
-        var damage = new DamageSpecifier(damageable.Damage);
+        var damage = _damage.GetAllDamage((user, damageable));
         damage.DamageDict["Blunt"] = damage.DamageDict.GetValueOrDefault("Blunt") +
-            FixedPoint2.Max(FixedPoint2.Zero, threshold.Value + FixedPoint2.New(1) - damageable.TotalDamage);
-        _damage.SetDamage(user, damageable, damage);
+            FixedPoint2.Max(FixedPoint2.Zero, threshold.Value + FixedPoint2.New(1) - _damage.GetTotalDamage((user, damageable)));
+        _damage.SetDamage((user, damageable), damage);
         _mobState.ChangeMobState(user, Content.Shared.Mobs.MobState.Dead);       // leave a dead body at the entrance
         return true;
     }

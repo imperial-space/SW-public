@@ -1,4 +1,7 @@
 using Content.Client.Imperial.Medieval.Chat; // imperial medieval - repeated chat messages
+// Imperial medieval CustomFonts start
+using Content.Client.Imperial.Medieval.UserInterface;
+// Imperial medieval CustomFonts end
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Shared.Chat;
 using Content.Shared.Input;
@@ -86,7 +89,9 @@ public partial class ChatBox : UIWidget
             _repeatQueue.Dequeue();
         }
 
-        Contents.AddMessage(formatted);
+        // Imperial medieval CustomFonts start
+        Contents.AddMessageWithFonts(formatted);
+        // Imperial medieval CustomFonts end
     }
 
     /// <summary>
@@ -112,7 +117,9 @@ public partial class ChatBox : UIWidget
 
             var copy = new FormattedMessage(old.Original);
             copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-            Contents.SetMessage(old.Index, copy);
+            // Imperial medieval CustomFonts start
+            Contents.SetMessageWithFonts(old.Index, copy);
+            // Imperial medieval CustomFonts end
             return true;
         }
 
@@ -175,7 +182,9 @@ public partial class ChatBox : UIWidget
 
     public void AddLine(string message, Color color)
     {
-        Contents.AddMessage(BuildLine(message, color));
+        // Imperial medieval CustomFonts start
+        Contents.AddMessageWithFonts(BuildLine(message, color));
+        // Imperial medieval CustomFonts end
     }
 
     public void Focus(ChatSelectChannel? channel = null)

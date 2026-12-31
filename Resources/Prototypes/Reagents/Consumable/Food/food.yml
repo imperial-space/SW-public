@@ -10,11 +10,11 @@
   flavor: nutriment
   color: "#24591F"
   metabolisms:
-    Food:
+    Metabolites:
       effects:
       - !type:SatiateHunger
     # Imperial Medieval Plague start
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
@@ -22,8 +22,9 @@
           componentsWhitelist:
           - type: StomachCancer
         damage:
-          groups:
-            Toxin: 1
+          types:
+            Poison: 0.5
+            Radiation: 0.5
     # Imperial Medieval Plague end
   plantMetabolism:
   - !type:PlantAdjustNutrition
@@ -43,16 +44,15 @@
   flavor: vitamin
   color: "#D3D3D3"
   metabolisms:
-    Food: #This makes it not compete with medicines, a large bonus for something that can heal
+    Metabolites: #This makes it not compete with medicines, a large bonus for something that can heal
       effects:
-      - !type:HealthChange
+      - !type:EvenHealthChange
         probability: 0.5
         damage:
-          groups:
-            Brute: -0.5
-            Burn: -0.5
+          Brute: -0.5
+          Burn: -0.5
       # Helps you stop bleeding to an extent.
-      - !type:ModifyBleedAmount
+      - !type:ModifyBleed
         amount: -0.25
       - !type:SatiateHunger #Numbers are balanced with this in mind + it helps limit how much healing you can get from food
       # Imperial Medieval Plague start
@@ -62,8 +62,9 @@
           componentsWhitelist:
           - type: Gastrite
         damage:
-          groups:
-            Toxin: -3
+          types:
+            Poison: -1.5
+            Radiation: -1.5
       # Imperial Medieval Plague end
   # Lets plants benefit too
   plantMetabolism:
@@ -84,18 +85,17 @@
   flavor: protein
   color: "#FFFFE5"
   metabolisms:
-    Food:
+    Metabolites:
       effects:
-      - !type:HealthChange
+      - !type:EvenHealthChange
         probability: 0.5
         damage:
-          groups:
-            Brute: -0.4
+          Brute: -0.4
       - !type:ModifyBloodLevel
         amount: 1 # weaker than iron but pretty good all things considered
       - !type:SatiateHunger
     # Imperial Medieval Plague start
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
@@ -103,16 +103,18 @@
           componentsWhitelist:
           - type: Gastrite
         damage:
-          groups:
-            Toxin: 1
+          types:
+            Poison: 0.5
+            Radiation: 0.5
       - !type:HealthChange
         conditions:
         - !type:TargetContainsComponentsCondition
           componentsWhitelist:
           - type: StomachCancer
         damage:
-          groups:
-            Toxin: 1
+          types:
+            Poison: 0.5
+            Radiation: 0.5
     # Imperial Medieval Plague end
   pricePerUnit: 3
 
@@ -126,16 +128,16 @@
   color: white
   meltingPoint: 146.0
   metabolisms:
-    Food:
+    Metabolites:
       effects:
       - !type:SatiateHunger
         conditions:
-        - !type:ReagentThreshold #Only satiates when eaten with nutriment
+        - !type:ReagentCondition #Only satiates when eaten with nutriment
           reagent: Nutriment
           min: 0.1
         factor: 1
     # Imperial Medieval Plague start
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
@@ -143,16 +145,18 @@
           componentsWhitelist:
           - type: Gastrite
         damage:
-          groups:
-            Toxin: 1
+          types:
+            Poison: 0.5
+            Radiation: 0.5
       - !type:HealthChange
         conditions:
         - !type:TargetContainsComponentsCondition
           componentsWhitelist:
           - type: StomachCancer
         damage:
-          groups:
-            Toxin: 1
+          types:
+            Poison: 0.5
+            Radiation: 0.5
     # Imperial Medieval Plague end
   plantMetabolism:
   - !type:PlantAdjustNutrition

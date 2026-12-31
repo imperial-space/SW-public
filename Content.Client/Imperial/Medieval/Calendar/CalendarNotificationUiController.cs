@@ -8,16 +8,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Imperial.Medieval.Calendar;
 
-public sealed class CalendarNotificationUiController : UIController
+public sealed class CalendarNotificationUiController : UIController, IOnSystemLoaded<AreaMarkerSystem>
 {
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IEntityManager _entManager = default!;
 
     public event Action<string, string>? BroadcastReceived;
 
-    public override void Initialize()
+    // The client recreates event subscriptions on each connection.
+    public void OnSystemLoaded(AreaMarkerSystem system)
     {
-        base.Initialize();
         SubscribeNetworkEvent<CalendarBroadcastNotificationEvent>(OnBroadcastNotification);
     }
 

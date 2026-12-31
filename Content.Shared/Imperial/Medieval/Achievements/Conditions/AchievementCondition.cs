@@ -35,7 +35,7 @@ public abstract partial class AchievementCondition
     {
         if (RequiredSpecies is { Count: > 0 })
         {
-            if (!entManager.TryGetComponent<HumanoidAppearanceComponent>(player, out var humanoid))
+            if (!entManager.TryGetComponent<HumanoidProfileComponent>(player, out var humanoid))
                 return false;
 
             if (!RequiredSpecies.Contains(humanoid.Species))

@@ -79,7 +79,7 @@
     damage:
       types:
         Blunt: 6
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
   - type: SolutionContainerManager
     solutions:
@@ -942,7 +942,7 @@
   - type: Stack
     stackType: MedievalFireSerdolick
     count: 1
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
   - type: SolutionContainerManager
     solutions:
@@ -1036,7 +1036,7 @@
     damage:
       types:
         Blunt: 5
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
   - type: SolutionContainerManager
     solutions:
@@ -1381,7 +1381,7 @@
     count: 1
   - type: Construction
     graph: MedievalGlina
-    node: ground
+    node: MedievalGlina
 
 - type: construction
   name: глиняная формочка

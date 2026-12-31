@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Server.Body.Systems;
 using Content.Server.Imperial.Medieval.BloodRegenBed;
 using Content.Shared.Buckle.Components;
@@ -93,7 +95,7 @@ namespace Content.Server.Imperial.Medieval.BloodRegenBed
                     if (bloodRegen.BleedReduction > 0f)
                         _bloodstreamSystem.TryModifyBleedAmount(buckledEntity, -bloodRegen.BleedReduction);
 
-                    if (_bloodstreamSystem.GetBloodLevelPercentage(buckledEntity) >= 1.0f)
+                    if (_bloodstreamSystem.GetBloodLevel(buckledEntity) >= 1.0f)
                     {
                         continue;
                     }
@@ -143,13 +145,14 @@ namespace Content.Server.Imperial.Medieval.BloodRegenBed
             if (!TryComp<DamageableComponent>(uid, out var damageable))
                 return;
 
+            var currentDamage = _damageable.GetAllDamage((uid, damageable));
             var damaged = new Dictionary<string, float>();
             var total = 0f;
             foreach (var groupId in bed.DamageHealGroups)
             {
                 foreach (var type in _prototype.Index(groupId).DamageTypes)
                 {
-                    if (!damageable.Damage.DamageDict.TryGetValue(type, out var value) || value <= FixedPoint2.Zero)
+                    if (!currentDamage.DamageDict.TryGetValue(type, out var value) || value <= FixedPoint2.Zero)
                         continue;
 
                     damaged[type] = (float) value;
@@ -169,7 +172,7 @@ namespace Content.Server.Imperial.Medieval.BloodRegenBed
             foreach (var (type, value) in damaged)
                 spec.DamageDict[type] = FixedPoint2.New(-heal * value / total);
 
-            _damageable.TryChangeDamage(uid, spec, true, false, damageable);
+            _damageable.TryChangeDamage((uid, damageable), spec, true, false);
         }
     }
 }

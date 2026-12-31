@@ -17,6 +17,8 @@ examine-skills-significantly-lower = Far lower
 examine-skills-substantially-lower = Substantially lower
 examine-skills-moderately-lower = Noticeably lower
 
+examine-skills-read-mind = Read mind
+medieval-skills-cannot-write = You are not smart enough.
 examine-skills-differance = Check attributes
 
 examine-skills-higher = Higher

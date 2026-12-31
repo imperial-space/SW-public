@@ -11,7 +11,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Imperial.Medieval.MagicRunes.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public partial class MagicStoneComponent : Component
+public sealed partial class MagicStoneComponent : Component
 {
     [DataField, AutoNetworkedField]
     public MagicRune Rune = MagicRune.Kael;

@@ -1,3 +1,4 @@
+using Content.Shared.Body;
 using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
@@ -29,7 +30,7 @@ namespace Content.Server.Imperial.Medieval.GameTicking.Rules;
 public sealed class AncientNocturneSpawnRuleSystem : GameRuleSystem<AncientNocturneSpawnRuleComponent>
 {
     [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly HumanoidAppearanceSystem _humanoidAppearance = default!;
+    [Dependency] private readonly HumanoidProfileSystem _humanoidAppearance = default!;
     [Dependency] private readonly MedievalIdentitySystem _identity = default!;
     [Dependency] private readonly MarkingManager _markingManager = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
@@ -102,7 +103,7 @@ public sealed class AncientNocturneSpawnRuleSystem : GameRuleSystem<AncientNoctu
         if (component.ProfileApplied)
             return;
 
-        if (!TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
+        if (!TryComp<HumanoidProfileComponent>(uid, out var humanoid))
         {
             Log.Error($"Ancient nocturne ghost role spawned without humanoid appearance for {args.Player.UserId}");
             return;
@@ -117,22 +118,19 @@ public sealed class AncientNocturneSpawnRuleSystem : GameRuleSystem<AncientNoctu
             Dirty(mindUid, mind);
         }
 
-        _humanoidAppearance.SetSex(uid, profile.Sex, false, humanoid);
-        _humanoidAppearance.SetGender((uid, humanoid), profile.Gender);
-        humanoid.MarkingSet.RemoveCategory(MarkingCategories.Hair);
-
-        if (_markingManager.Markings.TryGetValue(appearance.HairStyleId, out var hair) &&
-            _markingManager.CanBeApplied(humanoid.Species, profile.Sex, hair, _prototypeManager))
+        var visuals = EntityManager.System<SharedVisualBodySystem>();
+        var current = _humanoidAppearance.CaptureAppearance(uid);
+        if (current.Markings.TryGetValue("Head", out var head))
         {
-            _humanoidAppearance.AddMarking(
-                uid,
-                appearance.HairStyleId,
-                appearance.HairColor,
-                false,
-                humanoid: humanoid);
+            head.Remove(HumanoidVisualLayers.Hair);
+            if (appearance.Markings.TryGetValue("Head", out var sourceHead) &&
+                sourceHead.TryGetValue(HumanoidVisualLayers.Hair, out var hair))
+                head[HumanoidVisualLayers.Hair] = hair;
         }
 
-        Dirty(uid, humanoid);
+        var roleProfile = profile.WithSpecies(humanoid.Species).WithAge(humanoid.Age).WithCharacterAppearance(current);
+        _humanoidAppearance.ApplyProfileTo((uid, humanoid), roleProfile);
+        visuals.ApplyProfileTo(uid, roleProfile);
         _tts.ApplyProfileVoice(uid, profile, randomProfile);
         component.ProfileApplied = true;
     }
@@ -216,7 +214,7 @@ public sealed class AncientNocturneSpawnRuleSystem : GameRuleSystem<AncientNoctu
         if (component.ProfileApplied)
             return;
 
-        if (!TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
+        if (!TryComp<HumanoidProfileComponent>(uid, out var humanoid))
         {
             Log.Error($"Hellfire inquisitor ghost role spawned without humanoid appearance for {args.Player.UserId}");
             return;
@@ -229,7 +227,8 @@ public sealed class AncientNocturneSpawnRuleSystem : GameRuleSystem<AncientNoctu
             .WithCharacterAppearance(appearance);
 
         _metaData.SetEntityName(uid, inquisitionProfile.Name);
-        _humanoidAppearance.LoadProfile(uid, inquisitionProfile, humanoid);
+        _humanoidAppearance.ApplyProfileTo((uid, humanoid), inquisitionProfile);
+        EntityManager.System<SharedVisualBodySystem>().ApplyProfileTo(uid, inquisitionProfile);
         _tts.ApplyProfileVoice(uid, profile, randomProfile);
         component.ProfileApplied = true;
         IntroduceInquisition(uid);

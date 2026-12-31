@@ -14,7 +14,7 @@ namespace Content.Server.HellRespawnPoint
     {
         [Dependency] internal readonly IEntityManager _entityManager = default!;
         [Dependency] internal readonly IMapManager _mapManager = default!;
-        [Dependency] protected readonly SharedAudioSystem Audio = default!;
+        [Dependency] private readonly SharedAudioSystem Audio = default!;
         [Dependency] private readonly ChatSystem _chat = default!;
         public override void Initialize()
         {
@@ -41,7 +41,7 @@ namespace Content.Server.HellRespawnPoint
                 {
                     if (actor.PlayerSession != null)
                     {
-                        foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
+                        foreach (var barrier in EntityQuery<MagicBarrierComponent>())
                         {
                             barrier.Stability -= 2.5f;
                         }

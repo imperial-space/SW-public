@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Imperial.Medieval.Cooking;
 
-[Prototype("medievalCookRecipe")]
+[Prototype]
 public sealed partial class MedievalCookRecipePrototype : IPrototype
 {
     [IdDataField]

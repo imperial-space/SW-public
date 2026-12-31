@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Imperial.Medieval.CapturePoint.UI.MedievalWindow;
+using Content.Client.Imperial.Medieval.UserInterface;
 using Content.Client.Imperial.Medieval.UserInterface.Elements;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
@@ -276,6 +277,7 @@ public sealed partial class MedievalWorkbenchMenu : MedievalWindow
         // RichTextLabel so long names wrap; same font as MedievalUiStyle.TitleFont
         ItemName.SetMessage(
             FormattedMessage.FromMarkupOrThrow($"[font=\"Vinque\" size=18]{FormattedMessage.EscapeText(RecipeName(recipe))}[/font]"),
+            MedievalRichText.FontTags,
             defaultColor: MedievalUiStyle.Gold);
         ItemDescription.SetMessage(FormattedMessage.FromUnformatted(
                 _prototype.TryIndex(recipe.Result, out EntityPrototype? result) ? result.Description : string.Empty),

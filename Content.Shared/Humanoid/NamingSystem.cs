@@ -33,15 +33,19 @@ namespace Content.Shared.Humanoid
                     return Loc.GetString("namepreset-first",
                         ("first", GetFirstName(speciesProto, gender)));
                 case SpeciesNaming.TheFirstofLast:
+                    // Imperial medieval SpeciesNames start
                     return Loc.GetString("namepreset-thefirstoflast",
-                        ("first", GetFirstName(speciesProto, gender)), ("last", GetLastName(speciesProto, gender))); //Imperial
+                        ("first", GetFirstName(speciesProto, gender)), ("last", GetLastName(speciesProto, gender)));
+                    // Imperial medieval SpeciesNames end
                 case SpeciesNaming.FirstDashFirst:
                     return Loc.GetString("namepreset-firstdashfirst",
                         ("first1", GetFirstName(speciesProto, gender)), ("first2", GetFirstName(speciesProto, gender)));
                 case SpeciesNaming.FirstLast:
                 default:
+                    // Imperial medieval SpeciesNames start
                     return Loc.GetString("namepreset-firstlast",
-                        ("first", GetFirstName(speciesProto, gender)), ("last", GetLastName(speciesProto, gender))); //Imperial
+                        ("first", GetFirstName(speciesProto, gender)), ("last", GetLastName(speciesProto, gender)));
+                    // Imperial medieval SpeciesNames end
             }
         }
 
@@ -63,24 +67,16 @@ namespace Content.Shared.Humanoid
 
         public string GetLastName(SpeciesPrototype speciesProto, Gender? gender = null)
         {
-            // Imperial Space Start
-            //return _random.Pick(_prototypeManager.Index<DatasetPrototype>(speciesProto.LastNames).Values);
-
-            var femaleLastNamesProtoID = speciesProto.FemaleLastNames == "" ? speciesProto.LastNames : speciesProto.FemaleLastNames;
-            switch (gender)
+            // Imperial medieval SpeciesNames start
+            var names = speciesProto.LastNames;
+            if (speciesProto.FemaleLastNames is { } femaleNames &&
+                (gender == Gender.Female || (gender != Gender.Male && _random.Prob(0.5f))))
             {
-                case Gender.Male:
-                    return _random.Pick(_prototypeManager.Index(speciesProto.LastNames));
-                case Gender.Female:
-                    return _random.Pick(_prototypeManager.Index(femaleLastNamesProtoID));
-                default:
-                    if (_random.Prob(0.5f))
-                        return _random.Pick(_prototypeManager.Index(speciesProto.LastNames));
-                    else
-                        return _random.Pick(_prototypeManager.Index(femaleLastNamesProtoID));
+                names = femaleNames;
             }
 
-            // Imperial Space End
+            return _random.Pick(_prototypeManager.Index(names));
+            // Imperial medieval SpeciesNames end
         }
     }
 }

@@ -196,7 +196,7 @@
 - type: entity
   name: lightning
   id: MedievalLateMobSpawnEffect
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     drawdepth: FloorTiles
@@ -214,7 +214,7 @@
 - type: entity
   name: lightning
   id: MedievalAnglerMobSlowSpawner
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     drawdepth: WallTops

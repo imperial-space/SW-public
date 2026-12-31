@@ -20,7 +20,7 @@ public sealed class GetItemObjectiveSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        foreach (var component in EntityManager.EntityQuery<GiveItemObjectiveComponent>())
+        foreach (var component in EntityQuery<GiveItemObjectiveComponent>())
         {
             if (_timing.CurTime > component.EndTime)
             {

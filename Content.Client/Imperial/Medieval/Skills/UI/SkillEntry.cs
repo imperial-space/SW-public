@@ -17,6 +17,8 @@ namespace Content.Client.Imperial.Medieval.Skills.UI;
 [GenerateTypedNameReferences]
 public sealed partial class SkillEntry : Control
 {
+    private static readonly ProtoId<GuideEntryPrototype> SkillsId = "Skills";
+
     public string? Label
     {
         get => Name.Text;
@@ -54,7 +56,7 @@ public sealed partial class SkillEntry : Control
 
             var page = proto.HasIndex<GuideEntryPrototype>(id) ? id : null;
 
-            if (proto.TryIndex<GuideEntryPrototype>("Skills", out var guideRoot))
+            if (proto.TryIndex(SkillsId, out var guideRoot))
             {
                 var dict = new Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry>() { { "Skills", guideRoot } };
 

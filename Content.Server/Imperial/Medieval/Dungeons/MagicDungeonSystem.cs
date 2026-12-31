@@ -69,7 +69,7 @@ namespace Content.Server.MedievalDungeon
                 ladder.CanClosed = false;
                 QueueDel(used);
 
-                foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+                foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
                 {
                     barrier.OpenedDungeons++;
                     if (barrier.FirstDungeonVisiter == "nobody")
@@ -109,7 +109,7 @@ namespace Content.Server.MedievalDungeon
 
         private void AssignFloor(MedievalDungeonSpawnComponent component, int floor)
         {
-            foreach (var marker in EntityManager.EntityQuery<MedievalDungeonEnterMarkerComponent>())
+            foreach (var marker in EntityQuery<MedievalDungeonEnterMarkerComponent>())
             {
                 var xform = Transform(marker.Owner);
                 var coords = xform.Coordinates;

@@ -1,4 +1,4 @@
-﻿using Content.Server.Administration.Logs;
+using Content.Server.Administration.Logs;
 using Content.Server.EUI;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
@@ -6,7 +6,6 @@ using Content.Server.Administration;
 using Content.Server.Imperial.Medieval.Administration.Nrp;
 using System.Linq;
 using Content.Server.Administration.Managers;
-using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.Imperial.Medieval.Administration.Nrp;
@@ -70,6 +69,6 @@ public sealed class NrpWarnCommand : IConsoleCommand
         await _nrpSystem.AddPlayerNrpViolation(targetUid);
         var violations = await _nrpSystem.GetPlayerNrpViolations(targetUid, 3);
         _nrpSystem.OnViolation(targetUid, targetName, reason, violations, player.UserId);
-        _nrpSystem.AddResolveToStats(player.Name, true, located.UserId);
+        await _nrpSystem.AddResolveToStats(player.Name, isRp: false, player.UserId);
     }
 }

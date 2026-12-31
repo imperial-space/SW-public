@@ -4,7 +4,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototy
 
 namespace Content.Shared.Imperial.Medieval.Alchemy;
 
-[Prototype("alchemyOperation")]
+[Prototype]
 public sealed partial class AlchemyOperationPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;
@@ -34,13 +34,13 @@ public sealed partial class AlchemyStep
     [DataField] public string? Operation;
 }
 
-[Prototype("alchemyRecipe")]
+[Prototype]
 public sealed partial class AlchemyRecipePrototype : IPrototype, IInheritingPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<AlchemyRecipePrototype>))]
-    public string[]? Parents { get; }
-    [NeverPushInheritance, AbstractDataField] public bool Abstract { get; }
+    public string[]? Parents { get; private set; }
+    [NeverPushInheritance, AbstractDataField] public bool Abstract { get; private set; }
     [DataField(required: true)] public AlchemyRecipeTag Tag;
     [DataField] public bool Randomized;
     [DataField] public string Group = "EasyPack";
@@ -69,7 +69,7 @@ public sealed partial class AlchemyRecipePrototype : IPrototype, IInheritingProt
     };
 }
 
-[Prototype("alchemyIngredient")]
+[Prototype]
 public sealed partial class AlchemyIngredientPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;

@@ -1,7 +1,7 @@
 - type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalStoneWorkerPlace
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   name: MedievalStoneWorkerPlace
   description: MedievalStoneWorkerPlace
   components:
@@ -75,7 +75,7 @@
     - MedievalDecorMogila3Craft
 
 - type: entity
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalStoneWizardPlace
   name: MedievalStoneWizardPlace
@@ -143,7 +143,7 @@
     - MedievalAdamOre
 
 - type: entity
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalWizardPlace
   name: MedievalWizardPlace
@@ -219,7 +219,7 @@
   #noSpawn: true
   name: MedievalWizardPotion
   description: MedievalWizardPotion
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: ApcPowerReceiver
     needsPower: false
@@ -291,7 +291,7 @@
     - FoodCondimentBottleEnzyme
 
 - type: entity
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalWizardGrass
   name: MedievalWizardGrass
@@ -378,7 +378,7 @@
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalKeybench
   name: MedievalKeybench
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   description: MedievalKeybench
   components:
   - type: ApcPowerReceiver
@@ -516,7 +516,7 @@
 - type: entity
   id: Medievalalchem_dispenser
   name: alchemical dispenser
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   description: An medieval alchemick desktop.
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   placement:
@@ -1420,7 +1420,7 @@
 - type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine ]
   id: MedievalAlcPlace
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   name: MedievalAlcPlace
   description: It produces aroows and range weapon using steel leather and wood.
   components:

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Imperial.Medieval.Salary;
+using Content.IntegrationTests.Fixtures;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Maths;
@@ -9,14 +10,13 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests.Imperial.Medieval;
 
 [TestFixture]
-public sealed class MedievalAtmTest
+public sealed class MedievalAtmTest : GameTest
 {
     [Test]
     public async Task AllButtonsFitAfterBalanceUpdate()
     {
-        await using var pair = await PoolManager.GetServerClient();
         var heights = new List<float>();
-        await pair.Client.WaitAssertion(() =>
+        await Pair.Client.WaitAssertion(() =>
         {
             using var window = new MedievalAtmWindow();
             window.SetBalance(123456, 123, 123456);
@@ -35,7 +35,6 @@ public sealed class MedievalAtmTest
                     Is.LessThanOrEqualTo(window.Contents.GlobalPosition.Y + window.Contents.Height), button.Text);
             }
         });
-        await pair.CleanReturnAsync();
         TestContext.Out.WriteLine($"ATM button heights: {string.Join(", ", heights)}");
     }
 

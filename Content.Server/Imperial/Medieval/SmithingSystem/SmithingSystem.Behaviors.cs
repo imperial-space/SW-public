@@ -1,5 +1,5 @@
 ﻿using System.Linq;
-using Content.Server.Damage.Components;
+using Content.Shared.Damage.Components;
 using Content.Server.MedievalMeleeResource;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Imperial.Medieval.ArmorIntegrity;

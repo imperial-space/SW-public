@@ -37,14 +37,12 @@
               max: 3
 
 - type: construction
-  hide: true # imperial medieval craft disable
-  name: золотой туалет
+  hide: true # imperial medieval
   id: GoldToilet
   graph: GoldToiletGraph
   startNode: start
   targetNode: goldtoilet
   category: construction-category-furniture
-  description: Только для богачей
   objectType: Structure
   placementMode: SnapgridCenter
   canBuildInImpassable: false

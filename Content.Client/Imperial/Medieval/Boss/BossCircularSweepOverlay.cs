@@ -12,6 +12,8 @@ namespace Content.Client.Imperial.Medieval.Boss;
 
 public sealed class BossCircularSweepOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> RevenantCircularSweepShader = "RevenantCircularSweep";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
@@ -29,7 +31,7 @@ public sealed class BossCircularSweepOverlay : Overlay
         _prototypes = prototypes;
         _resources = resources;
         _timing = timing;
-        _shader = prototypes.Index<ShaderPrototype>("RevenantCircularSweep").InstanceUnique();
+        _shader = prototypes.Index(RevenantCircularSweepShader).InstanceUnique();
         ZIndex = 800;
     }
 

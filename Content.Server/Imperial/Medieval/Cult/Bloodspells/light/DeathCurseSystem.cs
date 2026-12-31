@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Server.Chat;
 using Content.Server.Cult.Components;
 using Content.Shared.Alert;
@@ -43,7 +44,7 @@ public sealed class DeathCurseSystem : EntitySystem
         {
             _nextCheckTime = curTime + TimeSpan.FromSeconds(DeathCurseTick);
 
-            foreach (var curse in EntityManager.EntityQuery<DeathCurseComponent>())
+            foreach (var curse in EntityQuery<DeathCurseComponent>())
             {
                 if (!TryComp<MobStateComponent>(curse.Owner, out var state))
                     continue;

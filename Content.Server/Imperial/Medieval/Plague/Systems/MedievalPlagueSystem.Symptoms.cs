@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Server.Body.Components;
 using Content.Server.Imperial.Medieval.Skills;
@@ -232,7 +233,9 @@ public sealed partial class MedievalPlagueSystem
                 _vomit.Vomit(uid);
             if (comp.Level >= PlagueVomitLevel.Blood && TryComp<BloodstreamComponent>(uid, out var bloodstream))
             {
-                Solution sol = new(bloodstream.BloodReagent, 20f);
+                var reference = bloodstream.BloodReferenceSolution;
+                var sol = reference.Clone();
+        sol.ScaleTo(20);
                 _puddle.TrySpillAt(Transform(uid).Coordinates, sol, out _, false);
             }
 

@@ -20,7 +20,7 @@ public sealed partial class ManaBurnFieldSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        foreach (var comp in EntityManager.EntityQuery<ManaBurnFieldComponent>())
+        foreach (var comp in EntityQuery<ManaBurnFieldComponent>())
         {
             var xform = Transform(comp.Owner);
             var coords = xform.Coordinates;

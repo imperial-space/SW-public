@@ -1,5 +1,4 @@
 using Content.Server.Popups;
-using Content.Server.PowerCell;
 using Content.Shared.Interaction;
 using Content.Shared.Imperial.Medieval.Language;
 using Content.Shared.PowerCell;

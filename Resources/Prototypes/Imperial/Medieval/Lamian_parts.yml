@@ -21,10 +21,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartLamian
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Lamian body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Lamian/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Lamian
   - type: Extractable
     juiceSolution:
       reagents:
@@ -36,7 +42,7 @@
 - type: entity
   id: TorsoLamian
   name: "Lamian torso"
-  parent: [PartLamian, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -52,7 +58,7 @@
 - type: entity
   id: HeadLamian
   name: "Lamian head"
-  parent: [PartLamian, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -68,7 +74,7 @@
 - type: entity
   id: LeftArmLamian
   name: "left Lamian arm"
-  parent: [PartLamian, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -77,7 +83,7 @@
 - type: entity
   id: RightArmLamian
   name: "right Lamian arm"
-  parent: [PartLamian, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -86,7 +92,7 @@
 - type: entity
   id: LeftHandLamian
   name: "left Lamian hand"
-  parent: [PartLamian, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -95,7 +101,7 @@
 - type: entity
   id: RightHandLamian
   name: "right Lamian hand"
-  parent: [PartLamian, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -104,7 +110,7 @@
 - type: entity
   id: LeftLegLamian
   name: "left Lamian leg"
-  parent: [PartLamian, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -113,7 +119,7 @@
 - type: entity
   id: RightLegLamian
   name: "right Lamian leg"
-  parent: [PartLamian, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -122,7 +128,7 @@
 - type: entity
   id: LeftFootLamian
   name: "left Lamian foot"
-  parent: [PartLamian, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi
@@ -131,7 +137,7 @@
 - type: entity
   id: RightFootLamian
   name: "right Lamian foot"
-  parent: [PartLamian, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartLamian ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Lamian/parts.rsi

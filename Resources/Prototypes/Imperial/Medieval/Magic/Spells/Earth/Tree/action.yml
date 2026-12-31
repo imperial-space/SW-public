@@ -10,8 +10,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: SpellCastEffect
     effectProto: SeedlingsSpellCastEffectBeginner
   - type: MedievalTargetSpell
@@ -62,8 +65,11 @@
     canUseWithoutMana: false
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 120
@@ -108,8 +114,11 @@
     canUseWithoutMana: true
     manaLowMessage: medieval-spell-speach-not-enough-mana-fire-spell
     damageOnUseWithoutMana:
-      groups:
-        Burn: 12
+      types:
+        Heat: 3
+        Shock: 3
+        Cold: 3
+        Caustic: 3
   - type: MedievalTargetSpell
   - type: Action
     useDelay: 180

@@ -12,6 +12,8 @@ namespace Content.Client.Imperial.Medieval.Boss;
 
 public sealed class BossRiverOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
@@ -29,7 +31,7 @@ public sealed class BossRiverOverlay : Overlay
         _prototypes = prototypes;
         _resources = resources;
         _timing = timing;
-        _shader = prototypes.Index<ShaderPrototype>("unshaded").Instance();
+        _shader = prototypes.Index(UnshadedShader).Instance();
 
         ZIndex = BossOverlayLayers.Ground;
     }

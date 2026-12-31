@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Threading.Tasks;
 using Content.Server.Popups;
 using Content.Shared._RD.Weight.Components;
@@ -635,7 +636,7 @@ public sealed partial class FishingSystem : EntitySystem
 
         if (TryComp<StackComponent>(baitUid, out var baitStack) && baitStack.Count != 1)
         {
-            _stack.Use(baitUid, 1, baitStack);
+            _stack.TryUse((baitUid, baitStack), 1);
             return;
         }
 

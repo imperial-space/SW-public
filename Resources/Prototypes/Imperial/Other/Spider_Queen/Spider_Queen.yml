@@ -118,12 +118,17 @@
     damageCap: 300
     damage:
       types:
-        Heat: -4.5
-      groups:
-        Brute: -4.5
-        Toxin: -7
-        Airloss: -4.5
-        Burn: -4.5
+        Heat: -5.62
+        Blunt: -1.5
+        Slash: -1.5
+        Piercing: -1.5
+        Poison: -3.5
+        Radiation: -3.5
+        Asphyxiation: -2.25
+        Bloodloss: -2.25
+        Shock: -1.12
+        Cold: -1.13
+        Caustic: -1.13
   - type: Tag
     tags:
       - CannotSuicide
@@ -276,12 +281,17 @@
     damageCap: 85
     damage:
       types:
-        Heat: -4
-      groups:
-        Brute: -4
-        Toxin: -6
-        Airloss: -4
-        Burn: -4
+        Heat: -5
+        Blunt: -1.33
+        Slash: -1.33
+        Piercing: -1.34
+        Poison: -3
+        Radiation: -3
+        Asphyxiation: -2
+        Bloodloss: -2
+        Shock: -1
+        Cold: -1
+        Caustic: -1
   - type: MeleeWeapon #Damage
     hidden: true
     soundHit:
@@ -344,12 +354,17 @@
     damageCap: 110
     damage:
       types:
-        Heat: -3
-      groups:
-        Brute: -3
-        Toxin: -6
-        Airloss: -3
-        Burn: -3
+        Heat: -3.75
+        Blunt: -1
+        Slash: -1
+        Piercing: -1
+        Poison: -3
+        Radiation: -3
+        Asphyxiation: -1.5
+        Bloodloss: -1.5
+        Shock: -0.75
+        Cold: -0.75
+        Caustic: -0.75
   - type: MeleeWeapon
     hidden: true
     soundHit:
@@ -410,12 +425,17 @@
     damageCap: 100
     damage:
       types:
-        Heat: -3
-      groups:
-        Brute: -3
-        Toxin: -8
-        Airloss: -3
-        Burn: -3
+        Heat: -3.75
+        Blunt: -1
+        Slash: -1
+        Piercing: -1
+        Poison: -4
+        Radiation: -4
+        Asphyxiation: -1.5
+        Bloodloss: -1.5
+        Shock: -0.75
+        Cold: -0.75
+        Caustic: -0.75
   - type: MeleeWeapon
     hidden: true
     soundHit:
@@ -493,12 +513,17 @@
     damageCap: 80
     damage:
       types:
-        Heat: -1.5
-      groups:
-        Brute: -2.5
-        Toxin: -5
-        Airloss: -2.5
-        Burn: -2.5
+        Heat: -2.12
+        Blunt: -0.83
+        Slash: -0.83
+        Piercing: -0.84
+        Poison: -2.5
+        Radiation: -2.5
+        Asphyxiation: -1.25
+        Bloodloss: -1.25
+        Shock: -0.62
+        Cold: -0.63
+        Caustic: -0.63
   - type: MeleeWeapon
     hidden: true
     soundHit:
@@ -586,12 +611,17 @@
     damageCap: 10
     damage:
       types:
-        Heat: -0.5
-      groups:
-        Brute: -0.5
-        Toxin: -0.5
-        Airloss: -0.5
-        Burn: -0.5
+        Heat: -0.62
+        Blunt: -0.16
+        Slash: -0.17
+        Piercing: -0.17
+        Poison: -0.25
+        Radiation: -0.25
+        Asphyxiation: -0.25
+        Bloodloss: -0.25
+        Shock: -0.12
+        Cold: -0.13
+        Caustic: -0.13
   - type: MeleeWeapon
     hidden: true
     soundHit:

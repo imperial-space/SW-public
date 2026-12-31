@@ -125,4 +125,14 @@ imperial-medieval-medievalsmoke-desc = Переходит в парообраз�
 imperial-medieval-medievalcryoexplosion-desc = Поглощает большое количество теплоты при реакции, взрываясь 'холодным взрывом'
 imperial-medieval-medievaladvancedsmokeandexplosion-desc = Выделяет большое количество теплоты при реакции и переходит в парообразное состояние, вызывая серьезные разрушения и заволакивая область дымом
 imperial-medieval-bestexplosion-desc = Выделяет большое количество теплоты при реакции и переходит в парообразное состояние, вызывая коллосальные разрушения и заволакивая область ядовитым дымом
+imperial-medieval-chemistry-numbered-name = { imperial-medieval-chemistry-basic-name } { $number }
+imperial-medieval-chemistry-remove-death-curse = Снимает проклятие при употреблении более 15 унций
 
+metabolizer-type-elf = Лесной эльф
+metabolizer-type-darkelf = Тёмный эльф
+metabolizer-type-beastmen = Зверолюд
+metabolizer-type-orc = Орк
+metabolizer-type-lamian = Ламиан
+metabolizer-type-ratling = Ратлинг
+metabolizer-type-illitid = Резонат
+metabolizer-type-zveres = Мунвульф

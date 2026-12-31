@@ -12,12 +12,12 @@ using Robust.Shared.Audio;
 using Robust.Shared.Player;
 
 namespace Content.Server.XP;
-public partial class XPSystem : EntitySystem
+public sealed partial class XPSystem : EntitySystem
 {
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedStackSystem _stack = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] protected readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {

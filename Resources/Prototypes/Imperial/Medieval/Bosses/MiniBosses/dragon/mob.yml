@@ -105,13 +105,14 @@
       soundHit:
         path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
       damage:
-        groups:
-          Brute: 80
-          Airloss: 10
         types:
           Structural: 600
           ParryAble: 0.25
-          Bloodloss: 10
+          Bloodloss: 15
+          Blunt: 26.66
+          Slash: 26.67
+          Piercing: 26.67
+          Asphyxiation: 5
       range: 2.5
       attackRate: 0.5
     - type: StaminaDamageOnHit
@@ -182,7 +183,7 @@
       - map: ["enum.DamageStateVisualLayers.Base"]
         state: alive
       sprite: Imperial/Medieval/Mobs/Bosses/Dragons/icedragon.rsi
-    - type: HitscanBatteryAmmoProvider
+    - type: BatteryAmmoProvider
       proto: MedievalProjectileWaterSphereIceDragon
       fireCost: 1
     - type: Battery
@@ -426,7 +427,7 @@
     - type: NpcFactionMember
       factions:
       - Syndicate
-    - type: HitscanBatteryAmmoProvider
+    - type: BatteryAmmoProvider
       proto: MedievalProjectileNecroDragon
       fireCost: 1
     - type: Battery

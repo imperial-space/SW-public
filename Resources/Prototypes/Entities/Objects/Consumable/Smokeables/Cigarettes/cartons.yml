@@ -6,20 +6,21 @@
   components:
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/green.rsi
-    layers: # Imperial Space Revert Cabinetification 
-      - state: closed # Imperial Space Revert Cabinetification 
+    layers: # Imperial Space Revert Cabinetification
+      - state: closed # Imperial Space Revert Cabinetification
         map: ["closeLayer"] # Imperial Space Revert Cabinetification // По стандарту здесь просто значение state: icon
-      - state: open # Imperial Space Revert Cabinetification 
-        map: ["openLayer"] # Imperial Space Revert Cabinetification 
+      - state: open # Imperial Space Revert Cabinetification
+        map: ["openLayer"] # Imperial Space Revert Cabinetification
   - type: Item
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/green.rsi
     size: Normal
   - type: Storage
     grid:
     - 0,0,4,1
-  - type: StorageFill
-    contents:
-      - id: CigPackGreen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: CigPackGreen
         amount: 5
   - type: Tag
     tags:
@@ -28,6 +29,7 @@
     materialComposition:
       Plastic: 50
   - type: SpaceGarbage
+  - type: Dumpable #Imperial space Dumpable component
 
 - type: entity
   id: CigCartonRed
@@ -37,13 +39,14 @@
   components:
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/red.rsi
-    layers: # Imperial Space Revert Cabinetification 
+    layers: # Imperial Space Revert Cabinetification
       - state: closed # Imperial Space Revert Cabinetification По стандарту просто значение state: icon
   - type: Item
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/red.rsi
-  - type: StorageFill
-    contents:
-      - id: CigPackRed
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: CigPackRed
         amount: 5
 
 - type: entity
@@ -54,13 +57,14 @@
   components:
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/blue.rsi
-    layers: # Imperial Space Revert Cabinetification 
+    layers: # Imperial Space Revert Cabinetification
       - state: closed # Imperial Space Revert Cabinetification По стандарту просто значение state: icon
   - type: Item
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/blue.rsi
-  - type: StorageFill
-    contents:
-      - id: CigPackBlue
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: CigPackBlue
         amount: 5
 
 - type: entity
@@ -71,13 +75,14 @@
   components:
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/black.rsi
-    layers: # Imperial Space Revert Cabinetification 
+    layers: # Imperial Space Revert Cabinetification
       - state: closed # Imperial Space Revert Cabinetification По стандарту просто значение state: icon
   - type: Item
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/black.rsi
-  - type: StorageFill
-    contents:
-      - id: CigPackBlack
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: CigPackBlack
         amount: 5
 
 - type: entity
@@ -88,11 +93,12 @@
   components:
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/mixed.rsi
-    layers: # Imperial Space Revert Cabinetification 
+    layers: # Imperial Space Revert Cabinetification
       - state: closed # Imperial Space Revert Cabinetification По стандарту просто значение state: icon
   - type: Item
     sprite: Objects/Consumable/Smokeables/Cigarettes/Cartons/mixed.rsi
-  - type: StorageFill
-    contents:
-    - id: CigPackMixed
-      amount: 3
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: CigPackMixed
+        amount: 3

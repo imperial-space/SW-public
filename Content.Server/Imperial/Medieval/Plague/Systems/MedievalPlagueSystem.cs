@@ -1,3 +1,5 @@
+using Content.Shared.Damage.Systems;
+using Content.Shared.Medical;
 using System.Linq;
 using Content.Server.Actions;
 using Content.Server.BadSmell.Components;

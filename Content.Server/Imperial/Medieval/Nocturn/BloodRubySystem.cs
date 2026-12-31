@@ -196,7 +196,7 @@ public sealed class BloodRubySystem : EntitySystem
         ref AncientNocturneEmergencyTeleportDoAfterEvent args)
     {
         if (args.Handled ||
-            !EntityManager.TryGetEntity(args.Action, out var action) ||
+            !TryGetEntity(args.Action, out var action) ||
             action is not { } actionUid)
             return;
 

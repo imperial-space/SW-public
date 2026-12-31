@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Shared.Actions.Events;
 using Content.Shared.Alert;
 using Content.Shared.Damage;

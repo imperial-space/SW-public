@@ -1,9 +1,15 @@
 - type: entity
   id: PartTifling
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: Часть от инферна
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Tifling/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Tifling
   - type: Extractable
     juiceSolution:
       reagents:
@@ -15,7 +21,7 @@
 - type: entity
   id: TorsoTifling
   name: Туловище инферна
-  parent: [PartHuman, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -31,7 +37,7 @@
 - type: entity
   id: HeadTifling
   name: Голова инферна
-  parent: [PartHuman, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -47,7 +53,7 @@
 - type: entity
   id: LeftArmTifling
   name: Левая рука инферна
-  parent: [PartHuman, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -56,7 +62,7 @@
 - type: entity
   id: RightArmTifling
   name: Правая рука инферна
-  parent: [PartHuman, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -65,7 +71,7 @@
 - type: entity
   id: LeftHandTifling
   name: Левая кисть инферна
-  parent: [PartHuman, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -74,7 +80,7 @@
 - type: entity
   id: RightHandTifling
   name: Правая кисть инферна
-  parent: [PartHuman, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -83,7 +89,7 @@
 - type: entity
   id: LeftLegTifling
   name: Левая нога инферна
-  parent: [PartHuman, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -92,7 +98,7 @@
 - type: entity
   id: RightLegTifling
   name: Правая нога инферна
-  parent: [PartHuman, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -101,7 +107,7 @@
 - type: entity
   id: LeftFootTifling
   name: Левая ступня инферна
-  parent: [PartHuman, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -110,7 +116,7 @@
 - type: entity
   id: RightFootTifling
   name: Правая ступня инферна
-  parent: [PartHuman, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartTifling ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
@@ -119,8 +125,7 @@
 - type: marking
   id: TiflingHornsOne
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn1
@@ -128,8 +133,7 @@
 - type: marking
   id: TiflingHornsTwo
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn2
@@ -137,8 +141,7 @@
 - type: marking
   id: TiflingHornsThree
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn3
@@ -146,8 +149,7 @@
 - type: marking
   id: TiflingHornsFour
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn4
@@ -155,8 +157,7 @@
 - type: marking
   id: TiflingHorns5
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn5
@@ -164,8 +165,7 @@
 - type: marking
   id: TiflingHorns6
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn6
@@ -173,8 +173,7 @@
 - type: marking
   id: TiflingHorns7
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn7
@@ -182,8 +181,7 @@
 - type: marking
   id: TiflingHorns8
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn8
@@ -191,8 +189,7 @@
 - type: marking
   id: TiflingHorns9
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn9
@@ -200,8 +197,7 @@
 - type: marking
   id: TiflingHorns10
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn10
@@ -209,8 +205,7 @@
 - type: marking
   id: TiflingHorns11
   bodyPart: HeadTop
-  markingCategory: HeadTop
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/horns.rsi
     state: horn11
@@ -223,57 +218,6 @@
     Slash: 1.1
     Heat: 0.8
 
-- type: body
-  name: Инферн
-  id: Tifling
-  root: torso
-  slots:
-    head:
-      part: HeadTifling
-      connections:
-      - torso
-      organs:
-        brain: OrganHumanBrain
-        eyes: OrganHumanEyes
-    torso:
-      part: TorsoTifling
-      organs:
-        heart: OrganHumanHeart
-        lungs: OrganHumanLungs
-        stomach: OrganHumanStomach
-        liver: OrganHumanLiver
-        kidneys: OrganHumanKidneys
-      connections:
-      - right arm
-      - left arm
-      - right leg
-      - left leg
-    right arm:
-      part: RightArmTifling
-      connections:
-      - right hand
-    left arm:
-      part: LeftArmTifling
-      connections:
-      - left hand
-    right hand:
-      part: RightHandTifling
-    left hand:
-      part: LeftHandTifling
-    right leg:
-      part: RightLegTifling
-      connections:
-      - right foot
-    left leg:
-      part: LeftLegTifling
-      connections:
-      - left foot
-    right foot:
-      part: RightFootTifling
-    left foot:
-      part: LeftFootTifling
-
-# 3
 - type: accent
   id: tifling
   wordReplacements:
@@ -304,11 +248,8 @@
   components:
   - type: MedievalDiet # imperial medieval
     profile: MedievalDietTifling
-  - type: HumanoidAppearance
+  - type: HumanoidProfile
     species: Tifling
-    hideLayersOnEquip:
-    - Hair
-    - Snout
   - type: Hunger
   - type: Puller
     needsHands: false
@@ -316,9 +257,28 @@
   - type: Icon
     sprite: Imperial/Medieval/Species/Tifling/parts.rsi
     state: full
-  - type: Body
-    prototype: Tifling
-    requiredLegs: 2
+  - type: InitialBody
+    organs:
+      Torso: TorsoTifling
+      Head: HeadTifling
+      ArmLeft: LeftArmTifling
+      ArmRight: RightArmTifling
+      HandRight: RightHandTifling
+      HandLeft: LeftHandTifling
+      LegLeft: LeftLegTifling
+      LegRight: RightLegTifling
+      FootLeft: LeftFootTifling
+      FootRight: RightFootTifling
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganHumanHeart
+      Stomach: OrganHumanStomach
+      Liver: OrganHumanLiver
+      Kidneys: OrganHumanKidneys
   - type: Butcherable
     butcheringType: Spike
     spawned:
@@ -398,16 +358,35 @@
       - MedievalActionSparkBeginner
 
 - type: entity
-  parent: BaseSpeciesDummy
+  parent: BaseSpeciesAppearance
   id: MobTiflingDummy
   categories: [ HideSpawnMenu ]
   description: A dummy tifling meant to be used in character setup.
   components:
-  - type: HumanoidAppearance
+  - type: InitialBody
+    organs:
+      Torso: TorsoTifling
+      Head: HeadTifling
+      ArmLeft: LeftArmTifling
+      ArmRight: RightArmTifling
+      HandRight: RightHandTifling
+      HandLeft: LeftHandTifling
+      LegLeft: LeftLegTifling
+      LegRight: RightLegTifling
+      FootLeft: LeftFootTifling
+      FootRight: RightFootTifling
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganHumanHeart
+      Stomach: OrganHumanStomach
+      Liver: OrganHumanLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
     species: Tifling
-    hideLayersOnEquip:
-    - HeadTop
-    - HeadSide
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -426,9 +405,7 @@
 - type: marking
   id: TiflingTailSmooth
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: [Tifling]
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/tails.rsi
     state: tail_smooth_primary
@@ -436,9 +413,7 @@
 - type: marking
   id: TiflingTailSmoothAnimated
   bodyPart: Tail
-  markingCategory: Tail
-  followSkinColor: true
-  speciesRestriction: []
+  groupWhitelist: []
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/tails.rsi
     state: tail_smooth_wagging
@@ -446,9 +421,7 @@
 - type: marking
   id: TiflingChestPlatesOne
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: torso1
@@ -456,9 +429,7 @@
 - type: marking
   id: TiflingChestPlatesTwo
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: torso2
@@ -466,9 +437,7 @@
 - type: marking
   id: TiflingChestPlatesThree
   bodyPart: Chest
-  markingCategory: Chest
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: torso3
@@ -476,9 +445,7 @@
 - type: marking
   id: TiflingLArmPlatesOne
   bodyPart: LArm
-  markingCategory: Arms
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: larm1
@@ -486,9 +453,7 @@
 - type: marking
   id: TiflingRArmPlatesOne
   bodyPart: RArm
-  markingCategory: Arms
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: rarm1
@@ -496,9 +461,7 @@
 - type: marking
   id: TiflingLLegPlatesOne
   bodyPart: LLeg
-  markingCategory: Legs
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: lleg1
@@ -506,9 +469,7 @@
 - type: marking
   id: TiflingLLegPlatesTwo
   bodyPart: LLeg
-  markingCategory: Legs
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: lleg2
@@ -516,9 +477,7 @@
 - type: marking
   id: TiflingRLegPlatesOne
   bodyPart: RLeg
-  markingCategory: Legs
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: rleg1
@@ -526,9 +485,7 @@
 - type: marking
   id: TiflingRLegPlatesTwo
   bodyPart: RLeg
-  markingCategory: Legs
-  speciesRestriction: [Tifling]
-  followSkinColor: true
+  groupWhitelist: [Tifling]
   sprites:
   - sprite: Imperial/Medieval/Species/Tifling/plates.rsi
     state: rleg2
@@ -539,9 +496,7 @@
   name: Инферн
   roundStart: true
   prototype: MobTifling
-  sprites: MobTiflingSprites
   defaultSkinTone: "#ffffff"
-  markingLimits: MobTiflingMarkingLimits
   dollPrototype: MobTiflingDummy
   skinColoration: TiflingColors
   maleFirstNames: NamesReptilianMale
@@ -552,137 +507,52 @@
   oldAge: 90
   youngAge: 30
 
-- type: speciesBaseSprites
-  id: MobTiflingSprites
-  sprites:
-    Head: MobTiflingHead
-    Chest: MobTiflingTorso
-    Hair: MobHumanoidAnyMarking
-    FacialHair: MobHumanoidAnyMarking
-    HeadTop: MobHumanoidAnyMarking
-    HeadSide: MobHumanoidAnyMarking
-    Tail: MobHumanoidAnyMarking
-    Eyes: MobHumanoidEyes
-    LArm: MobTiflingLArm
-    RArm: MobTiflingRArm
-    LHand: MobTiflingLHand
-    RHand: MobTiflingRHand
-    LLeg: MobTiflingLLeg
-    RLeg: MobTiflingRLeg
-    LFoot: MobTiflingLFoot
-    RFoot: MobTiflingRFoot
-
-- type: markingPoints
-  id: MobTiflingMarkingLimits
-  onlyWhitelisted: false
-  points:
-    Hair:
-      points: 1
+- type: markingsGroup
+  id: Tifling
+  parent: Human
+  limits:
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
       required: false
-    FacialHair:
-      points: 1
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 1
       required: false
-    Tail:
-      points: 1
+    enum.HumanoidVisualLayers.Tail:
+      limit: 1
       required: true
-      defaultMarkings: [ TiflingTailSmooth ]
-    HeadTop:
-      points: 1
+      default: [ TiflingTailSmooth ]
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
       required: true
-      defaultMarkings: [ TiflingHornsOne ]
-    HeadSide:
-      points: 1
+      default: [ TiflingHornsOne ]
+    enum.HumanoidVisualLayers.HeadSide:
+      limit: 1
       required: false
-    Chest:
-      points: 3
+    enum.HumanoidVisualLayers.Chest:
+      limit: 3
       required: false
-    Legs:
-      points: 4
+    enum.HumanoidVisualLayers.LLeg:
+      limit: 2
       required: false
-    Arms:
-      points: 2
+    enum.HumanoidVisualLayers.RLeg:
+      limit: 2
       required: false
-
-- type: humanoidBaseSprite
-  id: MobTiflingHead
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobTiflingHeadMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: head_m
-
-- type: humanoidBaseSprite
-  id: MobTiflingHeadFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: head_f
-
-- type: humanoidBaseSprite
-  id: MobTiflingTorso
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobTiflingTorsoMale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: torso_m
-
-- type: humanoidBaseSprite
-  id: MobTiflingTorsoFemale
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: torso_f
-
-- type: humanoidBaseSprite
-  id: MobTiflingLLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: l_leg
-
-- type: humanoidBaseSprite
-  id: MobTiflingLHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: l_hand
-
-- type: humanoidBaseSprite
-  id: MobTiflingLArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: l_arm
-
-- type: humanoidBaseSprite
-  id: MobTiflingLFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: l_foot
-
-- type: humanoidBaseSprite
-  id: MobTiflingRLeg
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: r_leg
-
-- type: humanoidBaseSprite
-  id: MobTiflingRHand
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: r_hand
-
-- type: humanoidBaseSprite
-  id: MobTiflingRArm
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: r_arm
-
-- type: humanoidBaseSprite
-  id: MobTiflingRFoot
-  baseSprite:
-    sprite: Imperial/Medieval/Species/Tifling/parts.rsi
-    state: r_foot
+    enum.HumanoidVisualLayers.LArm:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.RArm:
+      limit: 1
+      required: false
+  appearances:
+    enum.HumanoidVisualLayers.Chest:
+      matchSkin: true
+    enum.HumanoidVisualLayers.LArm:
+      matchSkin: true
+    enum.HumanoidVisualLayers.LLeg:
+      matchSkin: true
+    enum.HumanoidVisualLayers.RArm:
+      matchSkin: true
+    enum.HumanoidVisualLayers.RLeg:
+      matchSkin: true
+    enum.HumanoidVisualLayers.Tail:
+      matchSkin: true

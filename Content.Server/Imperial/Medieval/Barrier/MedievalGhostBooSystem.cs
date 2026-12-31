@@ -7,10 +7,13 @@ using Content.Server.MagicBarrier.Components;
 using Content.Server.SpikeTrap.Components;
 using Content.Server.Imperial.Medieval.GameTicking.Rules;
 using Content.Shared.Imperial.Medieval.GameTicking.Rules;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.MedievalGhost;
-public partial class MedievalGhostBooSystem : EntitySystem
+public sealed partial class MedievalGhostBooSystem : EntitySystem
 {
+    private static readonly EntProtoId MedievalGhostBooActionId = "MedievalGhostBooAction";
+
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly SharedActionsSystem _actionsSystem = default!;
@@ -24,7 +27,7 @@ public partial class MedievalGhostBooSystem : EntitySystem
     }
     private void OnStart(EntityUid uid, MedievalBooComponent component, ComponentStartup args)
     {
-        _actionsSystem.AddAction(uid, "MedievalGhostBooAction", uid);
+        _actionsSystem.AddAction(uid, MedievalGhostBooActionId, uid);
     }
     private void OnBoo(MedievalGhostBooEvent args)
     {
@@ -35,7 +38,7 @@ public partial class MedievalGhostBooSystem : EntitySystem
         var xform = Transform(args.Performer);
         var coords = xform.Coordinates;
         Spawn("MedievalGhostWind", coords);
-        foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+        foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
         {
             barrier.GhostBoo++;
         }
@@ -51,7 +54,7 @@ public partial class MedievalGhostBooSystem : EntitySystem
                 _popup.PopupEntity("Вы чувствуете дуновение ветра", uid, uid, PopupType.LargeCaution);
                 if (HasComp<AffectRoundStatsComponent>(uid))
                 {
-                    foreach (var barrier in EntityManager.EntityQuery<RoundStatCounterRuleComponent>())
+                    foreach (var barrier in EntityQuery<RoundStatCounterRuleComponent>())
                     {
                         barrier.GhostBooPlayers++;
                     }

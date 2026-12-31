@@ -1,3 +1,6 @@
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Administration.Systems;
 using Content.Server.Cult.Components;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
@@ -45,11 +48,14 @@ using Content.Shared.Database;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Storage;
 using Content.Shared.Tag;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Cult
 {
     public sealed partial class MedievalMeleeResourceSystem : EntitySystem
     {
+        private static readonly ProtoId<TagPrototype> CultConductorRodTag = "CultConductorRod";
+
         [Dependency] private readonly ItemSlotsSystem _itemSlotsSystem = default!;
         [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -135,7 +141,7 @@ namespace Content.Server.Cult
                         {
                             cursed.RegenDamage.DamageDict[key] *= cursed.RegenMultiplier;
                         }
-                        foreach (var altar in EntityManager.EntityQuery<CultAltarComponent>())
+                        foreach (var altar in EntityQuery<CultAltarComponent>())
                         {
                             var axform = Transform(altar.Owner);
                             var acoords = axform.Coordinates;
@@ -167,7 +173,7 @@ namespace Content.Server.Cult
                     var coords = xform.Coordinates;
                     foreach (var target in _lookup.GetEntitiesInRange(coords, 2.5f))
                     {
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Base != teleport.Base && tp.Sector == teleport.Sector && HasComp<MedievalSpikeTargetComponent>(target))
                             {
@@ -210,12 +216,12 @@ namespace Content.Server.Cult
             {
                 _nextCheckTime = curTime + TimeSpan.FromSeconds(DefaultReloadTimeSeconds);
 
-                foreach (var heal in EntityManager.EntityQuery<HealCurseComponent>())
+                foreach (var heal in EntityQuery<HealCurseComponent>())
                 {
                     _damageableSystem.TryChangeDamage(heal.Owner, -heal.RegenDamage, true, false);
                 }
 
-                foreach (var cursed in EntityManager.EntityQuery<CultCursedComponent>())
+                foreach (var cursed in EntityQuery<CultCursedComponent>())
                 {
                     cursed.CurseLevel -= cursed.Rate;
                     if (cursed.CurseLevel < 0f)
@@ -237,17 +243,18 @@ namespace Content.Server.Cult
                         _damageableSystem.TryChangeDamage(cursed.Owner, cursed.LostDamage, true, false);
                         _popupSystem.PopupEntity("Еще немного, и связь с культом разорвется. Терпеть осталось недолго.", cursed.Owner, cursed.Owner, PopupType.SmallCaution);
                     }
-                    if (cursed.CurseLevel > 60f && TryComp<DamageableComponent>(cursed.Owner, out var damage) && damage.TotalDamage < 100 && damage.TotalDamage > 5)
+                    if (cursed.CurseLevel > 60f && TryComp<DamageableComponent>(cursed.Owner, out var damage) &&
+                        _damageableSystem.GetTotalDamage((cursed.Owner, damage)) is var injury && injury < 100 && injury > 5)
                     {
                         _damageableSystem.TryChangeDamage(cursed.Owner, -cursed.RegenDamage, true, false);
                         _popupSystem.PopupEntity("Связь с культом восстанавливает твои раны", cursed.Owner, cursed.Owner, PopupType.Small);
                     }
                 }
 
-                foreach (var picture in EntityManager.EntityQuery<CultCheckPictureComponent>())
+                foreach (var picture in EntityQuery<CultCheckPictureComponent>())
                 {
                     if (picture.CollegiumUnlocked) continue;
-                    foreach (var cultist in EntityManager.EntityQuery<CultMemberComponent>())
+                    foreach (var cultist in EntityQuery<CultMemberComponent>())
                     {
                         if (TryComp<CultMapBlockerComponent>(cultist.Parent, out var blocker))
                         {
@@ -346,7 +353,7 @@ namespace Content.Server.Cult
             if (!CheckCultWearing(args.User))
             {
                 _chat.TrySendInGameICMessage(uid, "Нужны святые одеяния... без них не провести ритуал", InGameICChatType.Whisper, false);
-                foreach (var rune in EntityManager.EntityQuery<CultBloodPaintComponent>())
+                foreach (var rune in EntityQuery<CultBloodPaintComponent>())
                 {
                     if (rune.Bloody)
                     {
@@ -362,7 +369,7 @@ namespace Content.Server.Cult
                 case "christ":
                     if (IsCultistsEnough(uid, 2))
                     {
-                        foreach (var center in EntityManager.EntityQuery<CultRitualCenterComponent>())
+                        foreach (var center in EntityQuery<CultRitualCenterComponent>())
                         {
                             var isDead = false;
                             var victim = GetVictim(center.Owner);
@@ -374,7 +381,7 @@ namespace Content.Server.Cult
                                     //if (blood.BleedAmount > 0)
                                     //{
                                     _chat.TrySendInGameICMessage(uid, "Ритуал проведен успешно, связь цели с культом установлена. Если она будет постоянно жертвовать свою кровь около проклятых сосудов, это принесет культу проклятые криссталы, а жертве - длительную регенерацию", InGameICChatType.Speak, false);
-                                    foreach (var altar in EntityManager.EntityQuery<CultAltarComponent>())
+                                    foreach (var altar in EntityQuery<CultAltarComponent>())
                                     {
                                         var axform = Transform(altar.Owner);
                                         var acoords = axform.Coordinates;
@@ -386,7 +393,7 @@ namespace Content.Server.Cult
                                     }
                                     _audioSystem.PlayPvs(comp.SuccesSound, uid);
 
-                                    var altars = EntityManager.EntityQuery<CultTeleportComponent>();
+                                    var altars = EntityQuery<CultTeleportComponent>();
                                     var needAltars = new List<CultTeleportComponent>();
                                     foreach (var altar in altars)
                                     {
@@ -427,7 +434,7 @@ namespace Content.Server.Cult
                 case "boat":
                     if (IsCultistsEnough(uid, 5) && CheckCrystals(uid, comp, 2, 2))
                     {
-                        foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
+                        foreach (var barrier in EntityQuery<MagicBarrierComponent>())
                         {
                             barrier.Stability *= 0.85f;
                         }
@@ -439,13 +446,13 @@ namespace Content.Server.Cult
                 case "key":
                     if (IsCultistsEnough(uid, 5))
                     {
-                        foreach (var picture in EntityManager.EntityQuery<CultCheckPictureComponent>())
+                        foreach (var picture in EntityQuery<CultCheckPictureComponent>())
                         {
                             if (picture.Sector1 && picture.Sector2 && picture.Sector3 && picture.Sector6 && picture.Sector7 && picture.Sector8 && picture.Sector9)
                             {
                                 if (CheckCrystals(uid, comp, 4, 0))
                                 {
-                                    foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                                    foreach (var tp in EntityQuery<CultTeleportComponent>())
                                     {
                                         if (tp.Sector == 5)
                                             tp.Enabled = true;
@@ -518,7 +525,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 1)
                                 tp.Enabled = true;
@@ -549,7 +556,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 2)
                                 tp.Enabled = true;
@@ -579,7 +586,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 3)
                                 tp.Enabled = true;
@@ -609,7 +616,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 6)
                                 tp.Enabled = true;
@@ -639,7 +646,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 7)
                                 tp.Enabled = true;
@@ -669,7 +676,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 8)
                                 tp.Enabled = true;
@@ -699,7 +706,7 @@ namespace Content.Server.Cult
                         Spawn("ShockWaveEffect", coords);
                         _audioSystem.PlayPvs(comp.SuccesSound, uid);
                         _chat.TrySendInGameICMessage(uid, "Ритуал открытия нового сектора острова выполнен успешно", InGameICChatType.Speak, false);
-                        foreach (var tp in EntityManager.EntityQuery<CultTeleportComponent>())
+                        foreach (var tp in EntityQuery<CultTeleportComponent>())
                         {
                             if (tp.Sector == 9)
                                 tp.Enabled = true;
@@ -730,7 +737,7 @@ namespace Content.Server.Cult
                     {
                         double stab = 0f;
                         double speed = 0f;
-                        foreach (var barrier in EntityManager.EntityQuery<MagicBarrierComponent>())
+                        foreach (var barrier in EntityQuery<MagicBarrierComponent>())
                         {
                             stab = barrier.Stability;
                             speed = barrier.Lose;
@@ -803,7 +810,7 @@ namespace Content.Server.Cult
                     }
                     break;
                 case "shard":
-                    foreach (var center in EntityManager.EntityQuery<CultRitualCenterComponent>())
+                    foreach (var center in EntityQuery<CultRitualCenterComponent>())
                     {
                         if (IsCultistsEnough(uid, 2) && CheckCrystals(uid, comp, 0, 0))
                         {
@@ -822,7 +829,7 @@ namespace Content.Server.Cult
                     }
                     break;
                 case "foliant":
-                    foreach (var center in EntityManager.EntityQuery<CultRitualCenterComponent>())
+                    foreach (var center in EntityQuery<CultRitualCenterComponent>())
                     {
                         if (IsCultistsEnough(uid, 2) && CheckCrystals(uid, comp, 0, 0))
                         {
@@ -866,7 +873,7 @@ namespace Content.Server.Cult
                     _damageableSystem.TryChangeDamage(cultistritualist.Owner, cultistritualist.Damage, true, false);
                     break;
             }
-            foreach (var rune in EntityManager.EntityQuery<CultBloodPaintComponent>())
+            foreach (var rune in EntityQuery<CultBloodPaintComponent>())
             {
                 if (rune.Bloody)
                 {
@@ -906,7 +913,7 @@ namespace Content.Server.Cult
                         container.HasItem && container.Item != null)
                     {
                         if (!HasComp<TagComponent>(container.Item) &&
-                            !_tags.HasTag(container.Item.Value, "CultConductorRod"))
+                            !_tags.HasTag(container.Item.Value, CultConductorRodTag))
                         {
                             _chat.TrySendInGameICMessage(uid,
                                 $"Для ритуала требуется проводник силы",
@@ -1007,7 +1014,7 @@ namespace Content.Server.Cult
 
         public bool IsCultistsEnough(EntityUid uid, int need)
         {
-            foreach (var center in EntityManager.EntityQuery<CultRitualCenterComponent>())
+            foreach (var center in EntityQuery<CultRitualCenterComponent>())
             {
                 if (GetCultistCount(center.Owner) < need)
                 {
@@ -1171,7 +1178,7 @@ namespace Content.Server.Cult
         {
             List<(int X, int Y)> coordinates = new List<(int X, int Y)>();
 
-            foreach (var rune in EntityManager.EntityQuery<CultBloodPaintComponent>())
+            foreach (var rune in EntityQuery<CultBloodPaintComponent>())
             {
                 if (rune.Bloody)
                 {

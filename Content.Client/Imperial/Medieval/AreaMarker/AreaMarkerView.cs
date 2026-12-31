@@ -1,4 +1,5 @@
-﻿using Robust.Client.Animations;
+﻿using Content.Client.Imperial.Medieval.UserInterface;
+using Robust.Client.Animations;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Animations;
 using Robust.Shared.Utility;
@@ -70,7 +71,7 @@ public sealed class AreaMarkerView : UIWidget
         var formatted = new FormattedMessage();
         formatted.AddMarkupOrThrow(message);
 
-        _areaLabel.SetMessage(formatted);
+        _areaLabel.SetMessage(formatted, MedievalRichText.FontTags);
         _areaLabel.PlayAnimation(_animation, AnimationName);
     }
 

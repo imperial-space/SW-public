@@ -31,7 +31,7 @@ public sealed class MedievalFireGrillPlacementSystem : EntitySystem
             return;
 
         if (_whitelist.IsWhitelistFail(ent.Comp.Whitelist, args.Used)
-            || _whitelist.IsBlacklistPass(ent.Comp.Blacklist, args.Used))
+            || _whitelist.IsWhitelistPass(ent.Comp.Blacklist, args.Used))
             return;
 
         if (TryComp<ItemPlacerComponent>(ent, out var placer)

@@ -18,6 +18,8 @@ namespace Content.Client.Imperial.Medieval.Lycantropy.UI;
 [GenerateTypedNameReferences]
 public sealed partial class LycantropyProgressMenu : DefaultWindow
 {
+    private static readonly ProtoId<GuideEntryPrototype> AntagonistsId = "Antagonists";
+
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public Action<ProtoId<LycantropyAbilityPrototype>>? BuyPressed;
@@ -50,7 +52,7 @@ public sealed partial class LycantropyProgressMenu : DefaultWindow
         {
             var guidebookController = UserInterfaceManager.GetUIController<GuidebookUIController>();
 
-            if (_proto.TryIndex<GuideEntryPrototype>("Antagonists", out var guideRoot))
+            if (_proto.TryIndex(AntagonistsId, out var guideRoot))
             {
                 var dict = new Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry>() { { "Antagonists", guideRoot } };
                 guidebookController.OpenGuidebook(dict, includeChildren: true, selected: "Werewolf");

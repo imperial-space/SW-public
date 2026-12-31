@@ -32,8 +32,8 @@ public sealed partial class SeaComponent : Component
     public int InitStormLevel = 1;
 
     [DataField]
-    public ProtoId<WeatherPrototype>? RainWeather = "Rain";
+    public EntProtoId? RainWeather = "WeatherRain";
 
     [DataField]
-    public ProtoId<WeatherPrototype>? StormWeather = "Storm";
+    public EntProtoId? StormWeather = "WeatherStorm";
 }

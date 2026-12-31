@@ -29,7 +29,7 @@ public static class Identity
         if (!ent.TryGetComponent<IdentityComponent>(uid, out var identity))
             return uidName;
 
-        var ident = identity.IdentityEntitySlot.ContainedEntity;
+        var ident = identity.IdentityEntitySlot?.ContainedEntity;
         if (ident is null)
             return uidName;
 
@@ -42,16 +42,16 @@ public static class Identity
         }
         // imperial medieval end
 
-        // Imperial medieval start
+        // Imperial medieval Identity start
         if (ent.TryGetComponent<IdentityRequiresKnowledgeComponent>(uid, out var identReqTarget) && ent.TryGetComponent<IdentityRequiresKnowledgeComponent>(viewer, out var identReqViewer))
         {
             if (identReqViewer.KnownIds.Contains(identReqTarget.Identifier) || identReqTarget.Identifier == identReqViewer.Identifier || !identReqTarget.HideUnknown)
                 return identName;
 
-            if (!ent.TryGetComponent<HumanoidAppearanceComponent>(uid, out var humanoid))
+            if (!ent.TryGetComponent<HumanoidProfileComponent>(uid, out var humanoid))
                 return Loc.GetString("identity-gender-person") + (showId ? $" ({identReqTarget.Identifier})" : "");
 
-            var humanoidSys = ent.System<SharedHumanoidAppearanceSystem>();
+            var humanoidSys = ent.System<HumanoidProfileSystem>();
             var ageStr = humanoidSys.GetAgeRepresentation(humanoid.Species, humanoid.Age);
             return humanoid.Sex switch
             {
@@ -62,7 +62,7 @@ public static class Identity
         }
 
         if (!CanSeeThroughIdentity(uid, viewer.Value, ent))
-            // Imperial medieval end
+        // Imperial medieval Identity end
         {
             return identName;
         }
@@ -82,6 +82,7 @@ public static class Identity
     /// <param name="viewer">
     ///     If this entity can see through identities, this method will always return the actual target entity.
     /// </param>
+    /// <inheritdoc cref="Name" path="remarks" />
     public static EntityUid Entity(EntityUid uid, IEntityManager ent, EntityUid? viewer = null)
     {
         if (!ent.TryGetComponent<IdentityComponent>(uid, out var identity))
@@ -90,7 +91,7 @@ public static class Identity
         if (viewer != null && CanSeeThroughIdentity(uid, viewer.Value, ent))
             return uid;
 
-        return identity.IdentityEntitySlot.ContainedEntity ?? uid;
+        return identity.IdentityEntitySlot?.ContainedEntity ?? uid;
     }
 
     public static bool CanSeeThroughIdentity(EntityUid uid, EntityUid viewer, IEntityManager ent)

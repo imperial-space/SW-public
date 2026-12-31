@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using System.Linq;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -14,6 +15,7 @@ namespace Content.Server.Imperial.Medieval.Boss;
 
 public sealed class BossRaidHudSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly BossArenaMapSystem _arenas = default!;
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
     [Dependency] private readonly Content.Shared.Damage.Systems.SharedStaminaSystem _stamina = default!;
@@ -32,7 +34,7 @@ public sealed class BossRaidHudSystem : EntitySystem
         {
             EnsureComp<BossArenaPartyMemberComponent>(uid);
             var maximum = _thresholds.TryGetIncapThreshold(uid, out var threshold) ? threshold.Value.Float() : 0;
-            var hp = TryComp<DamageableComponent>(uid, out var damage) ? Math.Clamp(maximum - damage.TotalDamage.Float(), 0, maximum) : 0;
+            var hp = TryComp<DamageableComponent>(uid, out var damage) ? Math.Clamp(maximum - _damage.GetTotalDamage((uid, damage)).Float(), 0, maximum) : 0;
             var energy = TryComp<StaminaComponent>(uid, out var stamina) ? Math.Max(0, stamina.CritThreshold - _stamina.GetStaminaDamage(uid, stamina)) : 0;
             var mana = TryComp<ManaComponent>(uid, out var magic) ? Math.Max(0, magic.Mana) : 0;
             var connected = TryComp<ActorComponent>(uid, out var actor) &&

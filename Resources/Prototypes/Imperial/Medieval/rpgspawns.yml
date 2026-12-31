@@ -52,7 +52,6 @@
   - type: Sprite
     layers:
     - state: red
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - MedievalSpawnerFlower
@@ -69,7 +68,6 @@
   - type: Sprite
     layers:
     - state: red
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - MedievalSpawnerMushroom
@@ -214,7 +212,6 @@
   - type: Sprite
     layers:
     - state: blue
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - MedievalLateMobSpawnerMedievalMobGoblin
@@ -231,7 +228,6 @@
   - type: Sprite
     layers:
     - state: blue
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - MedievalLateMobSpawnerMedievalMobHobGoblin
@@ -244,7 +240,6 @@
   id: MedievalClothingShoesFancy
   parent: MarkerBase
   components:
-  - type: Timer
   - type: TimedSpawner
     prototypes:
     - MedievalLateMobSpawnerMedievalMobGoblin2
@@ -1306,7 +1301,7 @@
 - type: entity
   name: lightning
   id: MedievalSpikeDeactivateEffect
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     drawdepth: FloorTiles
@@ -1322,7 +1317,7 @@
 - type: entity
   name: lightning
   id: MedievalSpikeActivateEffect
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     drawdepth: FloorTiles
@@ -1452,7 +1447,7 @@
   name: MedievalTimedSpawnerOreCave
   id: MedievalTimedSpawnerOreCave2
   parent: MedievalTimedSpawnerOreCave
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   components:
   - type: SlowMobSpawn
     spawnMob: MedievalSpawnerOreCave
@@ -1802,7 +1797,7 @@
   - type: MedievalCurrency
     price:
       Revent: 12
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
   - type: SolutionContainerManager
     solutions:
@@ -2053,7 +2048,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeLifetime1200
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeLifetime1200
   parent: FloraTreeStump
   components:
@@ -2067,7 +2062,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTree
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTree
   parent: MarkerBase
   components:
@@ -2094,7 +2089,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeLifetime1200Large
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeLifetime1200Large
   parent: FloraTreeStump
   components:
@@ -2108,7 +2103,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeLarge
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeLarge
   parent: MarkerBase
   components:
@@ -2135,7 +2130,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeLifetime1200Snow
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeLifetime1200Snow
   parent: FloraTreeStumpConifer
   components:
@@ -2149,7 +2144,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeSnow
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeSnow
   parent: MarkerBase
   components:
@@ -2175,7 +2170,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeLifetime1200SnowConifer
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeLifetime1200SnowConifer
   parent: FloraTreeStumpConifer
   components:
@@ -2189,7 +2184,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomTreeSnowConifer
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomTreeSnowConifer
   parent: MarkerBase
   components:
@@ -2699,7 +2694,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomMushroomTreeLifetime1200
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomMushroomTreeLifetime1200
   components:
   - type: TimedDespawn
@@ -2709,7 +2704,7 @@
 
 - type: entity
   name: MedievalSpawnerRandomMushroomTree
-  noSpawn: true
+  categories: [ HideSpawnMenu ]
   id: MedievalSpawnerRandomMushroomTree
   parent: MarkerBase
   components:

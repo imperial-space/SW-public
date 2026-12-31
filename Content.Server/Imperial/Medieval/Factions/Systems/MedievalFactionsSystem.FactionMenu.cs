@@ -24,6 +24,8 @@ namespace Content.Server.Imperial.Medieval.Factions;
 
 public sealed partial class MedievalFactionsSystem
 {
+    private static readonly EntProtoId FactionRadialPointsMenuId = "FactionRadialPointsMenu";
+
     [Dependency] private readonly JobSystem _job = default!;
     [Dependency] private readonly MindSystem _mind = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
@@ -82,7 +84,7 @@ public sealed partial class MedievalFactionsSystem
             Dirty(ent.Value, ident);
         }
         if (comp.MenuAccess == FactionMenuAccess.Full)
-            _action.AddAction(uid, "FactionRadialPointsMenu");
+            _action.AddAction(uid, FactionRadialPointsMenuId);
         Dirty(uid, selfIdent);
     }
 

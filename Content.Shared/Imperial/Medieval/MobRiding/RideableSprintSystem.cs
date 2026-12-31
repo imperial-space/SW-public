@@ -1,5 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Content.Shared.Body.Components;
+﻿using Content.Shared.Damage.Systems;
+using System.Diagnostics.CodeAnalysis;
+using Content.Shared.Body;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Hands.Components;

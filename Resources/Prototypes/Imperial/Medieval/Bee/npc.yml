@@ -24,8 +24,10 @@
         layer:
         - MobLayer
   - type: Body
-    prototype: Reptilian
-    requiredLegs: 2
+  - type: EntityTableContainerFill
+    containers:
+      body_organs: !type:NestedSelector
+        tableId: MedievalReptilianBody
   - type: Appearance
   - type: FireVisuals
     sprite: Mobs/Effects/onfire.rsi

@@ -21,10 +21,16 @@
 # TODO BODY: Part damage
 - type: entity
   id: PartZveres
-  parent: [BaseItem, BasePart]
+  parent: OrganBase
   name: "Zveres body part"
   abstract: true
   components:
+  - type: VisualOrgan
+    data:
+      sprite: Imperial/Medieval/Species/Zveres/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Zveres
   - type: Extractable
     juiceSolution:
       reagents:
@@ -36,7 +42,7 @@
 - type: entity
   id: TorsoZveres
   name: "Zveres torso"
-  parent: [PartZveres, BaseTorso]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -52,7 +58,7 @@
 - type: entity
   id: HeadZveres
   name: "Zveres head"
-  parent: [PartZveres, BaseHead]
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -68,7 +74,7 @@
 - type: entity
   id: LeftArmZveres
   name: "left Zveres arm"
-  parent: [PartZveres, BaseLeftArm]
+  parent: [ OrganBaseArmLeft, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -77,7 +83,7 @@
 - type: entity
   id: RightArmZveres
   name: "right Zveres arm"
-  parent: [PartZveres, BaseRightArm]
+  parent: [ OrganBaseArmRight, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -86,7 +92,7 @@
 - type: entity
   id: LeftHandZveres
   name: "left Zveres hand"
-  parent: [PartZveres, BaseLeftHand]
+  parent: [ OrganBaseHandLeft, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -95,7 +101,7 @@
 - type: entity
   id: RightHandZveres
   name: "right Zveres hand"
-  parent: [PartZveres, BaseRightHand]
+  parent: [ OrganBaseHandRight, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -104,7 +110,7 @@
 - type: entity
   id: LeftLegZveres
   name: "left Zveres leg"
-  parent: [PartZveres, BaseLeftLeg]
+  parent: [ OrganBaseLegLeft, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -113,7 +119,7 @@
 - type: entity
   id: RightLegZveres
   name: "right Zveres leg"
-  parent: [PartZveres, BaseRightLeg]
+  parent: [ OrganBaseLegRight, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -122,7 +128,7 @@
 - type: entity
   id: LeftFootZveres
   name: "left Zveres foot"
-  parent: [PartZveres, BaseLeftFoot]
+  parent: [ OrganBaseFootLeft, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
@@ -131,7 +137,7 @@
 - type: entity
   id: RightFootZveres
   name: "right Zveres foot"
-  parent: [PartZveres, BaseRightFoot]
+  parent: [ OrganBaseFootRight, PartZveres ]
   components:
   - type: Sprite
     sprite: Imperial/Medieval/Species/Zveres/parts.rsi
