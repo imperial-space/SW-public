@@ -151,6 +151,7 @@
     sprite: Imperial/Medieval/Ships/SteeringOar.rsi
     state: base
   - type: SteeringOar
+  - type: NpcShipTarget
 
 - type: entity
   id: MedievalSteeringWheel
@@ -163,6 +164,7 @@
     state: wheel
     drawdepth: Mobs
   - type: Helm
+  - type: NpcShipTarget
   - type: InteractionOutline
   - type: UserInterface
     interfaces:

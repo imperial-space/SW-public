@@ -19,6 +19,8 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
 
+using Content.Server.Imperial.Medieval.Ships.NpcShip;
+
 namespace Content.Server.Imperial.Medieval.Ships.Wave;
 
 public sealed class WaveSystem : EntitySystem
@@ -136,7 +138,7 @@ public sealed class WaveSystem : EntitySystem
         if (component.HitList.Contains(targetEntity))
             return;
 
-        if (!HasComp<ShipDrowningComponent>(targetEntity))
+        if (!HasComp<ShipDrowningComponent>(targetEntity) || HasComp<NpcShipComponent>(targetEntity))
         {
             if (component.DeleteOnCollide)
                 DeleteWaveOnGridImpact(wave, component, collisionPos);

@@ -1,0 +1,139 @@
+- type: entity
+  id: MedievalNpcShipFog
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    layers:
+    - shader: unshaded
+      sprite: Imperial/Medieval/Ships/ship_fog.rsi
+      state: fog
+      scale: 5.2, 5.2
+      color: "#C6D0E6D8"
+  - type: AnimationPlayer
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: MedievalNpcShipFogVeil
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    layers:
+    - shader: unshaded
+      sprite: Imperial/Medieval/Ships/ship_fog.rsi
+      state: fog
+      scale: 7.5, 7.5
+      color: "#AEB9D2B8"
+  - type: AnimationPlayer
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: MedievalNpcShipFogSmall
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    layers:
+    - shader: unshaded
+      sprite: Imperial/Medieval/Ships/ship_fog.rsi
+      state: fog
+      scale: 2.8, 2.8
+      color: "#C6D0E6D8"
+  - type: AnimationPlayer
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: MedievalNpcShipFogVeilSmall
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    layers:
+    - shader: unshaded
+      sprite: Imperial/Medieval/Ships/ship_fog.rsi
+      state: fog
+      scale: 4, 4
+      color: "#AEB9D2B8"
+  - type: AnimationPlayer
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: MedievalNpcShipPirateSail
+  abstract: true
+  parent: MedievalDecorShipSail
+  name: pirate sail
+  description: Plain black sails of a cursed pirate ship.
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    offset: 0, 1.95
+    layers:
+    - sprite: Imperial/Medieval/Decor/shipsailenclosed_pirate.rsi
+      state: ready
+      map: ["enum.SailVisualLayers.Unfolded"]
+    - sprite: Imperial/Medieval/Decor/shipsailshipup_pirate.rsi
+      state: shipup
+      map: ["enum.SailVisualLayers.Folded"]
+      visible: false
+    - sprite: Imperial/Medieval/Decor/shipsailunfasten_pirate.rsi
+      state: unfasten
+      map: ["enum.SailVisualLayers.Animation"]
+      visible: false
+
+- type: entity
+  id: MedievalNpcShipPirateSailReady
+  parent: MedievalNpcShipPirateSail
+  components:
+  - type: Anchorable
+  - type: Sail
+    Folded: false
+
+- type: entity
+  id: MedievalNpcShipPirateSailShipup
+  parent: MedievalNpcShipPirateSailReady
+  components:
+  - type: Sail
+    Folded: true
+
+- type: entity
+  id: MedievalNpcShipPirate
+  parent: MobSkeletonPerson
+  name: MedievalNpcShipPirate
+  components:
+  - type: SSDIndicator
+    isSSD: false
+  - type: ForcedSleepImmune
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+    blackboard:
+      NavInteract: !type:Bool
+        true
+  - type: MeleeWeapon
+    hidden: true
+    range: 1.5
+    attackRate: 0.8
+    angle: 0
+    damage:
+      groups:
+        Brute: 8
+
+- type: entity
+  id: MedievalNpcShipCaptain
+  parent: MedievalNpcShipPirate
+  name: MedievalNpcShipCaptain

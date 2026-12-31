@@ -104,6 +104,12 @@ namespace Content.Server.MagicBarrier.Components
         [DataField]
         public float AncientNocturneEventChance = 17.5f;
 
+        /// <summary>
+        /// Chance (in percent of the midround roll) that a starfall tick starts the pirate boss ship event.
+        /// </summary>
+        [DataField]
+        public float PirateBossShipEventChance = 5f;
+
         [DataField]
         public Dictionary<NetUserId, int> ReviveCount = new();
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Content.Server.Imperial.Medieval.Ships.Hull;
 using Content.Server.Imperial.Medieval.Ships.PlayerDrowning;
 using Content.Shared._RD.Weight.Components;
 using Content.Shared._RD.Weight.Events;
@@ -174,6 +175,7 @@ public sealed class ShipGridSystem : EntitySystem
         }
 
         entity.Comp.TotalWeight = weight;
+        EnsureComp<ShipHullProjectileCollisionComponent>(entity.Owner);
     }
 
     private void OnShipMapInit(Entity<ShipDrowningComponent> entity, ref MapInitEvent args)

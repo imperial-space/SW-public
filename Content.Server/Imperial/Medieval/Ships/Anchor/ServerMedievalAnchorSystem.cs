@@ -100,6 +100,19 @@ public sealed class ServerMedievalAnchorSystem : EntitySystem
         _shipGrid.NotifyAnchorChanged(anchor, component);
     }
 
+    /// <summary>
+    /// Immediately lowers the anchor without the player interaction do-after.
+    /// </summary>
+    public bool TryLowerAnchor(EntityUid anchor, MedievalAnchorComponent? component = null)
+    {
+        if (!Resolve(anchor, ref component, false) || component.Lowered)
+            return false;
+
+        SetLowered(anchor, component, true);
+        _audio.PlayPvs(MedievalShipSounds.AnchorUse, anchor);
+        return true;
+    }
+
     private void OnShipAnchorStateChanged(
         Entity<ShipGridComponent> entity,
         ref ShipAnchorStateChangedEvent args)

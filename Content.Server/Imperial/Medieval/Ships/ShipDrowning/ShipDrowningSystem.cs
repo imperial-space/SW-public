@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Content.Server.Imperial.Medieval.Ships;
+using Content.Shared.Imperial.Medieval.Ships.Helm;
 using Content.Shared.Imperial.Medieval.Ships.ShipDrowning;
 using Content.Shared.Movement.Components;
 using Content.Shared.Maps;
@@ -89,6 +90,8 @@ public sealed class ShipDrowningSystem : EntitySystem
 
     private void SinkShip(EntityUid ship)
     {
+        var ev = new ShipSunkEvent();
+        RaiseLocalEvent(ship, ref ev);
         EntityManager.QueueDeleteEntity(ship);
     }
 
@@ -113,6 +116,9 @@ public sealed class ShipDrowningSystem : EntitySystem
             if (childXform.ParentUid != uid)
                 continue;
 
+            if (ShouldSinkWithShip(child))
+                continue;
+
             _gridChildren.Add(child);
         }
 
@@ -130,14 +136,23 @@ public sealed class ShipDrowningSystem : EntitySystem
         UpdateMoverRelativeEntities(uid, mapUid.Value);
     }
 
+    private bool ShouldSinkWithShip(EntityUid entity)
+    {
+        if (HasComp<SteeringOarComponent>(entity))
+            return true;
+
+        return TryComp<MetaDataComponent>(entity, out var metadata) &&
+               metadata.EntityPrototype?.ID is "StairWood" or "StairStageWood";
+    }
+
     private void UpdateMoverRelativeEntities(EntityUid gridUid, EntityUid mapUid)
     {
         var oldRelativeRotation = Angle.Zero;
-        if (TryComp<TransformComponent>(gridUid, out var oldRelativeXform))
+        if (TryComp(gridUid, out TransformComponent? oldRelativeXform))
             oldRelativeRotation = _transform.GetWorldRotation(oldRelativeXform);
 
         var newRelativeRotation = Angle.Zero;
-        if (TryComp<TransformComponent>(mapUid, out var newRelativeXform))
+        if (TryComp(mapUid, out TransformComponent? newRelativeXform))
             newRelativeRotation = _transform.GetWorldRotation(newRelativeXform);
 
         var diff = newRelativeRotation - oldRelativeRotation;
