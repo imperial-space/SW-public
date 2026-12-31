@@ -1,6 +1,6 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-               x:Class="Imperial.Medieval.UniversalLock.Lock.UniversalKeyWindow"
+               x:Class="Content.Client.Imperial.Medieval.UniversalLock.Key.UniversalKeyWindow"
                Title="{Loc 'UniversalKey-ui-title'}"
                MinWidth="370"
                MinHeight="360"> <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="10">

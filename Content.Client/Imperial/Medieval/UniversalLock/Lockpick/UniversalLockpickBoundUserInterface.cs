@@ -1,6 +1,6 @@
 using Content.Shared.Imperial.Medieval.UniversalSecurity;
 
-namespace Imperial.Medieval.UniversalLock.Lockpick;
+namespace Content.Client.Imperial.Medieval.UniversalLock.Lockpick;
 
 public sealed class UniversalLockpickBoundUserInterface : BoundUserInterface
 {

@@ -4,7 +4,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.Graphics;
 
-namespace Imperial.Medieval.UniversalLock.Lockpick;
+namespace Content.Client.Imperial.Medieval.UniversalLock.Lockpick;
 
 [GenerateTypedNameReferences]
 public sealed partial class UniversalLockpickWindow : DefaultWindow

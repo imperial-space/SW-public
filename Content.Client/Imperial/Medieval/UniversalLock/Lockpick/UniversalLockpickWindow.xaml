@@ -1,6 +1,6 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-               x:Class="Imperial.Medieval.UniversalLock.Lockpick.UniversalLockpickWindow"
+               x:Class="Content.Client.Imperial.Medieval.UniversalLock.Lockpick.UniversalLockpickWindow"
                Title="{Loc 'UniversalLockpick-ui-setup-title'}"
                MinWidth="350"
                MinHeight="350">
