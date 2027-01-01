@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Server.BadSmell;
 using Content.Server.BadSmell.Components;
 using Content.Server.Fluids.Components;
+using Content.Shared.Alert;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -11,6 +12,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.Timing;
+using Microsoft.CodeAnalysis.Elfie.Serialization;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -26,6 +28,8 @@ public sealed class PerfumeSystem : EntitySystem
     [Dependency] private readonly UseDelaySystem _useDelay = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly AlertsSystem _alerts = default!;
+    [Dependency] private readonly BadSmellSystem _badSmell = default!;
 
     private readonly List<string> _expiredScents = new();
     private TimeSpan _lastUpdateTime = TimeSpan.Zero;
@@ -39,6 +43,8 @@ public sealed class PerfumeSystem : EntitySystem
         SubscribeLocalEvent<PerfumeComponent, AfterInteractEvent>(OnAfterInteract, before: new[] { typeof(SpraySystem) });
         SubscribeLocalEvent<PerfumeComponent, ExaminedEvent>(OnPerfumeExamined);
         SubscribeLocalEvent<PerfumeTargetComponent, BadSmellBeforeExamineEvent>(OnBeforeSmellExamine);
+        SubscribeLocalEvent<PerfumeTargetComponent, ComponentStartup>(OnInitPerfumeTarget);
+        SubscribeLocalEvent<PerfumeTargetComponent, ComponentRemove>(OnPerfumeTargetRemoved);
     }
 
     public override void Update(float frameTime)
@@ -275,5 +281,26 @@ public sealed class PerfumeSystem : EntitySystem
 
         _popup.PopupEntity(Loc.GetString("perfume-bottle-spray-self"), user, user);
         return true;
+    }
+
+    private void OnInitPerfumeTarget(Entity<PerfumeTargetComponent> ent, ref ComponentStartup args)
+    {
+        if (TryComp<BadSmellComponent>(ent, out var badSmellComponent))
+        {
+            _alerts.ClearAlert(ent.Owner, badSmellComponent.SmellAlert);
+        }
+    }
+
+    private void OnPerfumeTargetRemoved(Entity<PerfumeTargetComponent> ent, ref ComponentRemove args)
+    {
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        if (TryComp<BadSmellComponent>(ent, out var badSmellComponent))
+        {
+            var xform = Transform(ent);
+            var coords = xform.Coordinates;
+            _badSmell.PerformSmellEffects(ent, badSmellComponent, _timing.CurTime, coords);
+        }
     }
 }

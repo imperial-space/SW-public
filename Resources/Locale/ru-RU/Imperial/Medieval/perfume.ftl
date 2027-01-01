@@ -13,6 +13,7 @@ perfume-scent-strong = {$scent} (сильно)
 bad-smell-level-moderate = [color=sandybrown]Воняет помоями[/color]
 bad-smell-level-heavy = [color=orange]Невероятно воняет помоями[/color]
 bad-smell-level-fresh = [color=green]Пахнет свежестью[/color]
+bad-smell-popup-sharp = Вы чувствуете резкий запах вони
 
 # Названия ароматов для вывода в осмотре
 perfume-scent-rose = розами
