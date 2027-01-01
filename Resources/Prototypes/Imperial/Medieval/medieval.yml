@@ -4135,7 +4135,7 @@
   components:
   - type: MedievalNotAllowDash
   - type: IconSmooth
-    key: waterdeep
+    key: water
     base: water
   - type: Transform
     anchored: true
